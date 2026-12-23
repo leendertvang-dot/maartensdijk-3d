@@ -120,17 +120,16 @@ function spring(p, vlot) {
     vlot ? 0 : 190,
   );
 }
-function begin(p) {
+function begin(p, metMuis) {
   staat = 'lopen';
   body.classList.remove('start');
   $('#begin').hidden = true;
   $('#spel').hidden = false;
   S.aan = true;
-  G.start();
-  G.zet(bewaar.lees('geluid', true));
+  geluid(bewaar.lees('geluid', true));
   spring(p);
   doek.focus();
-  if (!tik) {
+  if (!tik && metMuis) {
     try {
       doek.requestPointerLock()?.catch?.(() => {});
     } catch {}
@@ -143,12 +142,23 @@ function fiets(a) {
   melding(a ? 'Je zit op de fiets' : 'Je loopt weer', 1500);
 }
 function geluid(a) {
-  G.start();
+  if (a) G.start();
   G.zet(a);
   bewaar.zet('geluid', a);
   $('#k_geluid').setAttribute('aria-pressed', a);
 }
+function werkGeluidBij() {
+  G.tik({ boom: M.groenheid(S.x, S.z), weg: Math.max(0, S.x + 1120), fiets: S.fiets ? S.snelheid : 0 });
+}
+function openVenster(d) {
+  document.exitPointerLock?.();
+  S.stop();
+  if (S.fiets) werkGeluidBij();
+  d.showModal();
+}
 // ---- kaart ----
+const kaart = $('#kaart'),
+  kies = $('#kies');
 const K = {
   s: 1,
   x: 0,
@@ -168,10 +178,34 @@ const K = {
     const v = $('.kaartvlak').getBoundingClientRect();
     this.min = Math.min(v.width / 1890, v.height / 1280);
     this.s = Math.max(v.width / 1890, v.height / 1280);
-    const [a, b] = this.punt(S.x, -S.z);
-    this.x = v.width / 2 - a * this.s;
-    this.y = v.height / 2 - b * this.s;
+    this.x = v.width / 2 - this.kx * this.s;
+    this.y = v.height / 2 - this.ky * this.s;
     this.zet();
+  },
+  toon(x, y) {
+    // Schuif de kaart pas mee als de stip of speld de rand bereikt.
+    const v = $('.kaartvlak').getBoundingClientRect(),
+      verschuiving = (p, min, max) => Math.max(min, Math.min(max, p)) - p;
+    this.x += verschuiving(this.x + x * this.s, 32, v.width - 32);
+    this.y += verschuiving(this.y + y * this.s, 40, v.height - 32);
+    this.zet();
+  },
+  wijs(x, y) {
+    const [west, zuid, oost, noord] = M.I.rand;
+    this.kx = Math.max(15, Math.min(oost - west - 15, x));
+    this.ky = Math.max(15, Math.min(noord - zuid - 15, y));
+    kies.style.left = this.kx + 'px';
+    kies.style.top = this.ky + 'px';
+    const naam = M.naam(west + this.kx, this.ky - noord),
+      dx = Math.round(west + this.kx - S.x),
+      dy = Math.round(noord - this.ky + S.z);
+    $('#kaartplek').textContent = [
+      naam || 'Geen straatnaam',
+      dx && Math.abs(dx) + (dx > 0 ? ' m oost' : ' m west'),
+      dy && Math.abs(dy) + (dy > 0 ? ' m noord' : ' m zuid'),
+    ]
+      .filter(Boolean)
+      .join(' · ');
   },
   punt(x, y) {
     const r = M.I.rand;
@@ -186,31 +220,48 @@ const K = {
     this.zet();
   },
 };
+function ga(p, metMuis) {
+  kaart.close();
+  staat === 'begin' ? begin(p, metMuis) : spring(p);
+}
+function kiesPunt(a, b, metMuis) {
+  const [west, zuid, oost, noord] = M.I.rand,
+    x = west + a,
+    y = noord - b;
+  if (x < west + 15 || x > oost - 15 || y < zuid + 15 || y > noord - 15) return;
+  ga({ x, y, k: -S.kijk / graad }, metMuis);
+}
+kies.onclick = () => kiesPunt(K.kx, K.ky, false);
+kies.onfocus = () => K.toon(K.kx, K.ky);
+kies.onkeydown = (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const stap = e.shiftKey ? 1 : 16 / K.s;
+  if (e.key === 'ArrowLeft') K.wijs(K.kx - stap, K.ky);
+  else if (e.key === 'ArrowRight') K.wijs(K.kx + stap, K.ky);
+  else if (e.key === 'ArrowUp') K.wijs(K.kx, K.ky - stap);
+  else if (e.key === 'ArrowDown') K.wijs(K.kx, K.ky + stap);
+  else if (e.key === 'Home') K.wijs(...K.punt(S.x, -S.z));
+  else if (['+', '=', '-'].includes(e.key)) K.zoom(e.key === '-' ? 0.8 : 1.25, K.x + K.kx * K.s, K.y + K.ky * K.s);
+  else return;
+  e.preventDefault();
+  K.toon(K.kx, K.ky);
+};
 const afst = (p) => {
   const d = Math.hypot(p.x - S.x, -p.y - S.z);
   return d < 995 ? Math.max(0, Math.round(d / 10) * 10) + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km';
 };
 function openKaart() {
-  const d = $('#kaart');
-  if (d.open) return;
-  document.exitPointerLock?.();
-  if (staat === 'begin') {
-    const p = P.plekken[0];
-    S.zet(p.x, -p.y, -p.k * graad);
-  }
+  if (kaart.open) return;
+  K.wijs(...K.punt(S.x, -S.z));
   $('#plekken').innerHTML = '';
   $('#spelden').innerHTML = '';
-  const ga = (p) => {
-    d.close();
-    staat === 'begin' ? begin(p) : spring(p);
-  };
   P.plekken.forEach((p) => {
     const li = document.createElement('li'),
       b = document.createElement('button');
     b.className = 'wijzer';
     b.innerHTML = `<span></span><span>${afst(p)}</span>`;
     b.firstChild.textContent = p.naam;
-    b.onclick = () => ga(p);
+    b.onclick = (e) => ga(p, e.detail > 0);
     li.append(b);
     $('#plekken').append(li);
     const s = document.createElement('button'),
@@ -218,10 +269,12 @@ function openKaart() {
     s.style.left = x + 'px';
     s.style.top = y + 'px';
     s.title = p.naam;
+    // Elke speld is ook via het bijbehorende bord bereikbaar.
+    s.tabIndex = -1;
     s.setAttribute('aria-label', p.naam);
     s.onclick = (e) => {
       e.stopPropagation();
-      ga(p);
+      ga(p, e.detail > 0);
     };
     $('#spelden').append(s);
     const op = (a) => {
@@ -232,8 +285,14 @@ function openKaart() {
       q.onpointerenter = () => op(true);
       q.onpointerleave = () => op(false);
     }
+    b.onfocus = () => {
+      if (b.matches(':focus-visible')) K.toon(x, y);
+      op(true);
+    };
+    b.onblur = () => op(false);
   });
-  d.showModal();
+  openVenster(kaart);
+  $('#kaart aside').scrollTop = 0;
   K.pas();
   const [a, b] = K.punt(S.x, -S.z),
     i = $('#ik');
@@ -245,8 +304,11 @@ function openKaart() {
 {
   const v = $('.kaartvlak'),
     pt = new Map();
-  let g = 0,
-    af = 0;
+  let g = 0;
+  kaart.addEventListener('close', () => pt.clear());
+  addEventListener('resize', () => {
+    if (kaart.open) K.pas();
+  });
   v.addEventListener(
     'wheel',
     (e) => {
@@ -260,8 +322,7 @@ function openKaart() {
     if (e.target.closest('#spelden button')) return;
     v.setPointerCapture(e.pointerId);
     pt.set(e.pointerId, [e.clientX, e.clientY]);
-    g = 0;
-    af = 0;
+    g = pt.size > 1 ? 20 : 0;
   });
   v.addEventListener('pointermove', (e) => {
     const o = pt.get(e.pointerId);
@@ -284,21 +345,11 @@ function openKaart() {
   });
   const op = (e) => {
     if (!pt.delete(e.pointerId) || pt.size || g > 7) return;
-    const r = v.getBoundingClientRect(),
-      b = M.I.rand,
-      x = (e.clientX - r.left - K.x) / K.s + b[0],
-      y = b[3] - (e.clientY - r.top - K.y) / K.s;
-    if (x < b[0] + 15 || x > b[2] - 15 || y < b[1] + 15 || y > b[3] - 15) return;
-    $('#kaart').close();
-    const p = { x, y, k: -S.kijk / graad };
-    staat === 'begin' ? begin(p) : spring(p);
+    const r = v.getBoundingClientRect();
+    kiesPunt((e.clientX - r.left - K.x) / K.s, (e.clientY - r.top - K.y) / K.s, e.pointerType === 'mouse');
   };
   v.addEventListener('pointerup', op);
   v.addEventListener('pointercancel', (e) => pt.delete(e.pointerId));
-}
-function openMenu() {
-  document.exitPointerLock?.();
-  $('#menu').showModal();
 }
 document.querySelectorAll('.dicht').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach((d) =>
@@ -307,15 +358,21 @@ document.querySelectorAll('dialog').forEach((d) =>
   }),
 );
 $('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = openKaart;
-$('#k_menu').onclick = openMenu;
+$('#k_menu').onclick = () => openVenster($('#menu'));
 $('#k_fiets').onclick = () => fiets(!S.fiets);
 $('#k_geluid').onclick = () => geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
+// Met een duim op de joystick levert een tik van de andere hand geen gewone klik op.
+for (const knop of document.querySelectorAll('#knoppen button, #mini')) {
+  knop.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch' || e.isPrimary) return;
+    if (knop.contains(document.elementFromPoint(e.clientX, e.clientY))) knop.click();
+  });
+}
 addEventListener('keydown', (e) => {
-  if (staat !== 'lopen' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  const o = $('dialog[open]');
-  if (e.code === 'KeyM') {
-    o ? o.close() : openKaart();
-  } else if (o) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'KeyM' && kaart.open) return kaart.close();
+  if (staat !== 'lopen' || $('dialog[open]')) return;
+  if (e.code === 'KeyM') openKaart();
   else if (e.code === 'KeyF') fiets(!S.fiets);
   else if (e.code === 'KeyG') geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
 });
@@ -421,7 +478,7 @@ const route = (s) => {
 };
 function lus(nu) {
   requestAnimationFrame(lus);
-  if (document.hidden) {
+  if (document.hidden || kaart.open) {
     vorig = nu;
     return;
   }
@@ -451,7 +508,7 @@ function lus(nu) {
     mt = nu + 90;
     mini();
     straat(nu);
-    G.tik({ boom: M.groenheid(S.x, S.z), weg: Math.max(0, S.x + 1120), fiets: S.fiets ? S.snelheid : 0 });
+    werkGeluidBij();
   }
 }
 (async () => {
@@ -507,7 +564,7 @@ function lus(nu) {
     $('#looptekst').textContent = eigen ? 'Ga naar deze plek' : 'Begin met lopen';
     const b = $('#loop');
     b.disabled = false;
-    b.onclick = () => begin(plek);
+    b.onclick = (e) => begin(plek, e.detail > 0);
     $('#plekstart').hidden = false;
     setTimeout(() => $('#waas').classList.add('weg'), 120);
     M.laadRest().catch(() =>

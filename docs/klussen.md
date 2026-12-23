@@ -27,7 +27,7 @@ Elke klus staat op zichzelf en raakt de gebouwen niet. Zet je naam erbij als je 
       `src/beeld.js`.
 - [ ] **Spelcontroller.** Lopen en kijken met een gamepad. Bestand: `src/speler.js`.
 - [ ] **Engelse versie** van de teksten in `public/index.html` en `src/app.js`, met een schakelaar onder Meer.
-- [ ] **Toegankelijkheid.** Kaart en menu volledig met het toetsenbord, goede contrasten, duidelijke focus.
+- [x] **Toegankelijkheid.** Kaart en menu met het toetsenbord, betere contrasten en zichtbare focus (Codex).
 
 ## Kloppend maken
 
