@@ -35,7 +35,7 @@ zitten.
 | Deel                         | Wie    | Waar                                            |
 | ---------------------------- | ------ | ----------------------------------------------- |
 | Gebouwen, straten, tuinen    | Claude | branch `claude/gebouwen`, map `bouw/`           |
-| Site, telefoon, geluid, menu | vrij   | map `src/`, `public/*.css`, `public/index.html` |
+| Site, telefoon, geluid, menu | Codex  | map `src/`, `public/*.css`, `public/index.html` |
 
 Wil je toch aan een gebouw werken terwijl iemand anders daar bezig is, meld het dan eerst in een issue. De gebouwde wereld
 in `public/data` kan niet worden samengevoegd.

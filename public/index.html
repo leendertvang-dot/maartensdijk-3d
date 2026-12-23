@@ -24,7 +24,7 @@
       </p>
       <div class="keuze">
         <button id="loop" class="wijzer groot" disabled><span id="looptekst">Het dorp laden</span></button>
-        <button id="plekstart" class="kaal" hidden>Kies een plek op de kaart</button>
+        <button id="plekstart" class="kaal" aria-haspopup="dialog" hidden>Kies een plek op de kaart</button>
       </div>
       <div class="laadlijn" role="progressbar" aria-label="Laden" aria-valuemin="0" aria-valuemax="100">
         <i id="laad"></i>
@@ -35,22 +35,22 @@
     <div id="spel" hidden>
       <div id="straat" class="straatbord" aria-live="polite"><span></span></div>
       <nav id="knoppen" aria-label="Bediening">
-        <button id="k_kaart" title="Kaart (M)">
+        <button id="k_kaart" title="Kaart (M)" aria-label="Kaart" aria-keyshortcuts="M" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" /></svg><b>Kaart</b>
         </button>
-        <button id="k_fiets" title="Fiets (F)" aria-pressed="false">
+        <button id="k_fiets" title="Fiets (F)" aria-label="Fiets" aria-keyshortcuts="F" aria-pressed="false">
           <svg viewBox="0 0 24 24">
             <circle cx="6" cy="16" r="4" />
             <circle cx="18" cy="16" r="4" />
             <path d="M6 16l4-7h5l3 7M10 9l3 7H6M14 6h3M9 7h3" /></svg
           ><b>Fiets</b>
         </button>
-        <button id="k_geluid" title="Geluid (G)" aria-pressed="true">
+        <button id="k_geluid" title="Geluid (G)" aria-label="Geluid" aria-keyshortcuts="G" aria-pressed="true">
           <svg viewBox="0 0 24 24">
             <path d="M4 10v4h4l5 4V6L8 10zM16 9c1.6 1.8 1.6 4.2 0 6M18.6 6.5c3 3.2 3 7.8 0 11" /></svg
           ><b>Geluid</b>
         </button>
-        <button id="k_menu" title="Instellingen">
+        <button id="k_menu" title="Instellingen" aria-label="Meer instellingen" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24">
             <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
             <circle cx="15" cy="7" r="2" />
@@ -58,7 +58,9 @@
           ><b>Meer</b>
         </button>
       </nav>
-      <button id="mini" aria-label="Kaart openen"><canvas width="336" height="336"></canvas></button>
+      <button id="mini" aria-label="Kaart openen" aria-haspopup="dialog">
+        <canvas width="336" height="336"></canvas>
+      </button>
       <div id="melding" role="status"></div>
       <div id="joy" aria-hidden="true"><i></i></div>
     </div>
@@ -69,6 +71,7 @@
           <img id="kaartbeeld" alt="Plattegrond van Maartensdijk" draggable="false" />
           <div id="spelden"></div>
           <i id="ik" aria-hidden="true"></i>
+          <button id="kies" aria-label="Zelf een plek kiezen" aria-describedby="kaarttoetsen" autofocus></button>
         </div>
       </div>
       <aside>
@@ -78,7 +81,12 @@
             <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </header>
-        <p>Kies een bord of klik op de kaart.</p>
+        <p id="kaarthulp">Kies een bord of tik op de kaart.</p>
+        <p id="kaarttoetsen">
+          Verplaats de stip met de pijltjes. Houd Shift vast voor stappen van één meter. Zoom met + en −. Kies met Enter
+          of ga met Tab naar de borden.
+        </p>
+        <p id="kaartplek" role="status"></p>
         <ul id="plekken"></ul>
       </aside>
     </dialog>
