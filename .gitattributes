@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.bin binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.woff2 binary
+*.npy binary
+*.npz binary
+*.xz binary
+*.gz binary
+public/data/** linguist-generated=true

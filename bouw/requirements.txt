@@ -1,0 +1,9 @@
+numpy>=1.26,<3
+scipy>=1.13
+opencv-python-headless>=4.10
+shapely>=2.0
+mapbox_earcut>=2.0,<3
+cairocffi>=1.7
+
+# alleen voor bouw/blender en bouw/deel1 (nieuwe texturen, planten, auto's):
+#   bpy==4.5.*  scikit-image  fast-simplification

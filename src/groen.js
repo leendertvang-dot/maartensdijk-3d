@@ -1,0 +1,1088 @@
+// Bomen (3 niveaus), struiken, heggenrand en gras
+import * as T from 'three';
+import { KOP, LICHT, VLAKTE } from './glsl.js';
+const RUW = (v, f, U, x = {}) =>
+  new T.RawShaderMaterial({
+    glslVersion: T.GLSL3,
+    vertexShader: '#define VAST\n' + v,
+    fragmentShader: f,
+    uniforms: U,
+    ...x,
+  });
+// i_a: x,z,draaiing,schaal   i_b: tint, fase
+const PLAATS = `in vec4 i_a;in vec4 i_b;mat2 dr(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}`;
+const KROON = `uniform vec3 uKroon;float weg(vec3 l,float s){vec3 R=vec3(uKroon.y,uKroon.z,uKroon.y)*s;vec3 p=(l-vec3(0.,uKroon.x*s,0.))/R,d=uZon/R;float a=dot(d,d),b=dot(p,d),c=dot(p,p)-1.;float q=b*b-a*c;return q<=0.?0.:max(0.,(-b+sqrt(q))/a);}`;
+export const bladVert =
+  KOP +
+  LICHT +
+  PLAATS +
+  KROON +
+  `
+    in vec3 position;
+    in vec4 a_n;
+    in vec2 a_u;
+    in vec4 a_t;
+    in vec3 a_b;
+    uniform mat4 projectionMatrix,viewMatrix;
+    uniform vec4 uLod;
+    uniform float uWind,uDicht;
+    out vec2 vU;
+    out vec3 vN,vP;
+    flat out vec3 vTx,vTy,vT;
+    flat out float vBr;
+    out vec4 vL;
+    out vec4 vA,vB;
+    void main(){
+      float s=i_a.w;
+      mat2 R=dr(i_a.z);
+      vec3 l=position*.001*s;
+      l.xz=R*l.xz;
+      vec3 n=a_n.xyz;
+      n.xz=R*n.xz;
+      vec3 b=vec3(i_a.x,0.,i_a.y);
+      vTx=a_t.xyz;
+      vBr=a_t.w*2.54*s;
+      vTx.xz=R*vTx.xz;
+      vTy=a_b;
+      vTy.xz=R*vTy.xz;
+      float h=l.y;
+      float w=uWind*(sin(uTijd*1.1+i_b.w*6.28+h*.35)+.6*sin(uTijd*2.7+l.x*1.3+l.z*1.1+i_b.w*9.))*.0007*h;
+      vec3 p=b+l+vec3(w*.8,w*.15*sin(uTijd*3.+l.x*2.),w*.5);
+      vP=p;
+      vN=n;
+      vU=a_u;
+      vec3 kleur=mix(vec3(.86,.93,.98),vec3(1.16,1.06,.92),i_b.x);
+      kleur*=mix(.86,1.12,i_b.y);
+      if(i_b.x>.99)kleur=vec3(1.05,.34,2.1);
+      vT=kleur;
+      float t=weg(l,s);
+      float ds=distance(b.xz,uOog.xz);
+      float bs=gebouwschaduw(p,vec3(0.));
+      float fi=uLod.x>0.?smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds):1.,f=1.-smoothstep(uLod.y-uLod.w,uLod.y+uLod.w,ds);
+      if(fi<.999)f=-max(fi,1e-4);
+      float te=exp(-t*(uDicht>.5?uDicht/max(s,.001):uDicht));
+      te=min(te,uDicht>.5?boomschaduw(p):zonkroon(p));
+      vL=vec4(.85*pow(max(te,1e-3),1.35)*bs,a_n.w,f,bs);
+      plek(p,vA,vB);
+      gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
+    }
+  `;
+// Blad zoals in deel 1: half weerkaatsend, half doorlatend, met een eigen richting per blaadje
+export const BLADLICHT = `
+  vec3 bladkleur(vec3 alb,vec3 N,vec3 Nk,vec3 P,float zon,float zg,float ao,vec4 a1,vec4 a2){
+    vec3 V=normalize(uOog-P);
+    if(dot(N,V)<0.)N=-N;
+    float d=dot(N,uZon);
+    // doorlaat van het blad uit deel 1, wit en roze (bloesem) laten minder kleur door
+    vec3 door=min(alb*vec3(4.3,3.5,2.1),vec3(.50,.64,.26))*uDoor;
+    float wt=smoothstep(.22,.45,min(alb.r,alb.b));
+    door=mix(door,alb*.95,wt);
+    vec3 rho=.5*(alb+door);
+    vec3 c=.5*alb*EZ*zon*max(d,0.)+.5*door*EZ*zon*max(-d,0.);
+    // hemellicht plus het licht dat de buurbladeren doorgeven
+    vec3 om=omgevingp(normalize(N*.6+Nk*.8),a1,a2)*1.42;
+    c+=rho*(om*ao+EZ*zg*.45*rho*(1.-ao))/(1.-rho*(1.-ao)*.9);
+    vec3 H=normalize(uZon+V);
+    float nh=max(dot(N,H),0.),fr=.04+.35*pow(1.-max(dot(V,H),0.),5.);
+    c+=EZ*zon*step(0.,d)*pow(nh,26.)*fr*1.5;
+    c+=om*ao*(.008+.045*pow(1.-max(dot(N,V),0.),4.));
+    return c*PI1;
+  }
+`;
+// wisselen van detail: het ene model verdwijnt precies waar het andere verschijnt
+const OVERGANG = `
+bool overgang(float z){float n=ign(gl_FragCoord.xy+17.);return z<0.?n<=1.+z:z<.999&&n>z;}
+`;
+export const bladFrag =
+  KOP +
+  LICHT +
+  OVERGANG +
+  `in vec2 vU;in vec3 vN,vP;flat in vec3 vTx,vTy,vT;flat in float vBr;in vec4 vL,vA,vB;uniform sampler2D tBlad,tBladN;uniform float uPlaatje,uKant,uFijn,uDoor;out vec4 o;` +
+  BLADLICHT +
+  `
+    void main(){
+      vec4 t=texture(tBlad,vU,LB);
+      float a=t.a;
+      if(uPlaatje>.5){
+        if(a<uKant)discard;
+      } else if(a*1.10<mix(.20,.80,ign(gl_FragCoord.xy)))discard;
+      if(uPlaatje<.5&&overgang(vL.z))discard;
+      vec3 F=normalize(cross(vTx,vTy));
+      vec3 Vd=normalize(vP-uOog);
+      if(uPlaatje<.5&&abs(dot(F,Vd))<.34*ign(gl_FragCoord.xy+31.)+.12)discard;
+      vec4 nt=texture(tBladN,vU,LB);
+      vec2 nx=nt.rg*2.-1.;
+      if(uPlaatje<.5)nx+=.16*sin(uTijd*vec2(1.9,2.3)+nx.yx*21.+vP.xz*1.3);
+      vec3 N=normalize(vTx*nx.x+vTy*nx.y+F*sqrt(max(1.-dot(nx,nx),.02)));
+      vec3 Nk=normalize(vN);
+      // elk blaadje heeft een eigen kenmerk (nt.b) en diepte in het kaartje (nt.a): zo krijgt het zijn eigen zon of schaduw
+      vec2 dx=dFdx(vU)*vec2(2048.,3072.),dy=dFdy(vU)*vec2(2048.,3072.);
+      float mip=.5*log2(max(max(dot(dx,dx),dot(dy,dy)),1e-4))+LB,wd=mix(.10,.5,smoothstep(2.6,4.8,mip));
+      float zon=vL.x;
+      if(uFijn>.5&&uNab.w>.5){
+        vec3 q0=vP+F*(nt.a*2.-1.)*vBr+uZon*.08;
+        vec4 q=uNabij*vec4(q0,1.);
+        vec3 c=q.xyz*.5+.5;
+        float w=max(abs(q.x),abs(q.y));
+        if(w<.97&&c.z<1.){
+          float a_=ign(gl_FragCoord.xy+7.)*6.283;
+          vec2 k=uNab.xy*vec2(cos(a_),sin(a_))*2.2;
+          float r=(texture(tNabij,vec3(c.xy+k,c.z))+texture(tNabij,vec3(c.xy-k,c.z)))*.5;
+          zon=mix(r*vL.w,zon,smoothstep(.75,.95,w));
+        }
+      }
+      float zg=vL.x;
+      zon=smoothstep(nt.b-wd,nt.b+wd,zon*(1.+2.*wd)-wd);
+      float voor=dot(F,Vd)<0.?nt.a:1.-nt.a;
+      float hol=mix(.42,1.12,smoothstep(.25,.80,voor));
+      vec3 c=bladkleur(t.rgb*vT*mix(.80,1.20,fract(nt.b*7.31)),N,Nk,vP,zon,zg,vL.y*vL.y*hol,uPlaatje>.5?vec4(1.):vA,uPlaatje>.5?vec4(1.):vB);
+      if(uPlaatje>.5){
+        o=vec4(sqrt(clamp(c*.25,0.,1.)),1.);
+        return;
+      }
+      o=vec4(klaar(c,vP),1.);
+    }
+  `;
+export const houtVert =
+  KOP +
+  LICHT +
+  PLAATS +
+  `
+    in vec3 position;
+    in vec4 a_n;
+    in vec2 a_u;
+    uniform mat4 projectionMatrix,viewMatrix;
+    uniform vec4 uLod;
+    uniform vec3 uKroon;
+    uniform float uWind;
+    out vec2 vU;
+    out vec3 vN,vP;
+    out vec4 vL;
+    void main(){
+      float s=i_a.w;
+      mat2 R=dr(i_a.z);
+      vec3 l=position*.001*s;
+      l.xz=R*l.xz;
+      vec3 n=a_n.xyz;
+      n.xz=R*n.xz;
+      float w=uWind*sin(uTijd*1.1+i_b.w*6.28+l.y*.35)*.0007*l.y;
+      vec3 p=vec3(i_a.x,0.,i_a.y)+l+vec3(w*.8,0.,w*.5);
+      vP=p;
+      vN=n;
+      vU=a_u;
+      float ds=distance(i_a.xy,uOog.xz);
+      float fi=uLod.x>0.?smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds):1.,f=1.-smoothstep(uLod.y-uLod.w,uLod.y+uLod.w,ds);
+      if(fi<.999)f=-max(fi,1e-4);
+      float kr=smoothstep(uKroon.x-uKroon.z*1.05,uKroon.x-uKroon.z*.3,l.y/s);
+      vL=vec4(gebouwschaduw(p,vec3(0.))*mix(1.,.22,kr),mix(1.,.42,kr),f,i_b.y);
+      gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
+    }
+  `;
+export const houtFrag =
+  KOP +
+  LICHT +
+  OVERGANG +
+  `
+    in vec2 vU;
+    in vec3 vN,vP;
+    in vec4 vL;
+    uniform sampler2DArray tLaag,tLaagN;
+    uniform float uPlaatje,uBerk;
+    out vec4 o;
+    float rand(vec2 p){
+      return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
+    }
+    void main(){
+      if(uPlaatje<.5&&overgang(vL.z))discard;
+      vec2 uu=vec2(vU.x*1.,vU.y*.4167);
+      vec4 tt=texture(tLaag,vec3(uu,29.),LB);
+      vec3 a=tt.rgb*mix(.80,1.25,vL.w);
+      if(uBerk>.5){ // witte bast met donkere strepen, onderaan ruw, dunne takken bruin
+        float m=texture(tRuis,vec2(vU.x*.35+vL.w,vU.y*.8)).r,st=smoothstep(.56,.68,texture(tRuis,vec2(vU.x*.16+vL.w*3.,vU.y*1.9)).r);
+        a=mix(vec3(.60,.58,.53)*(.75+.45*m),vec3(.050,.042,.036),max(st*.85,(1.-smoothstep(.2,1.1,vP.y))*smoothstep(.25,.6,m)));
+        a=mix(a,vec3(.085,.055,.042),smoothstep(4.,8.5,vP.y));
+      }
+      vec3 N0=normalize(vN);
+      vec3 Tz=normalize(cross(vec3(0.,1.,0.),N0)+vec3(1e-5)),Ty=cross(N0,Tz);
+      vec2 nm=texture(tLaagN,vec3(uu,29.),LB).rg*2.-1.;
+      vec3 N=normalize(N0*sqrt(max(1.-dot(nm,nm),0.))+Tz*nm.x+Ty*nm.y);
+      float b=uPlaatje>.5?1.:nabijschaduw(vP,N0,vL.x*mix(.45,1.,boomschaduw(vP+N0*.4)));
+      b*=smoothstep(-.05,.10,dot(N0,uZon));
+      float ao=vL.y*(.55+.45*smoothstep(0.,.8,vP.y));
+      vec4 l1=vec4(1.),l2=l1;
+      if(uPlaatje<.5)plek(vP,l1,l2);
+      vec3 c=a*(EZ*max(dot(N,uZon),0.)*b+omgevingp(N,l1,l2)*ao*tt.a)*PI1;
+      if(uPlaatje>.5){
+        o=vec4(sqrt(clamp(c*.25,0.,1.)),1.);
+        return;
+      }
+      o=vec4(klaar(c,vP),1.);
+    }
+  `;
+// verre bomen: plaatje, naar de kijker gedraaid
+const plaatVert =
+  KOP +
+  LICHT +
+  PLAATS +
+  `
+    in vec2 position;
+    uniform mat4 projectionMatrix,viewMatrix;
+    uniform vec4 uCel;
+    uniform vec4 uLod;
+    uniform float uSoort;
+    out vec2 vU;
+    out vec3 vP,vT;
+    out float vF,vS;
+    void main(){
+      vec2 b=i_a.xy;
+      vec2 v=uOog.xz-b;
+      float ds=length(v);
+      v/=ds;
+      float s=i_a.w;
+      vec3 r=vec3(v.y,0.,-v.x);
+      vec3 p=vec3(b.x,0.,b.y)+r*(position.x*uCel.z*s)+vec3(0.,(position.y*uCel.w-uCel.w*.02)*s,0.)+vec3(v.x,0.,v.y)*uCel.z*.35*s*position.y;
+      vP=p;
+      float k=mod(floor(atan(v.x,v.y)*1.2732395+.5)+8.,8.);
+      vU=vec2((k+position.x*.98+.5)*.125,(uSoort+clamp(position.y,.004,.996))*uCel.y);
+      vT=mix(vec3(.86,.93,.98),vec3(1.16,1.06,.92),i_b.x)*mix(.86,1.12,i_b.y);
+      if(i_b.x>.99)vT=vec3(1.05,.34,2.1);
+      vF=smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds);
+      vS=mix(.42,1.,gebouwschaduw(vec3(b.x,s*uCel.w*.6,b.y),vec3(0.)));
+      gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
+    }
+  `;
+const plaatFrag =
+  KOP +
+  LICHT +
+  `
+    in vec2 vU;
+    in vec3 vP,vT;
+    in float vF,vS;
+    uniform sampler2D tPlaat;
+    out vec4 o;
+    float rand(vec2 p){
+      return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
+    }
+    void main(){
+      vec4 t=texture(tPlaat,vU);
+      if(t.a<.22+.42*ign(gl_FragCoord.xy))discard;
+      if(vF<.999&&ign(gl_FragCoord.xy+17.)<=1.-vF)discard;
+      vec3 c=t.rgb/max(t.a,.3);
+      c=c*c*4.*vT*vS;
+      o=vec4(klaar(c,vP),1.);
+    }
+  `;
+// gras: elke pol heeft een vaste plek modulo L; ware grootte uit de modellen van deel 1
+const grasVert =
+  KOP +
+  LICHT +
+  VLAKTE +
+  `
+    in vec3 position;
+    in vec4 i_g;
+    uniform mat4 projectionMatrix,viewMatrix;
+    uniform sampler2D tGrond;
+    uniform vec4 uVeld;
+    out vec2 vU;
+    out vec3 vP,vZ,vA_,vK;
+    out float vH;
+    float rand(vec2 p){
+      return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
+    }
+    float gs(vec2 x){
+      return floor(textureLod(tGrond,kuv(x),0.).r*255.+.5);
+    }
+    void main(){
+      float L=uVeld.x;
+      vec2 b=i_g.xy+L*floor((uOog.xz-i_g.xy)/L+.5);
+      vec2 q=floor(b*7.3);
+      float r=rand(q),r2=rand(q+7.3),r3=rand(q+3.1);
+      float g=gs(b);
+      // stroken: 0 berm, 1 gazon, 2 berm met boterbloem, 3 gazon met madelief, 4 en 5 hoog gras; 10 fluitenkruid, 11 gele lis
+      float cel=0.,w0=0.,h0=0.,dicht=L<20.?step(fract(r3*17.31),.46):1.;
+      if(g==3.){
+        cel=r2>.965?3.:1.;
+        w0=.5*mix(.95,1.30,r);
+        h0=.25*mix(.62,1.02,r);
+        dicht=1.;
+      } else if(g==2.){
+        cel=r2>.994?10.:r2>.76?2.:0.;
+        w0=mix(.85,1.10,r);
+        h0=.5*mix(.62,.96,r);
+      } else if(g==4.){
+        cel=r2>.90?2.:0.;
+        w0=mix(.80,1.05,r);
+        h0=.5*mix(.50,.82,r);
+      } else if(g==5.){
+        cel=r2>.965?11.:r2>.945?10.:r2>.78?4.:r2>.60?2.:0.;
+        w0=mix(.9,1.15,r);
+        h0=.5*mix(.80,1.15,r);
+      } else if(g==10.){
+        cel=r2>.90?10.:r2>.66?2.:0.;
+        w0=mix(.85,1.10,r);
+        h0=.5*mix(.70,1.05,r);
+      } else if(g==11.){
+        cel=r2>.5?5.:4.;
+        w0=1.;
+        h0=.5*mix(.8,1.05,r);
+      } else if(g==6.){
+        w0=mix(.4,.7,r)*step(.62,r2);
+        h0=.5*mix(.45,.85,r)*step(.62,r2);
+      } else if(g==8.){
+        w0=.5*step(.7,r2);
+        h0=.5*mix(.35,.7,r)*step(.7,r2);
+      }
+      if(cel>3.5&&cel<9.5){
+        w0*=1.5;
+        h0*=1.55;
+      }
+      float hoog=step(9.5,cel),hh=cel>10.5?.93:.97;
+      if(hoog>.5){
+        float s_=mix(.72,1.02,r3);
+        w0=s_*1.05;
+        h0=s_*1.1*hh;
+      }
+      float d=distance(b,uOog.xz),f=(1.-smoothstep(L*.34,L*.49,d))*dicht;
+      float br=w0*mix(.6,1.,f)*uVeld.y,h=h0*f;
+      float a=i_g.z+position.z*2.0944;
+      vec2 ri=vec2(cos(a),sin(a)),nu=vec2(-ri.y,ri.x);
+      if(hoog>.5&&position.z>1.5)h=0.;
+      {
+        vec2 e=ri*br*.46;
+        float g1=gs(b+e),g2=gs(b-e);
+        if(g1<1.5||g2<1.5||g1==9.||g2==9.||g1==7.||g2==7.){
+          h*=.80;
+        }
+      }
+      float y0=g==5.?-.28:-.01,k3=fract(r3*7.+position.z*.37);
+      float uitw=mix(.5*(k3-.5),.07,hoog);
+      vec2 ho=b+ri*position.x*br+nu*((k3-.5)*.30*br*(1.-hoog)+.018*hoog+position.y*h*uitw);
+      vec3 p=vec3(ho.x,y0+position.y*h,ho.y);
+      float he=i_g.w*6.283;
+      p.xz+=vec2(cos(he),sin(he))*position.y*h*mix(.02,.20,r3*r3);
+      float w=sin(uTijd*1.5+b.x*.6+b.y*.4)*.5+sin(uTijd*2.7+b.x*1.7)*.25;
+      p.xz+=vec2(.8,.5)*w*position.y*position.y*h*.07;
+      vP=p;
+      float sx=r>.5?1.:-1.;
+      if(hoog>.5){
+        float cx=mod(cel,4.),cy=floor(cel/4.);
+        vU=vec2((cx+position.x*sx*.98+.5)*.25,(cy+1.-position.y*hh-.004)/6.);
+      } else{
+        float cx=cel<1.5?0.:cel<3.5?1.:3.,cy=cel<3.5?2.:5.,hf=mod(cel,2.);
+        vU=vec2((cx+position.x*sx*.975+.5)*.25,(cy+.5*hf+.498-position.y*.462)/6.);
+      }
+      if(h<.012)p.y=-99.;
+      vec3 o0=vec3(b.x,max(y0,0.)+.10,b.y);
+      float zl=gebouwschaduw(o0,vec3(0.))*smoothstep(.02,.85,boomschaduw(o0));
+      zl=nabijschaduw(o0,vec3(0.,.4,0.),zl);
+      float ao=textureLod(tAO,kuv(b),0.).r*1.25;
+      float g1=texture(tRuis,b*.0131).r,g2=texture(tRuis,b*.057).r;
+      vK=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35)*mix(.82,1.18,r3);
+      vZ=EZ*zl;
+      vA_=omgeving(vec3(0.,1.,0.))*ao;
+      vH=min(1.,position.y*mix(1.55,1.,hoog));
+      gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
+    }
+  `;
+const grasFrag =
+  KOP +
+  LICHT +
+  `
+    in vec2 vU;
+    in vec3 vP,vZ,vA_,vK;
+    in float vH;
+    uniform sampler2D tBlad,tRand;
+    out vec4 o;
+    void main(){
+      if(textureLod(tRand,kuv(vP.xz),0.).r<.50-max(vP.y,0.)*(.08+.62*fract(sin(floor(vU.x*300.)*12.9898)*43758.5)))discard;
+      vec4 t=texture(tBlad,vU,LB);
+      if(t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
+      vec3 V=normalize(vP-uOog);
+      float te=max(dot(V,uZon),0.);
+      te*=te;
+      vec3 a=t.rgb*vK;
+      vec3 c=a*(vZ*(.07+vH*.20)+vA_*(.24+.82*vH));
+      c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vH)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vH*.16;
+      c+=(vZ*.006+vA_*.024)*vH;
+      o=vec4(klaar(c*PI1,vP),1.);
+    }
+  `;
+const diepBlad = [
+  KOP +
+    PLAATS +
+    `
+      in vec3 position;
+      in vec2 a_u;
+      uniform mat4 projectionMatrix,viewMatrix;
+      out vec2 vU;
+      void main(){
+        vec3 l=position*.001*i_a.w;
+        l.xz=dr(i_a.z)*l.xz;
+        vU=a_u;
+        gl_Position=projectionMatrix*(viewMatrix*vec4(l+vec3(i_a.x,0.,i_a.y),1.));
+      }
+    `,
+  KOP +
+    `in vec2 vU;uniform sampler2D tBlad;uniform float uDruk;out vec4 o;void main(){if(uDruk>.5&&textureLod(tBlad,vU,1.6).a<.5)discard;o=vec4(1.);}`,
+];
+
+function raak(g) {
+  // richtingen van elk kaartje, uit de hoekpunten
+  const p = g.attributes.position,
+    u = g.attributes.a_u,
+    n = p.count,
+    A = new Int8Array(n * 4),
+    B = new Int8Array(n * 4);
+  for (let i = 0; i + 3 < n; i += 4) {
+    let x = p.getX(i + 1) - p.getX(i),
+      y = p.getY(i + 1) - p.getY(i),
+      z = p.getZ(i + 1) - p.getZ(i),
+      l = (127 / (Math.hypot(x, y, z) || 1)) * (u.getX(i + 1) > u.getX(i) ? 1 : -1),
+      a = p.getX(i + 3) - p.getX(i),
+      b = p.getY(i + 3) - p.getY(i),
+      c = p.getZ(i + 3) - p.getZ(i),
+      m = 127 / (Math.hypot(a, b, c) || 1);
+    for (let k = 0; k < 4; k++) {
+      const j = (i + k) * 4;
+      A[j] = x * l;
+      A[j + 1] = y * l;
+      A[j + 2] = z * l;
+      A[j + 3] = Math.min(127, Math.hypot(x, y, z) * 0.025);
+      B[j] = a * m;
+      B[j + 1] = b * m;
+      B[j + 2] = c * m;
+    }
+  }
+  g.setAttribute('a_t', new T.BufferAttribute(A, 4, true));
+  g.setAttribute('a_b', new T.BufferAttribute(B, 4, true));
+}
+class Bos {
+  // instanties van een model
+  constructor(geo, mat, max) {
+    this.g = new T.InstancedBufferGeometry();
+    for (const k in geo.attributes) this.g.setAttribute(k, geo.attributes[k]);
+    if (geo.index) this.g.setIndex(geo.index);
+    this.max = 0;
+    this.ruimte(max);
+    this.g.boundingSphere = new T.Sphere(new T.Vector3(), 1e4);
+    this.o = new T.Mesh(this.g, mat);
+    this.o.frustumCulled = false;
+    this.o.matrixAutoUpdate = false;
+    this.g.instanceCount = 0;
+  }
+  ruimte(n) {
+    this.g.dispose();
+    this.max = n;
+    this.a = new Float32Array(n * 4);
+    this.b = new Uint8Array(n * 4);
+    this.A = new T.InstancedBufferAttribute(this.a, 4).setUsage(T.DynamicDrawUsage);
+    this.B = new T.InstancedBufferAttribute(this.b, 4, true).setUsage(T.DynamicDrawUsage);
+    this.g.setAttribute('i_a', this.A);
+    this.g.setAttribute('i_b', this.B);
+  }
+  begin() {
+    this.n = 0;
+  }
+  zet(x, z, r, s, t0, t1, t3, t2 = 0) {
+    let n = this.n;
+    if (n >= this.max) {
+      const a = this.a,
+        b = this.b;
+      this.ruimte(Math.ceil(this.max * 1.7) + 8);
+      this.a.set(a);
+      this.b.set(b);
+    }
+    const i = n * 4;
+    this.a[i] = x;
+    this.a[i + 1] = z;
+    this.a[i + 2] = r;
+    this.a[i + 3] = s;
+    this.b[i] = t0;
+    this.b[i + 1] = t1;
+    this.b[i + 2] = t2;
+    this.b[i + 3] = t3;
+    this.n++;
+  }
+  eind() {
+    this.g.instanceCount = this.n;
+    this.o.visible = this.n > 0;
+    if (this.n) {
+      this.A.clearUpdateRanges();
+      this.A.addUpdateRange(0, this.n * 4);
+      this.A.needsUpdate = true;
+      this.B.clearUpdateRanges();
+      this.B.addUpdateRange(0, this.n * 4);
+      this.B.needsUpdate = true;
+    }
+  }
+}
+export class Groen {
+  constructor(sc, U, buf, info, ding, dmeta) {
+    this.sc = sc;
+    this.U = U;
+    this.info = info;
+    this.kr = 1;
+    const geo = {},
+      V = new Uint8Array(buf);
+    for (const n in info.mesh) {
+      const [nv, ni, p, nn, u, i] = info.mesh[n],
+        hout = n.endsWith('hout'),
+        g = new T.BufferGeometry();
+      g.setAttribute('position', new T.BufferAttribute(new Int16Array(buf, p, nv * 3), 3));
+      g.setAttribute('a_n', new T.BufferAttribute(new Int8Array(buf, nn, nv * 4), 4, true));
+      g.setAttribute(
+        'a_u',
+        hout
+          ? new T.BufferAttribute(
+              Float32Array.from(new Int16Array(buf, u, nv * 2), (q) => q * 0.001),
+              2,
+            )
+          : new T.BufferAttribute(new Uint16Array(buf, u, nv * 2), 2, true),
+      );
+      g.setIndex(new T.BufferAttribute(new Uint16Array(buf, i, ni), 1));
+      if (!hout) raak(g);
+      geo[n] = g;
+    }
+    this.geo = geo;
+    const lees = (n, f) => {
+      const [o, c, sc] = dmeta[n],
+        d = new DataView(ding, o, c * 8),
+        r = [];
+      for (let i = 0; i < c; i++)
+        r.push(
+          f(
+            d.getInt16(i * 8, true) * 0.05,
+            -d.getInt16(i * 8 + 2, true) * 0.05,
+            (d.getUint8(i * 8 + 4) / 256) * 6.28318,
+            d.getUint8(i * 8 + 5) / sc,
+            d.getUint8(i * 8 + 6),
+            d.getUint8(i * 8 + 7),
+          ),
+        );
+      return r;
+    };
+    this.lees = lees;
+    const soorten = Object.keys(info.boom)
+      .map(Number)
+      .sort((a, b) => a - b);
+    this.soorten = soorten;
+    this.bomen = lees('boom', (x, z, r, h, k, t) => ({
+      x,
+      z,
+      r,
+      s: h / info.boom[k].H,
+      h,
+      k,
+      t,
+      t2: (x * 71 + z * 37) & 255,
+      f: (x * 13 + z * 57) & 255,
+    }));
+    this.g = new T.Group();
+    sc.add(this.g);
+    this.V = {};
+    this.lod = [{ value: new T.Vector4() }, { value: new T.Vector4() }, { value: new T.Vector4() }];
+    U.uWind = { value: 1 };
+    const eigen = (o) => {
+      const m = {};
+      for (const k in U) m[k] = U[k];
+      for (const k in o) m[k] = o[k];
+      return m;
+    };
+    this.eigen = eigen;
+    for (const k of soorten) {
+      const b = info.boom[k],
+        kroon = { value: new T.Vector3(b.cz, b.R * 1.06, b.rz * 1.06) },
+        v = { b, kroon, l: [] };
+      for (const l of [0, 1]) {
+        const UL = eigen({
+          uKroon: kroon,
+          uLod: this.lodU(k, l),
+          uDicht: { value: ((2.2 * b.R) / 4) * (1 / (b.R / 4)) * 0.3 * 1 },
+          uPlaatje: { value: 0 },
+          uFijn: { value: l ? 0 : 1 },
+          uDoor: { value: 1 },
+          uKant: { value: 0.42 },
+          uBerk: { value: b.naam === 'berk' ? 1 : 0 },
+        });
+        UL.uDicht.value = 0.17;
+        const blad = new Bos(geo[`b${k}_${l}_blad`], RUW(bladVert, bladFrag, UL, { side: T.DoubleSide }), l ? 300 : 40),
+          hout = new Bos(geo[`b${k}_${l}_hout`], RUW(houtVert, houtFrag, UL), l ? 300 : 40);
+        blad.o.renderOrder = 3;
+        hout.o.renderOrder = 2;
+        this.g.add(blad.o, hout.o);
+        v.l.push({ blad, hout, UL });
+      }
+      this.V[k] = v;
+    }
+    const plat = new T.BufferGeometry();
+    plat.setAttribute('position', new T.BufferAttribute(new Float32Array([-0.5, 0, 0.5, 0, 0.5, 1, -0.5, 1]), 2));
+    plat.setIndex([0, 1, 2, 0, 2, 3]);
+    this.plat = plat;
+    // struiken in een rooster
+    this.st = lees('struik', (x, z, r, h, k, t) => [x, z, r, h, k, t]);
+    this.rst = new Map();
+    for (const s of this.st) {
+      const k = (Math.floor(s[0] / 20) + 500) * 1000 + Math.floor(s[1] / 20) + 500;
+      let q = this.rst.get(k);
+      q || this.rst.set(k, (q = []));
+      q.push(s);
+    }
+    this.S = [];
+    for (let k = 0; geo[`s${k}_0`]; k++) {
+      const l = [];
+      for (const j of [0, 1]) {
+        const UL = eigen({
+          uKroon: { value: new T.Vector3(0.5, 0.62, 0.55) },
+          uLod: { value: new T.Vector4(j ? 24 : 0, j ? 100 : 24, 0, 2.5) },
+          uDicht: { value: 1.05 },
+          uPlaatje: { value: 0 },
+          uFijn: { value: j ? 0 : 1 },
+          uDoor: { value: k === 11 ? 0.12 : 1 },
+          uKant: { value: 0.42 },
+        });
+        const b = new Bos(geo[`s${k}_${j}`], RUW(bladVert, bladFrag, UL, { side: T.DoubleSide }), 200);
+        b.o.renderOrder = 3;
+        this.g.add(b.o);
+        l.push({ b, UL });
+      }
+      this.S.push(l);
+    }
+    // heggenrand
+    const [ho, hn] = dmeta.haag,
+      H = new Int16Array(ding, ho, hn * 8);
+    this.hg = new Map();
+    for (let i = 0; i < hn; i++) {
+      const q = H.subarray(i * 8, i * 8 + 8),
+        x0 = q[0] * 0.05,
+        y0 = q[1] * 0.05,
+        x1 = q[2] * 0.05,
+        y1 = q[3] * 0.05,
+        L = Math.hypot(x1 - x0, y1 - y0),
+        m = Math.max(1, Math.ceil(L / 12));
+      for (let j = 0; j < m; j++) {
+        const a = j / m,
+          b = (j + 1) / m,
+          s = [
+            x0 + (x1 - x0) * a,
+            -(y0 + (y1 - y0) * a),
+            x0 + (x1 - x0) * b,
+            -(y0 + (y1 - y0) * b),
+            q[4] * 0.01,
+            q[5] * 0.01,
+            (q[6] >> 8) / 50,
+            (q[6] & 255) / 50,
+            q[7] / 50,
+          ],
+          k = (Math.floor((s[0] + s[2]) / 40) + 500) * 1000 + Math.floor((s[1] + s[3]) / 40) + 500;
+        let r = this.hg.get(k);
+        r || this.hg.set(k, (r = []));
+        r.push(s);
+      }
+    }
+    this.maakRand();
+    this.maakGras();
+    this.diep = RUW(diepBlad[0], diepBlad[1], { tBlad: U.tBlad, uDruk: { value: 1 } }, { side: T.DoubleSide });
+    this.diepH = RUW(diepBlad[0], diepBlad[1], { tBlad: U.tBlad, uDruk: { value: 0 } });
+  }
+  lodU(k, l) {
+    const u = { value: new T.Vector4() };
+    (this.LU ||= []).push([k, l, u]);
+    return u;
+  }
+  zetLod(f) {
+    this.kr = f;
+    for (const [k, l, u] of this.LU) {
+      const b = this.info.boom[k],
+        [d0, d1] = this.grens(b.H);
+      l === 0 ? u.value.set(0, d0, 0, 2.5) : l === 1 ? u.value.set(d0, d1, 0, 3) : u.value.set(d1, 9999, 0, 3);
+    }
+  }
+  grens(H) {
+    const f = this.kr;
+    return [(9 + H * 1.55) * f, (30 + H * 5.2) * f];
+  }
+  // plaatjes van elke boom vanuit 8 richtingen, gemaakt met dezelfde shader
+  plaatjes(R, px) {
+    const n = this.soorten.length,
+      rt = new T.WebGLRenderTarget(px * 8, px * n, {
+        samples: 4,
+        generateMipmaps: true,
+        minFilter: T.LinearMipmapLinearFilter,
+        magFilter: T.LinearFilter,
+        depthBuffer: true,
+      }),
+      sc = new T.Scene(),
+      cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 200),
+      oog = this.U.uOog.value.clone(),
+      wind = this.U.uWind.value;
+    this.U.uWind.value = 0;
+    R.setRenderTarget(rt);
+    R.setClearColor(0x000000, 0);
+    R.clear();
+    rt.scissorTest = true;
+    const S0 = this.U.tS.value;
+    this.U.tS.value = this.leeg ||= (() => {
+      const t = new T.DataTexture(new Uint8Array(4), 2, 2, T.RedFormat);
+      t.needsUpdate = true;
+      return t;
+    })();
+    const B0 = this.U.tB.value,
+      Z0 = this.U.tZV.value;
+    {
+      const w1 = new T.DataTexture(new Uint8Array(4).fill(255), 2, 2, T.RedFormat),
+        w3 = new T.Data3DTexture(new Uint8Array(8).fill(255), 2, 2, 2);
+      w1.needsUpdate = true;
+      w3.format = T.RedFormat;
+      w3.unpackAlignment = 1;
+      w3.minFilter = w3.magFilter = T.LinearFilter;
+      w3.needsUpdate = true;
+      this.U.tB.value = w1;
+      this.U.tZV.value = w3;
+    }
+    this.P = {};
+    this.soorten.forEach((k, i) => {
+      const v = this.V[k],
+        b = v.b,
+        L = v.l[0],
+        w = b.R * 2.5,
+        h = b.H * 1.06,
+        bl = new Bos(this.geo[`b${k}_0_blad`], L.blad.o.material.clone(), 1),
+        hu = new Bos(this.geo[`b${k}_0_hout`], L.hout.o.material.clone(), 1);
+      for (const q of [bl, hu]) {
+        q.o.material.uniforms = this.eigen({
+          uKroon: v.kroon,
+          uLod: { value: new T.Vector4(0, 99999, 0, 1) },
+          uDicht: L.UL.uDicht,
+          uPlaatje: { value: 1 },
+          uFijn: { value: 0 },
+          uDoor: { value: 1 },
+          uKant: { value: 0.36 },
+        });
+        q.begin();
+        q.zet(0, 0, 0, 1, 128, 128, 0);
+        q.eind();
+        sc.add(q.o);
+      }
+      for (let a = 0; a < 8; a++) {
+        const g = (a * Math.PI) / 4,
+          vx = Math.sin(g),
+          vz = Math.cos(g);
+        cam.position.set(vx * 90, h * 0.48, vz * 90);
+        this.U.uOog.value.copy(cam.position);
+        cam.lookAt(0, h * 0.48, 0);
+        cam.left = -w / 2;
+        cam.right = w / 2;
+        cam.bottom = -h * 0.5;
+        cam.top = h * 0.5;
+        cam.updateProjectionMatrix();
+        cam.updateMatrixWorld();
+        rt.viewport.set(a * px, i * px, px, px);
+        rt.scissor.set(a * px, i * px, px, px);
+        R.setRenderTarget(rt);
+        R.render(sc, cam);
+      }
+      sc.remove(bl.o, hu.o);
+      bl.g.dispose();
+      hu.g.dispose();
+      const UL = this.eigen({
+        tPlaat: { value: rt.texture },
+        uCel: { value: new T.Vector4(1, 1 / n, w, h) },
+        uSoort: { value: i },
+        uLod: this.lodU(k, 2),
+      });
+      const p = new Bos(this.plat, RUW(plaatVert, plaatFrag, UL, { side: T.DoubleSide }), 200);
+      p.o.renderOrder = 4;
+      this.g.add(p.o);
+      this.P[k] = p;
+    });
+    this.U.tS.value = S0;
+    this.U.tB.value.dispose();
+    this.U.tZV.value.dispose();
+    this.U.tB.value = B0;
+    this.U.tZV.value = Z0;
+    this.U.uOog.value.copy(oog);
+    this.U.uWind.value = wind;
+    R.setRenderTarget(null);
+    this.rt = rt;
+    this.zetLod(this.kr);
+  }
+  maakRand() {
+    const g = new T.BufferGeometry();
+    g.setAttribute(
+      'position',
+      new T.BufferAttribute(new Int16Array([-500, 0, 0, 500, 0, 0, 500, 1000, 0, -500, 1000, 0]), 3),
+    );
+    g.setAttribute(
+      'a_n',
+      new T.BufferAttribute(
+        new Int8Array([0, 110, 60, 120, 0, 110, 60, 120, 0, 110, 60, 120, 0, 110, 60, 120]),
+        4,
+        true,
+      ),
+    );
+    const m = 0.004,
+      x = 1 / 4,
+      y = 5 / 6;
+    g.setAttribute(
+      'a_u',
+      new T.BufferAttribute(
+        new Float32Array([
+          x + m,
+          y + 1 / 6 - 0.001,
+          x + 0.25 - m,
+          y + 1 / 6 - 0.001,
+          x + 0.25 - m,
+          y + 0.003,
+          x + m,
+          y + 0.003,
+        ]),
+        2,
+      ),
+    );
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    const v =
+      KOP +
+      LICHT +
+      VLAKTE +
+      `
+        in vec3 position;
+        in vec2 a_u;
+        in vec4 i_a;
+        in vec4 i_b;
+        uniform mat4 projectionMatrix,viewMatrix;
+        out vec2 vU;
+        out vec3 vN,vP;
+        flat out vec3 vTx,vTy,vT;
+        flat out float vBr;
+        out vec4 vL,vA,vB;
+        // i_b.z: 0 = opstaand takje op de rand, .5 = huid op de zijkant, 1 = huid bovenop
+        void main(){
+          float h=i_a.w,kz=i_b.z,huid=step(.25,kz),boven=step(.75,kz);
+          vec3 b=vec3(i_a.x,h,i_a.y);
+          vec2 kv=uOog.xz-b.xz;
+          vec3 l=position*.001;
+          vec3 r,u,uit;
+          float s;
+          float w1=i_b.y*6.283,w2=i_b.w*2.-1.;
+          vec3 T_=vec3(cos(i_a.z),0.,sin(i_a.z)),Nz=vec3(-T_.z,0.,T_.x);
+          if(dot(Nz.xz,kv)<0.)Nz=-Nz;
+          if(huid>.5){
+            uit=boven>.5?vec3(0.,1.,0.):Nz;
+            vec3 q=boven>.5?Nz:vec3(0.,1.,0.);
+            vec3 e1=T_*cos(w1)+q*sin(w1),e2=q*cos(w1)-T_*sin(w1);
+            r=normalize(e1+uit*w2*.30);
+            u=normalize(e2+uit*(fract(w1*3.7)-.5)*.6);
+            s=mix(.60,.76,i_b.y);
+            l.y-=.5;
+          } else{
+            float a=atan(-kv.x,kv.y)+w2*.75;
+            r=vec3(cos(a),0.,sin(a));
+            u=normalize(vec3(0.,1.,0.)+Nz*.25*w2);
+            uit=vec3(0.,1.,0.);
+            s=mix(.44,.58,i_b.y);
+            l.y-=.76;
+          }
+          vec3 p=b+r*l.x*s+u*l.y*s;
+          vP=p;
+          vBr=s*.36;
+          vTx=r;
+          vTy=u;
+          vN=normalize(boven>.5||huid<.5?vec3(0.,1.,0.)+Nz*.25:Nz+vec3(0.,.30,0.));
+          vU=a_u+vec2(.25*huid,0.);
+          vT=vec3(.80,.84,.86)*mix(.80,1.2,i_b.x);
+          float d=distance(b.xz,uOog.xz);
+          vec3 bo=b+(boven>.5||huid<.5?vec3(0.,.10,0.):Nz*.12);
+          float bs=nabijschaduw(bo,vec3(0.),gebouwschaduw(b,vec3(0.))*boomschaduw(b))*mix(1.,smoothstep(-.10,.25,dot(Nz,uZon)),huid*(1.-boven));
+          vL=vec4(bs,mix(1.,.30+.42*smoothstep(0.,1.1,h),huid*(1.-boven)),1.-smoothstep(19.,25.,d),1.);
+          plek(b+uit*.3,vA,vB);
+          gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
+        }
+      `;
+    this.R = new Bos(
+      g,
+      RUW(
+        v,
+        bladFrag,
+        this.eigen({ uPlaatje: { value: 0 }, uFijn: { value: 0 }, uDoor: { value: 1 }, uKant: { value: 0.42 } }),
+        { side: T.DoubleSide },
+      ),
+      2500,
+    );
+    this.R.o.renderOrder = 3;
+    this.g.add(this.R.o);
+  }
+  maakGras() {
+    this.gr = [];
+    for (const [L, n] of [
+      [14, 7200],
+      [42, 8800],
+    ]) {
+      const g = new T.InstancedBufferGeometry();
+      {
+        const P = [],
+          I = [];
+        for (let k = 0; k < 3; k++) {
+          P.push(-0.5, 0, k, 0.5, 0, k, 0.5, 1, k, -0.5, 1, k);
+          const o = k * 4;
+          I.push(o, o + 1, o + 2, o, o + 2, o + 3);
+        }
+        g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
+        g.setIndex(I);
+      }
+      const a = new Float32Array(n * 4);
+      let s = 7;
+      const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < n; i++) {
+        a[i * 4] = r() * L;
+        a[i * 4 + 1] = r() * L;
+        a[i * 4 + 2] = r() * 3.14159;
+        a[i * 4 + 3] = r();
+      }
+      g.setAttribute('i_g', new T.InstancedBufferAttribute(a, 4));
+      g.instanceCount = n;
+      g.boundingSphere = new T.Sphere(new T.Vector3(), 1e4);
+      const o = new T.Mesh(
+        g,
+        RUW(grasVert, grasFrag, this.eigen({ uVeld: { value: new T.Vector4(L, L > 20 ? 1.5 : 1, 0, 0) } }), {
+          side: T.DoubleSide,
+        }),
+      );
+      o.frustumCulled = false;
+      o.matrixAutoUpdate = false;
+      o.renderOrder = 4;
+      o.userData.n = n;
+      this.g.add(o);
+      this.gr.push(o);
+    }
+  }
+  dichtheid(f) {
+    for (const o of this.gr) {
+      o.geometry.instanceCount = Math.round(o.userData.n * f);
+      o.visible = f > 0;
+    }
+    this.R.o.visible = f > 0.3;
+    this.rand = f > 0.3;
+  }
+  bij(cx, cz, kx, kz, hoek, alles) {
+    // lijsten opnieuw vullen; kx,kz = kijkrichting, hoek = cos halve openingshoek
+    const { V, P } = this;
+    for (const k of this.soorten) {
+      V[k].l.forEach((l) => {
+        l.blad.begin();
+        l.hout.begin();
+      });
+      P?.[k].begin();
+    }
+    const dicht = [];
+    for (const b of this.bomen) {
+      const dx = b.x - cx,
+        dz = b.z - cz,
+        d = Math.sqrt(dx * dx + dz * dz),
+        m = b.h * 0.7 + 6;
+      if (!alles && d > m && dx * kx + dz * kz < d * hoek - m) continue;
+      const [d0, d1] = this.grens(this.info.boom[b.k].H);
+      const v = V[b.k];
+      if (d < d0 + 3) dicht.push([d, b]);
+      if (d > d0 - 3 && d < d1 + 4) {
+        v.l[1].blad.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
+        v.l[1].hout.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
+      }
+      if (d > d1 - 4 && d < 1500) P?.[b.k].zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
+    }
+    dicht.sort((a, b) => a[0] - b[0]);
+    for (const [, b] of dicht) {
+      const l = V[b.k].l[0];
+      l.blad.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
+      l.hout.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
+    }
+    for (const k of this.soorten) {
+      V[k].l.forEach((l) => {
+        l.blad.eind();
+        l.hout.eind();
+      });
+      P?.[k].eind();
+    }
+    for (const l of this.S) l.forEach((q) => q.b.begin());
+    const D = 100 * Math.min(1, this.kr),
+      D0 = 24 * this.kr;
+    for (const l of this.S) {
+      l[0].UL.uLod.value.y = l[1].UL.uLod.value.x = D0;
+      l[1].UL.uLod.value.y = D;
+    }
+    const c0 = Math.floor((cx - D) / 20),
+      c1 = Math.floor((cx + D) / 20),
+      e0 = Math.floor((cz - D) / 20),
+      e1 = Math.floor((cz + D) / 20);
+    for (let i = c0; i <= c1; i++)
+      for (let j = e0; j <= e1; j++) {
+        const q = this.rst.get((i + 500) * 1000 + j + 500);
+        if (!q) continue;
+        const mx = i * 20 + 10 - cx,
+          mz = j * 20 + 10 - cz,
+          md = Math.hypot(mx, mz);
+        if (!alles && md > 24 && mx * kx + mz * kz < md * hoek - 16) continue;
+        for (const s of q) {
+          const d = Math.hypot(s[0] - cx, s[1] - cz);
+          if (d > D + 3) continue;
+          const t = s[5],
+            f = (s[0] * 91 + s[1] * 53) & 255;
+          if (d < D0 + 3) this.S[s[4]][0].b.zet(s[0], s[1], s[2], s[3], t, f, f);
+          if (d > D0 - 3) this.S[s[4]][1].b.zet(s[0], s[1], s[2], s[3], t, f, f);
+        }
+      }
+    for (const l of this.S) l.forEach((q) => q.b.eind());
+    if (this.rand) {
+      const R = this.R;
+      R.begin();
+      const a0 = Math.floor((cx - 26) / 20),
+        a1 = Math.floor((cx + 26) / 20),
+        b0 = Math.floor((cz - 26) / 20),
+        b1 = Math.floor((cz + 26) / 20);
+      for (let i = a0; i <= a1; i++)
+        for (let j = b0; j <= b1; j++)
+          for (const s of this.hg.get((i + 500) * 1000 + j + 500) || []) {
+            const [x0, z0, x1, z1, h, dk, r, g] = s,
+              L = Math.hypot(x1 - x0, z1 - z0);
+            if (L < 0.05) continue;
+            const ux = (x1 - x0) / L,
+              uz = (z1 - z0) / L,
+              an = Math.atan2(uz, ux),
+              n = Math.max(1, Math.round(L / 0.33)),
+              rij = Math.max(1, Math.round((h - 0.05) / 0.27)),
+              top = Math.max(1, Math.round(dk / 0.36)),
+              T_ = Math.min(255, r * 128);
+            for (let q = 0; q < n; q++) {
+              const e = ((q + 0.5) / n) * L,
+                x = x0 + ux * e,
+                z = z0 + uz * e,
+                d2 = (x - cx) ** 2 + (z - cz) ** 2;
+              if (d2 > 625) continue;
+              const d = Math.sqrt(d2);
+              if (!alles && d > 4 && (x - cx) * kx + (z - cz) * kz < d * hoek - 1.5) continue;
+              const kans = d < 10 ? 1 : Math.max(0.42, 1 - (d - 10) / 22),
+                kant = (cx - x) * -uz + (cz - z) * ux > 0 ? 1 : -1;
+              for (let k = 0; k < rij + top + 4; k++) {
+                const v = Math.abs((Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453) % 1),
+                  v2 = (v * 97.3) % 1,
+                  v3 = (v * 41.7) % 1,
+                  v4 = (v * 713.1) % 1;
+                if (v2 > kans) continue;
+                const t = (v4 - 0.5) * 0.33;
+                if (k < rij) {
+                  const o = kant * dk * (0.5 + 0.03 * v),
+                    y = 0.24 + ((k + v3 * 0.8) / rij) * Math.max(0.05, h - 0.42);
+                  R.zet(x - uz * o + ux * t, z + ux * o + uz * t, an, y, T_, v * 255, v3 * 255, 128);
+                } else if (k < rij + top) {
+                  const o = ((k - rij + v3) / top - 0.5) * Math.max(0.05, dk - 0.3);
+                  R.zet(x - uz * o + ux * t, z + ux * o + uz * t, an, h + 0.005, T_, v * 255, v4 * 255, 255);
+                } else {
+                  const o = (k & 1 ? 1 : -1) * dk * (0.3 + 0.2 * v3);
+                  R.zet(x - uz * o + ux * t, z + ux * o + uz * t, an, h + 0.01, T_, v * 255, v4 * 255, 0);
+                }
+              }
+            }
+          }
+      R.eind();
+    }
+  }
+}

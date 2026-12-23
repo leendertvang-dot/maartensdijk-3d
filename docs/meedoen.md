@@ -1,0 +1,41 @@
+# Meedoen
+
+## Iemand uitnodigen (voor Leendert)
+
+1. Open de repo op GitHub en kies Settings, dan Collaborators.
+2. Klik op Add people en vul de gebruikersnaam of het mailadres in.
+3. De ander krijgt een mail en kan daarna meteen beginnen.
+
+Codex koppel je in Codex zelf: geef toegang tot `maartensdijk-3d` en laat hem starten vanaf de branch `codex/start`.
+Hij leest `AGENTS.md` uit zichzelf.
+
+## Zonder te programmeren
+
+Je kent het dorp en ziet iets wat niet klopt. Dat is precies wat we nodig hebben.
+
+1. Loop naar de plek. Kies in de site Meer, dan "Kopieer link naar deze plek".
+2. Maak op GitHub een issue aan met die link.
+3. Schrijf op wat er anders moet zijn. Een zin per ding, bijvoorbeeld: "Het dak is oranje in plaats van grijs" of
+   "Er zitten boven drie ramen, niet twee".
+
+Zet er geen foto's van andermans huis bij, geen huisnummers en geen namen. Geen beelden van Google.
+
+## Met code
+
+1. Kies een klus uit [klussen.md](klussen.md) en zet je naam erbij, of maak een issue.
+2. Maak een branch: `git switch -c jouwnaam/onderwerp`.
+3. Lees [AGENTS.md](../AGENTS.md). Daar staan de regels, de mappen en hoe je test.
+4. Maak een pull request naar `main`. Zet er een plaatje van voor en na bij als je aan het beeld hebt gewerkt.
+
+Houd een pull request klein: een onderwerp per keer. Zo kunnen meer mensen tegelijk werken zonder elkaar in de weg te
+zitten.
+
+## Wie werkt waaraan
+
+| Deel                         | Wie    | Waar                                            |
+| ---------------------------- | ------ | ----------------------------------------------- |
+| Gebouwen, straten, tuinen    | Claude | branch `claude/gebouwen`, map `bouw/`           |
+| Site, telefoon, geluid, menu | vrij   | map `src/`, `public/*.css`, `public/index.html` |
+
+Wil je toch aan een gebouw werken terwijl iemand anders daar bezig is, meld het dan eerst in een issue. De gebouwde wereld
+in `public/data` kan niet worden samengevoegd.

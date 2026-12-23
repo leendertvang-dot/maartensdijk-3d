@@ -1,0 +1,209 @@
+// Lopen, fietsen, botsen. Werkt met toetsen, muis en aanraken.
+export class Speler {
+  constructor(bits, h, el) {
+    this.bits = bits;
+    [this.x0, this.y0, this.w, this.hh, this.r] = h;
+    this.rij = Math.ceil(this.w / 8);
+    this.x = 0;
+    this.z = 0;
+    this.kijk = 0;
+    this.hoogte = 0;
+    this.vx = 0;
+    this.vz = 0;
+    this.fiets = false;
+    this.t = {};
+    this.stap = 0;
+    this.oog = 1.68;
+    this.aan = false;
+    this.joy = [0, 0];
+    this.gelopen = 0;
+    this.gevoel = 1;
+    this.bob = true;
+    this.bind(el);
+  }
+  vast(x, z) {
+    const i = Math.floor((x - this.x0) / this.r),
+      j = Math.floor((-z - this.y0) / this.r);
+    if (i < 0 || j < 0 || i >= this.w || j >= this.hh) return true;
+    return !!((this.bits[j * this.rij + (i >> 3)] >> (i & 7)) & 1);
+  }
+  raak(x, z, s = 0.27) {
+    for (let k = 0; k < 8; k++) {
+      const a = k * 0.7854;
+      if (this.vast(x + Math.cos(a) * s, z + Math.sin(a) * s)) return true;
+    }
+    return this.vast(x, z);
+  }
+  vrij(x, z) {
+    if (!this.raak(x, z)) return [x, z];
+    for (let r = 0.5; r < 40; r += 0.5)
+      for (let k = 0; k < 16; k++) {
+        const a = k * 0.3927,
+          X = x + Math.cos(a) * r,
+          Z = z + Math.sin(a) * r;
+        if (!this.raak(X, Z)) return [X, Z];
+      }
+    return [x, z];
+  }
+  zet(x, z, kijk) {
+    [this.x, this.z] = this.vrij(x, z);
+    if (kijk !== undefined) this.kijk = kijk;
+    this.hoogte = 0;
+    this.vx = this.vz = 0;
+  }
+  bind(el) {
+    const T = this.t,
+      W = {
+        KeyW: 'v',
+        ArrowUp: 'v',
+        KeyS: 'a',
+        ArrowDown: 'a',
+        KeyA: 'l',
+        KeyD: 'r',
+        ArrowLeft: 'dl',
+        ArrowRight: 'dr',
+        ShiftLeft: 'snel',
+        ShiftRight: 'snel',
+      };
+    addEventListener('keydown', (e) => {
+      if (e.target.closest?.('input,select,textarea,dialog')) return;
+      if (W[e.code] && this.aan) {
+        T[W[e.code]] = 1;
+        e.preventDefault();
+      }
+    });
+    addEventListener('keyup', (e) => {
+      if (W[e.code]) T[W[e.code]] = 0;
+    });
+    addEventListener('blur', () => {
+      for (const k in T) T[k] = 0;
+    });
+    this.sleep = null;
+    const draai = (dx, dy, s) => {
+      this.kijk -= dx * s * this.gevoel;
+      this.hoogte = Math.max(-1.35, Math.min(1.35, this.hoogte - dy * s * this.gevoel));
+    };
+    el.addEventListener('mousedown', (e) => {
+      if (!this.aan || e.button) return;
+      if (el.requestPointerLock && !document.pointerLockElement) {
+        const p = el.requestPointerLock();
+        p?.catch?.(() => {});
+      }
+      this.sleep = [e.clientX, e.clientY];
+    });
+    addEventListener('mouseup', () => (this.sleep = null));
+    addEventListener('mousemove', (e) => {
+      if (!this.aan) return;
+      if (document.pointerLockElement === el)
+        draai(Math.max(-120, Math.min(120, e.movementX)), Math.max(-120, Math.min(120, e.movementY)), 0.0022);
+      else if (this.sleep) {
+        draai(e.clientX - this.sleep[0], e.clientY - this.sleep[1], 0.0042);
+        this.sleep = [e.clientX, e.clientY];
+      }
+    });
+    const V = new Map();
+    el.addEventListener(
+      'touchstart',
+      (e) => {
+        if (!this.aan) return;
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+          const links = t.clientX < innerWidth * 0.45;
+          if (links && ![...V.values()].some((v) => v.j)) {
+            V.set(t.identifier, { j: 1, x: t.clientX, y: t.clientY });
+            this.opJoy?.(t.clientX, t.clientY, 0, 0);
+          } else V.set(t.identifier, { x: t.clientX, y: t.clientY });
+        }
+      },
+      { passive: false },
+    );
+    el.addEventListener(
+      'touchmove',
+      (e) => {
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+          const v = V.get(t.identifier);
+          if (!v) continue;
+          if (v.j) {
+            let dx = (t.clientX - v.x) / 56,
+              dy = (t.clientY - v.y) / 56;
+            const l = Math.hypot(dx, dy);
+            if (l > 1) {
+              dx /= l;
+              dy /= l;
+            }
+            this.joy = [dx, dy];
+            this.opJoy?.(v.x, v.y, dx, dy);
+          } else {
+            draai(t.clientX - v.x, t.clientY - v.y, 0.0056);
+            v.x = t.clientX;
+            v.y = t.clientY;
+          }
+        }
+      },
+      { passive: false },
+    );
+    const op = (e) => {
+      for (const t of e.changedTouches) {
+        const v = V.get(t.identifier);
+        if (v?.j) {
+          this.joy = [0, 0];
+          this.opJoy?.();
+        }
+        V.delete(t.identifier);
+      }
+    };
+    el.addEventListener('touchend', op);
+    el.addEventListener('touchcancel', op);
+  }
+  tik(dt) {
+    const t = this.t;
+    if (t.dl) this.kijk += dt * 1.9;
+    if (t.dr) this.kijk -= dt * 1.9;
+    let f = (t.v || 0) - (t.a || 0) - this.joy[1],
+      s = (t.r || 0) - (t.l || 0) + this.joy[0];
+    const l = Math.hypot(f, s);
+    if (l > 1) {
+      f /= l;
+      s /= l;
+    }
+    if (!this.aan) f = s = 0;
+    const snel = this.fiets ? (t.snel ? 8.6 : 5.6) : t.snel ? 5.4 : 2.35,
+      sx = -Math.sin(this.kijk),
+      sz = -Math.cos(this.kijk),
+      dx = (sx * f - sz * s) * snel,
+      dz = (sz * f + sx * s) * snel,
+      k = 1 - Math.exp(-dt * (this.fiets ? 2.2 : 9));
+    this.vx += (dx - this.vx) * k;
+    this.vz += (dz - this.vz) * k;
+    const v = Math.hypot(this.vx, this.vz),
+      n = Math.max(1, Math.ceil((v * dt) / 0.16));
+    for (let i = 0; i < n; i++) {
+      const X = this.x + (this.vx * dt) / n,
+        Z = this.z + (this.vz * dt) / n;
+      if (!this.raak(X, Z)) {
+        this.x = X;
+        this.z = Z;
+      } else if (!this.raak(X, this.z)) {
+        this.x = X;
+        this.vz *= 0.4;
+      } else if (!this.raak(this.x, Z)) {
+        this.z = Z;
+        this.vx *= 0.4;
+      } else {
+        this.vx *= 0.2;
+        this.vz *= 0.2;
+        break;
+      }
+    }
+    this.snelheid = v;
+    const o = this.stap;
+    this.stap += v * dt * (this.fiets ? 0 : 1.32 / Math.max(0.8, Math.sqrt(v / 1.6 + 0.01)));
+    this.gelopen += v * dt;
+    const a = this.bob && !this.fiets ? Math.min(1, v / 1.5) : 0;
+    this.dy = Math.sin(this.stap * Math.PI * 2) * 0.022 * a;
+    this.dx = Math.sin(this.stap * Math.PI) * 0.014 * a;
+    if (Math.floor(o) !== Math.floor(this.stap) && v > 0.4) this.opStap?.();
+    this.oog += ((this.fiets ? 1.86 : 1.68) - this.oog) * k;
+  }
+}

@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+
+# maakt npm start en Netlify zelf
+public/app.js
+public/app.js.map
+
+# tussenbestanden en eigen vergelijkingsfoto's: nooit in de repo
+werk/
+referentie/

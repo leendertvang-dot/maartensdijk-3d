@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <title>Maartensdijk in 3D</title>
+    <meta name="description" content="Loop zelf door Maartensdijk. Het hele dorp in 3D, gebouwd uit open kaartdata." />
+    <meta property="og:title" content="Maartensdijk in 3D" />
+    <meta property="og:description" content="Loop zelf door het dorp, van de Dorpsweg tot het Maertensplein." />
+    <meta property="og:image" content="deel.jpg" />
+    <meta name="theme-color" content="#00518f" />
+    <link rel="icon" href="icoon.svg" type="image/svg+xml" />
+    <link rel="preload" href="letter/overpass.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="stijl.css" />
+  </head>
+  <body class="start">
+    <canvas id="doek" tabindex="-1" aria-label="3D-beeld van Maartensdijk"></canvas>
+    <div id="waas" aria-hidden="true"></div>
+
+    <main id="begin">
+      <h1 class="kom"><span>Maartensdijk</span><small>gem. De Bilt</small></h1>
+      <p class="uitleg">
+        Loop zelf door het dorp, van de Dorpsweg tot het Maertensplein. Alle straten en huizen staan op hun echte plek.
+      </p>
+      <div class="keuze">
+        <button id="loop" class="wijzer groot" disabled><span id="looptekst">Het dorp laden</span></button>
+        <button id="plekstart" class="kaal" hidden>Kies een plek op de kaart</button>
+      </div>
+      <div class="laadlijn" role="progressbar" aria-label="Laden" aria-valuemin="0" aria-valuemax="100">
+        <i id="laad"></i>
+      </div>
+      <p class="toetsen" id="hulp"></p>
+    </main>
+
+    <div id="spel" hidden>
+      <div id="straat" class="straatbord" aria-live="polite"><span></span></div>
+      <nav id="knoppen" aria-label="Bediening">
+        <button id="k_kaart" title="Kaart (M)">
+          <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" /></svg><b>Kaart</b>
+        </button>
+        <button id="k_fiets" title="Fiets (F)" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <circle cx="6" cy="16" r="4" />
+            <circle cx="18" cy="16" r="4" />
+            <path d="M6 16l4-7h5l3 7M10 9l3 7H6M14 6h3M9 7h3" /></svg
+          ><b>Fiets</b>
+        </button>
+        <button id="k_geluid" title="Geluid (G)" aria-pressed="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 10v4h4l5 4V6L8 10zM16 9c1.6 1.8 1.6 4.2 0 6M18.6 6.5c3 3.2 3 7.8 0 11" /></svg
+          ><b>Geluid</b>
+        </button>
+        <button id="k_menu" title="Instellingen">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+            <circle cx="15" cy="7" r="2" />
+            <circle cx="9" cy="17" r="2" /></svg
+          ><b>Meer</b>
+        </button>
+      </nav>
+      <button id="mini" aria-label="Kaart openen"><canvas width="336" height="336"></canvas></button>
+      <div id="melding" role="status"></div>
+      <div id="joy" aria-hidden="true"><i></i></div>
+    </div>
+
+    <dialog id="kaart" aria-label="Kaart van Maartensdijk">
+      <div class="kaartvlak">
+        <div id="blad">
+          <img id="kaartbeeld" alt="Plattegrond van Maartensdijk" draggable="false" />
+          <div id="spelden"></div>
+          <i id="ik" aria-hidden="true"></i>
+        </div>
+      </div>
+      <aside>
+        <header>
+          <h2>Waar wil je heen?</h2>
+          <button class="dicht" aria-label="Sluiten">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </header>
+        <p>Kies een bord of klik op de kaart.</p>
+        <ul id="plekken"></ul>
+      </aside>
+    </dialog>
+
+    <dialog id="menu" aria-label="Instellingen">
+      <header>
+        <h2>Instellingen</h2>
+        <button class="dicht" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <fieldset id="kwal">
+        <legend>Beeldkwaliteit</legend>
+        <label><input type="radio" name="kw" value="auto" checked /><span>Automatisch</span></label
+        ><label><input type="radio" name="kw" value="laag" /><span>Licht</span></label
+        ><label><input type="radio" name="kw" value="midden" /><span>Normaal</span></label
+        ><label><input type="radio" name="kw" value="hoog" /><span>Hoog</span></label
+        ><label><input type="radio" name="kw" value="ultra" /><span>Zeer hoog</span></label>
+        <p id="meting"></p>
+      </fieldset>
+      <label class="schuif"
+        >Draaisnelheid<input type="range" id="gevoel" min=".4" max="2.2" step=".1" value="1"
+      /></label>
+      <label class="vink"
+        ><input type="checkbox" id="bob" checked /><span>Beeld beweegt mee met je stappen</span></label
+      >
+      <button id="deel" class="kaal">Kopieer link naar deze plek</button>
+      <section class="over">
+        <h3>Over deze wereld</h3>
+        <p>
+          De plattegrond, hoogtes en dakvormen komen uit open data. Gevels, tuinen, beplanting en auto's zijn nagemaakt
+          en kunnen afwijken van de werkelijkheid.
+        </p>
+        <p>
+          Bronnen: <a href="https://3dbag.nl" target="_blank" rel="noopener">3D BAG</a> (© 3D BAG door tudelft3d en
+          3DGI, CC BY 4.0), BAG, BGT, BRK, TOP10NL, NWB en luchtfoto via
+          <a href="https://www.pdok.nl" target="_blank" rel="noopener">PDOK</a> (Kadaster, Rijkswaterstaat,
+          Beeldmateriaal Nederland, CC BY 4.0). <a href="licenties.txt" target="_blank">Alle licenties</a>
+        </p>
+      </section>
+    </dialog>
+    <noscript>Zet JavaScript aan om door het dorp te lopen.</noscript>
+    <script src="app.js" defer></script>
+  </body>
+</html>

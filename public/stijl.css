@@ -1,0 +1,641 @@
+@font-face {
+  font-family: Overpass;
+  src: url(letter/overpass.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --bord: #00518f;
+  --diep: #003c6c;
+  --rood: #b8141f;
+  --wit: #fff;
+  --plaat: #f3f5f6;
+  --lijn: #ccd4d9;
+  --inkt: #1d2b35;
+  --grijs: #54646f;
+  --rand: max(18px, env(safe-area-inset-left));
+  font-family: Overpass, 'Segoe UI', sans-serif;
+  color: var(--inkt);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #aebfc9;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--rood);
+  outline-offset: 3px;
+}
+#doek {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  outline: 0;
+}
+#waas {
+  position: fixed;
+  inset: 0;
+  background: #dfe6e6;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.9s;
+}
+#waas.weg {
+  opacity: 0;
+}
+#waas.snel {
+  transition-duration: 0.18s;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* plaatsnaambord */
+#begin {
+  position: fixed;
+  left: var(--rand);
+  bottom: max(26px, env(safe-area-inset-bottom));
+  width: min(470px, calc(100vw - 2 * var(--rand)));
+}
+.kom {
+  display: inline-block;
+  background: var(--bord);
+  color: var(--wit);
+  border-radius: 12px;
+  padding: 7px;
+  box-shadow:
+    0 1px 0 #fff4 inset,
+    0 14px 34px #0c1f2e59;
+  font-weight: 700;
+  line-height: 1;
+}
+.kom span,
+.kom small {
+  display: block;
+  border: solid var(--wit);
+  padding: 0 26px;
+}
+.kom span {
+  border-width: 3px 3px 0;
+  border-radius: 7px 7px 0 0;
+  font-size: clamp(38px, 9.4vw, 58px);
+  padding-top: 20px;
+  letter-spacing: -0.005em;
+}
+.kom small {
+  border-width: 0 3px 3px;
+  border-radius: 0 0 7px 7px;
+  font-size: clamp(17px, 3.6vw, 21px);
+  font-weight: 600;
+  padding-bottom: 14px;
+  padding-top: 6px;
+}
+.uitleg,
+.toetsen {
+  background: var(--plaat);
+  border-radius: 8px;
+  padding: 13px 16px 11px;
+  font-size: 17px;
+  line-height: 1.42;
+  margin-top: 12px;
+  font-weight: 450;
+}
+.toetsen {
+  font-size: 15px;
+  color: var(--grijs);
+  margin-top: 10px;
+  padding: 10px 16px 8px;
+}
+.toetsen kbd {
+  font: inherit;
+  font-weight: 700;
+  color: var(--inkt);
+}
+.keuze {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin-top: 14px;
+}
+/* fietswegwijzer: wit bord, rode letters, punt in de looprichting */
+.wijzer {
+  position: relative;
+  display: block;
+  color: var(--rood);
+  font-weight: 700;
+  text-align: left;
+  filter: drop-shadow(0 6px 14px #0c1f2e40);
+}
+.wijzer::before,
+.wijzer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%);
+  border-radius: 5px 0 0 5px;
+}
+.wijzer::before {
+  background: var(--rood);
+}
+.wijzer::after {
+  inset: 2.5px 4px 2.5px 2.5px;
+  background: var(--wit);
+}
+.wijzer > * {
+  position: relative;
+  z-index: 1;
+}
+.wijzer.groot {
+  padding: 16px 52px 13px 22px;
+  font-size: 22px;
+  min-width: 270px;
+}
+.wijzer.groot:hover:not(:disabled)::after,
+.wijzer.groot:active::after {
+  background: var(--rood);
+}
+.wijzer.groot:hover:not(:disabled) {
+  color: var(--wit);
+}
+.wijzer:disabled {
+  color: var(--grijs);
+  cursor: progress;
+}
+.wijzer:disabled::before {
+  background: var(--grijs);
+}
+.kaal {
+  background: var(--plaat);
+  border-radius: 8px;
+  padding: 14px 18px 11px;
+  font-weight: 650;
+  color: var(--bord);
+}
+.kaal:hover {
+  background: var(--wit);
+  color: var(--diep);
+}
+.laadlijn {
+  height: 5px;
+  background: #ffffff8c;
+  border-radius: 3px;
+  margin-top: 14px;
+  overflow: hidden;
+  width: 270px;
+}
+.laadlijn i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--rood);
+  transition: width 0.25s;
+}
+.klaar .laadlijn {
+  display: none;
+}
+
+/* tijdens het lopen */
+.straatbord {
+  position: fixed;
+  left: var(--rand);
+  top: max(16px, env(safe-area-inset-top));
+  background: var(--bord);
+  color: var(--wit);
+  border-radius: 5px;
+  padding: 4px;
+  box-shadow: 0 5px 16px #0c1f2e4d;
+  transition: opacity 0.25s;
+  max-width: calc(100vw - 250px);
+}
+.straatbord span {
+  display: block;
+  border: 2px solid var(--wit);
+  border-radius: 3px;
+  padding: 7px 15px 4px;
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.15;
+}
+.straatbord.leeg {
+  opacity: 0;
+}
+#knoppen {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  top: max(16px, env(safe-area-inset-top));
+  display: flex;
+  gap: 1px;
+  background: var(--lijn);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 5px 16px #0c1f2e40;
+}
+#knoppen button {
+  background: var(--plaat);
+  padding: 8px 12px 6px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 62px;
+  color: var(--bord);
+}
+#knoppen button:hover {
+  background: var(--wit);
+}
+#knoppen button:focus-visible {
+  outline-offset: -3px;
+}
+#knoppen button[aria-pressed='true']:not(#k_geluid) {
+  background: var(--bord);
+  color: var(--wit);
+}
+#k_geluid[aria-pressed='false'] {
+  color: #8796a0;
+}
+#knoppen svg,
+.dicht svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#knoppen b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+#mini {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 168px;
+  height: 168px;
+  border-radius: 10px;
+  border: 4px solid var(--wit);
+  overflow: hidden;
+  box-shadow: 0 6px 18px #0c1f2e4d;
+  background: var(--plaat);
+}
+#mini canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#melding {
+  position: fixed;
+  left: 50%;
+  bottom: max(34px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--inkt);
+  color: var(--wit);
+  border-radius: 8px;
+  padding: 11px 18px 8px;
+  font-size: 16px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  max-width: min(520px, 80vw);
+  text-align: center;
+}
+#melding.aan {
+  opacity: 0.94;
+}
+#joy {
+  position: fixed;
+  width: 112px;
+  height: 112px;
+  margin: -56px;
+  border-radius: 50%;
+  border: 3px solid #ffffffb8;
+  background: #ffffff2e;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#joy.aan {
+  opacity: 1;
+}
+#joy i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px;
+  border-radius: 50%;
+  background: #ffffffd9;
+}
+
+dialog {
+  border: 0;
+  padding: 0;
+  color: var(--inkt);
+  background: var(--plaat);
+  max-width: none;
+  max-height: none;
+}
+dialog::backdrop {
+  background: #0d2233a6;
+}
+dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+h2 {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.1;
+  padding-top: 4px;
+}
+h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.dicht {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--grijs);
+}
+.dicht:hover {
+  background: #dfe5e8;
+  color: var(--inkt);
+}
+#kaart[open] {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  width: min(1320px, 96vw);
+  height: min(860px, 92vh);
+  margin: auto;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.kaartvlak {
+  position: relative;
+  overflow: hidden;
+  background: #d9e8c7;
+  touch-action: none;
+  cursor: crosshair;
+}
+#blad {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+#kaartbeeld {
+  display: block;
+  width: 1890px;
+  height: 1280px;
+  pointer-events: none;
+}
+#spelden button {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -30px 0 0 -15px;
+  transform: scale(var(--p, 1));
+  transform-origin: 50% 100%;
+}
+#spelden button::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50% 50% 50% 0;
+  rotate: -45deg;
+  background: var(--rood);
+  border: 3px solid var(--wit);
+  box-shadow: 0 2px 6px #0006;
+}
+#spelden button:hover::before,
+#spelden button.op::before {
+  background: var(--bord);
+}
+#ik {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+#ik::before {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 30px;
+  margin: -15px -13px;
+  background: var(--bord);
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+  transform: rotate(var(--r, 0deg)) scale(var(--p, 1));
+  filter: drop-shadow(0 0 2px #fff);
+}
+#kaart aside {
+  padding: 18px 18px 14px;
+  overflow: auto;
+  border-left: 1px solid var(--lijn);
+}
+#kaart aside p {
+  color: var(--grijs);
+  margin: 4px 0 14px;
+}
+#plekken {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+#plekken button {
+  width: 100%;
+  padding: 11px 34px 8px 14px;
+  font-size: 16.5px;
+  filter: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  line-height: 1.2;
+}
+#plekken button span + span {
+  font-weight: 600;
+  white-space: nowrap;
+}
+#plekken button:hover,
+#plekken button.op {
+  color: var(--wit);
+}
+#plekken button:hover::after,
+#plekken button.op::after {
+  background: var(--rood);
+}
+#menu {
+  width: min(520px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  margin: auto;
+  border-radius: 12px;
+  padding: 18px 22px 20px;
+}
+#menu > * + * {
+  margin-top: 18px;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+legend {
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+fieldset label {
+  position: relative;
+}
+fieldset input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+fieldset span {
+  display: block;
+  padding: 10px 14px 7px;
+  border-radius: 7px;
+  background: #e0e6e9;
+  font-weight: 550;
+}
+fieldset input:checked + span {
+  background: var(--bord);
+  color: var(--wit);
+}
+fieldset input:focus-visible + span {
+  outline: 3px solid var(--rood);
+  outline-offset: 2px;
+}
+#meting {
+  flex-basis: 100%;
+  font-size: 14.5px;
+  color: var(--grijs);
+  margin-top: 4px;
+}
+.schuif {
+  display: grid;
+  gap: 8px;
+  font-weight: 650;
+}
+.schuif input {
+  accent-color: var(--bord);
+  width: 100%;
+}
+.vink {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 550;
+}
+.vink input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--bord);
+  margin-top: -3px;
+}
+#menu .kaal {
+  background: #e0e6e9;
+}
+.over {
+  border-top: 1px solid var(--lijn);
+  padding-top: 16px;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.over p {
+  margin-top: 7px;
+}
+.over a {
+  color: var(--bord);
+}
+@media (max-width: 760px) {
+  #knoppen b {
+    display: none;
+  }
+  #knoppen button {
+    min-width: 46px;
+    padding: 10px 10px 9px;
+  }
+  .straatbord {
+    max-width: calc(100vw - 232px);
+  }
+  .straatbord span {
+    font-size: 16px;
+    padding: 6px 10px 3px;
+  }
+  #mini {
+    width: 112px;
+    height: 112px;
+  }
+  #kaart[open] {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr minmax(150px, 42%);
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  #kaart aside {
+    border-left: 0;
+    border-top: 1px solid var(--lijn);
+    padding: 12px 16px;
+  }
+  #menu {
+    padding: 14px 16px;
+  }
+}
+@media (max-height: 560px) {
+  .uitleg {
+    display: none;
+  }
+  .kom span {
+    padding-top: 12px;
+    font-size: 36px;
+  }
+  .toetsen {
+    margin-top: 8px;
+  }
+  #mini {
+    width: 104px;
+    height: 104px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01s !important;
+  }
+}

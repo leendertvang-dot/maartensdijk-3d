@@ -1,0 +1,26 @@
+{
+  "name": "maartensdijk-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Maartensdijk in 3D, rondlopen in de browser",
+  "type": "module",
+  "scripts": {
+    "start": "esbuild src/app.js --bundle --format=iife --target=es2022 --outfile=public/app.js --servedir=public --serve=8080 --watch",
+    "build": "esbuild src/app.js --bundle --minify --format=iife --target=es2022 --legal-comments=none --outfile=public/app.js",
+    "beeld": "node test/beeld.mjs",
+    "test": "node test/ui.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/overpass": "^5.3.1",
+    "playwright": "^1.63.0",
+    "prettier": "^3.0.0"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "singleQuote": true
+  }
+}
