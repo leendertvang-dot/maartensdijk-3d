@@ -2,6 +2,7 @@
 //   npm test              laptop
 //   MOB=1 npm test        telefoon      MAP=pad/naar/map  test een uitgepakte map in plaats van public/
 import path from 'path';
+import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 
 const mob = !!process.env.MOB;
@@ -27,10 +28,14 @@ await p.addInitScript(() => {
   };
   try {
     localStorage.setItem('md_kw', '"laag"');
+    localStorage.setItem('md_geluid', 'false');
   } catch {}
 });
 const foto = (n) => p.screenshot({ path: path.join(WERK, `ui_${mob ? 'mob_' : ''}${n}.png`) });
 const stap = (n) => p.evaluate((n) => __frame(n), n);
+const druk = (toets) => p.keyboard.press(toets);
+const focus = async (s) => assert.ok(await p.locator(s + ':focus-visible').count(), 'Geen zichtbare focus op ' + s);
+const plek = () => p.evaluate(() => [__md.S.x, __md.S.z]);
 await p.goto(s.url + (process.env.HASH || ''));
 await foto(0);
 await p.waitForFunction(() => window.__md, null, { timeout: 120000, polling: 200 });
@@ -39,15 +44,30 @@ await stap(3);
 await p.waitForTimeout(1300);
 await stap(2);
 await foto(1);
-await p.click('#loop');
+if (mob) await p.tap('#loop');
+else {
+  await druk('Tab');
+  await focus('#loop');
+  await druk('Tab');
+  await druk('Enter');
+  await focus('#kies');
+  await druk('Escape');
+  await focus('#plekstart');
+  await druk('Shift+Tab');
+  await druk('Enter');
+  assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);
+}
 await p.waitForTimeout(500);
 await stap(3);
 await p.waitForTimeout(700);
 await stap(2);
 await p.waitForTimeout(500);
 await foto(2);
+assert.equal(await p.getAttribute('#k_geluid', 'aria-pressed'), 'false');
+if (mob) await p.tap('#k_geluid');
+else await druk('g');
+assert.equal(await p.getAttribute('#k_geluid', 'aria-pressed'), 'true');
 if (!mob) {
-  const plek = () => p.evaluate(() => [__md.S.x, __md.S.z]);
   const a = await plek();
   await p.keyboard.down('KeyW');
   for (let i = 0; i < 14; i++) {
@@ -57,21 +77,100 @@ if (!mob) {
       __md.M.R.getContext().finish();
     });
   }
-  await p.keyboard.up('KeyW');
   const e = await plek();
   const d = Math.hypot(e[0] - a[0], e[1] - a[1]);
   console.log('gelopen', d.toFixed(2), 'm');
   if (d < 0.2) fouten++;
+  // Open de kaart midden in een stap en laat de looptoets pas daarna los.
+  await druk('m');
+  await focus('#kies');
+  const tijd = await p.evaluate(() => __md.M.tijd);
+  await stap(2);
+  assert.equal(await p.evaluate(() => __md.M.tijd), tijd);
+  assert.deepEqual(await plek(), e);
+  await p.keyboard.up('KeyW');
+} else {
+  // Tik met een tweede vinger op de kaartknop terwijl de duim de joystick vasthoudt.
+  const cd = await c.newCDPSession(p);
+  const raak = (type, ...touchPoints) => cd.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const knop = await p.locator('#k_kaart').boundingBox(),
+    duim = { id: 0, x: 80, y: 555 },
+    vinger = { id: 1, x: knop.x + knop.width / 2, y: knop.y + knop.height / 2 };
+  await raak('touchStart', { ...duim, y: 630 });
+  await raak('touchMove', duim);
+  assert.equal(await p.evaluate(() => __md.S.joy[1]), -1);
+  await raak('touchStart', duim, vinger);
+  await raak('touchEnd', vinger);
+  assert.ok(await p.isVisible('#kaart'));
+  assert.deepEqual(await p.evaluate(() => __md.S.joy), [0, 0]);
+  await raak('touchEnd');
+  await cd.detach();
 }
-await p.evaluate(() => document.querySelector('#k_kaart').click());
 await p.waitForTimeout(500);
 await foto(3);
-await p.evaluate(() => {
-  document.querySelector('#kaart').close();
-  document.querySelector('#k_menu').click();
-});
+if (mob) {
+  await p.setViewportSize({ width: 667, height: 375 });
+  const kaart = await p.locator('.kaartvlak').boundingBox();
+  assert.ok(kaart.width < 667 && kaart.height >= 370, 'Kaart en borden staan niet naast elkaar');
+  await foto('liggend');
+  await p.tap('#plekken li:first-child button');
+  await stap(1);
+  await p.tap('#k_menu');
+} else {
+  const breedte = async () => (await p.locator('#blad').boundingBox()).width;
+  const voor = await breedte();
+  await druk('=');
+  assert.ok((await breedte()) > voor);
+  await druk('-');
+  await druk('Tab');
+  await focus('#kaart .dicht');
+  await druk('Tab');
+  await focus('#plekken li:first-child button');
+  assert.equal(await p.locator('#spelden button.op').count(), 1);
+  await druk('m');
+  await stap(1);
+  assert.equal(await p.evaluate(() => __md.S.snelheid), 0);
+  await druk('Tab');
+  await focus('#k_kaart');
+  await druk('Enter');
+  await druk('Shift+ArrowLeft');
+  assert.match(await p.textContent('#kaartplek'), /1 m west/);
+  await druk('Home');
+  await druk('ArrowLeft');
+  const doel = await p.evaluate(() => {
+    const { M, S } = __md,
+      stip = document.querySelector('#kies');
+    return S.vrij(M.I.rand[0] + parseFloat(stip.style.left), parseFloat(stip.style.top) - M.I.rand[3]);
+  });
+  await druk('Enter');
+  await focus('#k_kaart');
+  await p.waitForFunction(([x, z]) => Math.hypot(__md.S.x - x, __md.S.z - z) < 0.01, doel, {
+    polling: 50,
+    timeout: 3000,
+  });
+  for (let i = 0; i < 3; i++) await druk('Tab');
+  await focus('#k_menu');
+  await druk('Enter');
+  await focus('#menu .dicht');
+  await druk('Tab');
+  await focus('#kwal input:checked');
+  await druk('Tab');
+  await focus('#gevoel');
+  const gevoel = await p.inputValue('#gevoel');
+  await druk('ArrowRight');
+  assert.notEqual(await p.inputValue('#gevoel'), gevoel);
+}
 await p.waitForTimeout(300);
 await foto(4);
+if (mob) {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await foto('staand');
+  await p.tap('#menu .dicht');
+} else {
+  await druk('Escape');
+  await focus('#k_menu');
+}
+assert.equal(await p.locator('dialog[open]').count(), 0);
 await b.close();
 s.stop();
 console.log(fouten ? `MISLUKT: ${fouten} fout(en)` : 'goed');

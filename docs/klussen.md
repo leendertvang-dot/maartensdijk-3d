@@ -8,7 +8,7 @@ Elke klus staat op zichzelf en raakt de gebouwen niet. Zet je naam erbij als je 
       Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`. Klaar als het op een iPhone en een Android prettig loopt.
 - [ ] **Snelheid meten.** Loop op een oudere laptop en een telefoon vijf minuten rond en schrijf op: welke kwaliteit kiest de
       site zelf, hoeveel beelden per seconde (staat onder Meer), waar hapert het? Bestanden: `src/motor.js` (`STAND`).
-- [ ] **Controle bij elke pull request.** Een GitHub Action die `npm ci`, `npm run build` en `prettier --check` draait.
+- [x] **Controle bij elke pull request.** GitHub Actions draait `npm ci`, `npm run build` en `prettier --check` (Codex).
       Bestand: `.github/workflows/controle.yml`.
 
 ## Leven in het dorp
@@ -27,7 +27,7 @@ Elke klus staat op zichzelf en raakt de gebouwen niet. Zet je naam erbij als je 
       `src/beeld.js`.
 - [ ] **Spelcontroller.** Lopen en kijken met een gamepad. Bestand: `src/speler.js`.
 - [ ] **Engelse versie** van de teksten in `public/index.html` en `src/app.js`, met een schakelaar onder Meer.
-- [ ] **Toegankelijkheid.** Kaart en menu volledig met het toetsenbord, goede contrasten, duidelijke focus.
+- [x] **Toegankelijkheid.** Kaart en menu met het toetsenbord, betere contrasten en zichtbare focus (Codex).
 
 ## Kloppend maken
 

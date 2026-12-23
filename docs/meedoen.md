@@ -30,12 +30,23 @@ Zet er geen foto's van andermans huis bij, geen huisnummers en geen namen. Geen 
 Houd een pull request klein: een onderwerp per keer. Zo kunnen meer mensen tegelijk werken zonder elkaar in de weg te
 zitten.
 
+GitHub controleert de bouw en de opmaak bij elke pull request. Open bij een fout het tabblad **Checks** en klik op de
+stap die mislukte. Je kunt dezelfde controle lokaal uitvoeren met Node.js 22.
+
+```
+npm ci
+npm run build
+npx prettier --check src test "public/*.css" "public/*.html" .github/workflows/controle.yml
+```
+
+Na een nieuwe commit op je branch voert GitHub de controle opnieuw uit.
+
 ## Wie werkt waaraan
 
 | Deel                         | Wie    | Waar                                            |
 | ---------------------------- | ------ | ----------------------------------------------- |
 | Gebouwen, straten, tuinen    | Claude | branch `claude/gebouwen`, map `bouw/`           |
-| Site, telefoon, geluid, menu | vrij   | map `src/`, `public/*.css`, `public/index.html` |
+| Site, telefoon, geluid, menu | Codex  | map `src/`, `public/*.css`, `public/index.html` |
 
 Wil je toch aan een gebouw werken terwijl iemand anders daar bezig is, meld het dan eerst in een issue. De gebouwde wereld
 in `public/data` kan niet worden samengevoegd.

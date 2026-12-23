@@ -66,7 +66,7 @@ export class Speler {
         ShiftRight: 'snel',
       };
     addEventListener('keydown', (e) => {
-      if (e.target.closest?.('input,select,textarea,dialog')) return;
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,select,textarea,dialog')) return;
       if (W[e.code] && this.aan) {
         T[W[e.code]] = 1;
         e.preventDefault();
@@ -75,9 +75,7 @@ export class Speler {
     addEventListener('keyup', (e) => {
       if (W[e.code]) T[W[e.code]] = 0;
     });
-    addEventListener('blur', () => {
-      for (const k in T) T[k] = 0;
-    });
+    addEventListener('blur', () => this.stop());
     this.sleep = null;
     const draai = (dx, dy, s) => {
       this.kijk -= dx * s * this.gevoel;
@@ -101,7 +99,7 @@ export class Speler {
         this.sleep = [e.clientX, e.clientY];
       }
     });
-    const V = new Map();
+    const V = (this.vingers = new Map());
     el.addEventListener(
       'touchstart',
       (e) => {
@@ -155,6 +153,15 @@ export class Speler {
     };
     el.addEventListener('touchend', op);
     el.addEventListener('touchcancel', op);
+  }
+  // Een toets of vinger kan buiten het spel worden losgelaten.
+  stop() {
+    for (const k in this.t) this.t[k] = 0;
+    this.vingers.clear();
+    this.joy = [0, 0];
+    this.opJoy?.();
+    this.sleep = null;
+    this.vx = this.vz = this.snelheid = 0;
   }
   tik(dt) {
     const t = this.t;
