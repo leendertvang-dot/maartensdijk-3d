@@ -110,7 +110,7 @@ def F_los(h, o):
         else []
     )
     deel = min(1.0, L / max(sum(voor), 0.1)) if len(voor) > 1 else 1.0
-    if o.get("winkel") and eerst:
+    if o.get("winkel") and (eerst or voor and L > 3.0):
         n = max(1, int((L - 1.2) // 3.3))
         b = (L - 0.5) / n
         kist(g, 0.15, L - 0.15, 2.72, 3.12, 0.10, "verf", o["winkel"], 0, "tnewb")
@@ -126,7 +126,7 @@ def F_los(h, o):
                 None,
                 0.02,
             )
-        p.deur = (pt(g, L / 2, 0, 1.0), g.n)
+        p.deur = p.deur or (pt(g, L / 2, 0, 1.0), g.n)
     else:
         n = max(1, round(o["nb"] * deel)) if o.get("nb") else max(1, round(L / o.get("bb", 2.55)))
         di = min(n - 1, int(o.get("dp", 0.5) * n)) if eerst else -1
@@ -382,12 +382,16 @@ def maertens(p):
             for i in range(n):
                 x = 0.2 + (i + 0.5) * b
                 if lang and i % 4 in (1, 2) and z + 2.4 < t:
-                    raam(g, "pui3", x - 1.5, z + 0.12, 3.0, 2.25, WIT, None, 0.03)
-                    balkon(g, x - 1.7, 3.4, z - 0.10, 1.35, VF(0.50, 0.53, 0.55))
+                    zb = max(z - 0.10, 3.58)  # boven de glazen luifel van de winkels
+                    raam(g, "pui3", x - 1.5, zb + 0.18, 3.0, 2.16, WIT, None, 0.03)
+                    balkon(g, x - 1.7, 3.4, zb, 1.35, VF(0.50, 0.53, 0.55))
                 elif z + 2.35 < t + 0.2:
                     raam(g, "vak6", x - 1.32, z + 0.82, 2.64, min(1.55, t - z - 1.0), bl)
         if p.deur is None and not basis:
             p.deur = (pt(g, g.L / 2, 0, 1.0), g.n)
+    for g in terug(p, 7.0, 13.0, 1.5):  # teruggelegde bovenste laag van donker metaal en glas
+        t = ztop(g, 0.3, g.L - 0.3)
+        rij(g, "smalr", 3.1, 2.5, g.z0 + 0.45, min(1.6, t - g.z0 - 0.65), VF(0.50, 0.53, 0.55), m=0.4, dorpel=None)
 
 
 def dijck(p):
@@ -573,7 +577,9 @@ def touten(p):
                 if v and (i + s) % 3 == 1 and f > 0 and z + 2.3 < t - 0.4:
                     raam(g, "pui3", x - 1.4, z + 0.12, 2.8, 2.15, WIT, None, 0.03)
                     kist(g, x - 1.6, x + 1.6, z - 0.02, z + 0.13, 1.35, "beton", (1.3, 1.3, 1.25), 0, "tnewb")
-                    kist(g, x - 1.6, x + 1.6, z + 0.18, z + 1.10, 1.36, "verf", WIT, 1.31, "tnsewb")
+                    kist(g, x - 1.6, x + 1.6, z - 0.06, z + 1.10, 1.38, "verf", WIT, 1.33, "tnsewb")
+                    for q in (x - 1.6, x + 1.56):
+                        kist(g, q, q + 0.04, z - 0.06, z + 1.10, 1.38, "verf", WIT, 0, "tnew")
                 elif v and (i + s) % 3 == 1 and f == 0:
                     raam(g, "strook", x - 1.3, 1.75, 2.6, 0.55, WIT)
                 elif z + 2.35 < t - 0.35:
@@ -604,7 +610,7 @@ GROOT = {
     "680065": (halbruin, HAL, HALDAK, ("rabat", HALBRUIN)),
     "670096": (halbruin, HAL, HALDAK, ("rabat", HALBRUIN)),
     "664991": (halbruin, HAL, HALDAK, ("rabat", HALBRUIN)),
-    "681015": (touten, ("steen_geel", (1.18, 1.14, 1.04)), None, None),
+    "681015": (touten, ("steen_geel", (1.42, 1.40, 1.34)), None, None),
 }
 # fmt: on
 DORPSWEG = unary_union(STRATEN["Dorpsweg"])
@@ -657,6 +663,66 @@ for p in PN:
         if pan:
             p.pan, p.pt = pan
 print("losse gebouwen", nl, "bijzonder", sum(p.s == "eigen" for p in PN))
+
+
+def aanvullen(p):
+    """vangnet: geen grote kale stukken aan de voorkant, en altijd een raam beneden"""
+    o = getattr(p, "o", None) or {}
+    if o.get("schuurdeur") is not None or o.get("extra") or p.opp < 30:
+        return
+    R_ = getattr(p, "ramen", [])
+    dicht = ("deur", "garage", "schuurdeur")
+    glas = [q for q in R_ if not q[0].startswith(dicht) and np.array(q[3]) @ p.front > 0.75]
+    onder = [q for q in glas if q[4] < 2.4]
+    boven = [q for q in glas if 2.6 < q[4] < 5.2]
+    soort_ = lambda l, d: max((q[0] for q in l), key=[q[0] for q in l].count) if l else d
+    sb, sv = soort_(onder, "een2"), soort_(boven, "slaap")
+    sb = "een2" if sb in ("strook", "klein", "winkel", "luik") else sb
+    sv = "slaap" if sv in ("strook", "klein", "pui3") else sv
+    koz = glas[0][7] if glas else p.st.koz
+    voor = [h for g in p.G for h in delen(g) if h.n @ p.front > 0.75 and h.L > 1.5 and h.zmax > 2.0]
+
+    def vrij(g, z0, z1):  # lege stukken van een muur tussen twee hoogtes
+        v = []
+        for _, a, u, n, z, w, h, _k in R_:
+            d = np.array(a) - g.a
+            if np.array(n) @ g.n > 0.9 and abs(d @ g.n) < 1.3 and z < z1 and z + h > z0:
+                s0, s1 = d @ g.u, (d + np.array(u) * w) @ g.u
+                v.append((min(s0, s1) - 0.3, max(s0, s1) + 0.3))
+        x, uit = 0.3, []
+        for a, b in sorted(v) + [(g.L - 0.3, 99)]:
+            if a - x > 0.8:
+                uit.append((x, min(a, g.L - 0.3)))
+            x = max(x, b)
+        return uit
+
+    def zet(g, naam, a, b, z, h, wm):
+        n = max(1, round((b - a) / 3.4))
+        for i in range(n):
+            w = min(wm, (b - a) / n - 0.1)
+            s = a + (i + 0.5) * (b - a) / n - w / 2
+            hh = min(h, ztop(g, s, s + w) - 0.14 - z)
+            if w > 0.5 and hh > 0.6:
+                raam(g, naam, s, z, w, hh, koz)
+
+    def deurplek(g, a, b):
+        return p.deur is None and p.gn > 1 and p.rc is not F_los and b - a > 1.1 and ztop(g, a, a + 1.1) > 2.2
+
+    p.rc = getattr(p, "rc", None)
+    plekken = [(b - a, g, a, b) for g in voor for a, b in vrij(g, 0.7, 2.1) if ztop(g, a, b) > 1.7]
+    for l, g, a, b in sorted(plekken, key=lambda q: -q[0]):
+        z = 0.80 if ztop(g, a, b) > 2.45 else 0.50
+        if deurplek(g, a, b):
+            deur(g, "deurglas", a + 0.1, 0.95, min(2.12, ztop(g, a, a + 1.1) - 0.12))
+            p.deur = (pt(g, a + 0.6, 0, 1.0), g.n)
+            a += 1.4
+        if b - a > 3.0 or not onder and b - a > 0.8:
+            zet(g, sb, a, b, z, 1.45, 2.1)
+            onder.append(None)
+    for g in voor:
+        for a, b in vrij(g, 3.2, 4.6):
+            if b - a > 3.0 and ztop(g, a, b) > 4.75:
+                zet(g, sv, a, b, 3.38, 1.2, 1.6)
 
 
 def recvul(p):

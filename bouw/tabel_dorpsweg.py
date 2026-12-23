@@ -31,7 +31,7 @@ S4 = ("steen_licht", (0.82, 0.69, 0.61))    # licht oranjerood
 ST = ("stuc", (1.12, 1.12, 1.10))           # wit gepleisterd
 DP = ("pan_donker", (1.05, 1.02, 1.00))     # donkergrijs
 DB = ("pan_bruin", (0.58, 0.56, 0.56))      # donkerbruin
-MOS = ("pan_donker", (1.35, 1.85, 0.80))    # donker met mos
+MOS = ("pan_donker", (1.80, 1.95, 0.60))    # donker met mos
 OR = ("pan_oranje", (0.80, 0.76, 0.82))     # oranjerood, verweerd
 OR2 = ("pan_oranje", (0.98, 0.92, 0.94))    # oranjerood
 RT = ("riet", (1.55, 1.55, 1.60))
@@ -103,9 +103,9 @@ LOS = {
     "664959": RV(S1, OR, ro="smalr"),
     "659479": RV(("stuc", (0.98, 0.98, 1.02)), DP, goot=Z_, ro="roede", maat=(0.95, 1.6), nb=4, dp=None, nt=2, rt="roede", mt=(0.85, 1.3), st=2.1),
     "659475": RV(S1, OR, ro="smalr"),
-    "664978": RV(("steen_bruin", (0.98, 0.96, 0.82)), OR2, goot=V("groen"), ro="een", maat=(1.0, 1.75), bx=[0.15], dp=None, erk=(0.66, 2.7), rt="een2", nt=3, mt=(0.62, 1.15), st=0.95, bloembak=V("groen"), straat=0),
-    "657595": RV(("steen_oud", (1.20, 1.14, 1.00)), OR2, rc=F_ml31, goot=V("groen"), dk="wit", plank=R("wit"), bkoz=A_, ekoz=A_, **kw(R("wit"))),
-    "662343": RV(("steen_oud", (1.20, 1.14, 1.00)), OR2, rc=F_ml31, goot=V("groen"), dk="wit", plank=R("wit"), bkoz=A_, ekoz=WIT, **kw(R("wit"))),
+    "664978": RV(("steen_bruin", (0.66, 0.72, 0.68)), OR2, goot=V("groen"), ro="een", maat=(1.0, 1.75), bx=[0.15], dp=None, erk=(0.66, 2.7), rt="een2", nt=3, mt=(0.62, 1.15), st=0.95, bloembak=V("groen"), straat=0),
+    "657595": RV(("steen_oud", (0.98, 1.00, 1.00)), OR2, rc=F_ml31, goot=V("groen"), dk="wit", plank=R("wit"), bkoz=A_, ekoz=A_, **kw(R("wit"))),
+    "662343": RV(("steen_oud", (0.98, 1.00, 1.00)), OR2, rc=F_ml31, goot=V("groen"), dk="wit", plank=R("wit"), bkoz=A_, ekoz=WIT, **kw(R("wit"))),
     # ---- zuidkant, van west naar oost ----
     "660362": RV(S1, OR, koz=CREME, sier=CREME, luik=R("zwart"), ro="stolp", maat=(1.25, 1.6), nt=2, rt="slaap", mt=(1.0, 1.35), dp=None, nb=3, goot=CREME),
     "660361": RV(S1, OR, ro="stolp"),
@@ -174,9 +174,9 @@ LOS = {
     "674727": RV(S1, OR, ro="klein"),
     "728050": RV(("steen_bruin", (0.76, 0.79, 0.77)), DP, ro="roede", luik=R("groen"), nt=2, rt="slaap", mt=(1.0, 1.25), sier=WIT, golf=False, nb=2, dp=None),
     "661316": RV(("steen_bruin", (0.76, 0.79, 0.77)), DP, ro="roede", luik=R("groen"), nt=2, rt="slaap", mt=(1.0, 1.25), sier=WIT, golf=False, nb=2, dp=None),
-    "682033": RV(S2, DB, ro="stolp"),
-    "661315": RV(S2, DB, ro="stolp"),
-    "661314": RV(S2, ("pan_bruin", (0.95, 0.80, 0.78)), ro="slaap3", maat=(2.3, 1.55), luik=R("zwart"), kpf=1, kp=[(0.29, 5.2, 3.6, "slaap3"), (0.72, 5.2, 3.6, "slaap3")], kap=("rabat", R("zwart")), kraam=("slaap3", 1.9)),
+    "682033": RV(S2, ("pan_bruin", (1.40, 1.36, 1.35)), ro="slaap3", maat=(2.2, 1.6), kp=[(0.5, 6.2, 4.5, "slaap3")], kap=("rabat", R("zwart")), kraam=("slaap3", 1.9)),
+    "661315": RV(S2, ("pan_bruin", (1.40, 1.36, 1.35)), ro="slaap3", maat=(2.2, 1.6), kp=[(0.5, 6.2, 4.5, "slaap3")], kap=("rabat", R("zwart")), kraam=("slaap3", 1.9)),
+    "661314": RV(S2, ("pan_bruin", (0.95, 0.80, 0.78)), ro="slaap3", maat=(2.0, 1.5), **kw(WIT, "slaap", 1.6)),
     "676634": RV(S1, RT, ro="roede", dk="flesgroen", plint=Z_),
     "676633": RV(S1, RT, ro="roede", dk="flesgroen", plint=Z_),
     "661308": RV(("steen_licht", (0.80, 0.68, 0.55)), ("pan_donker", (1.30, 1.45, 1.05)), ro="klein", minl=2.5, dp=None, sier=V("zink"), golf=False, goot=V("zink"), voor=(0.235, 0.972), extra="kapelpoort", nb=2),

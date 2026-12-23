@@ -37,7 +37,8 @@ for i in np.where(isw)[0]:
     s0 = uoff(*a, U[i])
     n = (*NO[i], 0)
     dk = SAME[i] and fa.a < (34 if p.kap else 16) and drop[i] < 2.9 and FA[NB[i]].pitch > 18 and fa.pitch < 30
-    opbouw = p.kap and p.s == "huis" and SAME[i] and z0 > 4.3 and 0.8 < drop[i] < 3.3 and fa.pitch < 40 and fa.a < 60
+    kapz = (getattr(p, "o", None) or {}).get("kapz", 4.3)
+    opbouw = p.kap and p.s == "huis" and SAME[i] and z0 > kapz and 0.8 < drop[i] < 3.3 and fa.pitch < 40 and fa.a < 60
     dk = dk or opbouw
     if dk:
         if fa not in DKP:

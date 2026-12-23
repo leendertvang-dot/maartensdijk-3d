@@ -14,8 +14,8 @@ Alles is in het Nederlands: code, commentaar, teksten en commits. Houd dat zo.
 3. **Geen merken.** Geen winkelnamen, logo's of affiches. Een winkel krijgt een pui, geen naam.
 4. **Uiterlijk gaat voor.** De eerste vier beelden van de Dorpsweg zijn de maatlat. Een wijziging die sneller is maar er
    zichtbaar slechter uitziet, gaat niet door.
-5. **Het moet op een gewone laptop lopen.** Richtlijn: hooguit 400.000 driehoeken in beeld en geen haperingen bij het
-   lopen. Meet voor en na (zie Testen).
+5. **Het moet op een gewone laptop lopen.** Op stand Normaal staan er nu 160.000 tot 450.000 driehoeken in beeld, de
+   laan bij het begin is het zwaarst. Houd het daarbij en meet voor en na (zie Testen).
 6. De repo is privé. Maak hem niet openbaar en nodig niemand uit zonder dat Leendert het vraagt.
 
 ## Snel starten
@@ -67,7 +67,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `d1.py`, `deel1/`                    | Het eerste stuk Dorpsweg, omgezet uit de Blender-scene                                |
 | `blender/`                           | Alleen nodig voor nieuwe texturen, planten of auto's                                  |
 
-## Coordinaten
+## Coördinaten
 
 - Python: meters, `x` = oost, `y` = noord. Het nulpunt is RD 141150, 463360 en ligt op de Dorpsweg.
 - three.js: `X` = oost, `Y` = omhoog, `Z` = min noord.
@@ -83,7 +83,7 @@ Alleen nodig als je iets in `bouw/` wijzigt. Linux of WSL, Python 3.11 of nieuwe
 sudo apt install gcc libcairo2
 pip install -r bouw/requirements.txt
 python bouw/wereld.py snel             # 2 minuten, houdt het bestaande licht
-python bouw/wereld.py                  # 8 minuten, rekent licht en schaduw opnieuw uit
+python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schaduw opnieuw uit
 ```
 
 Gebruik `snel` zolang gebouwen op hun plek blijven. Reken het licht opnieuw uit als gebouwen, bomen of hoge heggen
@@ -100,6 +100,7 @@ Een huis aanpassen gaat zo:
 
 - `test/kijkpunten.json` bevat 105 vaste kijkpunten. `python test/naast.py s5 d12` legt een render naast je eigen foto uit
   `referentie/`.
+- `python test/gevels.py` geeft een lijst van huizen met een kale of vreemde voorkant.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
 - De vier plekken voor de maatlat:

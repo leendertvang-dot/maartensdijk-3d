@@ -155,9 +155,10 @@ class Bak:
             C[:, :3] = np.clip(np.round(T * 127.5), 0, 255)
             la = L.astype(int) % 1000
             ce = L.astype(int) // 1000
+            # 84 = het glas van deel 1 en blijft zo; ramen worden 64 + plek in het rijtje ramen
             C[:, 3] = np.where(
                 la >= 35,
-                85 + (la - 35) * 4 + ce,
+                np.where(la == 84, 84, 85 + (la - 35) * 4 + ce),
                 np.where((la >= 27) & (la < 32), 64 + (la - 27) * 4 + ce, np.where((la >= 32) & (la < 64), la - 5, la)),
             ).astype(np.uint8)
             # gelijke punten samenvoegen

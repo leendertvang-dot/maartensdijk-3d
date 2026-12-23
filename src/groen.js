@@ -394,16 +394,19 @@ const grasFrag =
     uniform sampler2D tBlad,tRand;
     out vec4 o;
     void main(){
-      if(textureLod(tRand,kuv(vP.xz),0.).r<.50-max(vP.y,0.)*(.08+.62*fract(sin(floor(vU.x*300.)*12.9898)*43758.5)))discard;
+      // rand van het gras: per spriet net wat verder of minder ver, dat geeft een losse overgang naar de weg
+      float ra=textureLod(tRand,kuv(vP.xz),0.).r,sp=fract(sin(floor(vU.x*300.)*12.9898)*43758.5);
+      if(ra<.50+.20*(sp-.30)-max(vP.y,0.)*(.08+.62*sp))discard;
+      float vh=mix(vH,1.,(1.-smoothstep(.50,.88,ra))*.60);
       vec4 t=texture(tBlad,vU,LB);
       if(t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
       te*=te;
       vec3 a=t.rgb*vK;
-      vec3 c=a*(vZ*(.07+vH*.20)+vA_*(.24+.82*vH));
-      c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vH)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vH*.16;
-      c+=(vZ*.006+vA_*.024)*vH;
+      vec3 c=a*(vZ*(.07+vh*.20)+vA_*(.24+.82*vh));
+      c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
+      c+=(vZ*.006+vA_*.024)*vh;
       o=vec4(klaar(c*PI1,vP),1.);
     }
   `;
@@ -870,8 +873,10 @@ export class Groen {
             uit=boven>.5?vec3(0.,1.,0.):Nz;
             vec3 q=boven>.5?Nz:vec3(0.,1.,0.);
             vec3 e1=T_*cos(w1)+q*sin(w1),e2=q*cos(w1)-T_*sin(w1);
-            r=normalize(e1+uit*w2*.30);
-            u=normalize(e2+uit*(fract(w1*3.7)-.5)*.6);
+            // op de zijkant bijna vlak: schuine kaartjes verdwijnen half in de heg en laten driehoeken zien
+            float sch=mix(.32,1.,boven);
+            r=normalize(e1+uit*w2*.30*sch);
+            u=normalize(e2+uit*(fract(w1*3.7)-.5)*.6*sch);
             s=mix(.60,.76,i_b.y);
             l.y-=.5;
           } else{
@@ -880,20 +885,22 @@ export class Groen {
             u=normalize(vec3(0.,1.,0.)+Nz*.25*w2);
             uit=vec3(0.,1.,0.);
             s=mix(.44,.58,i_b.y);
-            l.y-=.76;
+            // alleen het topje van het takje, wat lager zit steekt anders als driehoek uit de zijkant
+            l.y=mix(.70,1.,l.y)-.74;
           }
-          vec3 p=b+r*l.x*s+u*l.y*s;
+          vec3 p=b+r*l.x*s+u*l.y*s+uit*.05*huid*(1.-boven);
           vP=p;
           vBr=s*.36;
           vTx=r;
           vTy=u;
           vN=normalize(boven>.5||huid<.5?vec3(0.,1.,0.)+Nz*.25:Nz+vec3(0.,.30,0.));
           vU=a_u+vec2(.25*huid,0.);
+          vU.y-=(1.-huid)*(1.-position.y*.001)*.70*.1627;
           vT=vec3(.80,.84,.86)*mix(.80,1.2,i_b.x);
           float d=distance(b.xz,uOog.xz);
           vec3 bo=b+(boven>.5||huid<.5?vec3(0.,.10,0.):Nz*.12);
           float bs=nabijschaduw(bo,vec3(0.),gebouwschaduw(b,vec3(0.))*boomschaduw(b))*mix(1.,smoothstep(-.10,.25,dot(Nz,uZon)),huid*(1.-boven));
-          vL=vec4(bs,mix(1.,.30+.42*smoothstep(0.,1.1,h),huid*(1.-boven)),1.-smoothstep(19.,25.,d),1.);
+          vL=vec4(bs,mix(1.,.27+.36*smoothstep(0.,1.1,h),huid*(1.-boven)),1.-smoothstep(19.,25.,d),1.);
           plek(b+uit*.3,vA,vB);
           gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
         }
@@ -1073,7 +1080,7 @@ export class Groen {
                     y = 0.24 + ((k + v3 * 0.8) / rij) * Math.max(0.05, h - 0.42);
                   R.zet(x - uz * o + ux * t, z + ux * o + uz * t, an, y, T_, v * 255, v3 * 255, 128);
                 } else if (k < rij + top) {
-                  const o = ((k - rij + v3) / top - 0.5) * Math.max(0.05, dk - 0.3);
+                  const o = ((k - rij + v3) / top - 0.5) * Math.max(0.05, dk - 0.56);
                   R.zet(x - uz * o + ux * t, z + ux * o + uz * t, an, h + 0.005, T_, v * 255, v4 * 255, 255);
                 } else {
                   const o = (k & 1 ? 1 : -1) * dk * (0.3 + 0.2 * v3);

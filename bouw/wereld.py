@@ -1,6 +1,6 @@
 """De hele wereld opnieuw bouwen: open data -> gebouwen, tuinen, straten, licht -> public/data.
 
-python bouw/wereld.py          alles, met nieuwe lichtberekening (ongeveer 8 minuten, heeft gcc nodig)
+python bouw/wereld.py          alles, met nieuwe lichtberekening (5 tot 8 minuten, heeft gcc nodig)
 python bouw/wereld.py snel     zelfde gebouwen en tuinen, maar met het bestaande licht (ongeveer 2 minuten)
 """
 
