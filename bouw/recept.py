@@ -200,13 +200,15 @@ def derde_laag(g, p):
     """bovenste verdieping met planken bekleed, zoals de brede dakopbouwen uit de jaren vijftig en zestig"""
     z = 5.36
     bekleed(g, 0, g.L, z, 99, *p.kap, 0.05)
-    kist(g, 0, g.L, z - 0.07, z, 0.08, "verf", p.st.goot, 0, "tnb")
+    s = [x for x in np.arange(0, g.L + 0.01, 0.1) if ztop(g, max(0, x - 0.05), min(g.L, x + 0.05)) > z]
+    if s:  # lijst alleen waar de muur zo hoog is
+        kist(g, min(s), min(g.L, max(s) + 0.05), z - 0.07, z, 0.08, "verf", p.st.goot, 0, "tnb")
     n = max(1, round(g.L / 2.7))
     w = min(1.95, g.L / n - 0.5)
     for i in range(n):
         x = (i + 0.5) * g.L / n - w / 2
         h = min(1.25, ztop(g, x, x + w) - z - 0.6)
-        if h > 0.5:
+        if h > 0.5 and w > 0.7:
             raam(g, (p.kraam or ("slaap", 0))[0], x, z + 0.42, w, h, WIT, None, 0.062)
 
 

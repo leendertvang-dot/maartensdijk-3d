@@ -151,7 +151,7 @@ LOS = {
     "662322": RV(("stuc", (1.05, 1.03, 0.98)), DP, koz=CREME, kt=A_, goot=Z_, plint=V("blauw"), ph=0.5, ro="schuif", maat=(1.25, 1.85), dp=None, bx=[-2.45], rt="een2", mt=(0.95, 1.05), tx=[-1.1]),
     "661377": RV(ST, OR, koz=A_, goot=Z_, ro="slaap", straat=0),
     "661376": RV(S2, DB, winkel=V("bruin"), top_hout=R("bruin"), rb="smalr", m2=(2.2, 1.2), n2=2, straat=0),
-    "660299": RV(ST, DB, winkel=V("groen"), rb="slaap", m2=(1.35, 1.3), n2=2, luik=R("zwart"), laag3=1, **kw()),
+    "660299": RV(ST, DB, winkel=V("groen"), rb="slaap", m2=(1.35, 1.3), n2=2, tx=[0.26, 0.70], rt="slaap", mt=(1.25, 1.25), luik=R("zwart"), laag3=1, **kw()),
     "671514": RV(S1, DB, winkel=WIT, rb="slaap", m2=(1.35, 1.3), n2=2, laag3=1, **kw()),
     "671515": RV(S3, DB, winkel=V("grijs"), rb="smalr", m2=(1.5, 1.4), n2=2),
     "660141": RV(S1, OR2, winkel=V("donkerrood"), rb="slaap3", m2=(2.0, 1.3)),

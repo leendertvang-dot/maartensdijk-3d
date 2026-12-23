@@ -195,7 +195,7 @@ def F_los(h, o):
             boograam(g, m, 3.35, 1.5, 1.75, kz)
         elif o.get("tx"):  # vaste plekken voor de ramen in de topgevel
             for x, *_ in plekken_op(p, g, [(b, w[0]) for b in o["tx"]]):
-                h.raam(o.get("rt", "stolp"), x - w[0] / 2, 3.32, w[0], w[1], kt)
+                h.raam(o.get("rt", "stolp"), x - w[0] / 2, 3.32, w[0], w[1], kt, luik=o.get("luik"))
         else:
             for i in range(nt):
                 h.raam(
