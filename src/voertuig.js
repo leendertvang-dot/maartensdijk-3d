@@ -45,6 +45,8 @@ const STOF = {
   // F-35: doffe verf met naden, en de getinte kap
   verf: [[0.1, 0.11, 0.12], 0.5, 0.12, 0, 0, 15],
   kap: [[0.02, 0.015, 0.006], 0.05, 0, 0, 0, 0],
+  // straatvoetbalveld: gekleurde vloer met lijnen
+  vloer: [[0.03, 0.12, 0.2], 0.7, 0, 0, 0, 16],
 };
 const SOORTEN = Object.values(STOF),
   N = SOORTEN.length;
@@ -97,7 +99,7 @@ const frag =
     in float vA,vS1,vS2,vS3,vBin;
     flat in vec2 vM;
     uniform vec4 uMa[${N}],uMb[${N}];
-    uniform vec4 uLamp;
+    uniform vec4 uLamp,uBal,uJij,uSpeler[6];
     uniform vec3 uLak,uLak2,uBies;
     uniform float uNr,uFlits,uBinnen,uVaag;
     uniform sampler2D tScherm;
@@ -105,6 +107,32 @@ const frag =
   ` +
   SPIEGEL +
   `
+    // vloer van het voetbalveld, x opzij en y in de lengte, in meters vanaf de middenstip
+    vec3 speelvloer(vec2 q){
+      float w=max(max(fwidth(q.x),fwidth(q.y)),1e-4),r=length(q),ly=14.-abs(q.y),d=1.;
+      float cirkel=length(vec2(max(abs(q.x)-1.5,0.),ly));
+      // terracotta in de cirkel en voor de doelen, groenblauw ertussen
+      float rood=max(clamp((2.5-r)/w+.5,0.,1.),clamp((4.-cirkel)/w+.5,0.,1.));
+      vec3 a=mix(vec3(.022,.115,.150),vec3(.300,.075,.034),rood);
+      a=mix(a,vec3(.075,.080,.082),clamp((max(abs(q.x)-7.8,-ly+.02))/w+.5,0.,1.));
+      if(abs(q.x)<7.75){
+        d=min(d,abs(ly-.12));
+        if(ly>.1){ d=min(d,abs(cirkel-4.));d=min(d,abs(q.y)); }
+      }
+      if(ly>.1)d=min(d,abs(abs(q.x)-7.7));
+      d=min(d,abs(r-2.5));
+      d=min(d,max(r-.09,0.));
+      d=min(d,max(length(vec2(q.x,ly-7.))-.08,0.));
+      float n1=texture(tRuis,q*.071).r,n2=texture(tRuis,q*.43).g,n3=texture(tRuis,q*3.7).b;
+      // de verf is het meest versleten waar het meest gespeeld wordt
+      float slijt=smoothstep(.50,.78,n2*.6+n1*.5)*(.35+.65*exp(-min(r,cirkel)*.35));
+      float lijn=clamp((.035-d)/w+.5,0.,1.)*min(1.,.07/w);
+      a=mix(a,vec3(.62,.62,.59),lijn*(1.-.55*slijt));
+      a=mix(a,vec3(.115,.108,.100),.34*slijt);
+      // ring onder de speler die je bestuurt
+      if(uJij.w>.5)a=mix(a,vec3(.85,.80,.10),uJij.z*clamp((.045-abs(length(q-uJij.xy)-.48))/w+.5,0.,1.));
+      return a*(.80+.30*n1)*(.86+.28*n3);
+    }
     float zaag(float t){ return abs(fract(t)-.5)*2.; }
     // afstand tot de dichtstbijzijnde naad van de F-35; elke regel is een luik of plaatrand
     float panelen(vec3 q,bool rechts){
@@ -161,6 +189,7 @@ const frag =
         a=mix(a,uBies,clamp((.017-abs(vS3-.052))/w+.5,0.,1.));
       }
       if(soort==2)a=uLak2;
+      if(soort==16)a=speelvloer(vL.xz*2.);
       float ruw=A.a,metaal=B.x,naad=1.;
       if(soort==15){
         // naden per beeldpunt uitgerekend: x vooruit, y opzij, z omhoog op het toestel
@@ -194,14 +223,34 @@ const frag =
         kier=0.;
       } else if(soort==8)a*=.75+.5*fract(length(vL.yz)*90.);
       else if(soort==14)a*=.45+1.1*texture(tRuis,vL.xz*1.9+vL.y).g*(.6+.8*texture(tRuis,vL.xz*7.3).b);
-      else if(soort>11){
+      else if(soort==12||soort==13){
         // stof van een jas of broek
         a=(soort==12?uLak:uLak2)*(.78+.44*texture(tRuis,vL.xy*3.1+vL.z*1.7).g);
       }
       float zl=dot(N,uZon)>0.?zonvrij(vP,N)*voerschaduw(vP+N*.022,.00006):0.;
       vec4 l1,l2;
       plek(vP,l1,l2);
-      float nl=max(dot(N,uZon),0.);
+      float nl=max(dot(N,uZon),0.),schuif=0.;
+      if(soort==16){
+        // schaduw van de bal: rond, scherper naarmate hij dichter bij de grond is
+        vec3 b=uBal.xyz-vP;
+        float hoog=max(dot(b,uZon),0.),z=uBal.w*.12+hoog*.012,d=length(cross(b,uZon));
+        zl*=smoothstep(uBal.w-z,uBal.w+z,d);
+        ao*=1.-.75*uBal.w*uBal.w/max(dot(b,b),uBal.w*uBal.w);
+        schuif=step(min(d,length(b)),uBal.w*3.);
+        // spelers als staande staven in de zon
+        for(int i=0;i<6;i++){
+          if(uSpeler[i].w<.5)continue;
+          vec3 s=uSpeler[i].xyz-vP;
+          float t=max(dot(s.xz,uZon.xz),0.)/dot(uZon.xz,uZon.xz),h=clamp(t*uZon.y,.05,1.62),e=length(cross(s+vec3(0,h,0),uZon)),
+                dik=h>1.40?.105:h>.85?.20:.15,g=.02+h*.03;
+          if(t>0.)zl*=smoothstep(dik-g,dik+g,e);
+          float r=length(s.xz);
+          ao*=1.-.5*exp(-r*r*9.);
+          if(min(e,r)<.75)schuif=1.;
+        }
+        if(uJij.w>.5&&distance((vL.xz*2.),uJij.xy)<.8)schuif=1.;
+      }
       // ambient per richting, binnen iets warmer door licht dat van de bekleding terugkomt
       vec3 om=omgevingp(N,l1,l2)*ao;
       om+=vBin*vec3(.46,.47,.50)*(.55+.45*N.y)*mix(.35,1.,uBinnen)*(.75+.5*l2.x);
@@ -232,7 +281,7 @@ const frag =
       else if(soort==9)c+=vec3(1.)*(uFlits*7.);
       else if(soort==10)c+=vec3(1.,.05,.03)*(uFlits*5.);
       else c+=a*B.z*.5;
-      o=vec4(klaar(c,vP),1.-uNr/255.);
+      o=vec4(klaar(c,vP),1.-(schuif>0.?19.:uNr)/255.);
     }
   `;
 const glasFrag =
@@ -339,6 +388,9 @@ export class Voertuig {
       uLak2: { value: new T.Vector3(...STOF.lak2[0]) },
       uBies: { value: new T.Vector3(...STOF.lak[0]) },
       uNr: { value: nr },
+      uSpeler: { value: Array.from({ length: 6 }, () => new T.Vector4()) },
+      uJij: { value: new T.Vector4() },
+      uBal: { value: new T.Vector4(0, -99, 0, 0.11) }, // alleen voor de vloer van het voetbalveld
       uKubus: { value: 0 }, // alleen aan voor het voertuig waar de kubus omheen hangt
       uFlits: { value: 0 },
       uBinnen: { value: 0 },

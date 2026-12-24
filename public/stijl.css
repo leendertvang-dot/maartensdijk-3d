@@ -419,6 +419,185 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* schieten op het voetbalveld: de ring loopt vol met de kracht van het schot */
+#schop {
+  position: fixed;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 140px);
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background:
+    radial-gradient(#f3f5f6 0 34px, transparent 35px),
+    conic-gradient(var(--bord) calc(var(--kracht, 0) * 360deg), #f3f5f6b0 0);
+  color: var(--bord);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 16px #0c1f2e40;
+  touch-action: none;
+}
+#schop svg {
+  width: 44px;
+  height: 44px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+#kracht {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  translate: -50%;
+  width: 180px;
+  height: 10px;
+  border-radius: 5px;
+  background: #0c1f2e66;
+  overflow: hidden;
+}
+#kracht i {
+  display: block;
+  height: 100%;
+  width: calc(var(--kracht, 0) * 100%);
+  background: #f3f5f6;
+}
+#pass {
+  position: fixed;
+  right: calc(max(22px, env(safe-area-inset-right)) + 92px);
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 96px);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #f3f5f6e0;
+  color: var(--bord);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 16px #0c1f2e40;
+  touch-action: none;
+}
+#pass.in {
+  background: var(--bord);
+  color: var(--wit);
+}
+#pass svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* wedstrijd: stand en tijd bovenaan, de rest van de knoppen gaat weg */
+.wedstrijd :is(#straat, #boven, #mini, #gids, #meter) {
+  display: none !important;
+}
+@media (pointer: coarse) {
+  .wedstrijd #rijhulp {
+    bottom: auto;
+    top: calc(max(16px, env(safe-area-inset-top)) + 58px);
+  }
+}
+#stand {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: stretch;
+  background: var(--plaat);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 5px 16px #0c1f2e4d;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#stand p {
+  display: flex;
+  align-items: center;
+}
+#stand span,
+#stand b,
+#stand button {
+  padding: 10px 14px 7px;
+}
+#stand .blauw {
+  background: #14509f;
+  color: var(--wit);
+}
+#stand .oranje {
+  background: #c94a0a;
+  color: var(--wit);
+}
+#stand p b {
+  font-size: 23px;
+  font-weight: 800;
+  padding-block: 6px 3px;
+}
+#st_tijd {
+  align-self: center;
+}
+#st_stop {
+  background: var(--bord);
+  color: var(--wit);
+  font-weight: 650;
+}
+#roep {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 24%;
+  text-align: center;
+  font-size: clamp(44px, 9vw, 92px);
+  font-weight: 800;
+  color: var(--wit);
+  text-shadow: 0 3px 18px #0c1f2ea0;
+  pointer-events: none;
+}
+#einde {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  background: var(--wit);
+  border-radius: 12px;
+  padding: 24px 28px;
+  display: grid;
+  gap: 12px;
+  text-align: center;
+  width: min(360px, calc(100vw - 32px));
+  box-shadow: 0 10px 34px #0c1f2e66;
+}
+#einde h2 {
+  font-size: 30px;
+}
+#einde p {
+  font-size: 19px;
+}
+#einde .wijzer {
+  justify-content: center;
+}
+@media (max-width: 480px) {
+  #stand :is(span, button) {
+    padding-inline: 10px;
+  }
+  #stand p b {
+    padding-inline: 9px;
+  }
+}
+@media (pointer: coarse) and (max-height: 560px) {
+  #schop {
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  #pass {
+    bottom: max(24px, env(safe-area-inset-bottom));
+    right: calc(max(22px, env(safe-area-inset-right)) + 100px);
+  }
+}
+:is(#schop, #pass, #stand, #roep, #einde, #kracht)[hidden] {
+  display: none;
+}
 /* rondleiding: het informatiebord */
 #gids {
   position: fixed;
@@ -510,12 +689,12 @@ button {
 }
 
 /* tijdens het meten hoeft er niets op het scherm behalve de voortgang */
-.meten :is(#straat, #boven, #mini, #meter, #rijhulp, #gids, #duim) {
+.meten :is(#straat, #boven, #mini, #meter, #rijhulp, #gids, #duim, #schop, #pass, #kracht) {
   display: none !important;
 }
 
 /* fotostand: alles weg behalve een smalle balk */
-.foto :is(#straat, #boven, #mini, #meter, #rijhulp, #gids, #d_hand, #d_toet) {
+.foto :is(#straat, #boven, #mini, #meter, #rijhulp, #gids, #d_hand, #d_toet, #schop, #kracht) {
   display: none !important;
 }
 .foto :is(#duim, #d_op, #d_neer) {

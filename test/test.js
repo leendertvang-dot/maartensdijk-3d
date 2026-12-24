@@ -2,6 +2,9 @@ import { Motor } from '../src/motor.js';
 import { Speler } from '../src/speler.js';
 import { Rit } from '../src/rit.js';
 import { Leven } from '../src/leven.js';
+import { Voetbal } from '../src/voetbal.js';
+import { Wedstrijd } from '../src/wedstrijd.js';
+import { Spelers } from '../src/spelers.js';
 const q = new URLSearchParams(location.search),
   d = document.getElementById('doek');
 const M = new Motor(d, 'data/', { bewaar: true, aa: q.get('aa') !== '0', werkers: 2 });
@@ -14,8 +17,44 @@ window.klaar = (async () => {
   M.maat(+(q.get('b') || 1280), +(q.get('h') || 720), +(q.get('dpr') || 1));
   window.S = new Speler(M.bots, M.I.h, d);
   if (q.get('alles')) await M.laadRest();
+  // het voetbalveld hoort bij het dorp
+  if (q.get('veld') !== '0') {
+    window.VB = await new Voetbal(M).laad();
+    VB.zet();
+  }
   return performance.now() - t;
 })();
+/** een wedstrijd waarin de computer ook voor jou speelt; daarna een beeld ervan */
+window.potje = async () => {
+  window.SP ||= await Spelers.laad(M, VB);
+  window.W = new Wedstrijd(VB);
+  VB.opDoel = (k) => W.doelpunt(k);
+  SP.begin(W);
+};
+const zet = (dt) => {
+  const { jij: j, heeft } = W,
+    { p } = VB,
+    los = heeft !== j;
+  W.tik(dt, los ? { x: (p.x - j.x) * 2, z: (p.z - j.z) * 2, sprint: 1 } : { x: -j.x * 0.1, z: 1, schiet: j.z > 5 });
+  VB.tik(dt, null);
+  SP.tik(dt);
+};
+/** cam = [x, noord, oog, kijk, hoogte, fov] of niets voor de spelcamera */
+window.potjebeeld = (tellen, staand = false, cam = null, n = 24) => {
+  for (let t = 0; t < tellen; t += 1 / 60) zet(1 / 60);
+  M.B.leeg = true;
+  for (let i = 0; i < n; i++) {
+    if (i) zet(1 / 60);
+    const c = SP.camera(i ? 1 / 60 : 9, staand);
+    if (cam)
+      M.teken(cam[0], cam[2], -cam[1], (-cam[3] * Math.PI) / 180, (cam[4] * Math.PI) / 180, i ? 1 / 60 : 1.3, {
+        fov: cam[5],
+      });
+    else M.teken(c.x, c.y, c.z, c.kijk, c.hoogte, i ? 1 / 60 : 1.3, c.o);
+    if (i === 2 || i === 4) belicht();
+  }
+  return { tri: M.R.info.render.triangles, calls: M.R.info.render.calls, stand: W.stand, fase: W.fase };
+};
 /** stapt in de auto of de helikopter, zie test/rit.mjs */
 window.instap = async (soort, x, z, kijk) => {
   if (!window.R) {
