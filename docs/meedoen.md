@@ -26,7 +26,8 @@ Zet er geen foto's van andermans huis bij, geen huisnummers en geen namen. Geen 
 
 1. Kies een klus uit [klussen.md](klussen.md) en zet je naam erbij, of maak een issue.
 2. Maak een branch: `git switch -c jouwnaam/onderwerp`.
-3. Lees [AGENTS.md](../AGENTS.md). Daar staan de regels, de mappen en hoe je test.
+3. Lees de basisinstructie in [sdd.md](sdd.md) en daarna [AGENTS.md](../AGENTS.md), met de regels, de mappen en hoe je
+   test.
 4. Maak een pull request naar `main`. Zet er een plaatje van voor en na bij als je aan het beeld hebt gewerkt.
 
 Houd een pull request klein: een onderwerp per keer. Zo kunnen meer mensen tegelijk werken zonder elkaar in de weg te
