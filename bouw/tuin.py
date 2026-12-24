@@ -169,7 +169,7 @@ def klimop():
         if e[0] != "groen" or e[2] != "gras" or e[1].area > 130:
             continue
         c = e[1].representative_point()
-        if not -300 < c.x < 520:
+        if not -900 < c.x < 520:
             continue
         q = weg.interpolate(weg.project(c))
         if q.distance(c) < 8 and c.y < q.y:
@@ -184,7 +184,7 @@ klimop()
 
 def plantenbak(g, h=0.46):
     """verhoogd plantvak met een roestbruine rand, zoals op het Maertensplein"""
-    roest = VF(0.30, 0.090, 0.034)
+    roest = VF(0.205, 0.068, 0.030)
     leg(g.buffer(-0.05), h - 0.05, "tuin")
     for a, b, u, n, l in randen(g, 8.0):
         BK.quad(
@@ -204,6 +204,12 @@ def plantenbak(g, h=0.46):
             n=(0, 0, 1),
         )
     rast([g], 1, COL)
+    a, b, c, d = g.bounds
+    r = np.random.default_rng(int(g.area * 10))
+    for _ in range(int(g.area * 1.6)):
+        q = Point(r.uniform(a, c), r.uniform(b, d))
+        if g.buffer(-0.45).contains(q):
+            STRUIK.append((q.x, q.y, r.uniform(0.9, 1.35), int(r.integers(0, 8))))
 
 
 for e in T:

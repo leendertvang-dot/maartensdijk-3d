@@ -7,6 +7,7 @@ De eerste regel die past, wint. Een huis zonder passende regel krijgt een algeme
   kap, kraam        bekleding en raam van dakkapellen en dakopbouwen: (materiaal, tint), (raamsoort, breedte)
   laag3=1           de derde laag is een opbouw met planken in plaats van steen
   schoor            schoorsteen: 0 geen, 1 een per twee huizen, 2 bij elk huis, weglaten = naar bouwjaar
+  kapz              vanaf deze hoogte krijgt een muur boven een lager dak ook die bekleding (anders 4.3)
   mans, mk, kp      mansardekap en dakkapellen, zelfde betekenis als in tabel_dorpsweg.py
   per_huis=1        kleuren per huis kiezen in plaats van per blok. Een rij namen = daar wordt uit gekozen
 """
@@ -39,7 +40,7 @@ REG = [
     (("Vogelwikke", "Havikskruid"), (1976, 1979), F_vogel,
      dict(m=("steen_bruin", (0.91, 0.81, 0.74)), pan=DP, koz=WIT, dk=V("bruin"), goot=DON, kap=("rabat", R("zwart")))),
     (("Distelvink", "Boomklever", "Braamsluiper", "Graspieper"), (1978, 1983), f_distel,
-     dict(m=("steen_oud", (1.22, 1.18, 1.22)), pan=("pan_donker", (1.15, 1.08, 1.0)), koz=V("creme"), dk=V("groen"), hout=("wit", "creme", "wit", "navy"), goot=ZINK, kap="hout")),
+     dict(m=("steen_oud", (1.12, 1.17, 1.34)), pan=("pan_donker", (1.15, 1.08, 1.0)), koz=V("creme"), dk=V("groen"), hout=("wit", "creme", "wit", "navy"), goot=ZINK, kap="hout")),
     (("Marshof", "Melkweg", "Sterrenlaan", "Saturnushof", "Venushof", "Mercuriushof", "Jupiterhof"), (1974, 1977), F_mars,
      dict(m=("steen_geel", (0.96, 0.91, 0.77)), pan=DB, koz=WIT, kz2=WIT, dk=("groen", "bruin", "groen", "donkerrood", "navy"), per_huis=1, goot=WIT, schoor=0)),
     (("Sperwerlaan",), (1968, 1972), F_band,
@@ -47,10 +48,10 @@ REG = [
     (("Merellaan", "Leeuweriklaan", "Kievitlaan"), (1968, 1971), F_m69,
      dict(m=("steen_oud", (1.26, 1.16, 1.21)), pan=DB, koz=WIT, dk=V("wit"), hout=("antraciet", "antraciet", "groen", "zwart", "antraciet"), per_huis=1, goot=WIT, kap=("rabat", R("antraciet")))),
     (("Planetenlaan", "Kometenlaan"), (1973, 1982), F_bung,
-     dict(m=("stuc", (1.0, 1.0, 0.98)), pan=("pan_donker", (1.15, 1.1, 1.05)), koz=WIT, dk=V("navy"), goot=ZINK, kap=("verf", ZINK), kraam=("slaap", 2.2))),
+     dict(m=("stuc", (1.0, 1.0, 0.98)), pan=("pan_donker", (1.15, 1.1, 1.05)), koz=WIT, dk=V("navy"), goot=ZINK, kap=("verf", ZINK), kraam=("slaap", 2.2), kapz=2.7)),
     # ---- jaren zestig ----
     (("Prins Bernhardlaan",), (1963, 1963), F_b63,
-     dict(m=("steen_geel", (0.72, 0.70, 0.72)), pan=("pan_oranje", (0.88, 0.88, 0.94)), koz=WIT, dk=V("groen"), goot=WIT, kap=("rabat", R("antraciet")))),
+     dict(m=("steen_geel", (0.90, 0.88, 0.88)), pan=("pan_oranje", (0.88, 0.88, 0.94)), koz=WIT, dk=V("groen"), goot=WIT, kap=("rabat", R("antraciet")))),
     (("Prins Bernhardlaan",), (1961, 1962), f_b62,
      dict(m=("steen_rood", (1.03, 0.97, 0.97)), pan=DP, koz=WIT, dk=V("wit"), goot=V("antraciet"), kap=("rabat", ("zwart", "zwart", "zwart", "antraciet")), kraam=("slaap", 2.6), laag3=1)),
     (("Prins Willem-Alexanderplantsoen",), (1964, 1968), f_wa,
@@ -64,9 +65,9 @@ REG = [
     (("Valklaan", "Fazantlaan"), (1964, 1966), F_rij2,
      dict(m=("steen_geel", (0.73, 0.74, 0.79)), pan=DP, koz=WIT, dk=V("wit"), goot=WIT, latei=(1.1, 1.1, 1.08))),
     (("Nachtegaallaan",), (1964, 1970), F_rij2,
-     dict(m=("steen_oud", (1.31, 1.42, 1.46)), pan=DP, koz=WIT, dk=V("bruin"), goot=WIT)),
+     dict(m=("steen_oud", (1.12, 1.34, 1.50)), pan=DP, koz=WIT, dk=V("bruin"), goot=WIT)),
     (("Gruttolaan",), (1964, 1970), F_b63,
-     dict(m=("steen_oud", (1.36, 1.24, 1.22)), pan=DB, koz=WIT, dk=V("wit"), goot=WIT)),
+     dict(m=("steen_oud", (1.20, 1.24, 1.32)), pan=DB, koz=WIT, dk=V("wit"), goot=WIT)),
     (("Spechtlaan",), (1963, 1972), F_spe65,
      dict(m=("steen_oud", (1.46, 1.34, 1.30)), pan=DP, koz=("zwart", "wit", "wit"), per_huis=1, dk=V("wit"), goot=WIT, kap=("rabat", R("antraciet")))),
     (("Kievitlaan",), (1965, 1967), F_kiev,
@@ -87,7 +88,7 @@ REG = [
     (("Prinses Irenelaan",), (1955, 1960), F_mar57,
      dict(m=("steen_rood", (1.11, 1.08, 1.06)), pan=DP, koz=WIT, dk=("zwart", "groen", "wit"), per_huis=1, goot=WIT)),
     (("Prinses Margrietlaan",), (1955, 1960), F_b63,
-     dict(m=("steen_rood", (1.26, 1.30, 1.22)), pan=DP, koz=WIT, dk=V("zwart"), goot=WIT, pijp=1)),
+     dict(m=("steen_rood", (1.12, 1.32, 1.38)), pan=DP, koz=WIT, dk=V("zwart"), goot=WIT, pijp=1)),
     (("Willem de Zwijgerlaan",), (1955, 1962), F_b63,
      dict(m=("stuc", (0.95, 0.95, 0.96)), pan=DP, koz=WIT, dk=V("blauw"), goot=WIT)),
     (("Prinses Beatrixlaan",), (1955, 1958), F_b63,

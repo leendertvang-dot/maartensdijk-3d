@@ -274,5 +274,8 @@ def gevelvul(p):
         p.mw(p)
     elif getattr(p, "rc", None):
         recvul(p)
+        aanvullen(p)
     else:
         _gv(p)
+        if p.s == "huis":
+            aanvullen(p)

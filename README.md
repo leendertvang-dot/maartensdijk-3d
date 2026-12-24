@@ -1,7 +1,15 @@
 # Maartensdijk in 3D
 
-Een website waarop je zelf door Maartensdijk loopt, op de computer of op je telefoon. Alle straten, huizen en tuinen
-staan op hun echte plek. De site bestaat alleen uit losse bestanden. Er is geen server en geen database.
+Een website waarop je zelf door Maartensdijk loopt, fietst, rijdt en vliegt, op de computer of op je telefoon. Alle
+straten, huizen en tuinen staan op hun echte plek. De site bestaat alleen uit losse bestanden. Er is geen server en geen database.
+
+## Wat kan er
+
+- Lopen (W A S D), fietsen (F), rijden (R) en vliegen met een helikopter (H).
+- Zeven camerastanden per voertuig (C of 1 tot 7), van de cockpit tot langs de weg.
+- Een rondleiding langs acht plekken met bron, te voet of als rondvlucht op automaat.
+- Verkeer op de Dorpsweg en de A27, vogels, eenden en geluid dat bij de plek hoort.
+- Een fotostand (P), een kaart (M), een spelcontroller en een Engelse versie.
 
 ## Bekijken op je eigen computer
 
@@ -28,7 +36,7 @@ Liever met de hand: `npm run build` en sleep daarna de map `public` naar Netlify
 
 | Map       | Inhoud                                                                 |
 | --------- | ---------------------------------------------------------------------- |
-| `src/`    | De site zelf: beeld, lopen, geluid, menu                               |
+| `src/`    | De site zelf: beeld, lopen, rijden, vliegen, geluid, menu              |
 | `public/` | Wat online komt: pagina, opmaak en de gebouwde wereld in `public/data` |
 | `bouw/`   | Python dat van open data het dorp maakt                                |
 | `test/`   | Plaatjes maken en de site automatisch doorlopen                        |
@@ -42,6 +50,7 @@ Liever met de hand: `npm run build` en sleep daarna de map `public` naar Netlify
 ## Bronnen
 
 De plattegrond, hoogtes en dakvormen komen uit open data: 3D BAG, BAG, BGT, BRK, TOP10NL, NWB en de luchtfoto van PDOK.
-Gevels, tuinen, bomen, auto's, lucht en geluid zijn zelf gemaakt en kunnen afwijken van de werkelijkheid. Street View is
+Gevels, tuinen, bomen, voertuigen, lucht en geluid zijn zelf gemaakt en kunnen afwijken van de werkelijkheid. De feiten
+in de rondleiding komen van het Online Museum De Bilt en het Rijksmonumentenregister. Street View is
 alleen gebruikt om te kijken hoe een gevel eruitziet. Er zit geen beeld van Google in de site of in deze repo. Alle
 licenties staan in [public/licenties.txt](public/licenties.txt).

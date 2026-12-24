@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { FOTO } from './omgeving.js';
 export const wereldVert =
   KOP +
   `
@@ -8,6 +9,7 @@ export const wereldVert =
     in vec2 a_u;
     in vec4 a_k;
     uniform mat4 projectionMatrix,viewMatrix;
+    uniform vec3 uOog;
     uniform vec3 uBlok;
     out vec3 vP,vN,vK;
     out vec2 vU;
@@ -24,13 +26,19 @@ export const wereldVert =
       vK=a_k.rgb*2.;
       vL=floor(a_k.a*255.+.5);
       gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
-      if(vL>63.5&&abs(vL-84.)>.5)gl_Position.z-=.0006*gl_Position.w;
+      if(vL>63.5&&abs(vL-84.)>.5){
+        // wat op een muur ligt een stukje naar je toe halen, maar nooit zo ver dat het door een heg of boom schijnt
+        float a=distance(vP,uOog);
+        vec4 q=projectionMatrix*(viewMatrix*vec4(mix(vP,uOog,min(.32,.01+a*.03)/max(a,.4)),1.));
+        gl_Position.z=q.z/q.w*gl_Position.w;
+      }
     }
   `;
 export const wereldFrag =
   KOP +
   LICHT +
   VLAKTE +
+  FOTO +
   `
     in vec3 vP,vN,vK;
     in vec2 vU;
@@ -80,7 +88,9 @@ export const wereldFrag =
           alb*=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35);
         } else if(N.y>.9&&li>15)alb*=.78+.44*(g1*.55+g2*.45);
         else alb*=.88+.24*g2;
-        alb*=vK;
+        // weilanden krijgen per perceel de kleur van de luchtfoto, zodat ze doorlopen in het land buiten het dorp
+        vec3 perceel=li==22&&uFoto>.5&&N.y>.9?texture(tFotoB,fotob(vP.xz)).rgb*vec3(8.2,5.5,30.):vec3(0.);
+        alb*=perceel.g>0.?mix(vK,perceel,.8):vK;
       } else{
         float cel=vL-64.,lg=32.+cel;
         bool rt=abs(cel-20.)<.5;
@@ -139,7 +149,7 @@ export const wereldFrag =
       vec2 ka=kuv(vP.xz+N.xz*.9);
       vec4 l1,l2;
       plek(vP+N*1.1,l1,l2);
-      float ao=vA;
+      float ao=vA*voerao(vP);
       if(N.y>.7&&vP.y<1.6)l2.x=textureLod(tAO,kuv(vP.xz),0.).r*1.25;
       else ao*=.62+.38*smoothstep(0.,1.1,vP.y);
       float nl=dot(Nb,uZon),ng=dot(N,uZon);
@@ -150,7 +160,7 @@ export const wereldFrag =
       vec3 E;
       if(door>0.){
         float z=li_*smoothstep(.12,.75,hol);
-        E=EZ*z*(mix(1.,.36,door)*max(nl,0.)+door*.66*max(-nl,0.)*vec3(.98,1.05,.92)+door*.18)+om*ao*(vL>22.5&&vL<23.5?.05+.55*hol*hol:.10+.55*hol);
+        E=EZ*z*(mix(1.,.36,door)*max(nl,0.)+door*.66*max(-nl,0.)*vec3(.98,1.05,.92)+door*.18)+om*ao*(vL>22.5&&vL<23.5?.05+.55*hol*hol:(.10+.55*hol)*(abs(N.y)<.5?1.55:1.));
       } else E=EZ*max(nl,0.)*li_*mix(1.,smoothstep(.0,.6,hol),.8)*(1.-.62*glas)+om*ao*hol;
       vec3 c=alb*E*PI1;
       if(schijn>0.){
@@ -267,12 +277,12 @@ export class Wereld {
       side: T.DoubleSide,
     });
   }
-  zicht(p, ver, fijn) {
+  zicht(p, ver, fijn, grof) {
     for (const o of this.blokken) {
       const u = o.userData,
         d = u.bol.distanceToPoint(p);
       o.visible = d < ver;
-      o.geometry.setDrawRange(0, d < fijn ? u.ni : u.ng);
+      o.geometry.setDrawRange(0, d < fijn ? u.ni : d < grof ? u.ng : u.nl);
     }
   }
   voegToe(b, ng) {
@@ -296,7 +306,7 @@ export class Wereld {
     o.matrixAutoUpdate = false;
     o.frustumCulled = true;
     o.renderOrder = 1;
-    o.userData = { bol, diep: d, mat: m, c, ng, ni: b.ni };
+    o.userData = { bol, diep: d, mat: m, c, ng, nl: b.nl ?? ng, ni: b.ni };
     const s = g.boundingSphere;
     s.center.clone();
     this.groep.add(o);

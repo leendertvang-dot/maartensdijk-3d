@@ -48,12 +48,16 @@ if (mob) await p.tap('#loop');
 else {
   await druk('Tab');
   await focus('#loop');
-  await druk('Tab');
+  for (const k of ['#b_auto', '#b_heli', '#b_rond', '#plekstart']) {
+    await druk('Tab');
+    await focus(k);
+  }
   await druk('Enter');
   await focus('#kies');
   await druk('Escape');
   await focus('#plekstart');
-  await druk('Shift+Tab');
+  for (let i = 0; i < 4; i++) await druk('Shift+Tab');
+  await focus('#loop');
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);
 }
@@ -124,8 +128,10 @@ if (mob) {
   await druk('-');
   await druk('Tab');
   await focus('#kaart .dicht');
-  await druk('Tab');
-  await focus('#plekken li:first-child button');
+  for (const k of ['#r_loop', '#r_vlieg', '#plekken li:first-child button']) {
+    await druk('Tab');
+    await focus(k);
+  }
   assert.equal(await p.locator('#spelden button.op').count(), 1);
   await druk('m');
   await stap(1);
@@ -154,6 +160,8 @@ if (mob) {
   await focus('#menu .dicht');
   await druk('Tab');
   await focus('#kwal input:checked');
+  await druk('Tab');
+  await focus('#taal input:checked');
   await druk('Tab');
   await focus('#gevoel');
   const gevoel = await p.inputValue('#gevoel');

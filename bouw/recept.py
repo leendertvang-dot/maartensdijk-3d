@@ -200,13 +200,15 @@ def derde_laag(g, p):
     """bovenste verdieping met planken bekleed, zoals de brede dakopbouwen uit de jaren vijftig en zestig"""
     z = 5.36
     bekleed(g, 0, g.L, z, 99, *p.kap, 0.05)
-    kist(g, 0, g.L, z - 0.07, z, 0.08, "verf", p.st.goot, 0, "tnb")
+    s = [x for x in np.arange(0, g.L + 0.01, 0.1) if ztop(g, max(0, x - 0.05), min(g.L, x + 0.05)) > z]
+    if s:  # lijst alleen waar de muur zo hoog is
+        kist(g, min(s), min(g.L, max(s) + 0.05), z - 0.07, z, 0.08, "verf", p.st.goot, 0, "tnb")
     n = max(1, round(g.L / 2.7))
     w = min(1.95, g.L / n - 0.5)
     for i in range(n):
         x = (i + 0.5) * g.L / n - w / 2
         h = min(1.25, ztop(g, x, x + w) - z - 0.6)
-        if h > 0.5:
+        if h > 0.5 and w > 0.7:
             raam(g, (p.kraam or ("slaap", 0))[0], x, z + 0.42, w, h, WIT, None, 0.062)
 
 
@@ -339,9 +341,63 @@ def standaard(g, p, wat):
 
 
 # ---------------- rijen en straten ----------------
+def topdeel(h, kleur, koz=WIT):
+    """smalle muur onder een schuin dak: beneden deur en raam, boven een raam aan de hoge kant"""
+    g, L, p = h.g, h.L, h.p
+    h.sp, h.k = False, 1.0
+    a, b = 0.35, L - 0.35
+    if p.deur is None and L > 2.8:
+        if ztop(g, 0.2, 1.4) > ztop(g, L - 1.4, L - 0.2):
+            h.deur("deurglas", 0.35, 0.95, kleur, kader=koz)
+            a = 1.6
+        else:
+            h.deur("deurglas", L - 1.3, 0.95, kleur, kader=koz)
+            b = L - 1.6
+    w = min(2.2, b - a)
+    if w > 0.5:
+        h.raam("een2" if w > 1.4 else "een" if w > 0.9 else "klein", (a + b - w) / 2, 0.78, w, 1.45, koz)
+    for w in (1.6, 1.15, 0.8):
+        x = np.arange(0.3, L - w - 0.29, 0.1)
+        if len(x):
+            x = float(max(x, key=lambda x: ztop(g, x, x + w)))
+            if ztop(g, x, x + w) > 4.6:
+                raam(g, "slaap" if w > 1 else "klein", x, 3.35, w, min(1.2, ztop(g, x, x + w) - 3.6), koz)
+                break
+
+
 def laag_deel(h, kleur, koz=WIT, blind=0.35):  # lage uitbouw of berging aan de voorkant
     p = h.p
-    if h.L > 2.2 and h.r.random() > blind and h.t > 2.15:
+    voor = [q for q in getattr(p, "D", ()) if q.n @ p.front > 0.75 and q.L > 1.0 and q.zmax > 2.2]
+    hoofd = any(q.zmax > 4.4 and q.L > 2.6 for q in voor)
+    if h.t > 2.1 and h.L > (3.2 if hoofd else 2.9) and (h.L > 5.6 or not hoofd and h.L > max(q.L for q in voor) - 0.05):
+        # geen berging maar de woonkamer: een laag huis, of een brede uitbouw
+        h.sp, h.k = False, 1.0
+        a, b = 0.45, h.L - 0.45
+        if h.L > 6.6 and h.r.random() > blind:
+            raam(
+                h.g,
+                "garage_wit" if h.r.random() < 0.5 else "garage_hout",
+                b - 2.35,
+                0.05,
+                2.35,
+                min(2.08, h.t - 0.18),
+                WIT,
+                None,
+            )
+            p.garage = (pt(h.g, b - 1.2, 0, 1), h.g.n, h.L)
+            b -= 2.9
+        if p.deur is None and b - a > 2.2:
+            h.deur("deurglas", b - 0.95, 0.95, kleur, h=min(2.12, h.t - 0.15), kader=koz)
+            b -= 1.45
+        n = max(1, round((b - a) / 3.2))
+        for i in range(n):
+            w = min(2.4, (b - a) / n - 0.4)
+            if w > 0.5:
+                h.raam("een2" if w > 1.4 else "een", a + (i + 0.5) * (b - a) / n - w / 2, 0.75, w, 1.45, koz)
+        return
+    # in een rij hoort de voordeur hier als de hoge muur er te smal voor is
+    deurnodig = p.deur is None and p.gn > 1 and not any(q.L > 3.6 and q.zmax > 4.4 for q in voor)
+    if h.L > 2.2 and h.r.random() > blind and h.t > 2.15 and not deurnodig:
         raam(
             h.g,
             "garage_wit" if h.r.random() < 0.55 else "garage_hout",
@@ -383,6 +439,8 @@ def rijhuis(boven, onder, deur=None, ref=6.0, laag=None, extra=None, wc=None):
     """gewoon rijtjeshuis: lijsten van (soort,x,z,b,h) boven en beneden"""
 
     def f(h, o):
+        if h.t < 3.6 and h.g.zmax > 5.0 and h.L > 1.5:
+            return topdeel(h, o.get("dk", WIT), o["koz"])
         if h.t < 3.6:
             if h.L > 4.2 and h.t > 2.35 and h.g.zmax < 3.7 and h.p.deur is None:
                 boven_ = []
@@ -729,6 +787,8 @@ def F_prins(h, o):
         F_mar57(h, o)
     elif h.t > 4.5:
         smal_deel(h, o["dk"], kz)
+    elif g.zmax > 5.0 and L > 1.5:
+        topdeel(h, o["dk"], kz)
     elif L > 2.2:
         laag_deel(h, o["dk"], kz, 0.1)
         h.luifel(-0.1, L + 0.2, min(2.42, h.t - 0.2), 0.35, V("donkerrood"), 0.16)
@@ -804,7 +864,9 @@ def F_st48(h, o):
 def F_vogel(h, o):  # steile topgevels naar de straat met een donker balkon op de verdieping
     g, L = h.g, h.L
     if g.zmax - h.t < 2.0 or L < 4.5:
-        return F_mar57(h, o) if h.t > 4.6 and L > 4 else laag_deel(h, o["dk"], WIT, 0.2)
+        if h.t > 4.6:
+            return F_mar57(h, o) if L > 4 else smal_deel(h, o["dk"], WIT)
+        return topdeel(h, o["dk"], WIT) if g.zmax > 5.0 and L > 2.5 else laag_deel(h, o["dk"], WIT, 0.2)
     m = float(g.S[int(np.argmax(g.Z))])
     h.raam("pui3", m - 1.25, 3.0, 2.5, 2.1, WIT, None)
     if ztop(g, m - 1.5, m + 1.5) > 4.2:

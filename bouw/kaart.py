@@ -238,7 +238,8 @@ print(
 q_ = (np.ceil(np.clip(Sb, 0, 25) * 5) * 2).astype(np.uint8)
 cv2.imwrite(UIT + "/licht_s.webp", cv2.merge([q_] * 3), [cv2.IMWRITE_WEBP_QUALITY, 101])
 if os.environ.get("SNEL") == "1":  # niet opnieuw inpakken, dat kost elke keer kwaliteit
-    shutil.copy(SITE + "/licht_ao.webp", UIT + "/licht_ao.webp")
+    for f in ("licht_ao.webp", "licht_v.webp"):
+        shutil.copy(SITE + "/" + f, UIT + "/" + f)
 else:
     cv2.imwrite(UIT + "/licht_ao.webp", M_[..., 2], [cv2.IMWRITE_WEBP_QUALITY, 72])
 cv2.imwrite(

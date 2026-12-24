@@ -52,6 +52,7 @@ const frag =
     flat in float vS;
     uniform sampler2D tBord,tNaam,tAuto;
     uniform vec2 uNaam;
+    uniform float uNr,uRem;
     out vec4 o;
     void main(){
       vec3 N=normalize(vN),V=normalize(uOog-vP);
@@ -94,7 +95,7 @@ const frag =
         gl=mix(t.g*t.g*.8+gs*.4,.9,t.r);
         ru=mix(smoothstep(.1,.6,t.g),1.,t.r);
         fg=mix(.046,.082,gs);
-        klr=.05*smoothstep(.8,1.,t.a)*t.b*gs;
+        klr=(.05+uRem*1.8)*smoothstep(.8,1.,t.a)*t.b*gs;
       }
       if(vM>7.5&&vM<8.5){
         vec2 q=vU*vec2(2.,1.);
@@ -133,9 +134,15 @@ const frag =
         c+=vec3(1.,.72,.42)*min(pow(max(dot(R,uZon),0.),1200.)*zl*ru*12.,8.);
       }
       vec3 k=afwerking(nevel(c,vP));
-      o=vec4(horizon(k,vP),1.);
+      o=vec4(horizon(k,vP),1.-uNr/255.);
     }
   `;
+// rijdende auto's: eigen hoogte in plaats van schaal, en wielen die draaien
+const vertRij = vert
+  .replace('uniform mat4', 'uniform float uRol;uniform mat4')
+  .replace('position*.001*i_a.w', 'position*.001')
+  .replace('i_a.x,.02,i_a.y', 'i_a.x,i_a.w,i_a.y')
+  .replace('a_u*224.', '(mat2(cos(uRol),sin(uRol),-sin(uRol),cos(uRol))*(a_u-.5)+.5)*224.');
 const diepV =
     KOP +
     `
@@ -165,7 +172,7 @@ export const LAK = [
   [0.62, 0.55, 0.42],
 ];
 const VER = {
-  auto: [24, 70, 300],
+  auto: [24, 70, 150, 700],
   lamp: [24, 320],
   bord: [120, 120],
   paaltje: [70, 70],
@@ -178,6 +185,68 @@ const VER = {
   koe: [30, 110, 420],
   naambord: [110, 110],
 };
+// Een auto van ver: de omtrek in zes doorsneden, met dezelfde tekening erop. Ruim vijftig driehoeken in plaats van 460.
+function klein(g) {
+  const p = g.attributes.position,
+    N = 6,
+    P = [],
+    C = [],
+    I = [];
+  let a = 1e9,
+    b = -1e9;
+  for (let i = 0; i < p.count; i++) {
+    a = Math.min(a, p.getX(i));
+    b = Math.max(b, p.getX(i));
+  }
+  const D = Array.from({ length: N }, () => ({ top: 0, w: 0, wt: 0 })),
+    vak = (x) => Math.max(0, Math.min(N - 1, Math.round(((x - a) / (b - a)) * (N - 1))));
+  for (let i = 0; i < p.count; i++) D[vak(p.getX(i))].top = Math.max(D[vak(p.getX(i))].top, p.getY(i));
+  for (let i = 0; i < p.count; i++) {
+    const d = D[vak(p.getX(i))],
+      z = Math.abs(p.getZ(i));
+    d.w = Math.max(d.w, z);
+    if (p.getY(i) > d.top - 130) d.wt = Math.max(d.wt, z);
+  }
+  // elk vlak eigen hoekpunten: de code in alfa bepaalt vanaf welke kant de tekening erop ligt
+  const vlak = (code, n, ...h) => {
+    const o = P.length / 3;
+    for (const q of h) {
+      P.push(...q);
+      C.push([...n, code]);
+    }
+    I.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  };
+  const X = (i) => a + ((b - a) * i) / (N - 1);
+  for (let i = 0; i < N - 1; i++) {
+    const d = D[i],
+      e = D[i + 1],
+      x = X(i),
+      y = X(i + 1);
+    for (const s of [1, -1]) {
+      const m = Math.min(d.top, 820),
+        k = Math.min(e.top, 820);
+      vlak(10, [0, 20, 120 * s], [x, 200, d.w * s], [y, 200, e.w * s], [y, k, e.w * s], [x, m, d.w * s]);
+      vlak(10, [0, 50, 110 * s], [x, m, d.w * s], [y, k, e.w * s], [y, e.top, e.wt * s], [x, d.top, d.wt * s]);
+    }
+    vlak(11, [0, 127, 0], [x, d.top, -d.wt], [y, e.top, -e.wt], [y, e.top, e.wt], [x, d.top, d.wt]);
+  }
+  for (const [i, code, n] of [
+    [N - 1, 12, 127],
+    [0, 13, -127],
+  ]) {
+    const d = D[i],
+      x = X(i);
+    vlak(code, [n, 0, 0], [x, 200, -d.w], [x, 200, d.w], [x, d.top, d.wt], [x, d.top, -d.wt]);
+  }
+  const o = new T.BufferGeometry(),
+    n = C.length;
+  o.setAttribute('position', new T.BufferAttribute(new Int16Array(P), 3));
+  o.setAttribute('a_u', new T.BufferAttribute(new Uint8Array(n * 2), 2, true));
+  o.setAttribute('a_n', new T.BufferAttribute(new Int8Array(C.flatMap((c) => [c[0], c[1], c[2], 0])), 4, true));
+  o.setAttribute('a_k', new T.BufferAttribute(new Uint8Array(C.flatMap((c) => [200, 200, 200, c[3]])), 4, true));
+  o.setIndex(I);
+  return o;
+}
 export class Dingen {
   constructor(sc, U, buf, meta, lees, dmeta) {
     this.g = new T.Group();
@@ -196,10 +265,15 @@ export class Dingen {
       g.setIndex(new T.BufferAttribute(new Uint16Array(buf, oi, ni), 1));
       geo[n] = g;
     }
-    this.mat = RUW(vert, frag, Object.assign({ uNaam: { value: new T.Vector2(...meta.namen) } }, U), {
-      side: T.DoubleSide,
-    });
-    for (const k in U) this.mat.uniforms[k] = U[k];
+    for (let k = 0; geo[`auto${k}_2`]; k++) geo[`auto${k}_3`] = klein(geo[`auto${k}_2`]);
+    this.geo = geo;
+    const nul = () => ({ value: 0 });
+    this.mat = RUW(
+      vert,
+      frag,
+      { ...U, uNaam: { value: new T.Vector2(...meta.namen) }, uNr: nul(), uRem: nul() },
+      { side: T.DoubleSide },
+    );
     this.diep = RUW(diepV, diepF, {}, { side: T.DoubleSide });
     this.L = [];
     this.M = {};
@@ -213,7 +287,7 @@ export class Dingen {
         soort.get(k).push(i);
       }
       for (const [k, l] of soort)
-        for (const lod of [0, 1, 2]) {
+        for (const lod of [0, 1, 2, 3]) {
           const gn = `${n}${k}_${lod}`;
           if (!geo[gn]) continue;
           const g = new T.InstancedBufferGeometry();
@@ -237,7 +311,65 @@ export class Dingen {
         }
     }
   }
-  bij(cx, cz, kx, kz, hoek, f, alles) {
+  /** instanties van een auto op een bepaald detail, met plaats voor n stuks: i_a = x, z, draaiing, hoogte */
+  stel(naam, n, mat, IA, IB) {
+    const g = new T.InstancedBufferGeometry(),
+      m = this.geo[naam];
+    if (!m) return null;
+    for (const a in m.attributes) g.setAttribute(a, m.attributes[a]);
+    g.setIndex(m.index);
+    IA ||= new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage);
+    IB ||= new T.InstancedBufferAttribute(new Uint8Array(n * 4), 4, true).setUsage(T.DynamicDrawUsage);
+    g.setAttribute('i_a', IA);
+    g.setAttribute('i_b', IB);
+    g.instanceCount = 0;
+    const o = new T.Mesh(g, mat);
+    o.frustumCulled = false;
+    o.matrixAutoUpdate = false;
+    return { o, g, IA, IB, n: 0 };
+  }
+  rijMat(nr) {
+    return RUW(
+      vertRij,
+      frag,
+      { ...this.mat.uniforms, uNr: { value: nr }, uRol: { value: 0 }, uRem: { value: 0 } },
+      { side: T.DoubleSide },
+    );
+  }
+  /** een losse auto die zelf rijdt: soort 0 tot 3, kleur uit LAK, nummer voor de bewegingsvector */
+  los(soort, lak, nr) {
+    const mat = this.rijMat(nr),
+      g = new T.Group(),
+      L = [];
+    for (const lod of [0, 1, 2, 3]) {
+      const q = this.stel(`auto${soort}_${lod}`, 1, mat, L[0]?.IA, L[0]?.IB);
+      if (!q) continue;
+      q.g.instanceCount = 1;
+      q.tot = VER.auto[lod];
+      g.add(q.o);
+      L.push(q);
+    }
+    L[0].IB.array.set([...LAK[lak].map((v) => v * 255), soort]);
+    L[0].IB.needsUpdate = true;
+    return {
+      g,
+      zet(x, y, z, kijk, rol, rem) {
+        // het model kijkt naar +x, de rest van de wereld naar -z
+        L[0].IA.array.set([x, z, kijk + Math.PI / 2, y]);
+        L[0].IA.needsUpdate = true;
+        mat.uniforms.uRol.value = rol % (2 * Math.PI);
+        mat.uniforms.uRem.value = rem;
+      },
+      bij(d, f) {
+        let gezien = false;
+        for (const q of L) {
+          q.o.visible = !gezien && d < q.tot * f;
+          gezien ||= q.o.visible;
+        }
+      },
+    };
+  }
+  bij(cx, cz, kx, kz, hoek, f, alles, hh = 0) {
     for (const q of this.L) {
       let n = 0;
       const d0 = q.d0 * f,
@@ -245,9 +377,10 @@ export class Dingen {
       for (const i of q.l) {
         const dx = i[0] - cx,
           dz = i[1] - cz,
-          d = Math.sqrt(dx * dx + dz * dz);
+          dh = Math.sqrt(dx * dx + dz * dz),
+          d = hh ? Math.sqrt(dh * dh + hh * hh) : dh;
         if (d < d0 || d >= d1) continue;
-        if (!alles && d > 9 && dx * kx + dz * kz < d * hoek - 6) continue;
+        if (!alles && dh > 9 && dx * kx + dz * kz < dh * hoek - 6) continue;
         const j = n * 4;
         q.A[j] = i[0];
         q.A[j + 1] = i[1];
@@ -295,7 +428,8 @@ export function lucht(sc, U) {
         void main(){
           vec4 p=uStraal*vec4(vC,1.,1.);
           vec3 d=normalize(p.xyz/p.w-uOog);
-          vec3 c=hem(lucht(vec3(d.x,max(d.y,.004),d.z),0.));
+          // vlak boven de horizon over in de kleur waar de verste grond in oplost: geen streep vanuit de lucht
+          vec3 c=hem(mix(lucht(normalize(vec3(d.x,max(d.y,0.)+.03,d.z)),4.),lucht(d,0.),smoothstep(.018,.075,d.y)));
           float s=max(dot(d,uZon),0.);
           c+=vec3(1.,.90,.70)*(pow(s,1400.)*2.+pow(s,90.)*.22);
           o=vec4(c+(rand(gl_FragCoord.xy)-.5)*.008,1.);
@@ -333,6 +467,9 @@ export function lucht(sc, U) {
       blending: T.CustomBlending,
       blendSrc: T.OneMinusDstColorFactor,
       blendDst: T.OneFactor,
+      // alfa bevat het nummer van bewegende dingen, zie beeld.js
+      blendSrcAlpha: T.ZeroFactor,
+      blendDstAlpha: T.OneFactor,
     },
   );
   const q = new T.Mesh(g, gm);

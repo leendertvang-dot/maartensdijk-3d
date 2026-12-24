@@ -30,6 +30,7 @@ for (const [i, [x, y, g, h = 0, z = 1.68, fov = 0]] of P.entries()) {
     ([x, y, g, h, z, fov, n]) => {
       if (fov) {
         M.cam.fov = fov;
+        M.eigenFov = true;
         M.cam.updateProjectionMatrix();
       }
       const kijk = (-g * Math.PI) / 180;

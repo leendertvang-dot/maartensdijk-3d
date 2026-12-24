@@ -19,6 +19,7 @@ export class Speler {
     this.gelopen = 0;
     this.gevoel = 1;
     this.bob = true;
+    this.losseMuis = false; // slepen om te kijken, de muis blijft zichtbaar
     this.bind(el);
   }
   vast(x, z) {
@@ -34,14 +35,28 @@ export class Speler {
     }
     return this.vast(x, z);
   }
+  /** loop je tegen iets aan dat beweegt of geparkeerd staat? opHinder komt van de motor */
+  stoot(x, z) {
+    const h = this.opHinder;
+    if (!h) return false;
+    for (const [a, b] of [
+      [0, 0],
+      [0.27, 0],
+      [-0.27, 0],
+      [0, 0.27],
+      [0, -0.27],
+    ])
+      if (h(x + a, z + b)) return true;
+    return false;
+  }
   vrij(x, z) {
-    if (!this.raak(x, z)) return [x, z];
+    if (!this.raak(x, z) && !this.stoot(x, z)) return [x, z];
     for (let r = 0.5; r < 40; r += 0.5)
       for (let k = 0; k < 16; k++) {
         const a = k * 0.3927,
           X = x + Math.cos(a) * r,
           Z = z + Math.sin(a) * r;
-        if (!this.raak(X, Z)) return [X, Z];
+        if (!this.raak(X, Z) && !this.stoot(X, Z)) return [X, Z];
       }
     return [x, z];
   }
@@ -64,6 +79,9 @@ export class Speler {
         ArrowRight: 'dr',
         ShiftLeft: 'snel',
         ShiftRight: 'snel',
+        Space: 'op',
+        KeyQ: 'q',
+        KeyE: 'e',
       };
     addEventListener('keydown', (e) => {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,select,textarea,dialog')) return;
@@ -78,12 +96,14 @@ export class Speler {
     addEventListener('blur', () => this.stop());
     this.sleep = null;
     const draai = (dx, dy, s) => {
+      // in een voertuig beweegt de camera, niet het voertuig
+      if (this.opKijk?.(-dx * s * this.gevoel, -dy * s * this.gevoel)) return;
       this.kijk -= dx * s * this.gevoel;
       this.hoogte = Math.max(-1.35, Math.min(1.35, this.hoogte - dy * s * this.gevoel));
     };
     el.addEventListener('mousedown', (e) => {
       if (!this.aan || e.button) return;
-      if (el.requestPointerLock && !document.pointerLockElement) {
+      if (!this.losseMuis && el.requestPointerLock && !document.pointerLockElement) {
         const p = el.requestPointerLock();
         p?.catch?.(() => {});
       }
@@ -169,13 +189,21 @@ export class Speler {
     if (t.dr) this.kijk -= dt * 1.9;
     let f = (t.v || 0) - (t.a || 0) - this.joy[1],
       s = (t.r || 0) - (t.l || 0) + this.joy[0];
+    const p = this.pad; // spelcontroller
+    if (p) {
+      f -= p.ly;
+      s += p.lx;
+      this.kijk -= p.rx * dt * 2.7 * this.gevoel;
+      this.hoogte = Math.max(-1.35, Math.min(1.35, this.hoogte - p.ry * dt * 1.8 * this.gevoel));
+    }
     const l = Math.hypot(f, s);
     if (l > 1) {
       f /= l;
       s /= l;
     }
     if (!this.aan) f = s = 0;
-    const snel = this.fiets ? (t.snel ? 8.6 : 5.6) : t.snel ? 5.4 : 2.35,
+    const hard = t.snel || p?.snel,
+      snel = this.fiets ? (hard ? 8.6 : 5.6) : hard ? 5.4 : 2.35,
       sx = -Math.sin(this.kijk),
       sz = -Math.cos(this.kijk),
       dx = (sx * f - sz * s) * snel,
@@ -184,17 +212,19 @@ export class Speler {
     this.vx += (dx - this.vx) * k;
     this.vz += (dz - this.vz) * k;
     const v = Math.hypot(this.vx, this.vz),
-      n = Math.max(1, Math.ceil((v * dt) / 0.16));
+      n = Math.max(1, Math.ceil((v * dt) / 0.16)),
+      los = this.stoot(this.x, this.z), // sta je er al in, dan mag je eruit lopen
+      raak = (x, z) => this.raak(x, z) || (!los && this.stoot(x, z));
     for (let i = 0; i < n; i++) {
       const X = this.x + (this.vx * dt) / n,
         Z = this.z + (this.vz * dt) / n;
-      if (!this.raak(X, Z)) {
+      if (!raak(X, Z)) {
         this.x = X;
         this.z = Z;
-      } else if (!this.raak(X, this.z)) {
+      } else if (!raak(X, this.z)) {
         this.x = X;
         this.vz *= 0.4;
-      } else if (!this.raak(this.x, Z)) {
+      } else if (!raak(this.x, Z)) {
         this.z = Z;
         this.vx *= 0.4;
       } else {

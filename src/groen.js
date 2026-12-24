@@ -56,7 +56,7 @@ export const bladVert =
       if(i_b.x>.99)kleur=vec3(1.05,.34,2.1);
       vT=kleur;
       float t=weg(l,s);
-      float ds=distance(b.xz,uOog.xz);
+      float ds=length(vec3(b.xz-uOog.xz,uVlieg.z));
       float bs=gebouwschaduw(p,vec3(0.));
       float fi=uLod.x>0.?smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds):1.,f=1.-smoothstep(uLod.y-uLod.w,uLod.y+uLod.w,ds);
       if(fi<.999)f=-max(fi,1e-4);
@@ -170,7 +170,7 @@ export const houtVert =
       vP=p;
       vN=n;
       vU=a_u;
-      float ds=distance(i_a.xy,uOog.xz);
+      float ds=length(vec3(i_a.xy-uOog.xz,uVlieg.z));
       float fi=uLod.x>0.?smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds):1.,f=1.-smoothstep(uLod.y-uLod.w,uLod.y+uLod.w,ds);
       if(fi<.999)f=-max(fi,1e-4);
       float kr=smoothstep(uKroon.x-uKroon.z*1.05,uKroon.x-uKroon.z*.3,l.y/s);
@@ -219,7 +219,8 @@ export const houtFrag =
       o=vec4(klaar(c,vP),1.);
     }
   `;
-// verre bomen: plaatje, naar de kijker gedraaid
+// verre bomen: plaatje, naar de kijker gedraaid; van boven bekeken komt het uit een tweede vel met drie kijkhoogten
+const HOEK = [0.454, 0.873, 1.326].map((h) => h.toFixed(4)); // 26, 50 en 76 graden
 const plaatVert =
   KOP +
   LICHT +
@@ -233,20 +234,35 @@ const plaatVert =
     out vec2 vU;
     out vec3 vP,vT;
     out float vF,vS;
+    flat out float vH;
     void main(){
       vec2 b=i_a.xy;
       vec2 v=uOog.xz-b;
-      float ds=length(v);
-      v/=ds;
-      float s=i_a.w;
-      vec3 r=vec3(v.y,0.,-v.x);
-      vec3 p=vec3(b.x,0.,b.y)+r*(position.x*uCel.z*s)+vec3(0.,(position.y*uCel.w-uCel.w*.02)*s,0.)+vec3(v.x,0.,v.y)*uCel.z*.35*s*position.y;
-      vP=p;
+      float ds=length(vec3(v,uVlieg.z)),hz=max(length(v),.01);
+      vF=smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds);
+      if(vF<=0.){
+        gl_Position=vec4(2.,2.,2.,1.);
+        return;
+      }
+      v/=hz;
+      float s=i_a.w,py=clamp(position.y,.004,.996);
+      vec3 r=vec3(v.y,0.,-v.x),p;
       float k=mod(floor(atan(v.x,v.y)*1.2732395+.5)+8.,8.);
-      vU=vec2((k+position.x*.98+.5)*.125,(uSoort+clamp(position.y,.004,.996))*uCel.y);
+      // elke boom wisselt bij een iets andere hoek, dan zie je het niet gebeuren
+      float e=atan(uOog.y-uCel.w*.48*s,hz)+(i_b.w-.5)*.26,rij=e<.24?0.:e<.66?1.:e<1.10?2.:3.;
+      vH=step(.5,rij);
+      if(rij<.5){
+        p=vec3(b.x,0.,b.y)+r*(position.x*uCel.z*s)+vec3(0.,(position.y*uCel.w-uCel.w*.02)*s,0.)+vec3(v.x,0.,v.y)*uCel.z*.35*s*position.y;
+        vU=vec2((k+position.x*.98+.5)*.125,(uSoort+py)*uCel.y);
+      } else{
+        float f=rij<1.5?${HOEK[0]}:rij<2.5?${HOEK[1]}:${HOEK[2]},cf=cos(f),sf=sin(f);
+        p=vec3(b.x,uCel.w*.48*s,b.y)+r*(position.x*uCel.z*s)+vec3(-v.x*sf,cf,-v.y*sf)*((position.y-.5)*(uCel.w*cf+uCel.z*sf)*s);
+        vU=vec2((k+position.x*.98+.5+8.*(rij-1.))/24.,(uSoort+py)*uCel.y);
+      }
+      vP=p;
       vT=mix(vec3(.86,.93,.98),vec3(1.16,1.06,.92),i_b.x)*mix(.86,1.12,i_b.y);
       if(i_b.x>.99)vT=vec3(1.05,.34,2.1);
-      vF=smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds);
+      vT*=mix(vec3(1.),vec3(.36,.46,.62),i_b.z);
       vS=mix(.42,1.,gebouwschaduw(vec3(b.x,s*uCel.w*.6,b.y),vec3(0.)));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
     }
@@ -258,13 +274,15 @@ const plaatFrag =
     in vec2 vU;
     in vec3 vP,vT;
     in float vF,vS;
-    uniform sampler2D tPlaat;
+    flat in float vH;
+    uniform sampler2D tPlaat,tPlaatH;
     out vec4 o;
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
     void main(){
-      vec4 t=texture(tPlaat,vU);
+      vec2 dx=dFdx(vU),dy=dFdy(vU);
+      vec4 t=vH>.5?textureGrad(tPlaatH,vU,dx,dy):textureGrad(tPlaat,vU,dx,dy);
       if(t.a<.22+.42*ign(gl_FragCoord.xy))discard;
       if(vF<.999&&ign(gl_FragCoord.xy+17.)<=1.-vF)discard;
       vec3 c=t.rgb/max(t.a,.3);
@@ -282,7 +300,7 @@ const grasVert =
     in vec4 i_g;
     uniform mat4 projectionMatrix,viewMatrix;
     uniform sampler2D tGrond;
-    uniform vec4 uVeld;
+    uniform vec4 uVeld,uWas;
     out vec2 vU;
     out vec3 vP,vZ,vA_,vK;
     out float vH;
@@ -362,6 +380,13 @@ const grasVert =
       p.xz+=vec2(cos(he),sin(he))*position.y*h*mix(.02,.20,r3*r3);
       float w=sin(uTijd*1.5+b.x*.6+b.y*.4)*.5+sin(uTijd*2.7+b.x*1.7)*.25;
       p.xz+=vec2(.8,.5)*w*position.y*position.y*h*.07;
+      if(uWas.z>0.){
+        // neerwaartse wind van de rotor: het gras gaat plat, van de helikopter af
+        vec2 e=b-uWas.xy;
+        float l=length(e),k=uWas.z*exp(-l*l/130.)*smoothstep(.3,2.5,l)*position.y;
+        p.xz+=e/max(l,.1)*k*h*(.95+.35*sin(uTijd*19.-l*2.6+r*6.));
+        p.y-=k*h*.55;
+      }
       vP=p;
       float sx=r>.5?1.:-1.;
       if(hoog>.5){
@@ -394,16 +419,19 @@ const grasFrag =
     uniform sampler2D tBlad,tRand;
     out vec4 o;
     void main(){
-      if(textureLod(tRand,kuv(vP.xz),0.).r<.50-max(vP.y,0.)*(.08+.62*fract(sin(floor(vU.x*300.)*12.9898)*43758.5)))discard;
+      // rand van het gras: per spriet net wat verder of minder ver, dat geeft een losse overgang naar de weg
+      float ra=textureLod(tRand,kuv(vP.xz),0.).r,sp=fract(sin(floor(vU.x*300.)*12.9898)*43758.5);
+      if(ra<.50+.20*(sp-.30)-max(vP.y,0.)*(.08+.62*sp))discard;
+      float vh=mix(vH,1.,(1.-smoothstep(.50,.88,ra))*.60);
       vec4 t=texture(tBlad,vU,LB);
       if(t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
       te*=te;
       vec3 a=t.rgb*vK;
-      vec3 c=a*(vZ*(.07+vH*.20)+vA_*(.24+.82*vH));
-      c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vH)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vH*.16;
-      c+=(vZ*.006+vA_*.024)*vH;
+      vec3 c=a*(vZ*(.07+vh*.20)+vA_*(.24+.82*vh));
+      c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
+      c+=(vZ*.006+vA_*.024)*vh;
       o=vec4(klaar(c*PI1,vP),1.);
     }
   `;
@@ -577,6 +605,8 @@ export class Groen {
       t2: (x * 71 + z * 37) & 255,
       f: (x * 13 + z * 57) & 255,
     }));
+    this.rb = new Map();
+    this.bomen.forEach((b) => this.plant(b));
     this.g = new T.Group();
     sc.add(this.g);
     this.V = {};
@@ -684,6 +714,83 @@ export class Groen {
     this.diep = RUW(diepBlad[0], diepBlad[1], { tBlad: U.tBlad, uDruk: { value: 1 } }, { side: T.DoubleSide });
     this.diepH = RUW(diepBlad[0], diepBlad[1], { tBlad: U.tBlad, uDruk: { value: 0 } });
   }
+  // bomen in vakken van 40 m, zodat alleen de buurt wordt bekeken
+  plant(b) {
+    const k = (Math.floor(b.x / 40) + 500) * 1000 + Math.floor(b.z / 40) + 500;
+    let q = this.rb.get(k);
+    q || this.rb.set(k, (q = []));
+    q.push(b);
+  }
+  // bosjes, houtwallen en bossen buiten het dorp, herkend op de luchtfoto
+  omgeving(buf) {
+    const d = new DataView(buf),
+      n = d.byteLength / 8,
+      // per soort op de foto: struikje, loofboom, donker bos
+      keus = [
+        [9, 3, 9, 4],
+        [2, 10, 2, 3],
+        [10, 2],
+      ],
+      bij = [];
+    for (let i = 0; i < n; i++) {
+      const o = i * 8,
+        s = d.getUint8(o + 5),
+        t = d.getUint8(o + 7),
+        k = keus[s][t % keus[s].length],
+        B = this.info.boom[k],
+        b = {
+          x: d.getInt16(o, true) / 8,
+          z: -d.getInt16(o + 2, true) / 8,
+          r: t * 0.0246,
+          s: (d.getUint8(o + 4) / 10 / B.H + d.getUint8(o + 6) / 20 / B.R) / 2,
+          k,
+          t: (t * 37) % 250,
+          t2: (t * 91) & 255,
+          f: (t * 13) & 255,
+          donker: s === 2 ? 170 + (t % 85) : d.getUint8(o + 6) > 84 ? 105 + (t % 95) : 30 + (t % 80),
+        };
+      b.h = b.s * B.H;
+      this.plant(b);
+      bij.push(b);
+    }
+    this.buitenbomen = bij;
+    this.vulPlaatjes();
+  }
+  // alle bomen als plaatje: een vaste lijst per soort, de videokaart laat weg wat dichtbij staat
+  vulPlaatjes() {
+    if (!this.P) return;
+    for (const k of this.soorten) {
+      const p = this.P[k];
+      p.begin();
+      for (const b of this.bomen) if (b.k === k) p.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
+      p.dorp = p.n;
+      for (const b of this.buitenbomen || []) if (b.k === k) p.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f, b.donker);
+      p.eind();
+    }
+    this.aandeel(this.deel ?? 1);
+  }
+  // hoeveel van de bomen buiten het dorp getekend worden
+  aandeel(f) {
+    this.deel = f;
+    for (const k of this.soorten) {
+      const p = this.P?.[k];
+      if (p) p.g.instanceCount = p.dorp + Math.round((p.n - p.dorp) * f);
+    }
+  }
+  /** top van de boom die boven deze plek hangt, 0 als er geen is */
+  kroonhoogte(x, z) {
+    let h = 0;
+    const a = Math.floor(x / 40) + 500,
+      b = Math.floor(z / 40) + 500;
+    for (let i = a - (x - (a - 500) * 40 < 8 ? 1 : 0); i <= a + (x - (a - 500) * 40 > 32 ? 1 : 0); i++)
+      for (let j = b - (z - (b - 500) * 40 < 8 ? 1 : 0); j <= b + (z - (b - 500) * 40 > 32 ? 1 : 0); j++)
+        for (const q of this.rb.get(i * 1000 + j) || []) {
+          const R = this.info.boom[q.k].R * q.s * 0.86,
+            d = ((q.x - x) ** 2 + (q.z - z) ** 2) / (R * R);
+          if (d < 1) h = Math.max(h, q.h * (0.55 + 0.42 * Math.sqrt(1 - d)));
+        }
+    return h;
+  }
   lodU(k, l) {
     const u = { value: new T.Vector4() };
     (this.LU ||= []).push([k, l, u]);
@@ -701,25 +808,30 @@ export class Groen {
     const f = this.kr;
     return [(9 + H * 1.55) * f, (30 + H * 5.2) * f];
   }
-  // plaatjes van elke boom vanuit 8 richtingen, gemaakt met dezelfde shader
-  plaatjes(R, px) {
+  // plaatjes van elke boom vanuit 8 richtingen, gemaakt met dezelfde shader; px voor ooghoogte, pxh voor drie hoogten daarboven
+  plaatjes(R, px, pxh = px >> 1) {
     const n = this.soorten.length,
-      rt = new T.WebGLRenderTarget(px * 8, px * n, {
-        samples: 4,
-        generateMipmaps: true,
-        minFilter: T.LinearMipmapLinearFilter,
-        magFilter: T.LinearFilter,
-        depthBuffer: true,
-      }),
+      vel = (p, kolommen) => {
+        const rt = new T.WebGLRenderTarget(p * kolommen, p * n, {
+          samples: 4,
+          generateMipmaps: true,
+          minFilter: T.LinearMipmapLinearFilter,
+          magFilter: T.LinearFilter,
+          depthBuffer: true,
+        });
+        R.setRenderTarget(rt);
+        R.setClearColor(0x000000, 0);
+        R.clear();
+        rt.scissorTest = true;
+        return rt;
+      },
       sc = new T.Scene(),
       cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 200),
       oog = this.U.uOog.value.clone(),
       wind = this.U.uWind.value;
     this.U.uWind.value = 0;
-    R.setRenderTarget(rt);
-    R.setClearColor(0x000000, 0);
-    R.clear();
-    rt.scissorTest = true;
+    const rt = vel(px, 8),
+      rh = vel(pxh, 24);
     const S0 = this.U.tS.value;
     this.U.tS.value = this.leeg ||= (() => {
       const t = new T.DataTexture(new Uint8Array(4), 2, 2, T.RedFormat);
@@ -763,29 +875,35 @@ export class Groen {
         q.eind();
         sc.add(q.o);
       }
-      for (let a = 0; a < 8; a++) {
+      const maak = (doel, p, kolom, a, f) => {
         const g = (a * Math.PI) / 4,
-          vx = Math.sin(g),
-          vz = Math.cos(g);
-        cam.position.set(vx * 90, h * 0.48, vz * 90);
+          cf = Math.cos(f),
+          sf = Math.sin(f),
+          V = h * cf + (f ? w * sf : 0);
+        cam.position.set(Math.sin(g) * cf * 90, h * 0.48 + sf * 90, Math.cos(g) * cf * 90);
         this.U.uOog.value.copy(cam.position);
         cam.lookAt(0, h * 0.48, 0);
         cam.left = -w / 2;
         cam.right = w / 2;
-        cam.bottom = -h * 0.5;
-        cam.top = h * 0.5;
+        cam.bottom = -V / 2;
+        cam.top = V / 2;
         cam.updateProjectionMatrix();
         cam.updateMatrixWorld();
-        rt.viewport.set(a * px, i * px, px, px);
-        rt.scissor.set(a * px, i * px, px, px);
-        R.setRenderTarget(rt);
+        doel.viewport.set(kolom * p, i * p, p, p);
+        doel.scissor.set(kolom * p, i * p, p, p);
+        R.setRenderTarget(doel);
         R.render(sc, cam);
+      };
+      for (let a = 0; a < 8; a++) {
+        maak(rt, px, a, a, 0);
+        HOEK.forEach((f, j) => maak(rh, pxh, j * 8 + a, a, +f));
       }
       sc.remove(bl.o, hu.o);
       bl.g.dispose();
       hu.g.dispose();
       const UL = this.eigen({
         tPlaat: { value: rt.texture },
+        tPlaatH: { value: rh.texture },
         uCel: { value: new T.Vector4(1, 1 / n, w, h) },
         uSoort: { value: i },
         uLod: this.lodU(k, 2),
@@ -804,7 +922,9 @@ export class Groen {
     this.U.uWind.value = wind;
     R.setRenderTarget(null);
     this.rt = rt;
+    this.rh = rh;
     this.zetLod(this.kr);
+    this.vulPlaatjes();
   }
   maakRand() {
     const g = new T.BufferGeometry();
@@ -870,8 +990,10 @@ export class Groen {
             uit=boven>.5?vec3(0.,1.,0.):Nz;
             vec3 q=boven>.5?Nz:vec3(0.,1.,0.);
             vec3 e1=T_*cos(w1)+q*sin(w1),e2=q*cos(w1)-T_*sin(w1);
-            r=normalize(e1+uit*w2*.30);
-            u=normalize(e2+uit*(fract(w1*3.7)-.5)*.6);
+            // op de zijkant bijna vlak: schuine kaartjes verdwijnen half in de heg en laten driehoeken zien
+            float sch=mix(.32,1.,boven);
+            r=normalize(e1+uit*w2*.30*sch);
+            u=normalize(e2+uit*(fract(w1*3.7)-.5)*.6*sch);
             s=mix(.60,.76,i_b.y);
             l.y-=.5;
           } else{
@@ -880,20 +1002,22 @@ export class Groen {
             u=normalize(vec3(0.,1.,0.)+Nz*.25*w2);
             uit=vec3(0.,1.,0.);
             s=mix(.44,.58,i_b.y);
-            l.y-=.76;
+            // alleen het topje van het takje, wat lager zit steekt anders als driehoek uit de zijkant
+            l.y=mix(.70,1.,l.y)-.74;
           }
-          vec3 p=b+r*l.x*s+u*l.y*s;
+          vec3 p=b+r*l.x*s+u*l.y*s+uit*.05*huid*(1.-boven);
           vP=p;
           vBr=s*.36;
           vTx=r;
           vTy=u;
           vN=normalize(boven>.5||huid<.5?vec3(0.,1.,0.)+Nz*.25:Nz+vec3(0.,.30,0.));
           vU=a_u+vec2(.25*huid,0.);
+          vU.y-=(1.-huid)*(1.-position.y*.001)*.70*.1627;
           vT=vec3(.80,.84,.86)*mix(.80,1.2,i_b.x);
           float d=distance(b.xz,uOog.xz);
           vec3 bo=b+(boven>.5||huid<.5?vec3(0.,.10,0.):Nz*.12);
           float bs=nabijschaduw(bo,vec3(0.),gebouwschaduw(b,vec3(0.))*boomschaduw(b))*mix(1.,smoothstep(-.10,.25,dot(Nz,uZon)),huid*(1.-boven));
-          vL=vec4(bs,mix(1.,.30+.42*smoothstep(0.,1.1,h),huid*(1.-boven)),1.-smoothstep(19.,25.,d),1.);
+          vL=vec4(bs,mix(1.,.27+.36*smoothstep(0.,1.1,h),huid*(1.-boven)),1.-smoothstep(19.,25.,d),1.);
           plek(b+uit*.3,vA,vB);
           gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
         }
@@ -960,48 +1084,51 @@ export class Groen {
       o.geometry.instanceCount = Math.round(o.userData.n * f);
       o.visible = f > 0;
     }
+    this.gras = f > 0;
     this.R.o.visible = f > 0.3;
     this.rand = f > 0.3;
   }
-  bij(cx, cz, kx, kz, hoek, alles) {
-    // lijsten opnieuw vullen; kx,kz = kijkrichting, hoek = cos halve openingshoek
-    const { V, P } = this;
-    for (const k of this.soorten) {
+  bij(cx, cz, kx, kz, hoek, alles, hh = 0) {
+    // lijsten opnieuw vullen; kx,kz = kijkrichting, hoek = cos halve openingshoek, hh = hoogte boven de kronen
+    const { V } = this;
+    for (const o of this.gr) o.visible = this.gras && hh < 18;
+    for (const k of this.soorten)
       V[k].l.forEach((l) => {
         l.blad.begin();
         l.hout.begin();
       });
-      P?.[k].begin();
-    }
-    const dicht = [];
-    for (const b of this.bomen) {
-      const dx = b.x - cx,
-        dz = b.z - cz,
-        d = Math.sqrt(dx * dx + dz * dz),
-        m = b.h * 0.7 + 6;
-      if (!alles && d > m && dx * kx + dz * kz < d * hoek - m) continue;
-      const [d0, d1] = this.grens(this.info.boom[b.k].H);
-      const v = V[b.k];
-      if (d < d0 + 3) dicht.push([d, b]);
-      if (d > d0 - 3 && d < d1 + 4) {
-        v.l[1].blad.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
-        v.l[1].hout.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
-      }
-      if (d > d1 - 4 && d < 1500) P?.[b.k].zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
-    }
+    const dicht = [],
+      ver = this.grens(21.6)[1] + 4,
+      vak = hh < ver ? Math.sqrt(ver * ver - hh * hh) : -1;
+    if (vak > 0)
+      for (let i = Math.floor((cx - vak) / 40); i <= Math.floor((cx + vak) / 40); i++)
+        for (let j = Math.floor((cz - vak) / 40); j <= Math.floor((cz + vak) / 40); j++)
+          for (const b of this.rb.get((i + 500) * 1000 + j + 500) || []) {
+            const dx = b.x - cx,
+              dz = b.z - cz,
+              dh = Math.sqrt(dx * dx + dz * dz),
+              d = hh ? Math.sqrt(dh * dh + hh * hh) : dh,
+              m = b.h * 0.7 + 6;
+            if (!alles && dh > m && dx * kx + dz * kz < dh * hoek - m) continue;
+            const [d0, d1] = this.grens(this.info.boom[b.k].H),
+              v = V[b.k];
+            if (d < d0 + 3) dicht.push([d, b]);
+            if (d > d0 - 3 && d < d1 + 4) {
+              v.l[1].blad.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
+              v.l[1].hout.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
+            }
+          }
     dicht.sort((a, b) => a[0] - b[0]);
     for (const [, b] of dicht) {
       const l = V[b.k].l[0];
       l.blad.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
       l.hout.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
     }
-    for (const k of this.soorten) {
+    for (const k of this.soorten)
       V[k].l.forEach((l) => {
         l.blad.eind();
         l.hout.eind();
       });
-      P?.[k].eind();
-    }
     for (const l of this.S) l.forEach((q) => q.b.begin());
     const D = 100 * Math.min(1, this.kr),
       D0 = 24 * this.kr;
@@ -1013,7 +1140,7 @@ export class Groen {
       c1 = Math.floor((cx + D) / 20),
       e0 = Math.floor((cz - D) / 20),
       e1 = Math.floor((cz + D) / 20);
-    for (let i = c0; i <= c1; i++)
+    for (let i = hh < D ? c0 : c1 + 1; i <= c1; i++)
       for (let j = e0; j <= e1; j++) {
         const q = this.rst.get((i + 500) * 1000 + j + 500);
         if (!q) continue;
@@ -1022,7 +1149,7 @@ export class Groen {
           md = Math.hypot(mx, mz);
         if (!alles && md > 24 && mx * kx + mz * kz < md * hoek - 16) continue;
         for (const s of q) {
-          const d = Math.hypot(s[0] - cx, s[1] - cz);
+          const d = Math.hypot(s[0] - cx, s[1] - cz, hh);
           if (d > D + 3) continue;
           const t = s[5],
             f = (s[0] * 91 + s[1] * 53) & 255;
@@ -1034,6 +1161,7 @@ export class Groen {
     if (this.rand) {
       const R = this.R;
       R.begin();
+      if (hh > 12) return R.eind();
       const a0 = Math.floor((cx - 26) / 20),
         a1 = Math.floor((cx + 26) / 20),
         b0 = Math.floor((cz - 26) / 20),
@@ -1073,7 +1201,7 @@ export class Groen {
                     y = 0.24 + ((k + v3 * 0.8) / rij) * Math.max(0.05, h - 0.42);
                   R.zet(x - uz * o + ux * t, z + ux * o + uz * t, an, y, T_, v * 255, v3 * 255, 128);
                 } else if (k < rij + top) {
-                  const o = ((k - rij + v3) / top - 0.5) * Math.max(0.05, dk - 0.3);
+                  const o = ((k - rij + v3) / top - 0.5) * Math.max(0.05, dk - 0.56);
                   R.zet(x - uz * o + ux * t, z + ux * o + uz * t, an, h + 0.005, T_, v * 255, v4 * 255, 255);
                 } else {
                   const o = (k & 1 ? 1 : -1) * dk * (0.3 + 0.2 * v3);

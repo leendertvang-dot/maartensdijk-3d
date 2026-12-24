@@ -5,5 +5,7 @@ shapely>=2.0
 mapbox_earcut>=2.0,<3
 cairocffi>=1.7
 
-# alleen voor bouw/blender en bouw/deel1 (nieuwe texturen, planten, auto's):
+# alleen voor de voertuigen en fietsers (sportwagen.py, helikopter.py, leven.py):
+#   scikit-image  fast-simplification
+# alleen voor bouw/blender en bouw/deel1 (nieuwe texturen, planten, geparkeerde auto's):
 #   bpy==4.5.*  scikit-image  fast-simplification

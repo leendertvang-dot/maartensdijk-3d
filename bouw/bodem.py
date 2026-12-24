@@ -183,7 +183,8 @@ if 1:
                 k_ = kleur(g)
                 q = np.clip((k_.mean() if k_ is not None else 0.52) / 0.52, 0.80, 1.18)
                 t = tuple(np.array(BT_.get(l, (1, 1, 1))) * q)
-        leg(g, z, l, t, r)
+        # iets ruimer leggen, anders schemert de lucht door kieren tussen weg en fietspad
+        leg(g.buffer(0.03, join_style=2) if s in ("weg", "fiets", "parkeer", "inrit", "plein") else g, z, l, t, r)
         if z > 0.02:
             for a, b, u, n, L_ in randen(g, 8.0):
                 m = (a + b) / 2 + n * 0.3

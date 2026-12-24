@@ -14,8 +14,8 @@ Alles is in het Nederlands: code, commentaar, teksten en commits. Houd dat zo.
 3. **Geen merken.** Geen winkelnamen, logo's of affiches. Een winkel krijgt een pui, geen naam.
 4. **Uiterlijk gaat voor.** De eerste vier beelden van de Dorpsweg zijn de maatlat. Een wijziging die sneller is maar er
    zichtbaar slechter uitziet, gaat niet door.
-5. **Het moet op een gewone laptop lopen.** Richtlijn: hooguit 400.000 driehoeken in beeld en geen haperingen bij het
-   lopen. Meet voor en na (zie Testen).
+5. **Het moet op een gewone laptop lopen.** Op stand Normaal staan er nu 160.000 tot 450.000 driehoeken in beeld, de
+   laan bij het begin is het zwaarst. Houd het daarbij en meet voor en na (zie Testen).
 6. De repo is privé. Maak hem niet openbaar en nodig niemand uit zonder dat Leendert het vraagt.
 
 ## Snel starten
@@ -24,8 +24,9 @@ Alles is in het Nederlands: code, commentaar, teksten en commits. Houd dat zo.
 npm ci
 npm start                              # http://localhost:8080, bouwt mee terwijl je werkt
 npx playwright install chromium        # eenmalig, alleen voor de tests
-npm test                               # loopt de site door als bezoeker, beelden in werk/ui_*.png
-MOB=1 npm test                         # hetzelfde als telefoon
+npm test                               # alles als bezoeker: vertaling, lopen, kaart, vliegen, rijden, foto, rondvlucht
+MOB=1 node test/ui.mjs                 # het lopen, de kaart en het menu als telefoon
+npm run rit -- heli "-30,-7,266" "op 6" "camera cockpit" "beeld a"   # vlieg of rijd na, beeld in werk/rit_a.jpg
 npm run beeld -- werk/a.jpg "-20.5,-6,268.6,1.6"   # een plek als plaatje
 npx prettier --check src test public/*.css public/*.html
 ```
@@ -37,18 +38,31 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 
 **De site (`src/`)**
 
-| Bestand     | Doet                                                                                    |
-| ----------- | --------------------------------------------------------------------------------------- |
-| `app.js`    | Startscherm, kaart, menu, toetsen, straatnamen, link naar een plek                      |
-| `speler.js` | Lopen, fietsen, botsen, toetsen, muis en aanraken                                       |
-| `motor.js`  | Laadt alles, kiest detail per afstand, schaduw, belichting, kwaliteitsstanden (`STAND`) |
-| `beeld.js`  | Nabewerking: contactschaduw, opschalen over de tijd, gloed, eindkleur                   |
-| `glsl.js`   | Gedeelde shadercode voor licht, schaduw en nevel                                        |
-| `wereld.js` | Materiaal van gebouwen en straten, ramen met een kamer erachter                         |
-| `groen.js`  | Bomen, struiken, heggen, gras                                                           |
-| `dingen.js` | Auto's, lantaarns, borden, banken, koeien, lucht, water                                 |
-| `geluid.js` | Alle geluid, gemaakt met WebAudio                                                       |
-| `laad.js`   | Laden en uitpakken in workers                                                           |
+| Bestand                     | Doet                                                                                    |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| `app.js`                    | Startscherm, kaart, menu, toetsen, straatnamen, link naar een plek                      |
+| `speler.js`                 | Lopen, fietsen, botsen, toetsen, muis en aanraken                                       |
+| `motor.js`                  | Laadt alles, kiest detail per afstand, schaduw, belichting, kwaliteitsstanden (`STAND`) |
+| `beeld.js`                  | Nabewerking: contactschaduw, opschalen over de tijd, gloed, eindkleur                   |
+| `glsl.js`                   | Gedeelde shadercode voor licht, schaduw en nevel                                        |
+| `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                         |
+| `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                               |
+| `groen.js`                  | Bomen, struiken, heggen, gras                                                           |
+| `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                     |
+| `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                  |
+| `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat         |
+| `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                    |
+| `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                   |
+| `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                      |
+| `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                         |
+| `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                      |
+| `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is      |
+| `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                       |
+| `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                               |
+| `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                   |
+| `pad.js`                    | Spelcontroller                                                                          |
+| `taal.js`, `engels.js`      | Vertalen, en de Engelse zinnen                                                          |
+| `laad.js`                   | Laden en uitpakken in workers                                                           |
 
 **De wereld (`bouw/`)**, in volgorde van gebruik
 
@@ -64,10 +78,15 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
 | `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                      |
+| `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer               |
+| `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                            |
+| `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                 |
+| `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)     |
+| `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                |
 | `d1.py`, `deel1/`                    | Het eerste stuk Dorpsweg, omgezet uit de Blender-scene                                |
 | `blender/`                           | Alleen nodig voor nieuwe texturen, planten of auto's                                  |
 
-## Coordinaten
+## Coördinaten
 
 - Python: meters, `x` = oost, `y` = noord. Het nulpunt is RD 141150, 463360 en ligt op de Dorpsweg.
 - three.js: `X` = oost, `Y` = omhoog, `Z` = min noord.
@@ -83,8 +102,11 @@ Alleen nodig als je iets in `bouw/` wijzigt. Linux of WSL, Python 3.11 of nieuwe
 sudo apt install gcc libcairo2
 pip install -r bouw/requirements.txt
 python bouw/wereld.py snel             # 2 minuten, houdt het bestaande licht
-python bouw/wereld.py                  # 8 minuten, rekent licht en schaduw opnieuw uit
+python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schaduw opnieuw uit
 ```
+
+De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
+ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/omgeving.py`.
 
 Gebruik `snel` zolang gebouwen op hun plek blijven. Reken het licht opnieuw uit als gebouwen, bomen of hoge heggen
 erbij komen of verdwijnen.
@@ -100,6 +122,9 @@ Een huis aanpassen gaat zo:
 
 - `test/kijkpunten.json` bevat 105 vaste kijkpunten. `python test/naast.py s5 d12` legt een render naast je eigen foto uit
   `referentie/`.
+- `python test/gevels.py` geeft een lijst van huizen met een kale of vreemde voorkant.
+- `node test/taal.mjs` meldt zinnen zonder Engelse vertaling. Nieuwe tekst in de code gaat door `t('...')`, de vertaling
+  komt in `src/engels.js`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
 - De vier plekken voor de maatlat:
@@ -123,5 +148,10 @@ Een huis aanpassen gaat zo:
 - Kleuren van texturen zijn lineair en worden vermenigvuldigd met een tint van hooguit 2.
 - De belichting past zich aan de plek aan. Vergelijk helderheid daarom nooit met een enkel beeld direct na een sprong:
   `test/beeld.mjs` wacht daar zelf op.
+- Alles wat beweegt heeft een nummer dat in de alfa van de kleurbuffer staat (`1 - nummer / 255`), zodat `beeld.js` weet
+  hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 8 verkeer, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
+  voor wat snel verandert, zoals een bewegende schaduw. Doorzichtige lagen mogen de alfa niet overschrijven.
+- Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
+  vervaagt het.
 - Mensen vergrendelen de muis pas na een klik. Test toetsen en menu ook met alleen het toetsenbord.
 - Opslag in de browser (`localStorage`) kan leeg zijn of een fout geven. Zet elke toegang in try/catch.

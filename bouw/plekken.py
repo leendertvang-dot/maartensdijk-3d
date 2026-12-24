@@ -49,12 +49,12 @@ P = [
     ("Maertensplein", "winkels", [-572, -302, 14]),
     ("Molenweg", "", punt("Molenweg", 0.35)),
     ("Nachtegaallaan", "", punt("Nachtegaallaan", 0.6)),
-    ("Sint-Maartenskerk", "Pr. Marijkelaan", [-752, -335, 335]),
+    ("Sint-Maartenskerk", "Pr. Marijkelaan", [-752, -316, 315]),
     ("De Vierstee", "sport en cultuur", [-742, -168, 318]),
     ("Bovenkruier", "", punt("Bovenkruier", 0.42, 0, 0)),
     ("Melkweg", "park", punt("Melkweg", 0.4)),
     ("Tuinlaan", "", punt("Tuinlaan", 0.5)),
-    ("Weilanden", "noordkant", [-300, 62, 350]),
+    ("Weilanden", "noordkant", [-624, 175, 200]),
 ]
 r = [bij("Dorpsweg", x, 0)[:2] for x in np.arange(96, -168, -8.0)]
 json.dump(
