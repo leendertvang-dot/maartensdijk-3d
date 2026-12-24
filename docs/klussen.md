@@ -17,14 +17,14 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Nieuw` **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Start de desktopversie standaard met de
+- `Aan het werk` (Claude, branch `claude/desktop-kwaliteit`, sinds 24-12-2026) **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Start de desktopversie standaard met de
   hoogste beschikbare grafische kwaliteitsstand, zonder dat de speler die handmatig hoeft te kiezen. Respecteer een
   expliciet opgeslagen gebruikerskeuze, behoud de mogelijkheid om kwaliteit te verlagen en wijzig de mobiele standaard niet.
 
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Maak het hele dorp herkenbaarder en realistischer:
   gevels, daken, ramen, deuren, materialen, kleuren en verhoudingen van woningen, winkels, scholen en boerderijen.
   Gebruik echte referenties, begin met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
-- `Nieuw` **Snelheid nauwkeurig regelen (hoge prioriteit).** Spelers melden dat voertuigen te snel te hard gaan. Voeg
+- `Aan het werk` (Claude, branch `claude/gas-doseren`, sinds 24-12-2026) **Snelheid nauwkeurig regelen (hoge prioriteit).** Spelers melden dat voertuigen te snel te hard gaan. Voeg
   doseerbaar gas en remmen toe, bijvoorbeeld een analoog gaspedaal op mobiel en controller, met geleidelijke acceleratie
   en een bruikbare lage snelheid voor manoeuvreren. Test vooral auto en trekker, ook met kar.
 
@@ -37,13 +37,13 @@ een geclaimde taak eruit:
   en productiebranch; verifieer na een wijziging dat de nieuwe versie daadwerkelijk online staat. Meld eventuele ontbrekende
   Netlify-toegang aan de beheerder. Geen handmatige upload per update.
 
-- `Nieuw` **Dorpskerk: kerktoren verbeteren (hoge prioriteit).** Maak de toren herkenbaar en natuurgetrouw aan de echte
+- `Aan het werk` (Claude, branch `claude/kerktoren`, sinds 24-12-2026) **Dorpskerk: kerktoren verbeteren (hoge prioriteit).** Maak de toren herkenbaar en natuurgetrouw aan de echte
   Dorpskerk van Maartensdijk, met kloppende verhoudingen, spits, ramen en details. Gebruik referentiefoto's.
-- `Nieuw` **Telefoon standaard horizontaal (hoge prioriteit).** Start het spel bij voorkeur in landscape; probeer de
+- `Aan het werk` (Claude, branch `claude/liggend`, sinds 24-12-2026) **Telefoon standaard horizontaal (hoge prioriteit).** Start het spel bij voorkeur in landscape; probeer de
   schermoriëntatie te vergrendelen waar ondersteund en toon anders een duidelijke draaiaanwijzing. Test iPhone en Android.
 - `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
-- `Nieuw` **Zichtbare balen en balen ophalen bij boerderijen (hoge prioriteit).** De trekker is volgens de speler al
+- `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Zichtbare balen en balen ophalen bij boerderijen (hoge prioriteit).** De trekker is volgens de speler al
   zichtbaar, maar balen en het ophalen nog niet. Plaats herkenbare ronde of rechthoekige hooi- en strobalen op erven en
   weilanden. Koppel een geschikte kar aan de Fendt, laad de zichtbare balen daadwerkelijk op, vervoer en los ze; toon de
   lading op de kar. Maak de hele cyclus speelbaar, ook op de telefoon, en controleer de gepubliceerde Netlify-versie.
@@ -62,11 +62,11 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Nieuw` **Controller in elk scherm.** Hij werkt niet op het startscherm en kan de kaart niet sluiten. Bestand:
+- `Aan het werk` (Claude, branch `claude/controller-schermen`, sinds 24-12-2026) **Controller in elk scherm.** Hij werkt niet op het startscherm en kan de kaart niet sluiten. Bestand:
   `src/app.js`.
 - `Afgerond` **Rennen op de telefoon.** Sleep de duim voorbij de rand van de joystick; op de fiets trap je dan door (Claude).
   Bestand: `src/speler.js`. Alleen nagebootst getest.
-- `Nieuw` **Geen slow motion op trage apparaten.** Onder 20 beelden per seconde vertraagt het hele spel. Ook duwt een muur de
+- `Aan het werk` (Claude, branch `claude/geen-slowmotion`, sinds 24-12-2026) **Geen slow motion op trage apparaten.** Onder 20 beelden per seconde vertraagt het hele spel. Ook duwt een muur de
   helikopter harder weg bij meer beelden per seconde. Bestanden: `src/app.js`, `src/heli.js`, `src/trein.js`.
 - `Afgerond` **Plek voor meer bewegende dingen, met een trekker als eerste.** Er is plek voor 31 nummers, 26 tot en met 31 zijn
   vrij. Over de Dorpsweg rijdt een trekker met kipper, auto's halen hem in (Claude). Bestanden: `src/beeld.js`,
@@ -75,7 +75,7 @@ een geclaimde taak eruit:
   `src/geluid.js`, `src/app.js`.
 - `Afgerond` **Zelf rijden met de trekker.** Een knop naast de auto, of toets X, met zeven camera's (Claude). Bestanden:
   `src/boer.js`, `src/auto.js`, `src/rit.js`, `src/camera.js`, `src/app.js`.
-- `Nieuw` **Kipper achter je eigen trekker.** Aankoppelen, meesturen en ermee achteruit rijden. Bestand: `src/boer.js`.
+- `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Kipper achter je eigen trekker.** Aankoppelen, meesturen en ermee achteruit rijden. Bestand: `src/boer.js`.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
@@ -96,7 +96,7 @@ een geclaimde taak eruit:
   (Claude). Bestand: `src/bakens.js`.
 - `Afgerond` **F-35.** Idee van Wim: zelf vliegen met een F-35B. Hij stijgt recht omhoog op, haalt ruim 800 km/u en landt zelf
   (Claude). Bestanden: `src/f35.js`, `src/heli.js`, `src/voertuig.js`, `src/geluid.js`, `bouw/f35.py`.
-- `Aan het werk` (Claude, branch `claude/chinook`, sinds 24-12-2026) **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors om zelf mee te vliegen.
+- `Nieuw` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors om zelf mee te vliegen.
 
 ## Leven in het dorp
 
@@ -108,9 +108,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Treinen** op het spoor naast de A27, met bovenleiding en een werkende overweg in de Dorpsweg (Claude). Bestand:
   `src/trein.js`.
 
-- `Afgerond` **Voetballen op het King-schoolplein.** Een straatvoetbalveld met hekken en blauwe doelen, los te dribbelen en te
-  schieten, en een wedstrijd van twee tegen twee met keepers, klok en stand. De camera kijkt schuin van boven langs de zijlijn
-  en loopt mee met de bal (Claude). Bestanden: `src/voetbal.js`, `src/wedstrijd.js`, `src/spelers.js`, `bouw/voetbal.py`.
+- `Aan het werk` (Claude, branch `claude/voetbal`, sinds 24-12-2026) **Voetballen op het King-schoolplein.** Idee van Wim: een voetbalveld op het plein van de Kingschool waar je echt een
+  wedstrijdje kunt spelen, met het camerabeeld van een voetbalgame: schuin van boven langs de zijlijn, meebewegend met de bal.
 
 ## Gebruik
 
