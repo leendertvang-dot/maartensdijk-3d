@@ -43,7 +43,7 @@ const zet = (dt) => {
       ? { x: 0.8, z: 0.4, schiet: W.kracht < 0.75 }
       : los
         ? { x: (p.x - j.x) * 2, z: (p.z - j.z) * 2, sprint: 1, schiet: W.fase === 'spel' && p.y > 0.8 && W.naar === j }
-        : { x: -j.x * 0.1, z: 1, schiet: j.z > 5 && W.kracht < 0.75, ...window.WIL },
+        : { x: -j.x * 0.1, z: 1, schiet: j.z > 9 && W.kracht < 0.75, ...window.WIL },
   );
   if (W.fase !== 'herhaling') VB.tik(dt, null);
   SP.tik(dt);
