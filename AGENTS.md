@@ -151,6 +151,39 @@ Een huis aanpassen gaat zo:
 - Opmaak: `npx prettier --write` voor JS, CSS en HTML, `black -l 120` voor Python. Tabellen met `# fmt: off` blijven zoals
   ze zijn.
 
+## Takenlijst bijhouden
+
+De takenlijst is [docs/klussen.md](docs/klussen.md). De versie op `main` geldt. Elke taak is `Nieuw`, `Aan het werk` of
+`Afgerond`.
+
+1. **Toevoegen.** Een nieuwe taak krijgt altijd de status `Nieuw`, ook als je er zelf meteen aan begint. Kom je onderweg
+   iets tegen dat je niet oplost, zet het er dan ook zo bij.
+2. **Kijken.** Haal de nieuwste `main` op en lees de lijst. Staat een taak op `Aan het werk`, of raakt hij dezelfde bestanden
+   als zo'n taak, begin dan niet. Kies iets anders of overleg.
+3. **Claimen.** Zet de taak op `Aan het werk`, met je naam, je branch en de datum. Doe dat in een kleine pull request met
+   alleen die regel. **Begin pas met bouwen als die op `main` staat.** Geeft hij een conflict, dan was iemand je voor: kijk
+   opnieuw.
+4. **Afronden.** Zet de taak op `Afgerond`, met wie het deed en in welk bestand, in dezelfde pull request als het werk. Alleen
+   als het getest is.
+5. **Stoppen.** Maak je het niet af, zet de taak dan terug op `Nieuw` en schrijf erbij wat er al is en wat nog moet.
+
+Haal nooit de claim van een ander weg. Lijkt een taak stil te liggen, vraag het dan eerst. Pas alleen je eigen regels aan.
+
+## Samenvoegen met main
+
+1. **Bijwerken.** Haal de nieuwste `main` in je branch. Bij een conflict: begrijp beide kanten en gooi nooit zomaar werk van
+   een ander weg. Voor `public/data` geldt de regel onder Git.
+2. **Controleren.** Loop de checklist in [docs/sdd.md](docs/sdd.md) na en draai `npm test`, na het bijwerken.
+3. **Noteren.** Zet je taak op `Afgerond`. Hoort er een issue bij, zet dan `Closes #nummer` in de pull request.
+   Dat is Engels, want alleen dan sluit GitHub het issue vanzelf.
+4. **Wachten op groen.** Voeg niets samen zolang een controle op GitHub loopt of rood is, of een vraag nog openstaat.
+5. **Toestemming.** Een agent voegt pas samen als een mens dat voor deze pull request heeft gezegd. Alleen een pull
+   request die niets anders doet dan een taak toevoegen, claimen of teruggeven, mag hij zelf samenvoegen als alles groen is.
+6. **Samenvoegen** met een merge commit: `Voeg pull request #nummer samen voor onderwerp`. Nooit rechtstreeks naar `main`
+   pushen en `main` nooit overschrijven.
+7. **Nakijken.** Kijk of `main` klopt en de site online nog start. Is er iets stuk, draai de samenvoeging dan terug met een
+   nieuwe pull request en zet het probleem in de takenlijst.
+
 ## Valkuilen
 
 - De shaders zijn `RawShaderMaterial` met GLSL 3. Gewone three.js-materialen en lampen doen hier niets.
