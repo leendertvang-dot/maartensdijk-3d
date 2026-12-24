@@ -3,6 +3,7 @@ import { Speler } from './speler.js';
 import { Geluid } from './geluid.js';
 import { Rit } from './rit.js';
 import { STANDEN } from './camera.js';
+import { EigenFiets } from './eigenfiets.js';
 import { Leven } from './leven.js';
 import { Voetbal } from './voetbal.js';
 import { Wedstrijd } from './wedstrijd.js';
@@ -327,7 +328,7 @@ function toonRit() {
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
   $('#k_chinook').setAttribute('aria-pressed', s === 'chinook');
-  $('#k_camera').hidden = !s;
+  $('#k_camera').hidden = !s && !S?.fiets;
   // de F-35 heeft zijn eigen meters, in de helm
   $('#meter').hidden = !s || s === 'f35';
   $('#d_flare').hidden = $('#d_laag').hidden = s !== 'f35';
@@ -455,12 +456,14 @@ function foto(a) {
   if (a) {
     // de muis los, anders kun je niet bij de knoppen
     F.slot = !!document.pointerLockElement;
+    EF?.heel(true);
     document.exitPointerLock?.();
     F.begin();
     zoomBalk();
   } else {
     F.aan = false;
     M.belVers = true;
+    EF?.heel(false);
     if (F.slot) doek.requestPointerLock()?.catch?.(() => {});
   }
   S.losseMuis = a;
@@ -529,7 +532,14 @@ function helmBij(dt) {
   }
 }
 function camera(n, terug) {
-  if (!R?.v || F.aan) return;
+  if (F.aan) return;
+  if (S.fiets && EF && !R.v) {
+    EF.achter = !EF.achter;
+    melding(t(EF.achter ? 'Achter de fiets' : 'Door je eigen ogen'), 1600);
+    M.belVers = true;
+    return;
+  }
+  if (!R?.v) return;
   melding(t(R.camera(n, terug)), 1600);
   M.belVers = true;
 }
@@ -540,9 +550,25 @@ function waas() {
   setTimeout(() => w.classList.add('weg'), 60);
   setTimeout(() => w.classList.remove('snel'), 360);
 }
+let EF = null, // je eigen fiets, geladen als je voor het eerst opstapt
+  efLaadt = null;
 function fiets(a) {
   if (a && R?.v) return rijd(R.v.soort);
   S.fiets = a;
+  S.koers = S.kijk;
+  S.vaart = 0;
+  toonRit();
+  if (!a) EF?.af();
+  else if (EF) EF.op(S);
+  else
+    // lukt het laden niet, dan fiets je gewoon zonder hem te zien, en een volgende keer probeert hij het weer
+    efLaadt ||= EigenFiets.laad(M)
+      .then((f) => {
+        EF = f;
+        if (S.fiets) EF.op(S);
+      })
+      .catch((e) => console.warn('fiets niet geladen', e))
+      .finally(() => (efLaadt = null));
   $('#k_fiets').setAttribute('aria-pressed', a);
   melding(t(a ? 'Je zit op de fiets' : 'Je loopt weer'), 1500);
 }
@@ -1328,6 +1354,7 @@ const TOETSEN = [
     ['Muis, ← →', 'rondkijken'],
     ['Shift', 'rennen of doortrappen'],
     ['F', 'op en van de fiets'],
+    ['C', 'op de fiets: door je ogen of van achteren'],
     ['Spatie', 'schieten op het voetbalveld'],
   ],
   [
@@ -1532,6 +1559,7 @@ function lus(nu) {
     return;
   }
   R.stil(dt);
+  if (!S.fiets) EF?.tik(dt);
   leef(dt);
   if (!W) voetbal(dt);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
@@ -1540,8 +1568,11 @@ function lus(nu) {
   else {
     S.tik(dt);
     const c = Math.cos(S.kijk),
-      s = Math.sin(S.kijk);
-    M.teken(S.x + c * S.dx, S.oog + S.dy + (M.ophoging?.(S.x, S.z) || 0), S.z - s * S.dx, S.kijk, S.hoogte, dt);
+      s = Math.sin(S.kijk),
+      f = S.fiets && EF?.tik(dt, S, (...a) => R.R.ruimte(...a));
+    if (f) M.eigen = EF;
+    if (f) M.teken(f.x, f.y, f.z, f.kijk, f.hoogte, dt, f.o);
+    else M.teken(S.x + c * S.dx, S.oog + S.dy + (M.ophoging?.(S.x, S.z) || 0), S.z - s * S.dx, S.kijk, S.hoogte, dt);
   }
   helmBij(dt);
   if (nu > gt) {
@@ -1739,7 +1770,7 @@ function leef(dt) {
       },
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
-    window.__md = { M, S, meet, R, V, VB, wedstrijd: () => [W, SP], F, RL, MT, G };
+    window.__md = { M, S, meet, R, V, VB, wedstrijd: () => [W, SP], F, RL, MT, G, fiets: () => EF };
   } catch (e) {
     console.error(e);
     fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'));
