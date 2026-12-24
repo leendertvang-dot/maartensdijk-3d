@@ -78,6 +78,8 @@ export class Trailer {
   stop() {
     this.aan = false;
     this.verbergVoertuig();
+    this.herstelKwaliteit?.();
+    this.herstelKwaliteit = null;
     if (this.opname?.state === 'recording') this.opname.stop();
     this.begin.hidden = false;
     this.stopknop.hidden = true;
