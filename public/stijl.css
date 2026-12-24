@@ -1162,3 +1162,20 @@ summary {
   top: var(--rand);
   z-index: 10;
 }
+
+/* Draaiaanwijzing op telefoons; de startknoppen blijven bereikbaar. */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 760px) {
+  body::after {
+    content: '↻  Draai je telefoon / Rotate your phone';
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    padding: 10px;
+    background: #111e;
+    color: white;
+    text-align: center;
+    pointer-events: none;
+  }
+}
