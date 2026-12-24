@@ -1020,8 +1020,10 @@ function lus(nu) {
     vorig = nu;
     return;
   }
+  // Echte tijd, tot een kwart seconde per beeld, dus ook op een trage computer geen slow motion. Na een lange
+  // onderbreking, zoals een ander tabblad, springt er niets vooruit.
   const ruw = nu - vorig,
-    dt = Math.min(0.05, ruw / 1000);
+    dt = ruw > 1000 ? 0.05 : Math.max(0, Math.min(0.25, ruw / 1000));
   vorig = nu;
   if (ruw < 200) meet.voeg(ruw, nu);
   if (staat === 'begin') {

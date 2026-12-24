@@ -364,6 +364,44 @@ assert.deepEqual(
   [],
   'Terug naar het Nederlands laat iets Engels staan',
 );
+// ---- traag apparaat: beelden van een kwart tel geven hetzelfde als beelden van een zestigste ----
+const traag = await p.evaluate(() => {
+  const { R, M } = __md,
+    { auto, heli, f35 } = R.vloot;
+  // een lege, vlakke wereld
+  Object.assign(M, { vast: () => false, hinder: () => false, bodem: () => 1, hoogte: () => -100, dakhoogte: () => 0 });
+  const rij = (v, dt, pedalen, meet) => {
+    v.neerzetten(0, 0, 0);
+    Object.assign(v, { versnelling: 1, schakel: 0, toeren: 1, motor: true });
+    Object.assign(v.in, pedalen);
+    for (let t = 0; t < 4 - 1e-9; t += dt) v.tik(dt);
+    return meet(v);
+  };
+  const beide = (v, pedalen, meet) => [1 / 60, 0.25].map((dt) => +rij(v, dt, pedalen, meet).toFixed(2));
+  const uit = {
+    auto: beide(auto, { gas: 1, rem: 0, stuur: 0, hand: 0 }, (v) => v.snelheid),
+    heli: beide(heli, { v: 0, d: 0, z: 0, h: 1 }, (v) => v.pos.y),
+    f35: beide(f35, { v: 0, d: 0, z: 0, h: 1 }, (v) => v.pos.y),
+  };
+  // een muur die steeds half in de rotor zit duwt per tel even hard, bij elke beeldsnelheid
+  M.hoogte = (x) => (x > heli.pos.x ? 1000 : -100);
+  uit.duw = [1 / 60, 1 / 30, 1 / 20].map((dt) => {
+    heli.pos.set(0, 5, 0);
+    heli.v.set(0, 0, 0);
+    for (let t = 0; t < 1 - 1e-9; t += dt) heli.bots(dt);
+    return +-heli.pos.x.toFixed(2);
+  });
+  return uit;
+});
+console.log('traag apparaat', JSON.stringify(traag));
+for (const soort of ['auto', 'heli', 'f35']) {
+  const [vlot, sloom] = traag[soort];
+  assert.ok(vlot > 1 && Math.abs(sloom - vlot) < vlot * 0.08, `${soort} gedraagt zich anders op een traag apparaat`);
+}
+assert.ok(
+  traag.duw.every((d) => Math.abs(d - 7.2) < 0.2),
+  'Een muur duwt niet bij elke beeldsnelheid even hard',
+);
 await b.close();
 s.stop();
 console.log(fouten ? `MISLUKT: ${fouten} fout(en)` : 'goed');
