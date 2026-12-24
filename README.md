@@ -46,7 +46,7 @@ Liever met de hand: `npm run build` en sleep daarna de map `public` naar Netlify
 
 - Mensen: lees [docs/meedoen.md](docs/meedoen.md) en kies iets uit [docs/klussen.md](docs/klussen.md).
 - Codex, Claude en andere agents: lees eerst [AGENTS.md](AGENTS.md).
-- Eisen en opbouw van het geheel: [docs/sdd.md](docs/sdd.md).
+- Architectuur en kwaliteitseisen, ook voor nieuwe functies: [docs/sdd.md](docs/sdd.md).
 
 ## Bronnen
 

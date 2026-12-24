@@ -1,28 +1,30 @@
-# Ontwerp van Maartensdijk 3D (SDD)
+# Architectuur van Maartensdijk 3D (SDD)
 
-| Status  | Concept, nog goed te keuren door Leendert |
-| ------- | ----------------------------------------- |
-| Datum   | 24 december 2026                          |
-| Basis   | `main`, commit `5d44ec9`                  |
-| Bedoeld | iedereen die meebouwt, mens of agent      |
+| Status | Concept, nog goed te keuren door Leendert |
+| ------ | ----------------------------------------- |
+| Datum  | 24 december 2026                          |
+| Basis  | `main`, commit `5d44ec9`                  |
+| Voor   | iedereen die meebouwt, mens of agent      |
 
-Dit document zegt **waar het geheel aan moet voldoen** en **hoe de onderdelen samenwerken**. Elke eis heeft een nummer,
-een onderdeel dat ervoor zorgt en een manier om hem te controleren. Zo blijft het één geheel, ook als meer mensen
-tegelijk bouwen.
+We weten nu nog niet welke functies er volgende week bij komen. Dit document legt daarom niet vast **wat** er gebouwd
+wordt, maar **waar elke functie in moet passen**: de architectuur en de kwaliteitseisen. Een nieuwe functie past zich aan
+dit ontwerp aan. Alleen als dat echt niet kan, verandert het ontwerp, en dan bewust.
 
+- Losse functies en taken staan in [klussen.md](klussen.md), niet hier.
 - Hoe je bouwt en test, staat in [AGENTS.md](../AGENTS.md). De vaste regels daar gaan altijd voor.
-- Losse taken staan in [klussen.md](klussen.md).
-- Bij elk onderdeel staat wat er **nu** is en wat het **doel** is. Het doel is nog niet gebouwd.
+- Waar _doel_ bij staat, is nog niet gebouwd.
 
-## 1. Wat we maken
+## 1. Kader
 
-Een website waarop je vrij door een herkenbaar Maartensdijk loopt, fietst, rijdt en vliegt, op de computer en op de
-telefoon. Zonder installatie en zonder account.
+Het is een website waarop je vrij door een herkenbaar Maartensdijk beweegt, op de computer en op de telefoon, zonder
+installatie en zonder account. Nu kun je er lopen, fietsen, rijden en vliegen, met verkeer, dieren, geluid en een
+rondleiding.
 
-**Voor wie:** bewoners die hun dorp herkennen, bezoekers die het willen leren kennen, en mensen die willen meebouwen.
+**Dit staat vast, wat er ook bij komt.** Wil je hiervan afwijken, dan is dat een nieuw besluit en geen gewone functie.
 
-**Hoort er niet bij:** meerdere spelers tegelijk, accounts, een server of database, gegevens over bewoners, en een
-wisselende dag en nacht. De zon staat vast, omdat licht en schaduw vooraf zijn berekend.
+- Geen server, database of account. Dus ook niet samen spelen.
+- De zon staat stil, omdat licht en schaduw vooraf zijn berekend.
+- Het dorp zelf wordt vooraf gebouwd en verandert niet tijdens het spelen.
 
 ### Uitgangspunten
 
@@ -32,64 +34,65 @@ Botsen twee wensen, dan wint de hoogste in deze lijst.
 2. **Het werkt.** `main` is altijd goed genoeg om online te staan.
 3. **Uiterlijk.** De vier beelden van de Dorpsweg zijn de maatlat.
 4. **Soepel en gelijk.** Het spel reageert direct en gedraagt zich op elk apparaat hetzelfde.
-5. **Eenvoud.** Geen techniek toevoegen zonder een eis die erom vraagt.
+5. **Uitbreidbaar.** Een nieuwe functie komt erbij zonder de rest te verbouwen.
+6. **Eenvoud.** We bouwen geen techniek voor functies die nog niemand heeft gevraagd.
 
-## 2. Eisen
+## 2. Kwaliteitseisen (non-functionals)
 
-**Nu** betekent: _ja_ = gebouwd, _deels_ = er ontbreekt iets, _nee_ = nog te bouwen, _?_ = nog niet gemeten.
+Deze eisen gelden voor de site als geheel, **ook nadat er een functie bij is gekomen**.
 
-### 2.1 Wat de site moet kunnen
+**Nu** betekent: _ja_ = voldoet, _deels_ = er ontbreekt iets, _nee_ = voldoet nog niet, _?_ = nog niet gemeten. Getallen
+met een ster (\*) zijn **voorstellen** tot er op echte apparaten is gemeten.
 
-| Nr  | Eis                                                                                              | Onderdeel                       | Nu    | Controle                          |
-| --- | ------------------------------------------------------------------------------------------------ | ------------------------------- | ----- | --------------------------------- |
-| F1  | Je kunt lopen, rennen en fietsen, en loopt niet door muren of voertuigen.                        | `speler.js`                     | deels | `ui.mjs`; rennen op telefoon mist |
-| F2  | Je kunt in de auto en de helikopter stappen, ermee bewegen en weer uitstappen.                   | `rit.js`, `auto.js`, `heli.js`  | ja    | `meer.mjs`                        |
-| F3  | Elk voertuig heeft zeven camerastanden.                                                          | `camera.js`                     | ja    | `meer.mjs`                        |
-| F4  | Verkeer houdt afstand, stopt voor jou en wacht bij een dichte overweg.                           | `verkeer.js`, `trein.js`        | ja    | `meer.mjs`, `trein.mjs`           |
-| F5  | De kaart toont waar je bent en brengt je naar een andere plek.                                   | `app.js`                        | ja    | `ui.mjs`                          |
-| F6  | Een rondleiding langs acht plekken, met een bron per plek, te voet of als rondvlucht.            | `rondleiding.js`                | ja    | `meer.mjs`                        |
-| F7  | Je kunt een foto maken en bewaren.                                                               | `foto.js`                       | ja    | `meer.mjs`                        |
-| F8  | Je hoort geluid dat past bij de plek, de ondergrond en het voertuig.                             | `geluid.js`, `leven.js`         | ja    | luisteren (nog te doen)           |
-| F9  | Alles is te bedienen met toetsenbord en muis, met aanraken en met een controller, in elk scherm. | `speler.js`, `pad.js`, `app.js` | deels | controller mist op start en kaart |
-| F10 | Alle teksten zijn er in het Nederlands en het Engels.                                            | `taal.js`, `engels.js`          | ja    | `taal.mjs`                        |
-| F11 | Je kunt een link naar een plek delen.                                                            | `app.js`                        | ja    | met de hand                       |
-| F12 | Je ziet welke straten je hebt ontdekt, en dat blijft bewaard.                                    | `ontdek.js` (nieuw)             | nee   | nieuwe test                       |
+### Uitbreidbaar en onderhoudbaar
 
-### 2.2 Hoe goed het moet zijn
+| Nr  | Eis                                                                                           | Nu    | Controle                       |
+| --- | --------------------------------------------------------------------------------------------- | ----- | ------------------------------ |
+| U1  | Een nieuwe functie is een eigen onderdeel. In bestaande code komt alleen de aanmelding erbij. | deels | wijzigingen in de pull request |
+| U2  | Je kunt een functie uitzetten of weghalen en de rest werkt door.                              | deels | tests met de functie uit       |
+| U3  | Mislukt een extra functie bij het laden, dan blijft het lopen door het dorp werken.           | deels | test met geblokkeerd bestand   |
+| U4  | Elk onderdeel heeft één taak en hoort in één laag.                                            | deels | beoordeling, later automatisch |
+| U5  | Er is geen vaste grens aan het aantal soorten bewegende dingen.                               | nee   | test met extra voertuigen      |
+| U6  | Spelregels zijn te testen zonder videokaart.                                                  | nee   | rekentests                     |
 
-De getallen met een ster (\*) zijn **voorstellen**. Ze worden pas vast na een meting op echte apparaten.
+### Snel en soepel
 
-| Nr  | Eis                                                                                                  | Nu  | Controle                          |
-| --- | ---------------------------------------------------------------------------------------------------- | --- | --------------------------------- |
-| K1  | Gewone laptop, stand Normaal: de middelste beeldtijd is hoogstens 16,7 ms, 95% blijft onder 33 ms.\* | ?   | Meet de snelheid, uitgebreid      |
-| K2  | Gewone telefoon, stand Automatisch: de middelste beeldtijd is hoogstens 33 ms, ook na 15 minuten.\*  | ?   | idem, op een warme telefoon       |
-| K3  | Na het laden duurt geen enkel beeld langer dan 150 ms.\*                                             | ?   | vaste route met langste beeldtijd |
-| K4  | Afstand en snelheid verschillen hoogstens 5% tussen 10 en 144 beelden per seconde.\*                 | nee | nieuwe rekentest                  |
-| K5  | Op stand Normaal staan hoogstens 450.000 driehoeken in beeld.                                        | ja  | `npm run beeld`                   |
-| K6  | Voor de startknop wordt hoogstens 15 MB geladen (nu ongeveer 14,8 MB).\*                             | ja  | bestanden optellen in CI          |
-| K7  | Een mislukt bestand wordt twee keer opnieuw geprobeerd. Lukt het dan niet, dan werkt de rest door.   | nee | test met geblokkeerd bestand      |
-| K8  | De plek waar je bent, laadt als eerste, ook na een sprong via de kaart.                              | nee | test met trage verbinding         |
-| K9  | Het werkt in de laatste twee versies van Chrome, Edge, Firefox en Safari, met WebGL 2.\*             | ?   | per browser met de hand           |
+| Nr  | Eis                                                                                                  | Nu  | Controle                         |
+| --- | ---------------------------------------------------------------------------------------------------- | --- | -------------------------------- |
+| S1  | Gewone laptop, stand Normaal: de middelste beeldtijd is hoogstens 16,7 ms, 95% blijft onder 33 ms.\* | ?   | vaste route op een echt apparaat |
+| S2  | Gewone telefoon, stand Automatisch: de middelste beeldtijd is hoogstens 33 ms, ook na 15 minuten.\*  | ?   | idem, op een warme telefoon      |
+| S3  | Na het laden duurt geen enkel beeld langer dan 150 ms.\*                                             | ?   | langste beeldtijd op de route    |
+| S4  | Op stand Normaal staan hoogstens 450.000 driehoeken in beeld.                                        | ja  | `npm run beeld`                  |
+| S5  | Voor de startknop wordt hoogstens 15 MB geladen (nu ongeveer 14,8 MB).\*                             | ja  | bestanden optellen               |
 
-### 2.3 Toegankelijk en prettig
+### Betrouwbaar
 
-| Nr  | Eis                                                                            | Nu    | Controle                                        |
-| --- | ------------------------------------------------------------------------------ | ----- | ----------------------------------------------- |
-| T1  | Start, kaart en menu werken met alleen het toetsenbord, met zichtbare focus.   | deels | `ui.mjs`; spatie werkt niet op een gekozen knop |
-| T2  | Kaart en menu zetten de wereld stil.                                           | deels | alleen de kaart doet dat                        |
-| T3  | Instelbaar: volume, omgekeerde y-as, draaisnelheid en een rustige camera.      | deels | alleen draaisnelheid en loopbeweging            |
-| T4  | De site volgt de wens van het apparaat voor minder beweging, ook bij schokken. | deels | schokken bij botsen blijven                     |
+| Nr  | Eis                                                                                        | Nu  | Controle                     |
+| --- | ------------------------------------------------------------------------------------------ | --- | ---------------------------- |
+| B1  | Afstand en snelheid verschillen hoogstens 5% tussen 10 en 144 beelden per seconde.\*       | nee | rekentest                    |
+| B2  | Een mislukt bestand wordt twee keer opnieuw geprobeerd.                                    | nee | test met geblokkeerd bestand |
+| B3  | De plek waar je bent, laadt als eerste, ook na een sprong.                                 | nee | test met trage verbinding    |
+| B4  | Een nieuwe versie van de site werkt ook bij wie een oude versie in de browser heeft staan. | ?   | oude cache, nieuwe versie    |
+| B5  | Het werkt in de laatste twee versies van Chrome, Edge, Firefox en Safari.\*                | ?   | per browser                  |
 
-### 2.4 Grenzen waar alles binnen moet passen
+### Bruikbaar voor iedereen
 
-| Nr  | Grens                                                                                                    | Nu  |
-| --- | -------------------------------------------------------------------------------------------------------- | --- |
-| G1  | Niets over bewoners: geen huisnummers, namen of kentekens.                                               | ja  |
-| G2  | Geen merken en geen beeld van Google of anderen.                                                         | ja  |
-| G3  | De site bestaat uit losse bestanden. Geen server, database, account of volgcode.                         | ja  |
-| G4  | In de browser wordt alleen opgeslagen wat de bezoeker instelt of ontdekt. Dat verlaat het apparaat niet. | ja  |
-| G5  | Elke gegevensbron staat met licentie in `public/licenties.txt`.                                          | ja  |
-| G6  | Code, commentaar en commits zijn in het Nederlands.                                                      | ja  |
+| Nr  | Eis                                                                                              | Nu    | Controle                           |
+| --- | ------------------------------------------------------------------------------------------------ | ----- | ---------------------------------- |
+| T1  | Alles is te bedienen met toetsenbord en muis, met aanraken en met een controller, in elk scherm. | deels | controller mist op start en kaart  |
+| T2  | Alle tekst is er in het Nederlands en het Engels.                                                | ja    | `taal.mjs`                         |
+| T3  | Beweging, geluid en gevoeligheid zijn aan te passen.                                             | deels | volume en rustige camera ontbreken |
+| T4  | Een open venster zet de wereld stil.                                                             | deels | alleen de kaart doet dat           |
+
+### Privacy, rechten en kosten
+
+| Nr  | Eis                                                               | Nu  | Controle                |
+| --- | ----------------------------------------------------------------- | --- | ----------------------- |
+| P1  | Niets over bewoners: geen huisnummers, namen of kentekens.        | ja  | beoordeling             |
+| P2  | Geen merken en geen beeld van Google of anderen.                  | ja  | beoordeling             |
+| P3  | Geen volgcode. Wat de browser bewaart, verlaat het apparaat niet. | ja  | netwerkverkeer bekijken |
+| P4  | Elke gegevensbron staat met licentie in `public/licenties.txt`.   | ja  | beoordeling             |
+| P5  | De site draait als losse bestanden op gewone webhosting.          | ja  | bouw op Netlify         |
 
 ## 3. Het geheel
 
@@ -152,14 +155,14 @@ flowchart TD
   beeld --> basis
 ```
 
-| Laag       | Taak                                     | Bestanden nu                                                                                               | Erbij als doel            |
-| ---------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------- |
-| **App**    | opstarten, hoofdlus, toestand, verbinden | `app`, `meting`                                                                                            | `kwaliteit`               |
-| **Scherm** | knoppen, vensters en invoer              | `rondleiding`, `pad`                                                                                       | `kaart`, `menu`, `ontdek` |
-| **Geluid** | alle geluid                              | `geluid`                                                                                                   |                           |
-| **Spel**   | wat er gebeurt in de wereld              | `speler`, `rit`, `auto`, `heli`, `camera`, `leven`, `verkeer`, `snelweg`, `trein`, `vogels`, `foto`        |                           |
-| **Beeld**  | hoe de wereld eruitziet                  | `motor`, `beeld`, `wereld`, `groen`, `dingen`, `omgeving`, `bakens`, `vorm`, `voertuig`, `klokken`, `glsl` | `texturen`                |
-| **Basis**  | gereedschap en gegevens, zonder scherm   | `laad`, `weg`, `taal`, `engels`                                                                            | `terrein`, `reken`        |
+| Laag       | Taak                                     | Bestanden nu                                                                                               | Erbij als doel     |
+| ---------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------ |
+| **App**    | opstarten, hoofdlus, toestand, verbinden | `app`, `meting`                                                                                            | `kwaliteit`        |
+| **Scherm** | knoppen, vensters en invoer              | `rondleiding`, `pad`                                                                                       | `kaart`, `menu`    |
+| **Geluid** | alle geluid                              | `geluid`                                                                                                   |                    |
+| **Spel**   | wat er gebeurt in de wereld              | `speler`, `rit`, `auto`, `heli`, `camera`, `leven`, `verkeer`, `snelweg`, `trein`, `vogels`, `foto`        |                    |
+| **Beeld**  | hoe de wereld eruitziet                  | `motor`, `beeld`, `wereld`, `groen`, `dingen`, `omgeving`, `bakens`, `vorm`, `voertuig`, `klokken`, `glsl` | `texturen`         |
+| **Basis**  | gereedschap en gegevens, zonder scherm   | `laad`, `weg`, `taal`, `engels`                                                                            | `terrein`, `reken` |
 
 ### 4.2 Regels tussen de lagen
 
@@ -192,9 +195,69 @@ verkeer erin zonder de rest te veranderen.
 
 Voertuigen delen één gezamenlijke basis. Verder combineren we losse onderdelen en maken we geen diepere overerving.
 
-## 5. Hoe het spel loopt
+## 5. Een functie toevoegen
 
-### 5.1 Eén beeld (doel)
+Dit is het hart van het ontwerp. Welke functie het ook wordt, hij komt er op dezelfde manier bij.
+
+### 5.1 Een functie is een onderdeel dat je inplugt (doel)
+
+```mermaid
+flowchart LR
+  functie["Nieuwe functie<br/>eigen onderdeel"] -->|meldt zich aan| kern["Vaste kern<br/>hoofdlus, terrein, beeld,<br/>invoer, geluid, opslag"]
+  kern -->|geeft tijd, plek en invoer| functie
+```
+
+De kern kent geen losse functies. Hij weet alleen dat er onderdelen zijn die mee willen doen. Een functie gebruikt alleen
+de aansluitingen die ze nodig heeft:
+
+| Aansluiting  | Waarvoor                                              | Nu                                            |
+| ------------ | ----------------------------------------------------- | --------------------------------------------- |
+| **Wereld**   | meebewegen, getekend worden, geraakt kunnen worden    | deels: verkeer, treinen en bakens doen dit al |
+| **Terrein**  | vragen stellen over de plek, of er iets aan toevoegen | nee, zit in de tekenmotor                     |
+| **Invoer**   | een actie met toets, knop op het scherm en controller | nee, staat verspreid                          |
+| **Scherm**   | een venster, knop of instelling                       | nee, zit in de app                            |
+| **Geluid**   | een geluid op een plek laten horen                    | deels                                         |
+| **Opslag**   | iets onthouden voor de volgende keer                  | deels, alleen in de app                       |
+| **Gegevens** | een eigen bestand uit de bouwer laden                 | ja                                            |
+| **Tekst**    | zinnen in twee talen                                  | ja                                            |
+
+We maken een aansluiting pas als een functie hem nodig heeft. Zo bouwen we niets voor niets.
+
+### 5.2 Waar hoort het thuis?
+
+| Soort functie                          | Laag                              | Lijkt op                 |
+| -------------------------------------- | --------------------------------- | ------------------------ |
+| Iets dat beweegt of leeft              | Spel                              | verkeer, treinen, vogels |
+| Een nieuwe manier om je te verplaatsen | Spel                              | auto, helikopter         |
+| Iets dat er alleen staat               | Beeld, met gegevens uit de bouwer | bakens aan de horizon    |
+| Een opdracht, route of verhaal         | Scherm                            | rondleiding              |
+| Een venster of instelling              | Scherm                            | menu, kaart              |
+| Iets aan gebouwen of straten           | de bouwer                         | gevels, tuinen           |
+
+Past iets in meer lagen, splits het dan: de regels in Spel, de knoppen in Scherm.
+
+### 5.3 Spelregels voor elke functie
+
+1. **Eigen onderdeel.** Functies kennen elkaar niet. Hebben ze elkaar nodig, dan loopt dat via de kern.
+2. **Uit te zetten.** Zonder de functie werkt alles nog.
+3. **Laden na de start.** Een functie maakt het wachten voor de startknop niet langer.
+4. **Eigen budget.** Meet voor en na. Hoort er iets bij waardoor S1 tot S5 niet meer gehaald worden, dan moet er elders
+   iets af of wordt de functie lichter.
+5. **Alle bediening.** Toetsenbord, aanraken en controller, in twee talen.
+6. **Eigen test.** De bestaande tests blijven slagen zonder dat je ze aanpast.
+
+### 5.4 Wat uitbreiden nu in de weg staat
+
+| Knelpunt                                                | Gevolg                                                      | Oplossing                                    |
+| ------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------- |
+| Alle 21 nummers voor bewegende dingen zijn bezet.       | een nieuw soort verkeer kan er niet scherp bij              | nummers uitdelen aan wat in de buurt is (U5) |
+| De app bevat start, menu, kaart, bediening en hoofdlus. | elke functie raakt hetzelfde grote bestand                  | opsplitsen en aansluitingen maken (U1, U4)   |
+| De tekenmotor beantwoordt ook vragen over de wereld.    | spelregels zijn niet los te testen                          | apart terrein (U6)                           |
+| Toestanden worden op meer plekken bijgehouden.          | een functie werkt in het ene scherm wel, in het andere niet | één toestand (T1)                            |
+
+## 6. Hoe het spel loopt
+
+### 6.1 Eén beeld (doel)
 
 Elk beeld gebeurt in deze volgorde. Zo ziet elk onderdeel dezelfde stand van de wereld.
 
@@ -207,13 +270,13 @@ flowchart LR
   e --> f["6. Geluid en meters"]
 ```
 
-- **Tijd:** alle beweging rekent met de verstreken tijd, nooit met een vaste hoeveelheid per beeld (K4).
+- **Tijd:** alle beweging rekent met de verstreken tijd, nooit met een vaste hoeveelheid per beeld (B1).
 - **Traag apparaat:** een lang beeld wordt verdeeld in stappen van hoogstens 0,05 seconde, met een grens van 0,25
   seconde. Nu gaat de tijd boven 0,05 seconde verloren, waardoor het spel in slow motion gaat.
 - **Vorige plek:** die wordt vóór de eerste stap bewaard. Gebeurt dat bij elke stap, dan gaan bewegende dingen vegen.
 - **Tekenen verandert het spel niet.** Rekenen en tekenen blijven gescheiden.
 
-### 5.2 Toestanden (doel)
+### 6.2 Toestanden (doel)
 
 De site is altijd in precies één toestand. Nu wordt dat op meer plekken bijgehouden. Daardoor kan een scherm vergeten
 worden, zoals nu met de controller op de kaart.
@@ -246,18 +309,18 @@ stateDiagram-v2
 | Foto        | nee              | de vrije camera                        |
 | Meten       | ja               | niemand, de camera volgt vaste plekken |
 
-De controller wordt in **elke** toestand gelezen (F9).
+De controller wordt in **elke** toestand gelezen (T1).
 
-### 5.3 Laden (doel)
+### 6.3 Laden (doel)
 
 Stap 1 en 3 werken grotendeels al zo. Stap 2 en 4 zijn nieuw.
 
 1. Eerst de basis en de delen binnen 260 meter van de start. Dan werkt de startknop.
-2. Daarna de rest, steeds het deel dat het dichtst bij de speler ligt (K8).
-3. Dan de omgeving, het verkeer en de voertuigen. Elk mag los mislukken (K7).
-4. Shaders en grote texturen worden klaargezet vóór ze in beeld komen, verspreid over meer beelden (K3).
+2. Daarna de rest, steeds het deel dat het dichtst bij de speler ligt (B3).
+3. Dan de omgeving, het verkeer en de voertuigen. Elk mag los mislukken (B2, U3).
+4. Shaders en grote texturen worden klaargezet vóór ze in beeld komen, verspreid over meer beelden (S3).
 
-### 5.4 Als er iets misgaat
+### 6.4 Als er iets misgaat
 
 Dit werkt al zo, behalve dat een later deel nu niet opnieuw wordt geprobeerd en dan ook het verkeer niet laadt.
 
@@ -269,67 +332,69 @@ Dit werkt al zo, behalve dat een later deel nu niet opnieuw wordt geprobeerd en 
 | De videokaart stopt                 | melding met het advies een lichtere stand te kiezen       |
 | De opslag van de browser werkt niet | de standaardinstellingen gelden, zonder foutmelding       |
 
-## 6. Keuzes en waarom
+## 7. Keuzes en waarom
 
-| Nr  | Keuze                                            | Waarom                                                                                                      |
-| --- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| B1  | Vooraf bouwen, daarna losse bestanden            | Geen server nodig, goedkoop en snel. Nadeel: een huis aanpassen vraagt opnieuw bouwen.                      |
-| B2  | three.js met eigen shaders, geen game-engine     | Volledige controle over het uiterlijk en een kleine download. Nadeel: meer eigen code.                      |
-| B3  | Vast licht                                       | Mooi en licht voor de videokaart. Nadeel: geen dag en nacht.                                                |
-| B4  | Klassen met lagen, geen MVC of ECS               | MVC past bij schermen en formulieren. ECS loont pas bij heel veel gelijke objecten; dat is niet aangetoond. |
-| B5  | WebGL 2, nu geen WebGPU                          | Alle eigen shaders zouden herschreven moeten worden zonder een eis die daarom vraagt.                       |
-| B6  | JavaScript, nu geen TypeScript                   | Eerst splitsen. Daarna kan controle met JSDoc stap voor stap, te beginnen bij de basislaag.                 |
-| B7  | Verbouwen in kleine stappen, geen herbouw        | `main` blijft steeds werken en het beeld is per stap te vergelijken.                                        |
-| B8  | Lange browsercache pas met een versie in de naam | `dorp.json` verwijst naar plekken in de `.bin`-bestanden. Oud en nieuw door elkaar maakt delen stuk.        |
+| Nr  | Keuze                                            | Waarom                                                                                                         |
+| --- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| K1  | Vooraf bouwen, daarna losse bestanden            | Geen server nodig, goedkoop en snel. Nadeel: een huis aanpassen vraagt opnieuw bouwen.                         |
+| K2  | three.js met eigen shaders, geen game-engine     | Volledige controle over het uiterlijk en een kleine download. Nadeel: meer eigen code.                         |
+| K3  | Vast licht                                       | Mooi en licht voor de videokaart. Nadeel: geen dag en nacht.                                                   |
+| K4  | Klassen met lagen, geen MVC of ECS               | MVC past bij schermen en formulieren. ECS loont pas bij heel veel gelijke objecten; dat is niet aangetoond.    |
+| K5  | WebGL 2, nu geen WebGPU                          | Alle eigen shaders zouden herschreven moeten worden zonder een eis die daarom vraagt.                          |
+| K6  | JavaScript, nu geen TypeScript                   | Eerst splitsen. Daarna kan controle met JSDoc stap voor stap, te beginnen bij de basislaag.                    |
+| K7  | Verbouwen in kleine stappen, geen herbouw        | `main` blijft steeds werken en het beeld is per stap te vergelijken.                                           |
+| K8  | Lange browsercache pas met een versie in de naam | `dorp.json` verwijst naar plekken in de `.bin`-bestanden. Oud en nieuw door elkaar maakt delen stuk.           |
+| K9  | Functies pluggen in op een vaste kern            | We weten nog niet wat er komt. Nadeel: de kern heeft duidelijke afspraken nodig, en die kosten eerst wat werk. |
 
-## 7. Testen
+## 8. Testen
 
-| Soort           | Wat                                                      | Eisen          | Wanneer                          |
-| --------------- | -------------------------------------------------------- | -------------- | -------------------------------- |
-| Bouw en opmaak  | bouwen en Prettier                                       | uitgangspunt 2 | nu al bij elke pull request      |
-| Taal            | `taal.mjs`                                               | F10            | doel: elke pull request          |
-| Rekentests      | bewegen, terrein en kwaliteit, zonder videokaart (nieuw) | F1, K4, K7     | doel: elke pull request          |
-| Overweg         | `trein.mjs`                                              | F4             | doel: elke pull request          |
-| Als bezoeker    | `ui.mjs`, ook als telefoon, en `meer.mjs`                | F1 tot F9, T1  | nu met de hand vóór samenvoegen  |
-| Beeld           | de vier plekken van de maatlat, met driehoeken           | K5             | bij elke wijziging aan het beeld |
-| Echte apparaten | laptop, Android en iPhone                                | K1, K2, K3, K9 | vóór een grote nieuwe versie     |
+| Soort           | Wat                                                   | Eisen          | Wanneer                          |
+| --------------- | ----------------------------------------------------- | -------------- | -------------------------------- |
+| Bouw en opmaak  | bouwen en Prettier                                    | uitgangspunt 2 | nu al bij elke pull request      |
+| Taal            | `taal.mjs`                                            | T2             | doel: elke pull request          |
+| Rekentests      | bewegen, terrein en laden, zonder videokaart (nieuw)  | U6, B1, B2     | doel: elke pull request          |
+| Als bezoeker    | `ui.mjs`, ook als telefoon, `meer.mjs` en `trein.mjs` | U2, T1         | nu met de hand vóór samenvoegen  |
+| Beeld           | de vier plekken van de maatlat, met driehoeken        | S4             | bij elke wijziging aan het beeld |
+| Echte apparaten | laptop, Android en iPhone                             | S1, S2, S3, B5 | vóór een grote nieuwe versie     |
 
-Een wijziging is klaar als:
+Een nieuwe functie is klaar als:
 
-- [ ] de eis waar hij bij hoort is genoemd in de pull request;
-- [ ] de lagen en regels uit hoofdstuk 4 kloppen;
-- [ ] de tests bij die eis slagen, en bij een fout is er een test bij gekomen;
-- [ ] tekst in twee talen is en ook werkt met toetsenbord en aanraken;
-- [ ] dit document is bijgewerkt als een eis, afspraak of keuze verandert.
+- [ ] ze een eigen onderdeel is in de juiste laag, volgens de regels uit 4.2 en 5.3;
+- [ ] ze uit kan en de rest dan blijft werken;
+- [ ] de kwaliteitseisen nog kloppen, met een meting voor en na;
+- [ ] ze werkt met toetsenbord, aanraken en controller, in twee talen;
+- [ ] ze een eigen test heeft en de bestaande tests slagen;
+- [ ] dit document alleen is aangepast als er een afspraak, eis of keuze verandert.
 
-## 8. Van nu naar het doel
+## 9. Van nu naar het doel
 
-Elke stap is een eigen pull request of een paar kleine. Na elke stap werkt alles nog.
+Nieuwe functies hoeven hier niet op te wachten. Elke stap is klein, en na elke stap werkt alles nog.
 
-| Stap | Wat                                                                             | Eisen          |
-| ---- | ------------------------------------------------------------------------------- | -------------- |
-| 1    | Controller in elk scherm, rennen op de telefoon, spatie op knoppen              | F1, F9, T1     |
-| 2    | `taal.mjs` en `trein.mjs` in GitHub Actions                                     | F4, F10        |
-| 3    | Gedeeld rekenwerk en het terrein als eigen onderdelen, met tests                | regels 3 tot 5 |
-| 4    | Tijd in stappen, en de helikopterduw tegen muren los van de beeldsnelheid       | K4             |
-| 5    | Meten op echte apparaten en de getallen met een ster vastzetten                 | K1, K2, K3, K9 |
-| 6    | Laden vanaf de speler, opnieuw proberen, zware dingen vooraf klaarzetten        | K3, K7, K8     |
-| 7    | Eén toestand; kaart, menu en beeldkwaliteit als eigen onderdelen; menu pauzeert | F9, T2         |
-| 8    | Volume, y-as en rustige camera                                                  | T3, T4         |
-| 9    | Ontdekkaart                                                                     | F12            |
+| Stap | Wat                                                                       | Eisen          |
+| ---- | ------------------------------------------------------------------------- | -------------- |
+| 1    | De bestaande tests automatisch laten draaien, als vangnet                 | U2, T2         |
+| 2    | Terrein en gedeeld rekenwerk als eigen onderdelen, met rekentests         | U4, U6         |
+| 3    | Nummers voor bewegende dingen vrij uitdelen                               | U5             |
+| 4    | Eén toestand en één plek voor invoer                                      | T1, T4         |
+| 5    | Kaart, menu en beeldkwaliteit uit de app, met aansluitingen voor functies | U1, U4         |
+| 6    | Tijd in stappen, gelijk op elk apparaat                                   | B1             |
+| 7    | Laden dat tegen een stootje kan en niet hapert                            | U3, B2, B3, S3 |
+| 8    | Meten op echte apparaten en de getallen met een ster vastzetten           | S1, S2, S3, B5 |
 
-## 9. Risico's en open vragen
+Komt er eerder een functie die een aansluiting nodig heeft, dan maken we die aansluiting eerst.
 
-| Risico                                           | Wat we doen                                                                     |
-| ------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Telefoons komen geheugen tekort bij het laden    | meten in stap 5, zo nodig kleinere texturen voor telefoons                      |
-| Twee mensen wijzigen tegelijk `public/data`      | eerst melden in een issue, daarna opnieuw bouwen, nooit samenvoegen met de hand |
-| Opsplitsen verandert ongemerkt het beeld         | per stap de vier beelden en de driehoeken vergelijken                           |
-| Een nieuwe versie van three.js breekt de shaders | alleen bijwerken in een eigen pull request, met beeldvergelijking               |
+## 10. Risico's en open vragen
+
+| Risico                                           | Wat we doen                                                                  |
+| ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Veel kleine functies maken het samen traag       | budget per functie en meten voor en na                                       |
+| We bouwen een kern voor functies die nooit komen | een aansluiting pas maken als er een functie voor is                         |
+| Telefoons komen geheugen tekort                  | meten in stap 8, zo nodig kleinere texturen                                  |
+| Twee mensen wijzigen tegelijk `public/data`      | eerst melden in een issue, dan opnieuw bouwen, nooit met de hand samenvoegen |
+| Opsplitsen verandert ongemerkt het beeld         | per stap de vier beelden en de driehoeken vergelijken                        |
 
 **Te beslissen door Leendert**
 
 1. Kloppen de getallen met een ster, en welke laptop en telefoon zijn "gewoon"?
-2. Is de ontdekkaart (F12) gewenst, of blijft het een wandeling zonder doel?
+2. Klopt het kader uit hoofdstuk 1? Vooral: nooit een server, dus ook nooit samen spelen of een gedeelde ranglijst.
 3. Moet de site ook zonder internet werken? Dat is nu geen eis.
-4. Blijft de repo privé, ook als er meer mensen meebouwen?
