@@ -88,6 +88,6 @@ Oude code hoeft niet in één keer om. **Maak het niet erger, en ruim op wat je 
 - `app.js` doet te veel: ook de kaart, het menu en de beeldkwaliteit. Zet daar niets nieuws bij behalve de aanmelding.
 - `motor.js` tekent, maar beantwoordt ook vragen over botsen, hoogte en straatnamen. Die horen in een eigen onderdeel,
   het terrein, in Basis.
-- Alle 21 nummers voor bewegende dingen zijn bezet. Een nieuw soort verkeer heeft daar eerst een oplossing voor nodig.
+- Voor bewegende dingen zijn nog acht nummers vrij (24 tot en met 31).
 - Onder 20 beelden per seconde gaat het spel in slow motion.
 - De controller werkt niet op het startscherm en op de kaart.

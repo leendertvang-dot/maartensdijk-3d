@@ -170,6 +170,30 @@ console.log('verkeer', JSON.stringify(verkeer));
 assert.equal(verkeer.raak, 0, 'Een auto rijdt door je heen');
 assert.ok(verkeer.aantal <= 10, 'Meer dan tien weggebruikers');
 
+// ---- een kwartier verkeer met de trekker: iedereen blijft rijden, de kipper blijft achter de trekker ----
+const kwartier = await p.evaluate(() => {
+  const { V, M } = __md,
+    { L } = V.verkeer,
+    { kop, bak } = L.find((a) => a.trekker).trekker,
+    vast = new Map(),
+    u = { vast: 0, knik: 0, los: 0 };
+  for (let t = 0; t < 900; t += 0.05) {
+    V.tik(0.05, null, [], null);
+    for (const a of L) {
+      vast.set(a, a.v < 0.1 && !a.wachtRood ? (vast.get(a) || 0) + 0.05 : 0);
+      u.vast = Math.max(u.vast, vast.get(a));
+    }
+    const k = kop.kijk - bak.kijk;
+    u.knik = Math.max(u.knik, Math.abs(Math.atan2(Math.sin(k), Math.cos(k))));
+    u.los = Math.max(u.los, Math.hypot(kop.x - bak.x, kop.z - bak.z));
+  }
+  M.belVers = true;
+  return u;
+});
+console.log('trekker', JSON.stringify(kwartier));
+assert.ok(kwartier.vast < 60, 'Het verkeer staat vast');
+assert.ok(kwartier.knik < 0.8 && kwartier.los < 6.5, 'De kipper hangt niet meer achter de trekker');
+
 // ---- foto ----
 await p.keyboard.press('p');
 await stap(2);

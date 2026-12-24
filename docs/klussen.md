@@ -51,8 +51,10 @@ een geclaimde taak eruit:
   Bestand: `src/speler.js`. Alleen nagebootst getest.
 - `Nieuw` **Geen slow motion op trage apparaten.** Onder 20 beelden per seconde vertraagt het hele spel. Ook duwt een muur de
   helikopter harder weg bij meer beelden per seconde. Bestanden: `src/app.js`, `src/heli.js`, `src/trein.js`.
-- `Aan het werk` (Claude, branch `claude/trekker`, sinds 24-12-2026) **Plek voor meer bewegende dingen, met een trekker als eerste.** Alle 21 nummers zijn bezet. Nodig voor elk nieuw soort verkeer. Bestand:
-  `src/beeld.js`.
+- `Afgerond` **Plek voor meer bewegende dingen, met een trekker als eerste.** Er is plek voor 31 nummers, 24 tot en met 31 zijn
+  vrij. Over de Dorpsweg rijdt een trekker met kipper, auto's halen hem in (Claude). Bestanden: `src/beeld.js`,
+  `src/trekker.js`, `src/verkeer.js`, `bouw/trekker.py`.
+- `Nieuw` **Motorgeluid voor de trekker.** Hij klinkt nu als een gewone auto. Bestanden: `src/geluid.js`, `src/app.js`.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).

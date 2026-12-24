@@ -1,8 +1,9 @@
-// Auto's en fietsers op de Dorpsweg: rechts rijden, afstand houden, fietsers inhalen als het kan en stoppen voor jou.
+// Auto's, fietsers en een trekker op de Dorpsweg: rechts rijden, afstand houden, inhalen als het kan en stoppen voor jou.
 import * as T from 'three';
 import { Voertuig } from './voertuig.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { Lijn, doorgaand } from './weg.js';
+import { Trekker } from './trekker.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k),
@@ -94,8 +95,8 @@ export class Fietser extends Voertuig {
 }
 
 export class Verkeer {
-  /** wegen uit wegen.json; kent M.D (auto's), M.I.namen */
-  constructor(M, wegen, leven, [autos, fietsers] = [6, 4]) {
+  /** wegen uit wegen.json; kent M.D (auto's), M.I.namen; trekker = model, of niets als hij niet meedoet */
+  constructor(M, wegen, leven, [autos, fietsers] = [6, 4], trekker = null) {
     this.M = M;
     this.g = new T.Group();
     M.voertuigen.add(this.g);
@@ -141,8 +142,25 @@ export class Verkeer {
         wacht: 0,
       });
     }
+    if (trekker) {
+      const t = new Trekker(M, trekker, leven, 22);
+      this.g.add(t.g);
+      this.L.push({
+        trekker: t,
+        nr: 22,
+        r: 1,
+        s: lang * 0.3,
+        o: RIJBAAN,
+        v: 6.5,
+        wens: 6.9, // 25 km/u
+        maat: t.maat,
+        wacht: 0,
+      });
+    }
     this.u = {};
-    this.schaduw = new Schaduwen(M, this.L.length);
+    // een trekker met kipper is twee stukken, de rest is er een
+    this.stukken = this.L.flatMap((a) => a.trekker?.stukken || [a]);
+    this.schaduw = new Schaduwen(M, this.stukken.length);
     this.g.add(this.schaduw.o);
   }
   toon(a) {
@@ -162,7 +180,7 @@ export class Verkeer {
     }
     for (const a of L) {
       const w = a.maat[1],
-        snel = !!a.auto,
+        snel = !a.fiets,
         baan = a.r * (snel ? RIJBAAN : STROOK);
       let kop = null,
         tegen = 1e9,
@@ -175,7 +193,7 @@ export class Verkeer {
         if (
           (vs * a.r < -1 || b.r === -a.r) &&
           ds > -8 &&
-          ds < 130 &&
+          ds < 500 &&
           Math.abs(b.o - baan + a.r * 1.2) < (w + b.maat[1]) / 2 + 0.4
         )
           tegen = Math.min(tegen, ds);
@@ -196,13 +214,21 @@ export class Verkeer {
       }
       // langzaam verkeer inhalen als de andere helft vrij is
       const traag = kop && kop.v < a.wens - 2.5;
+      // reken uit hoe ver er vrij moet zijn: langs een fietser ben je zo, langs een trekker met kipper duurt het
+      let ruimte = 60 + a.v * 4,
+        spoor = 130;
+      if (traag && snel) {
+        const duur = (kop.gat + kop.b.maat[0] + a.maat[0] + 6) / (a.wens - Math.max(0, kop.v)) + 2;
+        spoor = Math.max(spoor, 40 + duur * a.wens);
+        ruimte = Math.max(ruimte, 20 + duur * (a.wens + 13));
+      }
       if (a.inhaal === undefined) {
         if (
           traag &&
           !kop.rood &&
-          !(overweg && overweg.tot(a.s, a.r) < 130 && overweg.tot(a.s, a.r) > -40) &&
+          !(overweg && overweg.tot(a.s, a.r) < spoor && overweg.tot(a.s, a.r) > -40) &&
           kop.gat < (snel ? 26 : 9) &&
-          tegen > 60 + a.v * 4 &&
+          tegen > ruimte &&
           (!kop.eigen || Math.abs(kop.v) > 0.5 || a.wacht > 2.5)
         ) {
           const o = kop.b.o - a.r * ((w + kop.b.maat[1]) / 2 + (snel ? 0.85 : 0.5));
@@ -236,7 +262,9 @@ export class Verkeer {
       }
       a.toet = (a.toet || 0) - dt;
       const oud = a.o;
-      a.vo = (a.vo || 0) + (klem((doel - a.o) * 0.9, -1.3, 1.3) * Math.min(1, a.v / 2.5) - (a.vo || 0)) * naar(dt, 2.5);
+      // wie neus aan neus vaststaat op de verkeerde helft, draait langzaam terug naar zijn eigen kant
+      const stuur = Math.max(Math.min(1, a.v / 2.5), a.wacht > 3 && a.inhaal === undefined ? 0.35 : 0);
+      a.vo = (a.vo || 0) + (klem((doel - a.o) * 0.9, -1.3, 1.3) * stuur - (a.vo || 0)) * naar(dt, 2.5);
       a.o += a.vo * dt;
       a.s += a.v * a.r * dt;
       if (a.s > lijn.lang || a.s < 0) {
@@ -246,12 +274,17 @@ export class Verkeer {
         a.inhaal = undefined;
       }
       const p = lijn.op(a.s, a.o, this.u),
-        kijk = Math.atan2(-(p.dx * a.r), -(p.dz * a.r)) - Math.atan2((a.o - oud) * a.r, Math.max(a.v * dt, 0.02)) * 0.9;
+        kijk =
+          Math.atan2(-(p.dx * a.r), -(p.dz * a.r)) - Math.atan2((a.o - oud) * a.r, Math.max(a.v, 1.5) * dt || 1) * 0.9;
       a.x = p.x;
       a.z = p.z;
       const y = this.M.ophoging?.(p.x, p.z) || 0;
       a.kijk = kijk;
-      if (a.fiets) {
+      if (a.trekker) {
+        a.trekker.sprong = a.sprong;
+        a.trekker.rijd(a, lijn, dt);
+        for (const s of a.trekker.stukken) s.v = a.v;
+      } else if (a.fiets) {
         a.fiets.sprong ||= a.sprong;
         a.fiets.beweeg(p.x, 0.02 + y, p.z, kijk, a.v, klem(-a.vo * a.r * 0.08, -0.12, 0.12), dt);
       } else {
@@ -269,18 +302,19 @@ export class Verkeer {
     if (!this.aan) return;
     for (const a of this.L) {
       const d = Math.hypot(a.x - oog.x, a.z - oog.z, oog.y);
-      if (a.fiets) a.fiets.g.visible = d < 420 * f;
+      if (a.trekker) a.trekker.bij(d, f);
+      else if (a.fiets) a.fiets.g.visible = d < 420 * f;
       else a.auto.bij(d, f);
     }
-    this.schaduw.zet(this.L, oog);
+    this.schaduw.zet(this.stukken, oog);
   }
   dingen() {
-    return this.aan ? this.L.map((a) => [a.nr, a.nu, a.vorig]) : [];
+    return this.aan ? this.stukken.map((a) => [a.nr, a.nu, a.vorig]) : [];
   }
-  /** staat hier een rijdende auto of fietser? */
+  /** staat hier een rijdende auto, fietser of trekker? */
   raak(x, z) {
     if (!this.aan) return null;
-    for (const a of this.L) {
+    for (const a of this.stukken) {
       const dx = x - a.x,
         dz = z - a.z;
       if (dx * dx + dz * dz > 9) continue;
@@ -296,7 +330,7 @@ export class Verkeer {
     if (this.aan)
       for (const a of this.L) {
         const d = Math.hypot(a.x - x, a.z - z);
-        if (a.auto && (!b || d < b.d)) b = { d, a };
+        if (!a.fiets && (!b || d < b.d)) b = { d, a };
       }
     return b;
   }
