@@ -274,13 +274,14 @@ HULP.voetbal = tik
     ]
   : [
       ['W A S D', 'rennen, en mikken tijdens het schieten'],
-      ['Spatie', 'schieten, langer is hoger en harder'],
-      ['Spatie bij een hoge bal', 'koppen'],
-      ['Spatie zonder bal', 'sliding'],
-      ['E', 'overspelen of van speler wisselen'],
+      ['X', 'passen, en afpakken zonder bal'],
+      ['C', 'schieten, langer is hoger en harder'],
+      ['C bij een hoge bal', 'koppen'],
+      ['C zonder bal', 'sliding'],
+      ['Z', 'sprinten, steekpass en krul'],
+      ['E', 'van speler wisselen'],
       ['Q', 'hoge voorzet'],
       ['F', 'schijnbeweging'],
-      ['Shift', 'sprinten, steekpass en krul'],
       ['V', 'wedstrijd stoppen'],
     ];
 HULP.voetbalPad = [
@@ -295,7 +296,7 @@ HULP.voetbalPad = [
   ['Start', 'wedstrijd stoppen'],
 ];
 HULP.samen = [
-  ['Blauw', 'W A S D, linker Shift, Spatie, E, Q, F'],
+  ['Blauw', 'W A S D, Z, C, X, Q, F'],
   ['Oranje', 'pijlen, rechter Shift, Enter, punt, komma, streep'],
   ['Of Oranje', 'met een spelcontroller'],
   ['Volgorde', 'rennen, sprinten, schieten, overspelen, voorzet, schijnbeweging'],
@@ -1175,8 +1176,9 @@ function speelWedstrijd(dt) {
       {
         x: op,
         z: opzij,
-        sprint: samen ? in_('ShiftLeft') : T_.snel || S.ren || q?.snel,
-        schiet: T_.op || (!samen && schopPad) || schopDuim,
+        sprint: in_('KeyZ') || (samen ? in_('ShiftLeft') : T_.snel || S.ren || q?.snel),
+        schiet: in_('KeyC') || T_.op || (!samen && schopPad) || schopDuim,
+        pak: in_('KeyX'),
         pass: T_.e || (!samen && passPad) || passDuim,
         hoog: T_.q || (!samen && ook.hoogPad) || ook.hoog,
         truc: in_('KeyF') || (!samen && ook.trucPad) || ook.truc,
@@ -1325,9 +1327,10 @@ const TOETSEN = [
     'Voetbal',
     ['V', 'wedstrijd beginnen en stoppen'],
     ['W A S D', 'rennen over het veld'],
-    ['Shift', 'sprinten, steekpass en krul'],
-    ['Spatie', 'schieten, koppen en sliding'],
-    ['E', 'overspelen of van speler wisselen'],
+    ['X', 'passen, en afpakken zonder bal'],
+    ['C', 'schieten, koppen en sliding'],
+    ['Z', 'sprinten, steekpass en krul'],
+    ['E', 'van speler wisselen'],
     ['Q', 'hoge voorzet'],
     ['F', 'schijnbeweging'],
   ],

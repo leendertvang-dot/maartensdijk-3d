@@ -132,7 +132,7 @@ export class Wedstrijd {
     for (const s of this.spelers) if (s.ploeg === ploeg) s.juich = s === maker ? 1 + Math.floor(this.rnd() * 3) : 4;
     this.op.doel?.(ploeg);
   }
-  /** wil = { x, z, sprint, schiet, pass, hoog, truc }: richting op het veld en ingedrukte knoppen; wil2 is van Oranje */
+  /** wil = { x, z, sprint, schiet, pass, pak, hoog, truc }: pak is passen met de bal en afpakken zonder; richting op het veld en ingedrukte knoppen; wil2 is van Oranje */
   tik(dt, wil, wil2 = {}) {
     const druk = [wil, wil2],
       over = druk.some((w, i) => w.schiet && !this.was[i].schiet);
@@ -324,6 +324,12 @@ export class Wedstrijd {
         if (wil.schiet && !was.schiet) hoog ? ((s.kopT = 0.5), (s.kopX = x)) : this.glijd(s);
       }
       if (wil.pass && !was.pass) bal ? this.pass(s, x, z, wil.sprint) : this.wissel(s.ploeg);
+      if (wil.pak && !was.pak) {
+        if (bal) this.pass(s, x, z, wil.sprint);
+        else this.jaag(s).jaagt = true;
+      }
+      if (!wil.pak || bal) s.jaagt = false;
+      if (s.jaagt && !this.kracht) return this.pakAf(s, wil.sprint && !s.op, dt);
       if (wil.hoog && !was.hoog && bal) this.voorzet(s, x, z);
       if (wil.truc && !was.truc && bal) this.truc(s, x, z);
       if (this.heeft && this.heeft !== s && bal) return [0, 0];
@@ -361,6 +367,37 @@ export class Wedstrijd {
   }
   get duurHerhaling() {
     return (HERHAAL.voor + HERHAAL.na) / HERHAAL.traag;
+  }
+  /** wie gaat de bal afpakken: jij, of je maat als die er veel dichter bij staat */
+  jaag(s) {
+    const { p } = this.veld,
+      maat = this.spelers.slice(s.ploeg * 3).find((q) => q !== s && !q.keeper);
+    if (this.heeft?.ploeg === s.ploeg || maat.val || maat.rust || af(maat, p) > af(s, p) - 1.5) return s;
+    this.baas[s.ploeg] = maat;
+    return maat;
+  }
+  /** naar de bal toe lopen en hem afpakken zodra je erbij kunt; geeft de snelheid */
+  pakAf(s, sprint, dt) {
+    const { p } = this.veld,
+      h = this.heeft;
+    if (h?.ploeg === s.ploeg) return [0, 0];
+    const dx = p.x - s.x,
+      dz = p.z - s.z,
+      d = Math.hypot(dx, dz) || 1,
+      hard = sprint ? RUN.sprint : RUN.jij;
+    if (sprint) s.adem = Math.max(0, s.adem - dt * 0.17);
+    if (h && !h.keeper && !h.val && !h.truc && !s.rust && !this.vrij && Math.min(d, af(s, h) - 0.1) < 0.95) {
+      // van achteren kom je er moeilijker bij
+      const achter = (-Math.sin(h.kijk) * (h.x - s.x) - Math.cos(h.kijk) * (h.z - s.z)) / (af(s, h) || 1) > 0.6;
+      s.schop = 1;
+      this.op.schop?.(0.3);
+      if (this.rnd() < (achter ? 0.35 : 0.65)) {
+        h.rust = 0.9;
+        this.pak(s);
+      } else s.rust = 0.55; // mis: even bijkomen
+    }
+    const v = s.rust ? hard * 0.4 : Math.min(hard, d * 7);
+    return [(dx / d) * v, (dz / d) * v];
   }
   wissel(ploeg) {
     const [a, b] = this.spelers.slice(ploeg * 3);
