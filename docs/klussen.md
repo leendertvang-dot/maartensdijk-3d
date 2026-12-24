@@ -17,6 +17,17 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Nieuw` **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Start de desktopversie standaard met de
+  hoogste beschikbare grafische kwaliteitsstand, zonder dat de speler die handmatig hoeft te kiezen. Respecteer een
+  expliciet opgeslagen gebruikerskeuze, behoud de mogelijkheid om kwaliteit te verlagen en wijzig de mobiele standaard niet.
+
+- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Maak het hele dorp herkenbaarder en realistischer:
+  gevels, daken, ramen, deuren, materialen, kleuren en verhoudingen van woningen, winkels, scholen en boerderijen.
+  Gebruik echte referenties, begin met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
+- `Nieuw` **Snelheid nauwkeurig regelen (hoge prioriteit).** Spelers melden dat voertuigen te snel te hard gaan. Voeg
+  doseerbaar gas en remmen toe, bijvoorbeeld een analoog gaspedaal op mobiel en controller, met geleidelijke acceleratie
+  en een bruikbare lage snelheid voor manoeuvreren. Test vooral auto en trekker, ook met kar.
+
 - `Nieuw` **Eigen Gazelle-fiets zichtbaar tijdens het fietsen (hoge prioriteit).** Toon een herkenbare Gazelle-fiets van de speler in
   beeld tijdens het fietsen, met zichtbaar stuur in de eerste persoon en een passend fietsmodel in de derde persoon.
   Laat de weergave aansluiten op sturen en bewegen; test ook op de telefoon.
@@ -32,8 +43,10 @@ een geclaimde taak eruit:
   schermoriëntatie te vergrendelen waar ondersteund en toon anders een duidelijke draaiaanwijzing. Test iPhone en Android.
 - `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
-- `Nieuw` **Balen ophalen bij boerderijen (hoge prioriteit).** Koppel een kar aan de Fendt, rijd naar boerderijen, laad
-  hooi- of strobalen op en vervoer en los ze. Maak de hele cyclus speelbaar, ook op de telefoon.
+- `Nieuw` **Zichtbare balen en balen ophalen bij boerderijen (hoge prioriteit).** De trekker is volgens de speler al
+  zichtbaar, maar balen en het ophalen nog niet. Plaats herkenbare ronde of rechthoekige hooi- en strobalen op erven en
+  weilanden. Koppel een geschikte kar aan de Fendt, laad de zichtbare balen daadwerkelijk op, vervoer en los ze; toon de
+  lading op de kar. Maak de hele cyclus speelbaar, ook op de telefoon, en controleer de gepubliceerde Netlify-versie.
 
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
