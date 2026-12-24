@@ -42,6 +42,8 @@ export class Trailer {
   async start(rit) {
     if (this.aan || this.laden) return;
     this.laden = true;
+    const knop = document.querySelector('#b_trailer');
+    knop.disabled = true;
     try {
       await Promise.all([rit.haal('heli'), rit.haal('auto')]);
       this.rit = rit;
@@ -49,7 +51,9 @@ export class Trailer {
       this.rit = null;
     } finally {
       this.laden = false;
+      knop.disabled = false;
     }
+    if (this.begin.hidden) return;
     this.tijd = 0;
     this.shot = -1;
     this.aan = true;
@@ -110,8 +114,6 @@ export class Trailer {
       this.voertuig = v;
       v.toon(true);
       rit.M.eigen = v;
-      rit.R.kies(v, stand);
-      v.U.uBinnen.value = stand === 'cockpit' || stand === 'stuur' ? 1 : 0;
       this.weg = soort === 'auto' ? rit.wegplek(-50, -24, Math.PI / 2) : null;
     }
     if (soort === 'heli') {
@@ -120,6 +122,7 @@ export class Trailer {
       const y = halte === 2 ? 150 + deel * 90 : halte === 0 ? 8 + deel * 35 : hoogte + 15;
       v.pos.set(x + Math.cos(hoek) * straal, y, -noord + Math.sin(hoek) * straal);
       v.kijk = -hoek;
+      v.v.set(-Math.sin(hoek) * 30, 0, Math.cos(hoek) * 30);
       v.rol = -0.12;
       v.neig = -0.08;
       v.toeren = 1;
@@ -128,10 +131,20 @@ export class Trailer {
     } else {
       if (!this.weg) return false;
       const [x, z, kijk] = this.weg;
-      v.neerzetten(x - Math.sin(kijk) * deel * 18, z - Math.cos(kijk) * deel * 18, kijk);
+      const afstand = deel * 18;
+      const px = x - Math.sin(kijk) * afstand;
+      const pz = z - Math.cos(kijk) * afstand;
+      if (v.past(px, pz, kijk)) v.neerzetten(px, pz, kijk);
+      else if (nieuw) v.neerzetten(x, z, kijk);
       v.v = 12;
       v.plaats(dt);
     }
+    if (nieuw) {
+      rit.R.kies(v, stand);
+      v.U.uBinnen.value = stand === 'cockpit' || stand === 'stuur' ? 1 : 0;
+    }
+    if (soort === 'heli') v.k.heli(v, rit.naam(v.x, v.z));
+    else v.k.auto(v, rit.naam(v.x, v.z));
     const p = rit.R.tik(dt, v);
     motor.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
     return true;
