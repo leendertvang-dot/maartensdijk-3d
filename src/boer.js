@@ -4,12 +4,13 @@ import { Auto } from './auto.js';
 import { kleedAan } from './trekker.js';
 
 const NAAR_VOREN = 1.225; // midden tussen de assen, gezien vanaf de achteras waar het model op staat
-const WAT = {
+export const WAT = {
   soort: 'trekker',
   nr: 24,
   basis: 2.45,
   top: 14.5, // 50 km/u
   achteruit: 5,
+  bocht: 1.5,
   versn: [3.5, 6.5, 10, 15],
   trek: [3.4, 2.8, 2.1, 1.5],
   toeren: { stil: 850, gas: 700, top: 2200, weg: 250 },
