@@ -56,6 +56,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                  |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat         |
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen             |
+| `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                              |
+| `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                         |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar        |
 | `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: hek, doelen, bal, dribbelen, schieten   |
 | `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen     |

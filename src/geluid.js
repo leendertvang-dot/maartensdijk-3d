@@ -240,49 +240,120 @@ export class Geluid {
     zet(H.F.frequency, binnen ? 1300 : klem(15000 / (1 + d / 60), 700, 15000), 0.12);
     if (H.P.pan) zet(H.P.pan, zit ? 0 : pan, 0.1);
   }
-  // ---- F-35: bulderende straal, ruisende lucht en de fluit van de motor ----
-  tikJet({ toeren, gas, hang, v, x, y, z, zit, binnen }) {
+  // ---- F-35: bulderende straal die knettert, ruisende lucht en de fluit van de motor ----
+  /** knetteren van een heel harde straal: losse schokken die plotseling opkomen en snel wegzakken */
+  knetter() {
+    const { c } = this,
+      n = c.sampleRate * 3,
+      b = c.createBuffer(1, n, c.sampleRate),
+      d = b.getChannelData(0);
+    let y = 0,
+      dal = 0;
+    for (let i = 0; i < n; i++) {
+      if (Math.random() < 170 / c.sampleRate) {
+        const k = 0.12 - Math.log(1 - Math.random()) * 0.2;
+        y += k;
+        dal -= k * 0.35;
+      }
+      y *= 0.982;
+      dal *= 0.9965;
+      d[i] = klem(y + dal, -1, 1);
+    }
+    return b;
+  }
+  tikJet({ toeren, gas, na, hang, kijk, g, v, x, y, z, zit, binnen }) {
     const c = this.c,
       t = c.currentTime;
     if (!this.J) {
       if (toeren < 0.02) return;
-      const uit = c.createGain(),
+      const mix = c.createGain(),
+        vorm = c.createWaveShaper(),
+        uit = c.createGain(),
         F = c.createBiquadFilter(),
         P = c.createStereoPanner ? c.createStereoPanner() : c.createGain(),
         fluit = c.createOscillator(),
-        fg = c.createGain();
-      uit.gain.value = 0;
+        fg = c.createGain(),
+        K = c.createBufferSource(),
+        kg = c.createGain();
+      uit.gain.value = kg.gain.value = 0;
       F.type = 'lowpass';
-      uit.connect(F).connect(P).connect(this.uit);
+      // zacht oversturen: zo klinkt hij hard zonder dat hij alles overstemt
+      vorm.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 2.2));
+      mix.connect(vorm).connect(uit).connect(F).connect(P).connect(this.uit);
       fluit.type = 'triangle';
       fg.gain.value = 0;
-      fluit.connect(fg).connect(uit);
+      fluit.connect(fg).connect(mix);
       fluit.start();
+      K.buffer = this.knetter();
+      K.loop = true;
+      K.connect(kg).connect(mix);
+      K.start();
       this.J = {
         uit,
         F,
         P,
         fluit,
         fg,
-        bulder: this.lus(85, 0.7, 'lowpass', 0, false, uit),
-        scheur: this.lus(520, 0.6, 'bandpass', 0, false, uit),
-        sis: this.lus(2600, 0.5, 'bandpass', 0, false, uit),
+        kg,
+        dreun: this.lus(48, 0.9, 'lowpass', 0, false, mix),
+        bulder: this.lus(120, 0.7, 'lowpass', 0, false, mix),
+        scheur: this.lus(520, 0.6, 'bandpass', 0, false, mix),
+        sis: this.lus(2600, 0.5, 'bandpass', 0, false, mix),
       };
     }
     const J = this.J,
       { d, pan } = this.hoor(x, z, y),
       zet = (p, w, k = 0.1) => p.setTargetAtTime(w, t, k),
-      ver = zit ? (binnen ? 0.5 : 0.75) : 1.6 / (1 + d / 45),
-      T = toeren;
+      T = toeren,
+      // een straal is achter het toestel veel harder dan ervoor
+      { oor } = this,
+      achter = klem(0.62 + (0.55 * ((oor.x - x) * Math.sin(kijk) + (oor.z - z) * Math.cos(kijk))) / (d + 4), 0.2, 1),
+      ver = zit ? (binnen ? 0.55 : 0.85) : (2.6 * achter) / (1 + d / 55),
+      druk = klem((g - 2) / 5, 0, 1);
     zet(J.fluit.frequency, 350 + T * 1900 + gas * 700);
-    zet(J.fg.gain, 0.022 * T * (0.4 + hang * 0.6));
-    zet(J.bulder.G.gain, T * T * (0.5 + gas * 0.9 + hang * 0.35));
-    zet(J.scheur.G.gain, T * T * (0.12 + gas * 0.42));
-    zet(J.scheur.F.frequency, 380 + gas * 420);
-    zet(J.sis.G.gain, T * (0.05 + hang * 0.06) + Math.min(0.16, v * 0.0008));
-    zet(J.uit.gain, T < 0.02 ? 0 : 0.55 * ver, 0.12);
-    zet(J.F.frequency, binnen ? 1100 : klem(15000 / (1 + d / 120), 500, 15000), 0.12);
+    zet(J.fg.gain, 0.02 * T * (0.4 + hang * 0.6) * (1 - na * 0.7) * (1.5 - achter));
+    zet(J.dreun.G.gain, T * T * (0.35 + gas * 0.5 + na * 1.5));
+    zet(J.bulder.G.gain, T * T * (0.4 + gas * 0.6 + hang * 0.35 + na * 0.7));
+    zet(J.scheur.G.gain, T * T * (0.1 + gas * 0.3 + na * 0.4));
+    zet(J.scheur.F.frequency, 380 + gas * 320 + na * 260);
+    zet(J.kg.gain, T * T * (gas * 0.07 + na * 0.5) * achter, 0.06);
+    zet(J.sis.G.gain, T * (0.04 + hang * 0.06) + Math.min(0.2, v * 0.0006) + druk * 0.12);
+    zet(J.uit.gain, T < 0.02 ? 0 : (0.42 + 0.3 * na) * ver, na ? 0.05 : 0.14);
+    zet(J.F.frequency, binnen ? 900 + na * 500 : klem(15000 / (1 + d / 140), 450, 15000), 0.12);
     if (J.P.pan) zet(J.P.pan, zit ? 0 : pan);
+  }
+  /** naverbrander slaat aan: een klap in je borst */
+  naverbrander(d = 0) {
+    if (!this.c || !this.aan) return;
+    const k = 1 / (1 + d / 90);
+    this.toon(66, 0.9 * k, 0.7, 'sine', this.uit, 0, 27);
+    this.tikje(150, 1.6 * k, 0.6, 0.7, this.uit, 0, 'lowpass');
+    this.tikje(850, 0.5 * k, 0.3, 0.6);
+  }
+  /** door de geluidsmuur: twee klappen vlak na elkaar, van de neus en van de staart */
+  knal(d = 0) {
+    if (!this.c || !this.aan) return;
+    const k = 1 / (1 + d / 90);
+    for (const w of [0, 0.12]) {
+      this.toon(54, 0.8 * k, 0.55, 'sine', this.uit, w, 22);
+      this.tikje(110, 2.2 * k, 0.5, 0.7, this.uit, w, 'lowpass');
+      this.tikje(1300, 0.6 * k, 0.07, 0.6, this.uit, w);
+    }
+  }
+  /** een paar flares: twee plofjes en gesis */
+  flare(d = 0) {
+    if (!this.c || !this.aan) return;
+    const k = 1 / (1 + d / 90);
+    for (const w of [0, 0.025]) {
+      this.tikje(300, k, 0.11, 0.8, this.uit, w, 'lowpass');
+      this.tikje(1500, 0.3 * k, 0.06, 0.8, this.uit, w);
+    }
+    this.tikje(4200, 0.07 * k, 1.1, 0.5, this.uit, 0.05);
+  }
+  /** optrekken! */
+  alarm() {
+    if (!this.c || !this.aan) return;
+    for (const w of [0, 0.13]) this.toon(1150, 0.09, 0.1, 'square', this.uit, w, 1450);
   }
   // ---- trekker: zware diesel, vier trage klappen per twee omwentelingen ----
   tikTrekker(o) {
