@@ -11,6 +11,8 @@ Hij leest `AGENTS.md` uit zichzelf.
 
 ## Zonder te programmeren
 
+Loopt de site niet soepel? Kies Meer, dan Meet de snelheid, en zet de uitslag in een issue.
+
 Je kent het dorp en ziet iets wat niet klopt. Dat is precies wat we nodig hebben.
 
 1. Loop naar de plek. Kies in de site Meer, dan "Kopieer link naar deze plek".
@@ -36,6 +38,7 @@ stap die mislukte. Je kunt dezelfde controle lokaal uitvoeren met Node.js 22.
 ```
 npm ci
 npm run build
+node test/taal.mjs
 npx prettier --check src test "public/*.css" "public/*.html" .github/workflows/controle.yml
 ```
 

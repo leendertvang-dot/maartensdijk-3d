@@ -5,28 +5,38 @@ Elke klus staat op zichzelf en raakt de gebouwen niet. Zet je naam erbij als je 
 ## Eerst
 
 - [ ] **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
-      Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`. Klaar als het op een iPhone en een Android prettig loopt.
-- [ ] **Snelheid meten.** Loop op een oudere laptop en een telefoon vijf minuten rond en schrijf op: welke kwaliteit kiest de
-      site zelf, hoeveel beelden per seconde (staat onder Meer), waar hapert het? Bestanden: `src/motor.js` (`STAND`).
+      Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
+      Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
+- [ ] **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
+      minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
+      `STAND` in `src/motor.js` aan.
+- [ ] **Luisteren.** Het geluid van de rotor, de motor, de toeter, de koeien en de klok is gemeten, maar nog niet door
+      iemand beluisterd. Klinkt iets raar of te hard, schrijf op wat. Bestand: `src/geluid.js`.
 - [x] **Controle bij elke pull request.** GitHub Actions draait `npm ci`, `npm run build` en `prettier --check` (Codex).
       Bestand: `.github/workflows/controle.yml`.
 
+## Vliegen en rijden
+
+- [x] **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
+- [x] **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
+- [ ] **Aan de horizon** ontbreken nog bekende bakens, zoals de Domtoren en de hoogspanningslijn ten zuiden van het dorp.
+      Bestand: `src/omgeving.js`.
+
 ## Leven in het dorp
 
-- [ ] **Rijdende auto's en fietsers** over de Dorpsweg, die netjes rechts rijden en stoppen voor de speler. Bestanden:
-      `src/dingen.js`, wegen staan in `public/data/straat.bin`. Hooguit tien tegelijk.
-- [ ] **Vogels in de lucht** en eenden op de Wetering. Bestand: `src/dingen.js`.
-- [ ] **Geluid per plek**: kerkklok op het hele uur bij de Dorpskerk, koeien bij de weilanden, stemmen bij de school, andere
-      voetstappen op gras, grind en klinkers. Alles maken met WebAudio, geen opnames van anderen. Bestand: `src/geluid.js`.
+- [x] **Rijdende auto's en fietsers** over de Dorpsweg, hooguit tien tegelijk. Ze rijden rechts, stoppen voor je en halen
+      in als het kan. Ook de A27 rijdt (Claude). Bestanden: `src/verkeer.js`, `src/snelweg.js`.
+- [x] **Vogels in de lucht** en eenden op de Wetering (Claude). Bestand: `src/vogels.js`.
+- [x] **Geluid per plek**: kerkklok op het hele en halve uur, koeien, stemmen bij de scholen, voetstappen per ondergrond
+      (Claude). Bestanden: `src/geluid.js`, `bouw/klank.py`.
+- [ ] **Treinen** op het spoor naast de A27.
 
 ## Gebruik
 
-- [ ] **Rondleiding.** Een route langs acht plekken met een korte tekst per plek. Alleen openbare feiten, met bron.
-      Bestanden: `src/app.js`, plekken staan in `bouw/plekken.py`.
-- [ ] **Fotostand.** Een knop die het scherm leegmaakt en het beeld als plaatje opslaat. Bestanden: `src/app.js`,
-      `src/beeld.js`.
-- [ ] **Spelcontroller.** Lopen en kijken met een gamepad. Bestand: `src/speler.js`.
-- [ ] **Engelse versie** van de teksten in `public/index.html` en `src/app.js`, met een schakelaar onder Meer.
+- [x] **Rondleiding** langs acht plekken met bron, te voet of als rondvlucht (Claude). Bestand: `src/rondleiding.js`.
+- [x] **Fotostand** met vrije camera en zoom, bewaart in hoge resolutie (Claude). Bestand: `src/foto.js`.
+- [x] **Spelcontroller** voor lopen, rijden en vliegen (Claude). Bestand: `src/pad.js`. Alleen nagebootst getest.
+- [x] **Engelse versie** met een schakelaar op het startscherm en onder Meer (Claude). Bestand: `src/engels.js`.
 - [x] **Toegankelijkheid.** Kaart en menu met het toetsenbord, betere contrasten en zichtbare focus (Codex).
 
 ## Kloppend maken
