@@ -1,11 +1,17 @@
 import { HALTES } from './rondleiding.js';
 
 // Korte montage: alle voertuigcamera's, afgewisseld met herkenbare dorpsbeelden.
+// Straatpunten uit wegen.json (decimeters); schoolomgeving, geen onbevestigd gebouwpunt.
+const PLEKKEN = [
+  ...HALTES,
+  { lucht: [-910, -732, 45, 24, 4] },
+  { lucht: [-317.1, -319.5, 38, 22, 4] },
+];
 const SHOTS = [
   [1.5, 'lucht', 7],
   [2.5, 'heli', 'achter', 0],
   [1.5, 'heli', 'grond', 0],
-  [1.5, 'heli', 'cockpit', 1],
+  [3, 'heli', 'cockpit', 1],
   [1.5, 'heli', 'neus', 1],
   [1.5, 'lucht', 3],
   [1.5, 'heli', 'zij', 3],
@@ -14,13 +20,17 @@ const SHOTS = [
   [2, 'heli', 'cockpit', 2],
   [1.5, 'lucht', 4],
   [1.5, 'auto', 'wiel', 0],
-  [2, 'auto', 'stuur', 0],
+  [3, 'auto', 'stuur', 0],
   [1.5, 'auto', 'kap', 0],
   [1.5, 'auto', 'achter', 1],
   [1.5, 'auto', 'weg', 1],
   [1.5, 'auto', 'rondom', 1],
   [1.5, 'auto', 'boven', 1],
   [1.5, 'lucht', 6],
+  [2, 'lucht', 8],
+  [2, 'heli', 'neus', 8],
+  [2.5, 'lucht', 9],
+  [3, 'auto', 'stuur', 9],
   [2, 'heli', 'cockpit', 2],
   [1.5, 'heli', 'neus', 7],
   [1.5, 'lucht', 5],
@@ -114,10 +124,11 @@ export class Trailer {
       this.voertuig = v;
       v.toon(true);
       rit.M.eigen = v;
-      this.weg = soort === 'auto' ? rit.wegplek(-50, -24, Math.PI / 2) : null;
+      const [x, noord] = PLEKKEN[halte].lucht;
+      this.weg = soort === 'auto' ? rit.wegplek(x, -noord, Math.PI / 2) : null;
     }
     if (soort === 'heli') {
-      const [x, noord, straal, hoogte] = HALTES[halte].lucht;
+      const [x, noord, straal, hoogte] = PLEKKEN[halte].lucht;
       const hoek = deel * 0.8;
       const y = halte === 2 ? 150 + deel * 90 : halte === 0 ? 8 + deel * 35 : hoogte + 15;
       v.pos.set(x + Math.cos(hoek) * straal, y, -noord + Math.sin(hoek) * straal);
@@ -134,14 +145,22 @@ export class Trailer {
       const afstand = deel * 18;
       const px = x - Math.sin(kijk) * afstand;
       const pz = z - Math.cos(kijk) * afstand;
-      if (v.past(px, pz, kijk)) v.neerzetten(px, pz, kijk);
-      else if (nieuw) v.neerzetten(x, z, kijk);
+      if (nieuw) v.neerzetten(x, z, kijk);
+      if (v.past(px, pz, kijk)) {
+        v.x = px;
+        v.z = pz;
+      }
+      v.motor = true;
       v.v = 12;
       v.plaats(dt);
     }
     if (nieuw) {
       rit.R.kies(v, stand);
       v.U.uBinnen.value = stand === 'cockpit' || stand === 'stuur' ? 1 : 0;
+    }
+    if (stand === 'cockpit' || stand === 'stuur') {
+      rit.R.dk = Math.sin(deel * Math.PI * 2) * 0.32;
+      rit.R.dh = -0.12 - Math.sin(deel * Math.PI) * 0.16;
     }
     if (soort === 'heli') v.k.heli(v, rit.naam(v.x, v.z));
     else v.k.auto(v, rit.naam(v.x, v.z));
@@ -165,7 +184,7 @@ export class Trailer {
     if (leven.klaar) leven.tik(dt, null, [], null);
     if (soort !== 'lucht' && this.binnen(dt, soort, stand, halte, deel, motor, nieuw)) return;
     this.verbergVoertuig();
-    const [x, noord, straal, hoogte, doel] = HALTES[soort === 'lucht' ? stand : halte].lucht;
+    const [x, noord, straal, hoogte, doel] = PLEKKEN[soort === 'lucht' ? stand : halte].lucht;
     const hoek = i * 0.8 + deel * 0.9;
     const px = x + Math.cos(hoek) * straal;
     const pz = -noord + Math.sin(hoek) * straal;
