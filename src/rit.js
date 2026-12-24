@@ -88,6 +88,7 @@ export class Rit {
       }
       v.opStoot = (k) => this.opStoot?.(k, v);
       v.opGeland = () => this.v === v && this.opGeland?.();
+      v.opEffect = (wat) => this.opEffect?.(wat, v);
       v.opSchakel = (r) => this.opSchakel?.(r);
       v.opZelf = () => this.opZelf?.();
       v.toon(false);

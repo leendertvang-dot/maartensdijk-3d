@@ -46,6 +46,7 @@ P = [
     ("Boerderij", "Dorpsweg", [-45.6, -2.4, 336.6]),
     ("Dorpskerk", "Dorpsweg", bij("Dorpsweg", -975, 102)),
     ("Viaduct A27", "Dorpsweg", bij("Dorpsweg", -1062, 268)),
+    ("Tolakkerweg", "rotonde", [-1342.6, 70.5, 212]),
     ("Maertensplein", "winkels", [-572, -302, 14]),
     ("Molenweg", "", punt("Molenweg", 0.35)),
     ("Nachtegaallaan", "", punt("Nachtegaallaan", 0.6)),

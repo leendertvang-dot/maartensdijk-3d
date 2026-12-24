@@ -32,8 +32,8 @@ def stel(M, deel, R, G, doel, kies, zacht=0.7, **k):
     return M.bij(deel, v, f, n, kies(v, n) if callable(kies) else kies, ao=ao, **k)
 
 
-def lijf(M, naam, haar):
-    """romp, hoofd en armen; de armen liggen op het stuur"""
+def lijf(M, naam, haar, armen=True):
+    """romp, hoofd en armen; de armen liggen op het stuur. Zonder armen blijft er een schouder staan, zie fiets.py"""
     h = 0.0085
     R = Rooster((-0.46, 0, 0.80), (0.46, 0.40, 1.90), h)
     ell = lambda c, a: bol(R, c, a)
@@ -50,7 +50,7 @@ def lijf(M, naam, haar):
         staaf(R, (-0.055, 0.180, 1.415), (0.075, 0.262, 1.200), 0.056, 0.047),
         staaf(R, (0.075, 0.262, 1.200), (0.285, 0.262, 1.105), 0.046, 0.034),
     )
-    jas = smin(romp, arm, 0.045)
+    jas = smin(romp, arm if armen else ell((-0.055, 0.170, 1.415), (0.060, 0.058, 0.062)), 0.045)
     kraag = staaf(R, (-0.045, 0, 1.470), (-0.030, 0, 1.520), 0.070, 0.062)
     jas = smin(jas, kraag, 0.03)
     # plooien, zodat het geen plastic wordt
@@ -76,7 +76,7 @@ def lijf(M, naam, haar):
         kap = smin(kap, staaf(R, (-0.105, 0, 1.690), (-0.150, 0, 1.500), 0.030, 0.018), 0.025)
     if haar == "muts":
         kap = smax(ell((0.004, 0, 1.712), (0.109, 0.090, 0.122)), 1.700 - R.z + 0.22 * R.x, 0.016)
-    delen = [jas, np.minimum(hand, gezicht), kap]
+    delen = [jas, np.minimum(hand, gezicht) if armen else gezicht, kap]
     G = np.minimum.reduce([np.broadcast_to(q, R.n) for q in delen])
     M_ = [MAT["jas"], MAT["huid"], MAT["muts" if haar == "muts" else "haar"]]
 

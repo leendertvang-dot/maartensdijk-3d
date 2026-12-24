@@ -57,6 +57,7 @@ export class Voetbal {
   opnieuw() {
     this.p.set(0, this.m.vloer + this.m.bal, 0);
     this.v.set(0, 0, 0);
+    this.bocht = 0;
     this.waar = 'veld';
     this.terug = 0;
     this.bal.sprong = true;
@@ -68,6 +69,12 @@ export class Voetbal {
     const { p, x, z } = this;
     this.bal.zet((this.w ||= new T.Vector3()).set(p.x + x, p.y, p.z + z), this.draai);
     this.veld.U.uBal.value.set(p.x + x, p.y, p.z + z, this.m.bal);
+  }
+  /** alleen het beeld van de bal, voor de herhaling */
+  toon(x, y, z, q) {
+    const w = (this.w ||= new T.Vector3()).set(x + this.x, y, z + this.z);
+    this.bal.zet(w, (this.q ||= new T.Quaternion()).fromArray(q));
+    this.veld.U.uBal.value.set(w.x, w.y, w.z, this.m.bal);
   }
   /** ligt de bal dichtbij genoeg om te schieten? */
   bij_(S) {
@@ -142,6 +149,7 @@ export class Voetbal {
       k = Math.abs(v[as]);
     p[as] = naar;
     v[as] *= -veer;
+    this.bocht = 0;
     if (k > 1.2) this.op.stuit?.(Math.min(1, k / 16), hek);
   }
   beweeg(dt) {
@@ -153,6 +161,11 @@ export class Voetbal {
     // lucht, val en rollen
     const s = v.length();
     v.multiplyScalar(1 - Math.min(0.5, 0.012 * s * dt));
+    if (this.bocht) {
+      // een krulbal zwaait opzij, steeds minder
+      v.x += this.bocht * dt;
+      this.bocht *= 1 - 0.5 * dt;
+    }
     if (p.y > grond + 0.002 || v.y > 0.05) v.y -= G * dt;
     p.addScaledVector(v, dt);
     if (p.y < grond) {

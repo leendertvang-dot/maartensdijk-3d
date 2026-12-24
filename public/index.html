@@ -179,6 +179,7 @@
         <p><b id="m_snel">0</b><small>km/u</small></p>
         <p id="m_hoogvak"><b id="m_hoog">0</b><small>m hoog</small></p>
       </div>
+      <canvas id="helm" aria-hidden="true" hidden></canvas>
       <div id="rijhulp" hidden></div>
       <div id="duim" hidden>
         <button id="d_op" aria-label="Omhoog">
@@ -186,6 +187,14 @@
         </button>
         <button id="d_neer" aria-label="Omlaag">
           <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" /></svg>
+        </button>
+        <button id="d_flare" aria-label="Flares">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v5M9 12l-5 6M15 12l5 6M12 13v7M7 8l-2.500-2.500M17 8l2.500-2.500" />
+          </svg>
+        </button>
+        <button id="d_laag" aria-label="Laagvliegen" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M3 19h4l2.500-5h5l2.500 5h4M4 8h13M13 4.500l4 3.500-4 3.500" /></svg>
         </button>
         <button id="d_toet" aria-label="Toeteren">
           <svg viewBox="0 0 24 24"><path d="M4 10v4h3l8 4V6l-8 4zM18.500 9.500c1 1.600 1 3.400 0 5" /></svg>
@@ -211,16 +220,41 @@
           <path d="M10 14l9-8M13 5.500h6.500V12" />
         </svg>
       </button>
+      <button id="hoog" aria-label="Hoge voorzet" hidden>
+        <svg viewBox="0 0 24 24">
+          <path d="M4 18C6 8 14 5 19 13M19.500 7.500V13.500H13.500" />
+        </svg>
+      </button>
+      <button id="truc" aria-label="Schijnbeweging" hidden>
+        <svg viewBox="0 0 24 24">
+          <path d="M19 12a7 7 0 1 1-2.500-5.400M17 2.500v4.500h-4.500" />
+        </svg>
+      </button>
+      <div id="veldje" aria-hidden="true" hidden>
+        <canvas width="336" height="192"></canvas>
+        <p><i></i></p>
+      </div>
+      <p id="herhaling" hidden>Herhaling</p>
       <section id="stand" aria-label="Wedstrijd" hidden>
         <p><span class="blauw">Blauw</span><b id="st_punten">0 - 0</b><span class="oranje">Oranje</span></p>
-        <b id="st_tijd">2:30</b>
+        <b id="st_tijd">0:00</b>
         <button id="st_stop">Stoppen</button>
       </section>
       <p id="roep" aria-live="assertive" hidden></p>
+      <section id="vooraf" aria-label="Niveau kiezen" hidden>
+        <h2>Hoe goed is Oranje?</h2>
+        <button data-niveau="makkelijk">Makkelijk</button>
+        <button data-niveau="normaal">Normaal</button>
+        <button data-niveau="moeilijk">Moeilijk</button>
+        <button data-niveau="samen">Met z'n tweeën</button>
+        <button id="v_stop" class="kaal">Terug</button>
+      </section>
       <section id="einde" aria-label="Uitslag" hidden>
         <h2></h2>
         <p></p>
+        <table id="e_cijfers"></table>
         <button id="e_weer" class="wijzer"><span>Nog een keer</span></button>
+        <button id="e_ander" class="kaal">Ander niveau</button>
         <button id="e_stop" class="kaal">Stoppen</button>
       </section>
       <div id="kracht" aria-hidden="true" hidden><i></i></div>

@@ -206,7 +206,7 @@ for (pl,), t, c in bgt["paal"]:
             1.0,
             (
                 0
-                if nm in ("Dorpsweg", "Dierenriem", "Koningin Wilhelminaweg") and s and s[3] < 14
+                if nm in ("Dorpsweg", "Dierenriem", "Koningin Wilhelminaweg", "Tolakkerweg") and s and s[3] < 14
                 else 2 if (s is None or s[3] > 13) else 1
             ),
         )
@@ -316,6 +316,7 @@ for g in PARK:
 for x, y, ro, k in AUTO:
     auto(x, y, ro)
 ns_ = 0
+GEEN_PARKEREN = ("Dorpsweg", "Dierenriem", "Nachtegaallaan", "Tolakkerweg", "Koningin Wilhelminaweg")
 for s, g, l, t, z in T:
     if s != "weg":
         continue
@@ -337,7 +338,7 @@ for s, g, l, t, z in T:
                 )
                 if ok:
                     sn = straat(*c)
-                    if sn and sn[0] not in ("Dorpsweg", "Dierenriem", "Nachtegaallaan"):
+                    if sn and sn[0] not in GEEN_PARKEREN:
                         auto(*c, math.atan2(u[1], u[0]) + math.pi * (0 if r.random() < 0.8 else 1))
                         ns_ += 1
                 s_ += r.uniform(5.6, 12)
