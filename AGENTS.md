@@ -6,6 +6,9 @@ dus niet nodig.
 
 Alles is in het Nederlands: code, commentaar, teksten en commits. Houd dat zo.
 
+**Lees eerst [docs/sdd.md](docs/sdd.md), de basisinstructie met de architectuur en de kwaliteitseisen. Alles wat je bouwt,
+gaat daarlangs: lees hem voordat je begint en loop de checklist na voordat je klaar bent.**
+
 ## Vaste regels
 
 1. **Geen beeld van anderen in de repo.** Geen screenshots van Google Maps of Street View, ook niet als textuur of in een
