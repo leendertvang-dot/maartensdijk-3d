@@ -84,20 +84,27 @@ export class Chinook extends Heli {
     this.in = echt;
   }
   /** beide rotoren hebben ruimte nodig, dus om allebei heen voelen */
-  bots() {
+  bots(dt) {
     const s = Math.sin(this.kijk),
       c = Math.cos(this.kijk);
     for (const l of [MIDDEN, -MIDDEN]) {
       this.pos.x -= s * l;
       this.pos.z -= c * l;
-      super.bots();
+      super.bots(dt);
       this.pos.x += s * l;
       this.pos.z += c * l;
     }
   }
   /** voor geluid.js */
   get klank() {
-    return { x: this.x, y: this.pos.y, z: this.z, v: this.snelheid, toeren: this.toeren, gas: Math.abs(this.in.v) };
+    return {
+      x: this.x,
+      y: this.pos.y,
+      z: this.z,
+      toeren: this.toeren,
+      kracht: 0.6 + 0.4 * this.traag.h,
+      slag: Math.min(1, 0.25 + Math.abs(this.rol) * 1.1 + Math.max(0, this.snelheid - 34) / 20),
+    };
   }
   plaats(dt) {
     const { toeren: t } = this,

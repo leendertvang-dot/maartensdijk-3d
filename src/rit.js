@@ -5,6 +5,7 @@ import { Auto } from './auto.js';
 import { Heli } from './heli.js';
 import { Boer } from './boer.js';
 import { F35 } from './f35.js';
+import { Chinook } from './chinook.js';
 import { Regie, BINNEN } from './camera.js';
 import { Klokken } from './klokken.js';
 
@@ -24,6 +25,14 @@ export const CAMERA = {
     cockpit: 'In de cockpit',
     neus: 'Camera onder de neus',
     vleugel: 'Vanaf de vleugel',
+    rondom: 'Vrij rondom',
+    grond: 'Vanaf de grond',
+    boven: 'Recht van boven',
+  },
+  chinook: {
+    achter: 'Achter de Chinook',
+    cockpit: 'In de cockpit',
+    neus: 'Camera onder de neus',
     rondom: 'Vrij rondom',
     grond: 'Vanaf de grond',
     boven: 'Recht van boven',
@@ -63,8 +72,11 @@ export class Rit {
     const q = (this.bezig ||= {});
     return (q[soort] ||= (async () => {
       const { M } = this,
-        lucht = soort === 'heli' || soort === 'f35',
-        [Soort, model] = { heli: [Heli, 'helikopter'], f35: [F35, 'f35'], auto: [Auto, 'sportwagen'] }[soort] || [];
+        lucht = soort === 'heli' || soort === 'f35' || soort === 'chinook',
+        [Soort, model] =
+          { heli: [Heli, 'helikopter'], f35: [F35, 'f35'], chinook: [Chinook, 'chinook'], auto: [Auto, 'sportwagen'] }[
+            soort
+          ] || [];
       this.wegen ||= (await laadWegen(M)).wegen;
       await M.laadDak();
       let v;

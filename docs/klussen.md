@@ -96,7 +96,9 @@ een geclaimde taak eruit:
   (Claude). Bestand: `src/bakens.js`.
 - `Afgerond` **F-35.** Idee van Wim: zelf vliegen met een F-35B. Hij stijgt recht omhoog op, haalt ruim 800 km/u en landt zelf
   (Claude). Bestanden: `src/f35.js`, `src/heli.js`, `src/voertuig.js`, `src/geluid.js`, `bouw/f35.py`.
-- `Aan het werk` (Claude, branch `claude/chinook`, sinds 24-12-2026) **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors om zelf mee te vliegen.
+- `Afgerond` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors die door elkaar draaien. Zwaarder en
+  trager dan de helikopter, met een knop, toets K, zes camera's en eigen geluid (Claude). Bestanden: `src/chinook.js`,
+  `src/geluid.js`, `bouw/chinook.py`.
 
 ## Leven in het dorp
 

@@ -56,7 +56,7 @@ const foto = (n) => p.screenshot({ path: path.join(WERK, `meer_${n}.png`) }),
   soort = () => p.evaluate(() => __md.R.v?.soort ?? null),
   wacht = (f, a) => p.waitForFunction(f, a, { timeout: 60000, polling: 100 });
 await p.goto(s.url);
-await wacht(() => window.__md?.R.vloot.f35 && __md.V.klaar);
+await wacht(() => window.__md?.R.vloot.chinook && __md.V.klaar);
 await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
 await stap(2);
 
@@ -136,6 +136,34 @@ assert.equal(zicht.size, 7, 'De F-35 heeft minder dan zeven camerastanden');
 await p.keyboard.press('j');
 console.log('F-35 terug en geland na', (await reken(120, '!R.v')).toFixed(1), 's');
 assert.equal(await soort(), null, 'De F-35 landt niet');
+
+// ---- Chinook: opstijgen, vooruit, alle camera's, en zelf landen ----
+await p.keyboard.press('k');
+await wacht(() => __md.R.v);
+assert.equal(await soort(), 'chinook');
+await stap(2);
+await reken(4);
+await p.keyboard.down('Space');
+await reken(5);
+await p.keyboard.up('Space');
+await p.keyboard.down('KeyW');
+await reken(8);
+const zwaar = await p.evaluate(() => ({ y: __md.R.v.pos.y, v: __md.R.v.snelheid * 3.6 }));
+await stap(1);
+await foto('chinook');
+await p.keyboard.up('KeyW');
+console.log('Chinook vliegt', zwaar.v.toFixed(0), 'km/u op', zwaar.y.toFixed(0), 'm');
+assert.ok(zwaar.y > 10 && zwaar.v > 90, 'De Chinook vliegt niet: ' + JSON.stringify(zwaar));
+const ogen = new Set();
+for (let i = 0; i < 6; i++) {
+  await p.keyboard.press('c');
+  await stap(1);
+  ogen.add(await p.evaluate(() => __md.R.R.stand.chinook));
+}
+assert.equal(ogen.size, 6, 'De Chinook heeft minder dan zes camerastanden');
+await p.keyboard.press('k');
+console.log('Chinook geland na', (await reken(120, '!R.v')).toFixed(1), 's');
+assert.equal(await soort(), null, 'De Chinook landt niet');
 
 // ---- voetbalveld: door de poort naar binnen, dribbelen, schieten en scoren, de bal blijft binnen het hek ----
 await p.evaluate(() => {
