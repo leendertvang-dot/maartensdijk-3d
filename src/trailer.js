@@ -16,15 +16,45 @@ export class Trailer {
   start() {
     this.tijd = 0;
     this.aan = true;
+    this.neemOp();
     this.begin.hidden = true;
     this.stopknop.hidden = false;
     this.stopknop.focus();
   }
   stop() {
     this.aan = false;
+    if (this.opname?.state === 'recording') this.opname.stop();
     this.begin.hidden = false;
     this.stopknop.hidden = true;
     document.querySelector('#b_trailer').focus();
+  }
+  neemOp() {
+    const doek = document.querySelector('#doek');
+    if (!globalThis.MediaRecorder || !doek.captureStream) return;
+    const type = ['video/mp4', 'video/webm;codecs=vp8', 'video/webm'].find((s) => MediaRecorder.isTypeSupported(s));
+    if (!type) return;
+    try {
+      const stroom = doek.captureStream(30);
+      const delen = [];
+      const opname = new MediaRecorder(stroom, { mimeType: type });
+      opname.ondataavailable = (e) => {
+        if (e.data.size) delen.push(e.data);
+      };
+      opname.onstop = () => {
+        stroom.getTracks().forEach((spoor) => spoor.stop());
+        if (!delen.length) return;
+        const url = URL.createObjectURL(new Blob(delen, { type }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = type.includes('mp4') ? 'maartensdijk-trailer.mp4' : 'maartensdijk-trailer.webm';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      };
+      opname.start(1000);
+      this.opname = opname;
+    } catch {
+      // De film blijft afspelen als opnemen niet wordt ondersteund.
+    }
   }
   tik(dt, motor, leven) {
     this.tijd += dt;
