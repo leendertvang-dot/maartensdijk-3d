@@ -112,6 +112,9 @@ een geclaimde taak eruit:
   schieten, en een wedstrijd van twee tegen twee met keepers, klok en stand. De camera kijkt schuin van boven langs de zijlijn
   en loopt mee met de bal (Claude, branch `claude/voetbalveld`; Wim koos deze versie, `claude/voetbal` is niet meer nodig).
   Bestanden: `src/voetbal.js`, `src/wedstrijd.js`, `src/spelers.js`, `bouw/voetbal.py`.
+- `Aan het werk` (Claude, branch `claude/voetbal-echt`, sinds 24-12-2026) **Voetbal meer als een echte voetbalgame.** Wens van
+  Wim: mooiere bewegingen, zelf mikken, slidings, juichen na een doelpunt en een niveau kiezen. Bestanden: `src/wedstrijd.js`,
+  `src/spelers.js`, `src/voetbal.js`, en kleine stukken in `src/app.js`.
 
 ## Gebruik
 
