@@ -40,6 +40,8 @@ const STOF = {
   veer: [[0.66, 0.65, 0.62], 0.8, 0, 0, 0, 0],
   bruin: [[0.2, 0.125, 0.062], 0.8, 0, 0, 0, 0],
   snavel: [[0.56, 0.4, 0.03], 0.45, 0, 0, 0, 0],
+  // lading van de kipper
+  gras: [[0.085, 0.11, 0.022], 1, 0, 0, 0, 14],
 };
 const SOORTEN = Object.values(STOF),
   N = SOORTEN.length;
@@ -130,6 +132,7 @@ const frag =
         if(kier>0.)a=mix(a,vec3(.34,.20,.11),kier*.6);
         kier=0.;
       } else if(soort==8)a*=.75+.5*fract(length(vL.yz)*90.);
+      else if(soort==14)a*=.45+1.1*texture(tRuis,vL.xz*1.9+vL.y).g*(.6+.8*texture(tRuis,vL.xz*7.3).b);
       else if(soort>11){
         // stof van een jas of broek
         a=(soort==12?uLak:uLak2)*(.78+.44*texture(tRuis,vL.xy*3.1+vL.z*1.7).g);

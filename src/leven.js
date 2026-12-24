@@ -15,10 +15,11 @@ export class Leven {
   }
   async laad(klein) {
     const { M } = this,
-      [{ wegen, snelweg }, spoor, model, klank, stap] = await Promise.all([
+      [{ wegen, snelweg }, spoor, model, trekker, klank, stap] = await Promise.all([
         laadWegen(M),
         M.L.json('spoor.json'),
         laadModel(M.L, 'leven'),
+        laadModel(M.L, 'trekker'),
         M.L.json('klank.json'),
         M.L.bin('stap.bin'),
         M.laadDak(),
@@ -30,7 +31,7 @@ export class Leven {
       scholen: klank.scholen.map(om),
       koeien: (M.D.L.find((l) => l.n === 'koe')?.l || []).map(([x, z]) => [x, z]),
     };
-    this.verkeer = new Verkeer(M, wegen, model, klein ? [3, 2] : [6, 4]);
+    this.verkeer = new Verkeer(M, wegen, model, klein ? [2, 2] : [5, 4], trekker);
     this.snelweg = new Snelweg(M, snelweg);
     this.trein = new Trein(M, spoor, this.verkeer.lijn);
     this.vogels = new Vogels(M);
@@ -56,7 +57,7 @@ export class Leven {
   /** stilgezet beeld: niets schuift nog, dus ook geen bewegingsonscherpte */
   zet() {
     if (!this.klaar) return;
-    for (const a of this.verkeer.L) a.vorig.copy(a.nu);
+    for (const a of this.verkeer.stukken) a.vorig.copy(a.nu);
     this.trein.zet();
   }
   /** waar sta je op: 0 zacht, 1 asfalt, 2 klinkers en tegels, 3 grind, 4 zand, 5 water */

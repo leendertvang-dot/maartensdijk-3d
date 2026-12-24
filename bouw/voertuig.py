@@ -13,7 +13,8 @@ MAT = {
     for i, n in enumerate(
         "lak lak2 kunststof pianolak chroom metaal rubber leer stof koplamp achterlicht knipper scherm schijf remklauw "
         "rood groen wit zwaai tapijt plaat velg hemel spiegel "
-        "jas broek huid haar muts dons borst kop veer bruin snavel".split()
+        "jas broek huid haar muts dons borst kop veer bruin snavel "
+        "gras".split()
     )
 }
 LIJN = 0.5  # bereik van de twee lijnafstanden in meters (plus en min), in 16 bits
