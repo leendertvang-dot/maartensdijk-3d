@@ -1,4 +1,4 @@
-// Alles is gemaakt met WebAudio: wind, vogels, voetstappen, fiets, auto, helikopter, kerkklok en het verkeer op de A27.
+// Alles is gemaakt met WebAudio: wind, vogels, voetstappen, fiets, auto, helikopter, kerkklok, treinen en het verkeer op de A27.
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Geluid {
@@ -57,6 +57,8 @@ export class Geluid {
     this.weg = this.lus(170, 0.7, 'lowpass', 0);
     this.band = this.lus(900, 1.2, 'bandpass', 0);
     this.langs = this.lus(620, 0.6, 'bandpass', 0, true); // auto die voorbijkomt
+    this.dreun = this.lus(150, 0.7, 'lowpass', 0, true); // trein: gerommel en het zingen van de rails
+    this.rail = this.lus(1700, 0.8, 'bandpass', 0, true);
     this.zet(this.aan);
     const t = c.currentTime;
     this.vt = t + 1.5;
@@ -64,6 +66,7 @@ export class Geluid {
     this.kd = t + 1;
     this.gt = t;
     this.kwaakT = t;
+    this.belT = this.lasT = t;
   }
   /** eindeloze ruis door een filter */
   lus(f, q, type, g, breed, doel = this.buiten) {
@@ -141,6 +144,7 @@ export class Geluid {
     if (o.heli) this.tikHeli(o.heli);
     if (o.auto) this.tikAuto(o.auto);
     this.tikVerkeer(o.verkeer);
+    this.tikTrein(o.trein, o.bel, t);
     this.tikPlekken(o, t);
   }
   // ---- helikopter: bladslag, turbine en staartrotor ----
@@ -452,6 +456,53 @@ export class Geluid {
     L.G.gain.setTargetAtTime((0.05 + Math.min(1.2, o.v * 0.09)) / (1 + (d / 7) ** 1.35), t, 0.07);
     L.F.frequency.setTargetAtTime(380 + o.v * 34, t, 0.1);
     if (L.P) L.P.pan.setTargetAtTime(pan, t, 0.06);
+  }
+  // ---- trein, en de bel van de overweg ----
+  tikTrein(o, bel, t) {
+    const { dreun: D, rail: R } = this,
+      stil = !o || o.d > 700,
+      { d, pan } = stil ? { d: 1e4, pan: 0 } : this.hoor(o.x, o.z, 2),
+      // een bak is lang: vlakbij hoor je hem overal even hard
+      r = Math.max(0, d - 9),
+      k = stil ? 0 : Math.min(1, o.v / 36);
+    D.G.gain.setTargetAtTime((2.2 * k) / (1 + (r / 34) ** 1.4), t, 0.12);
+    R.G.gain.setTargetAtTime((1.1 * k * k) / (1 + (r / 20) ** 1.6), t, 0.1);
+    R.F.frequency.setTargetAtTime(700 + 1500 * k, t, 0.2);
+    for (const q of [D, R]) q.P?.pan.setTargetAtTime(pan, t, 0.08);
+    // wielen over de lassen
+    if (k > 0.08 && d < 90 && t > this.lasT) {
+      this.lasT = t + 0.36 / k;
+      const g = 0.45 / (1 + r / 14);
+      this.tikje(210, g, 0.07, 1.2, this.buiten);
+      this.tikje(230, g * 0.8, 0.07, 1.2, this.buiten, 0.075 / k);
+    }
+    if (bel && t > this.belT) {
+      this.belT = t + 0.48;
+      const e = this.hoor(bel.x, bel.z, 2).d;
+      if (e < 220) {
+        const G = this.plek(bel.x, bel.z, 2, 0.7 / (1 + (e / 16) ** 1.3));
+        for (const [f, g, s] of [
+          [1180, 0.5, 0.42],
+          [2790, 0.22, 0.2],
+          [4350, 0.1, 0.1],
+        ])
+          this.toon(f, g, s, 'sine', G);
+        setTimeout(() => G.disconnect(), 900);
+      }
+    }
+  }
+  /** de machinist waarschuwt: hoge en lage toon */
+  fluit(x, z) {
+    if (!this.c || !this.aan) return;
+    const { d } = this.hoor(x, z, 2);
+    if (d > 900) return;
+    const G = this.plek(x, z, 2, 1.8 / (1 + d / 60));
+    for (const [w, a] of [
+      [0, [660, 825]],
+      [0.6, [495, 622]],
+    ])
+      for (const f of a) this.toon(f, 0.24, 0.75, 'sawtooth', G, w);
+    setTimeout(() => G.disconnect(), 2500);
   }
   // ---- geluid dat bij een plek hoort ----
   tikPlekken({ plekken: p, nu = new Date(), ganzen }, t) {

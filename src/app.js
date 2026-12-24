@@ -442,6 +442,8 @@ function werkGeluidBij() {
       binnen,
     },
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
+    trein: leeft && V.trein.dichtbij(c.x, c.z),
+    bel: leeft && V.trein.overweg.rood && V.trein.overweg.m,
     plekken: V?.plekken,
     ganzen: leeft && V.vogels.ganzen(c),
   });
@@ -1028,7 +1030,7 @@ function lus(nu) {
     S.tik(dt);
     const c = Math.cos(S.kijk),
       s = Math.sin(S.kijk);
-    M.teken(S.x + c * S.dx, S.oog + S.dy, S.z - s * S.dx, S.kijk, S.hoogte, dt);
+    M.teken(S.x + c * S.dx, S.oog + S.dy + (M.ophoging?.(S.x, S.z) || 0), S.z - s * S.dx, S.kijk, S.hoogte, dt);
   }
   if (nu > gt) {
     // toerentallen lopen vloeiender mee als het geluid vaker wordt bijgesteld dan de meters
@@ -1181,6 +1183,7 @@ function leef(dt) {
         try {
           await V.laad(tik);
           V.verkeer.opToeter = (a) => G.toeterVer(a.x, a.z);
+          V.trein.opFluit = (x, z) => G.fluit(x, z);
           V.eenden.opKwaak = (x, z) => G.kwaak(x, z);
           await R.haal('auto');
           await R.haal('heli');

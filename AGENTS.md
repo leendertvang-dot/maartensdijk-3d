@@ -55,6 +55,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                   |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                      |
 | `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                         |
+| `trein.js`                  | Treinen, bovenleiding en de overweg met slagbomen in de Dorpsweg                        |
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                      |
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is      |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                       |
@@ -79,6 +80,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
 | `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                      |
 | `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer               |
+| `spoor.py`                           | Rijlijnen voor de treinen, en de bomen van het spoor halen                            |
 | `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                            |
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                 |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)     |
@@ -125,6 +127,8 @@ Een huis aanpassen gaat zo:
 - `python test/gevels.py` geeft een lijst van huizen met een kale of vreemde voorkant.
 - `node test/taal.mjs` meldt zinnen zonder Engelse vertaling. Nieuwe tekst in de code gaat door `t('...')`, de vertaling
   komt in `src/engels.js`.
+- `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
+  beelden in `werk/trein_*.jpg`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
 - De vier plekken voor de maatlat:
@@ -150,7 +154,8 @@ Een huis aanpassen gaat zo:
   `test/beeld.mjs` wacht daar zelf op.
 - Alles wat beweegt heeft een nummer dat in de alfa van de kleurbuffer staat (`1 - nummer / 255`), zodat `beeld.js` weet
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 8 verkeer, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
-  voor wat snel verandert, zoals een bewegende schaduw. Doorzichtige lagen mogen de alfa niet overschrijven.
+  voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen. Doorzichtige lagen mogen de alfa niet
+  overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.
 - Mensen vergrendelen de muis pas na een klik. Test toetsen en menu ook met alleen het toetsenbord.

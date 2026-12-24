@@ -1,9 +1,10 @@
-// Alles wat uit zichzelf beweegt: verkeer op de Dorpsweg, de A27, vogels en eenden. Weet ook waar je op loopt en wat
+// Alles wat uit zichzelf beweegt: verkeer op de Dorpsweg, de A27, treinen, vogels en eenden. Weet ook waar je op loopt en wat
 // er waar te horen is.
 import { laadModel } from './voertuig.js';
 import { laadWegen } from './weg.js';
 import { Verkeer } from './verkeer.js';
 import { Snelweg } from './snelweg.js';
+import { Trein } from './trein.js';
 import { Vogels, Eenden } from './vogels.js';
 
 export class Leven {
@@ -14,8 +15,9 @@ export class Leven {
   }
   async laad(klein) {
     const { M } = this,
-      [{ wegen, snelweg }, model, klank, stap] = await Promise.all([
+      [{ wegen, snelweg }, spoor, model, klank, stap] = await Promise.all([
         laadWegen(M),
+        M.L.json('spoor.json'),
         laadModel(M.L, 'leven'),
         M.L.json('klank.json'),
         M.L.bin('stap.bin'),
@@ -30,6 +32,7 @@ export class Leven {
     };
     this.verkeer = new Verkeer(M, wegen, model, klein ? [3, 2] : [6, 4]);
     this.snelweg = new Snelweg(M, snelweg);
+    this.trein = new Trein(M, spoor, this.verkeer.lijn);
     this.vogels = new Vogels(M);
     this.eenden = new Eenden(
       M,
@@ -37,7 +40,7 @@ export class Leven {
       // van Python (y naar het noorden) naar de wereld, op het water van dingen.js
       model.eenden.map(([x, y, dx, dy, ruim]) => [x, -y, -0.58, dx, -dy, ruim]),
     );
-    M.leven.push(this.verkeer, this.snelweg);
+    M.leven.push(this.verkeer, this.snelweg, this.trein);
     this.klaar = true;
     this.toon(this.aan);
     return this;
@@ -47,11 +50,14 @@ export class Leven {
     if (!this.klaar) return;
     this.verkeer.toon(a);
     this.snelweg.toon(a);
+    this.trein.toon(a);
     this.vogels.o.visible = this.eenden.g.visible = a;
   }
   /** stilgezet beeld: niets schuift nog, dus ook geen bewegingsonscherpte */
   zet() {
-    if (this.klaar) for (const a of this.verkeer.L) a.vorig.copy(a.nu);
+    if (!this.klaar) return;
+    for (const a of this.verkeer.L) a.vorig.copy(a.nu);
+    this.trein.zet();
   }
   /** waar sta je op: 0 zacht, 1 asfalt, 2 klinkers en tegels, 3 grind, 4 zand, 5 water */
   grond(x, z) {
@@ -61,7 +67,8 @@ export class Leven {
   /** jij = {x, z, vx, vz, maat} zolang je op de grond bent, stil = wat er geparkeerd staat, bang = waar vogels voor wegvliegen */
   tik(dt, jij, stil, bang) {
     if (!this.klaar || !this.aan) return;
-    this.verkeer.tik(dt, jij, stil);
+    this.trein.tik(dt, jij, stil, this.verkeer);
+    this.verkeer.tik(dt, jij, stil, this.trein.overweg);
     this.snelweg.tik(dt);
     this.vogels.tik(dt, bang);
     this.eenden.tik(dt, jij);

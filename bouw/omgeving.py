@@ -7,6 +7,7 @@ https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0, laag Actueel_ortho25, EPSG:28
   b<rij><kolom>.jpg   5 rijen x 3 kolommen, 1366 x 820 m op 1 m per beeldpunt, linksboven op RD 138826, 465130
   v<rij><kolom>.jpg   4 rijen x 2 kolommen, 10752 x 5376 m op 7 m per beeldpunt, linksboven op RD 130123, 473832
 Maakt in public/data: omg_binnen.webp, omg_ver.webp (kleur) en omg_bomen.bin (x, y, hoogte, soort).
+Draai daarna bouw/spoor.py, die haalt de bomen van het spoor.
 """
 
 import gzip

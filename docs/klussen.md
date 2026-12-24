@@ -11,7 +11,8 @@ Elke klus staat op zichzelf en raakt de gebouwen niet. Zet je naam erbij als je 
       minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
       `STAND` in `src/motor.js` aan.
 - [ ] **Luisteren.** Het geluid van de rotor, de motor, de toeter, de koeien en de klok is gemeten, maar nog niet door
-      iemand beluisterd. Klinkt iets raar of te hard, schrijf op wat. Bestand: `src/geluid.js`.
+      iemand beluisterd. De trein en de bel van de overweg ook niet. Klinkt iets raar of te hard, schrijf op wat.
+      Bestand: `src/geluid.js`.
 - [x] **Controle bij elke pull request.** GitHub Actions draait `npm ci`, `npm run build` en `prettier --check` (Codex).
       Bestand: `.github/workflows/controle.yml`.
 
@@ -29,7 +30,8 @@ Elke klus staat op zichzelf en raakt de gebouwen niet. Zet je naam erbij als je 
 - [x] **Vogels in de lucht** en eenden op de Wetering (Claude). Bestand: `src/vogels.js`.
 - [x] **Geluid per plek**: kerkklok op het hele en halve uur, koeien, stemmen bij de scholen, voetstappen per ondergrond
       (Claude). Bestanden: `src/geluid.js`, `bouw/klank.py`.
-- [ ] **Treinen** op het spoor naast de A27 (Claude, bezig in `claude/treinen`).
+- [x] **Treinen** op het spoor naast de A27, met bovenleiding en een werkende overweg in de Dorpsweg (Claude). Bestand:
+      `src/trein.js`.
 
 ## Gebruik
 
