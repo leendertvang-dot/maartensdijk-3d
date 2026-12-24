@@ -97,7 +97,9 @@ een geclaimde taak eruit:
   (Claude). Bestand: `src/bakens.js`.
 - `Afgerond` **F-35.** Idee van Wim: zelf vliegen met een F-35B. Hij stijgt recht omhoog op, haalt ruim 800 km/u en landt zelf
   (Claude). Bestanden: `src/f35.js`, `src/heli.js`, `src/voertuig.js`, `src/geluid.js`, `bouw/f35.py`.
-- `Aan het werk` (Claude, branch `claude/chinook`, sinds 24-12-2026) **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors om zelf mee te vliegen.
+- `Afgerond` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors die door elkaar draaien. Zwaarder en
+  trager dan de helikopter, met een knop, toets K, zes camera's en eigen geluid (Claude). Bestanden: `src/chinook.js`,
+  `src/geluid.js`, `bouw/chinook.py`.
 
 ## Leven in het dorp
 
@@ -113,6 +115,9 @@ een geclaimde taak eruit:
   schieten, en een wedstrijd van twee tegen twee met keepers, klok en stand. De camera kijkt schuin van boven langs de zijlijn
   en loopt mee met de bal (Claude, branch `claude/voetbalveld`; Wim koos deze versie, `claude/voetbal` is niet meer nodig).
   Bestanden: `src/voetbal.js`, `src/wedstrijd.js`, `src/spelers.js`, `bouw/voetbal.py`.
+- `Aan het werk` (Claude, branch `claude/voetbal-echt`, sinds 24-12-2026) **Voetbal meer als een echte voetbalgame.** Wens van
+  Wim: mooiere bewegingen, zelf mikken, slidings, juichen na een doelpunt en een niveau kiezen. Bestanden: `src/wedstrijd.js`,
+  `src/spelers.js`, `src/voetbal.js`, en kleine stukken in `src/app.js`.
 
 ## Gebruik
 

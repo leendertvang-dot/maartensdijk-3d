@@ -42,7 +42,7 @@ let M,
   kwal = bewaar.lees('kw', 'auto'),
   plek = null,
   meldT = 0,
-  R, // auto, trekker, helikopter en F-35
+  R, // auto, trekker, helikopter, F-35 en Chinook
   V, // verkeer, vogels en eenden
   VB, // voetbalveld
   SP, // de spelers in beeld, pas geladen bij de eerste wedstrijd
@@ -55,7 +55,7 @@ bijTaal(() => {
   $('#hulp').innerHTML = t(
     tik
       ? 'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.'
-      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
+      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
   );
 });
 function fout(tekst) {
@@ -151,7 +151,7 @@ function spring(p, vlot) {
     vlot ? 0 : 190,
   );
 }
-/** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'voetbal' of 'rond' (rondvlucht) */
+/** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
   staat = 'lopen';
   body.classList.remove('start');
@@ -232,6 +232,8 @@ const HULP = {
 };
 HULP.trekker = tik ? HULP.auto : [...HULP.auto.slice(0, -1), ['X', 'uitstappen']];
 HULP.trekkerPad = HULP.autoPad;
+HULP.chinook = tik ? HULP.heli : [...HULP.heli.slice(0, -1), ['K', 'landen en uitstappen']];
+HULP.chinookPad = HULP.heliPad;
 HULP.f35 = tik
   ? [['Pijlen', 'omhoog en omlaag'], ['Links slepen', 'gas, rem en sturen'], ...HULP.heli.slice(2)]
   : [
@@ -292,6 +294,7 @@ function toonRit() {
   $('#k_trekker').setAttribute('aria-pressed', s === 'trekker');
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
+  $('#k_chinook').setAttribute('aria-pressed', s === 'chinook');
   $('#k_camera').hidden = $('#meter').hidden = !s;
   $('#m_hoogvak').hidden = !lucht;
   if (s) $('#schop').hidden = true;
@@ -348,6 +351,7 @@ const komt = (soort) =>
     trekker: t('De trekker komt eraan'),
     heli: t('De helikopter komt eraan'),
     f35: t('De F-35 komt eraan'),
+    chinook: t('De Chinook komt eraan'),
   })[soort];
 async function stapIn(soort) {
   if (S.fiets) fiets(false);
@@ -484,7 +488,7 @@ function geluid(a) {
 function werkGeluidBij() {
   const c = M.cam.position,
     v = R?.v,
-    { heli: h, f35: j, auto: a, trekker: b } = R?.vloot || {},
+    { heli: h, f35: j, chinook: n, auto: a, trekker: b } = R?.vloot || {},
     binnen = v?.U.uBinnen.value && !F.aan ? 1 : 0,
     leeft = V?.klaar && V.aan,
     q = leeft && V.verkeer.dichtbij(c.x, c.z);
@@ -506,6 +510,7 @@ function werkGeluidBij() {
       binnen,
     },
     f35: j?.g.visible && { ...j.klank, zit: v === j && !F.aan, binnen },
+    chinook: n?.g.visible && { ...n.klank, zit: v === n && !F.aan, binnen },
     auto: a?.g.visible && {
       toeren: a.toeren,
       gas: a.in.gas,
@@ -748,6 +753,7 @@ $('#k_auto').onclick = () => rijd('auto');
 $('#k_trekker').onclick = () => rijd('trekker');
 $('#k_heli').onclick = () => rijd('heli');
 $('#k_f35').onclick = () => rijd('f35');
+$('#k_chinook').onclick = () => rijd('chinook');
 $('#k_camera').onclick = () => {
   camera();
   doek.focus();
@@ -762,6 +768,7 @@ $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
 $('#b_trekker').onclick = (e) => begin(plek, e.detail > 0, 'trekker');
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 $('#b_f35').onclick = (e) => begin(plek, e.detail > 0, 'f35');
+$('#b_chinook').onclick = (e) => begin(plek, e.detail > 0, 'chinook');
 $('#b_voetbal').onclick = () =>
   begin(
     P.plekken.find((p) => p.naam === 'Voetbalveld'),
@@ -829,6 +836,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyX') rijd('trekker');
   else if (e.code === 'KeyH') rijd('heli');
   else if (e.code === 'KeyJ') rijd('f35');
+  else if (e.code === 'KeyK') rijd('chinook');
   else if (e.code === 'KeyP') foto(true);
   else if (e.code === 'KeyT') toeter(true);
   else if (RL.aan && e.code === 'KeyN') RL.ga(RL.i + 1);
@@ -1322,7 +1330,10 @@ function leef(dt) {
     vliegt = v?.lucht && !v.staat,
     k = v ? v.kijk : S.kijk,
     vaart = v && !v.lucht ? v.v : 0,
-    maat = (q) => ({ auto: [4.5, 2, 1.3], trekker: [4.3, 2.2, 2.7], f35: [15.6, 10.7, 4.4] })[q.soort] || [9, 3, 3],
+    maat = (q) =>
+      ({ auto: [4.5, 2, 1.3], trekker: [4.3, 2.2, 2.7], f35: [15.6, 10.7, 4.4], chinook: [15.5, 3.8, 5.7] })[
+        q.soort
+      ] || [9, 3, 3],
     stil = M.vloot
       .filter((q) => q !== v && q.g.visible && q.staat !== false)
       .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }));
@@ -1481,6 +1492,7 @@ function leef(dt) {
           await R.haal('heli');
           await R.haal('trekker');
           await R.haal('f35');
+          await R.haal('chinook');
         } catch (e) {
           console.error(e);
         }

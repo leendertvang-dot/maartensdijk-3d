@@ -56,7 +56,7 @@ const foto = (n) => p.screenshot({ path: path.join(WERK, `meer_${n}.png`) }),
   soort = () => p.evaluate(() => __md.R.v?.soort ?? null),
   wacht = (f, a) => p.waitForFunction(f, a, { timeout: 60000, polling: 100 });
 await p.goto(s.url);
-await wacht(() => window.__md?.R.vloot.f35 && __md.V.klaar);
+await wacht(() => window.__md?.R.vloot.chinook && __md.V.klaar);
 await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
 await stap(2);
 
@@ -136,6 +136,34 @@ assert.equal(zicht.size, 7, 'De F-35 heeft minder dan zeven camerastanden');
 await p.keyboard.press('j');
 console.log('F-35 terug en geland na', (await reken(120, '!R.v')).toFixed(1), 's');
 assert.equal(await soort(), null, 'De F-35 landt niet');
+
+// ---- Chinook: opstijgen, vooruit, alle camera's, en zelf landen ----
+await p.keyboard.press('k');
+await wacht(() => __md.R.v);
+assert.equal(await soort(), 'chinook');
+await stap(2);
+await reken(4);
+await p.keyboard.down('Space');
+await reken(5);
+await p.keyboard.up('Space');
+await p.keyboard.down('KeyW');
+await reken(8);
+const zwaar = await p.evaluate(() => ({ y: __md.R.v.pos.y, v: __md.R.v.snelheid * 3.6 }));
+await stap(1);
+await foto('chinook');
+await p.keyboard.up('KeyW');
+console.log('Chinook vliegt', zwaar.v.toFixed(0), 'km/u op', zwaar.y.toFixed(0), 'm');
+assert.ok(zwaar.y > 10 && zwaar.v > 90, 'De Chinook vliegt niet: ' + JSON.stringify(zwaar));
+const ogen = new Set();
+for (let i = 0; i < 6; i++) {
+  await p.keyboard.press('c');
+  await stap(1);
+  ogen.add(await p.evaluate(() => __md.R.R.stand.chinook));
+}
+assert.equal(ogen.size, 6, 'De Chinook heeft minder dan zes camerastanden');
+await p.keyboard.press('k');
+console.log('Chinook geland na', (await reken(120, '!R.v')).toFixed(1), 's');
+assert.equal(await soort(), null, 'De Chinook landt niet');
 
 // ---- voetbalveld: door de poort naar binnen, dribbelen, schieten en scoren, de bal blijft binnen het hek ----
 await p.evaluate(() => {
@@ -479,12 +507,13 @@ assert.deepEqual(
 // ---- traag apparaat: beelden van een kwart tel geven hetzelfde als beelden van een zestigste ----
 const traag = await p.evaluate(() => {
   const { R, M, VB } = __md,
-    { auto, heli, f35 } = R.vloot;
+    { auto, heli, f35, chinook } = R.vloot;
   // een lege, vlakke wereld
   Object.assign(M, { vast: () => false, hinder: () => false, bodem: () => 1, hoogte: () => -100, dakhoogte: () => 0 });
   const rij = (v, dt, pedalen, meet) => {
     v.neerzetten(0, 0, 0);
     Object.assign(v, { versnelling: 1, schakel: 0, toeren: 1, motor: true });
+    if (v.traag) Object.assign(v.traag, { v: 0, z: 0, d: 0, h: 0 }); // de Chinook reageert vertraagd
     Object.assign(v.in, pedalen);
     for (let t = 0; t < 4 - 1e-9; t += dt) v.tik(dt);
     return meet(v);
@@ -494,6 +523,7 @@ const traag = await p.evaluate(() => {
     auto: beide(auto, { gas: 1, rem: 0, stuur: 0, hand: 0 }, (v) => v.snelheid),
     heli: beide(heli, { v: 0, d: 0, z: 0, h: 1 }, (v) => v.pos.y),
     f35: beide(f35, { v: 0, d: 0, z: 0, h: 1 }, (v) => v.pos.y),
+    chinook: beide(chinook, { v: 0, d: 0, z: 0, h: 1 }, (v) => v.pos.y),
   };
   // de voetbal rolt in een tel even ver
   uit.bal = [1 / 60, 0.25].map((dt) => {
@@ -513,7 +543,7 @@ const traag = await p.evaluate(() => {
   return uit;
 });
 console.log('traag apparaat', JSON.stringify(traag));
-for (const soort of ['auto', 'heli', 'f35', 'bal']) {
+for (const soort of ['auto', 'heli', 'f35', 'chinook', 'bal']) {
   const [vlot, sloom] = traag[soort];
   assert.ok(vlot > 1 && Math.abs(sloom - vlot) < vlot * 0.08, `${soort} gedraagt zich anders op een traag apparaat`);
 }

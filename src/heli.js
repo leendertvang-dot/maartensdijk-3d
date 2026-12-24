@@ -272,7 +272,7 @@ export class Heli extends Voertuig {
       d: klem(hoekje(Math.atan2(-dx, -dz) - this.kijk) * 1.2, -0.7, 0.7),
     };
   }
-  /** een beeld verder. Wie van deze klasse afleidt, past stap() aan en niet tik() */
+  /** een beeld verder. Het vlieggedrag zit in stap(), die per beeld vaker kan lopen */
   tik(dt) {
     inStappen(dt, (h) => this.stap(h));
     this.plaats(dt);
