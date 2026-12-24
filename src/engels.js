@@ -13,6 +13,8 @@ export const EN = {
   Helikopter: 'Helicopter',
   Auto: 'Car',
   Rondvlucht: 'Flying tour',
+  'Bekijk trailer': 'Watch trailer',
+  'Stop trailer': 'Stop trailer',
   'Kies een plek': 'Pick a spot',
   'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.':
     'Drag on the left to walk, drag further to run. Drag on the right to look around.',
