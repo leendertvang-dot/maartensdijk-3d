@@ -30,12 +30,15 @@ const graad = Math.PI / 180,
       } catch {}
     },
   };
+const gekozen = bewaar.lees('kw', null); // wat de speler zelf koos, anders niets
 let M,
   S,
   P,
   G = new Geluid(),
   staat = 'laden',
-  kwal = bewaar.lees('kw', 'auto'),
+  kwal = gekozen ?? 'auto',
+  // op de computer begint wie nog niets koos op de hoogste stand
+  hoogste = gekozen === null && !tik,
   plek = null,
   meldT = 0,
   R, // auto, trekker, helikopter en F-35
@@ -74,6 +77,8 @@ function stand(n) {
   maat();
   meet.reset();
 }
+/** de stand waarmee je begint bij deze keuze */
+const beginStand = () => (kwal !== 'auto' ? kwal : hoogste ? 'ultra' : tik ? 'laag' : 'midden');
 // ---- automatische kwaliteit ----
 const meet = {
   t: [],
@@ -104,11 +109,16 @@ const meet = {
       );
     if (kwal !== 'auto') return;
     // eerst de berekende resolutie laten meebewegen (onzichtbaar door het optellen), pas daarna de stand
-    const r = ['laag', 'midden', 'hoog'],
+    const r = ['laag', 'midden', 'hoog', 'ultra'],
       i = r.indexOf(M.stand),
       B = M.B,
       top = M.s.in;
-    if (m > 24) {
+    if (M.stand === 'ultra' && m > 24) {
+      // zeer hoog is vooral zwaar in driehoeken, daar helpt een lagere resolutie niet: meteen terug
+      this.hoger = false;
+      this.slot = 0;
+      stand(m > 34 ? 'midden' : 'hoog');
+    } else if (m > 24) {
       const bodem = m > 34 ? 0.46 : 0.56;
       if (B.schaal > bodem) B.schaal = Math.max(bodem, B.schaal * (m > 34 ? 0.86 : 0.93));
       else if (i > 0 && m > 42) {
@@ -833,9 +843,10 @@ document.querySelectorAll('[name=kw]').forEach((r) => {
   r.checked = r.value === kwal;
   r.onchange = () => {
     kwal = r.value;
+    hoogste = false;
     bewaar.zet('kw', kwal);
     meet.hoger = true;
-    stand(kwal === 'auto' ? (tik ? 'laag' : 'midden') : kwal);
+    stand(beginStand());
   };
 });
 $('#gevoel').value = bewaar.lees('gevoel', 1);
@@ -1023,7 +1034,8 @@ function lus(nu) {
   const ruw = nu - vorig,
     dt = Math.min(0.05, ruw / 1000);
   vorig = nu;
-  if (ruw < 200) meet.voeg(ruw, nu);
+  // op zeer hoog tellen ook hele trage beelden mee, anders komt een zwakke computer daar niet meer vanaf
+  if (ruw < (M.stand === 'ultra' ? 1000 : 200)) meet.voeg(ruw, nu);
   if (staat === 'begin') {
     if (!rustig) rs = (rs + dt * 0.9) % 190;
     const [x, y, h] = route(62 + rs),
@@ -1211,7 +1223,7 @@ function leef(dt) {
       else melding(t('Geland'), 1500);
     };
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
-    stand(kwal === 'auto' ? (tik ? 'laag' : 'midden') : kwal);
+    stand(beginStand());
     addEventListener('resize', maat);
     S.zet(plek.x, -plek.y, -plek.k * graad);
     staat = 'begin';
