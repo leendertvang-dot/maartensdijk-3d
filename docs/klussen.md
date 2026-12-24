@@ -57,6 +57,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
 - `Afgerond` **Aan de horizon**: de hoogspanningslijn ten zuiden van het dorp, de Domtoren en twee zendmasten langs de A27
   (Claude). Bestand: `src/bakens.js`.
+- `Nieuw` **F-35.** Idee van Wim: een straaljager om zelf mee over het dorp te vliegen, naast de helikopter en de auto.
+- `Nieuw` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors om zelf mee te vliegen.
 
 ## Leven in het dorp
 
