@@ -247,6 +247,7 @@ def raam(g, naam, s0, z0, w, h, koz=WIT, dorpel="verf", o=0.012):
     p = getattr(g, "p", None)
     if p is not None:  # onthouden wat waar zit, voor het vangnet in aanvullen()
         p.__dict__.setdefault("ramen", []).append((naam, np.array(g.a) + np.array(g.u) * s0, g.u, g.n, z0, w, h, koz))
+        p.__dict__.setdefault("gaten", []).append((g, naam, s0, z0, w, h))  # voor afwerking.py
     BK.quad(
         (pt(g, s0, z0, o), pt(g, s0 + w, z0, o), pt(g, s0 + w, z0 + h, o), pt(g, s0, z0 + h, o)),
         ((0, 0), (w, 0), (w, h), (0, h)),

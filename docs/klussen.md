@@ -21,7 +21,11 @@ een geclaimde taak eruit:
   hoogste beschikbare grafische kwaliteitsstand, zonder dat de speler die handmatig hoeft te kiezen. Respecteer een
   expliciet opgeslagen gebruikerskeuze, behoud de mogelijkheid om kwaliteit te verlagen en wijzig de mobiele standaard niet.
 
-- `Aan het werk` (Claude, branch `claude/gebouwen-mooier`, sinds 24-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Maak het hele dorp herkenbaarder en realistischer:
+- `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
+  bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
+  `bouw/afwerking.py`, `bouw/huis.py`, `bouw/los.py`.
+- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen zijn gedaan, zie hierboven. Open:
+  winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder en realistischer:
   gevels, daken, ramen, deuren, materialen, kleuren en verhoudingen van woningen, winkels, scholen en boerderijen.
   Gebruik echte referenties, begin met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
 - `Aan het werk` (Claude, branch `claude/gas-doseren`, sinds 24-12-2026) **Snelheid nauwkeurig regelen (hoge prioriteit).** Spelers melden dat voertuigen te snel te hard gaan. Voeg
