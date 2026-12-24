@@ -36,7 +36,8 @@ export class Klokken {
     c.scale(schaal, schaal);
     if (this.kaart.complete && this.kaart.naturalWidth) {
       c.globalAlpha = 0.92;
-      c.drawImage(this.kaart, -(px - this.rand[0]), -(this.rand[3] + pz), 1890, 1280);
+      const [west, zuid, oost, noord] = this.rand;
+      c.drawImage(this.kaart, west - px, -(noord + pz), oost - west, noord - zuid);
       c.globalAlpha = 1;
     }
     c.restore();

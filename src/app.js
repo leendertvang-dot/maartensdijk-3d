@@ -615,10 +615,16 @@ const K = {
   x: 0,
   y: 0,
   min: 0.2,
+  /** breedte en hoogte van het dorp in meters, een beeldpunt van de kaart is een meter */
+  get maat() {
+    const [west, zuid, oost, noord] = M.I.rand;
+    return [oost - west, noord - zuid];
+  },
   zet() {
     const v = $('.kaartvlak').getBoundingClientRect(),
-      W = 1890 * this.s,
-      H = 1280 * this.s;
+      [b_, h_] = this.maat,
+      W = b_ * this.s,
+      H = h_ * this.s;
     this.x = W < v.width ? (v.width - W) / 2 : Math.min(0, Math.max(v.width - W, this.x));
     this.y = H < v.height ? (v.height - H) / 2 : Math.min(0, Math.max(v.height - H, this.y));
     const b = $('#blad');
@@ -627,8 +633,9 @@ const K = {
   },
   pas() {
     const v = $('.kaartvlak').getBoundingClientRect();
-    this.min = Math.min(v.width / 1890, v.height / 1280);
-    this.s = Math.max(v.width / 1890, v.height / 1280);
+    const [b, h] = this.maat;
+    this.min = Math.min(v.width / b, v.height / h);
+    this.s = Math.max(v.width / b, v.height / h);
     this.x = v.width / 2 - this.kx * this.s;
     this.y = v.height / 2 - this.ky * this.s;
     this.zet();
@@ -1407,11 +1414,12 @@ const mk = $('#mini canvas').getContext('2d'),
 function mini() {
   if (!kb.complete) return;
   const [x, y] = K.punt(S.x, -S.z),
+    [b, h] = K.maat,
     s = R?.v ? (R.v.lucht ? 0.8 : 1.2) : 1.75;
   mk.fillStyle = '#d9e8c7';
   mk.fillRect(0, 0, 336, 336);
   mk.imageSmoothingQuality = 'high';
-  mk.drawImage(kb, 168 - x * s, 168 - y * s, 1890 * s, 1280 * s);
+  mk.drawImage(kb, 168 - x * s, 168 - y * s, b * s, h * s);
   mk.save();
   mk.translate(168, 168);
   mk.rotate(-S.kijk);

@@ -1044,8 +1044,6 @@ h3 {
 }
 #kaartbeeld {
   display: block;
-  width: 1890px;
-  height: 1280px;
   pointer-events: none;
 }
 #spelden button {

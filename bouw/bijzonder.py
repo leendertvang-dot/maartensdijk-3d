@@ -235,12 +235,107 @@ def kerkmodern(p):
     BK.doos((x - 0.5, y - 0.05, z + 1.3), (1.0, 0), (0, 0.1), 0.1, LI["stuc"], (0.95, 0.95, 0.92), k=k)
 
 
+def trapgevel(g, p):
+    """treden op de schuine kanten van een topgevel, met een natuurstenen plaat op elke trede"""
+    n = max(7, int(g.L / 0.62) | 1)
+    b = g.L / n
+    for i in range(n):
+        s0, s1 = i * b, (i + 1) * b
+        za, zb = ztop(g, s0 + 0.02, s0 + 0.04), ztop(g, s1 - 0.04, s1 - 0.02)
+        z0, z1 = min(za, zb) - 0.3, max(za, zb) + 0.32
+        kist(g, s0, s1, z0, z1, 0.03, p.m, p.mt, -0.30, "tnesw")
+        kist(g, s0 - 0.03, s1 + 0.03, z1, z1 + 0.09, 0.08, "stuc", ZAND, -0.35, "tneswb")
+
+
+def raadhuis(p, oud=True):
+    """het oude raadhuis van rond 1600: baksteen met natuurstenen banden, blokken boven de ramen en trapgevels"""
+    kz = (1.0, 0.97, 0.86)
+    p.deur = None
+    for g in p.G:
+        if g.L < 1.4 or g.zmax < 2.2:
+            continue
+        kist(g, 0, g.L, -0.05, 0.45, 0.03, "stuc", (0.62, 0.60, 0.56), 0, "tn")
+        schuin = not is_goot(g) and g.zmax - g.zmin > 2.0 and g.L > 5
+        if oud:
+            for z in np.arange(1.25, g.zmax - 0.5, 1.15):
+                bekleed(g, 0, g.L, z, z + 0.11, "stuc", ZAND, 0.012)
+        if schuin and oud:
+            trapgevel(g, p)
+        voor = g.n @ p.front > 0.75
+        n = max(1, int(g.L // 2.7))
+        for z, w, h in ((0.95, 1.15, 1.75), (3.75, 1.05, 1.45), (6.4, 0.8, 1.05), (8.7, 0.6, 0.8)):
+            for i in range(n):
+                s = (i + 0.5) * g.L / n - w / 2
+                if voor and p.deur is None and z < 1 and i == n // 2 and past(g, s, 0.1, 1.15, 2.3):
+                    deur(g, "deur_groen", s, 1.15, 2.3)
+                    p.deur = (pt(g, s + 0.57, 0, 1.0), g.n)
+                elif past(g, s, z, w, h, 0.3):
+                    raam(g, "roede", s, z, w, h, kz, "stuc", 0.02)
+                    if oud:  # blokken in de boog boven het raam
+                        for x in (s - 0.10, s + w / 2 - 0.10, s + w - 0.10):
+                            kist(g, x, x + 0.20, z + h, z + h + 0.24, 0.045, "stuc", ZAND, 0, "tnewb")
+
+
+def raadhuis_bij(p):
+    raadhuis(p, False)
+
+
+def appartement(p):
+    """woongebouw van na 2010: hoge ramen, donkere kozijnen, lichte banden per laag en balkons met een hekje"""
+    kz = (0.13, 0.14, 0.15)
+    p.deur = None
+    for g in p.G:
+        t = ztop(g, 0.2, g.L - 0.2)
+        nv = int((t + 0.2) // 3.05)
+        if g.L < 1.5 or nv < 1:
+            continue
+        for f in range(1, nv + 1):
+            bekleed(g, 0, g.L, 3.05 * f - 0.12, 3.05 * f + 0.10, "stuc", (0.92, 0.90, 0.86), 0.015)
+        if g.L < 2.4:
+            continue
+        n = max(1, round(g.L / 3.7))
+        b = g.L / n
+        voor = g.n @ p.front > 0.75 and g.L > 4
+        for i in range(n):
+            m = (i + 0.5) * b
+            for f in range(nv):
+                z = 3.05 * f
+                if f == 0 and voor and p.deur is None and i == n // 2:
+                    raam(g, "winkel", m - 1.1, 0.06, 2.2, 2.5, kz, None, 0.03)
+                    kist(g, m - 1.7, m + 1.7, 2.68, 2.84, 1.6, "verf", kz, f="tnewb")
+                    p.deur = (pt(g, m, 0, 1.2), g.n)
+                    continue
+                balkon_ = b > 3.2 and f > 0 and g.L > 4 and (i + p.k) % 2 == 0
+                w = min(b - 0.9, 2.4 if balkon_ else 1.7)
+                if balkon_:
+                    raam(g, "pui3", m - w / 2, z + 0.16, w, 2.35, kz, None, 0.02)
+                    BR = min(b - 0.3, 3.2)
+                    kist(g, m - BR / 2, m + BR / 2, z - 0.10, z + 0.10, 1.35, "beton", (1.05, 1.05, 1.03), f="tnewb")
+                    kist(g, m - BR / 2, m + BR / 2, z + 1.08, z + 1.13, 1.33, "verf", kz, 1.27, "tnewsb")
+                    for x in np.arange(m - BR / 2, m + BR / 2 + 0.01, 0.2):  # spijlen
+                        kist(g, x - 0.012, x + 0.012, z + 0.10, z + 1.08, 1.31, "verf", kz, 1.285, "nsew")
+                    for x in (m - BR / 2, m + BR / 2 - 0.04):
+                        kist(g, x, x + 0.04, z + 0.10, z + 1.13, 1.33, "verf", kz, 0.0, "ewt")
+                else:
+                    raam(g, "een2" if w > 1.3 else "een", m - w / 2, z + 0.55, w, 1.95, kz, "stuc", 0.02)
+
+
 MW = {
+    "659459": raadhuis,
+    "659461": raadhuis,
+    "659462": raadhuis_bij,
+    "728036": appartement,
+    "728037": appartement,
     "682229": boer115,
     "659528": boer117,
     "660351": dorpskerk,
 }
 MAT = {
+    "659459": ("steen_oud", (1.22, 1.02, 0.95)),
+    "659461": ("steen_oud", (1.22, 1.02, 0.95)),
+    "659462": ("steen_rood", (0.98, 0.92, 0.90)),
+    "728036": ("steen_licht", (0.98, 0.90, 0.84)),
+    "728037": ("steen_licht", (0.98, 0.90, 0.84)),
     "682229": ("steen_oud", (1.32, 1.16, 1.06)),
     "659528": ("stuc", (1.02, 1.01, 0.98)),
     "660351": ("steen_rood", (1.12, 1.10, 1.02)),
@@ -264,6 +359,9 @@ for p in PN:
         p.pt = (0.95, 0.98, 1.06)
         p.st.goot = ZINK
         p.toren = ("steen_licht", (0.98, 0.86, 0.70))
+    if s in ("659459", "659461", "659462"):
+        p.pan, p.pt = "pan_oranje", (1.12, 0.98, 0.95) if s != "659462" else (0.72, 0.66, 0.72)
+        p.st.goot = (0.30, 0.13, 0.09)  # geen witte lijst door de trapgevel
 _gv = gevel.gevelvul
 
 

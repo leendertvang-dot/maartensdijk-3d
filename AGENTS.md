@@ -90,6 +90,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                           |
 | `huis.py`                            | Schrijft muren, daken, goten, dakkapellen en schoorstenen weg                         |
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
+| `tolweg.py`                          | De Tolakkerweg: strepen, zebra's, haaientanden en de wegwijzer op de rotonde          |
+| `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                          |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
 | `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                      |
 | `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer               |
@@ -110,7 +112,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 
 - Python: meters, `x` = oost, `y` = noord. Het nulpunt is RD 141150, 463360 en ligt op de Dorpsweg.
 - three.js: `X` = oost, `Y` = omhoog, `Z` = min noord.
-- Het dorp loopt van x -1220 tot 670 en van y -920 tot 360.
+- Het dorp loopt van x -1378 tot 670 en van y -920 tot 360.
 - Kijkrichting in de hulpmiddelen: graden, 0 = noord, 90 = oost.
 - De zon staat vast op azimut 246 en hoogte 22,5 graden. Licht en schaduw zijn daarvoor vooraf berekend.
 

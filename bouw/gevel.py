@@ -33,6 +33,8 @@ def soort(p):
         return "hal" if p.opp > 90 else "huis"
     if -590 < p.c[0] < -500 and -330 < p.c[1] < -205 and p.opp > 180:
         return "winkel"
+    if p.opp > 230 and p.h > 9 and p.jaar > 2000:
+        return "flat"
     if p.opp > 230 and p.c[1] > 25:
         return "stal"
     if p.opp > 260:
