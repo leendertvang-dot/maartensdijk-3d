@@ -372,6 +372,17 @@ button {
   font-size: 15px;
   font-weight: 600;
 }
+/* de helm van de F-35: over het beeld, onder alle knoppen */
+#helm {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#helm[hidden] {
+  display: none;
+}
 #rijhulp {
   position: fixed;
   left: var(--rand);
@@ -394,6 +405,22 @@ button {
   bottom: calc(max(16px, env(safe-area-inset-bottom)) + 128px);
   display: grid;
   gap: 12px;
+}
+/* de F-35 heeft meer knoppen en geen witte meters: twee aan twee, en de uitleg ernaast */
+.straalt #duim {
+  grid-template-columns: 68px 68px;
+}
+.straalt #rijhulp {
+  bottom: max(18px, env(safe-area-inset-bottom));
+}
+@media (pointer: coarse) {
+  .straalt #rijhulp {
+    max-width: calc(100vw - 208px);
+  }
+}
+#duim button[aria-pressed='true'] {
+  background: var(--bord);
+  color: var(--wit);
 }
 #duim button {
   width: 68px;
@@ -816,12 +843,13 @@ button {
 }
 
 /* tijdens het meten hoeft er niets op het scherm behalve de voortgang */
-.meten :is(#straat, #boven, #mini, #meter, #rijhulp, #gids, #duim, #schop, #pass, #kracht) {
+.meten :is(#straat, #boven, #mini, #meter, #helm, #rijhulp, #gids, #duim, #schop, #pass, #kracht) {
   display: none !important;
 }
 
 /* fotostand: alles weg behalve een smalle balk */
-.foto :is(#straat, #boven, #mini, #meter, #rijhulp, #gids, #d_hand, #d_toet, #schop, #kracht) {
+.foto
+  :is(#straat, #boven, #mini, #meter, #helm, #rijhulp, #gids, #d_flare, #d_laag, #d_hand, #d_toet, #schop, #kracht) {
   display: none !important;
 }
 .foto :is(#duim, #d_op, #d_neer) {

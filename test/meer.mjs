@@ -126,6 +126,32 @@ assert.ok(
   jet.v > 600 && jet.hang === 0 && jet.wielen === 0,
   'De F-35 vliegt niet op zijn vleugels: ' + JSON.stringify(jet),
 );
+// meters in de helm, naverbrander, flares en laagvliegen
+assert.ok(await p.isVisible('#helm'), 'De helm van de F-35 is niet te zien');
+assert.ok(!(await p.isVisible('#meter')), 'De F-35 heeft twee keer meters');
+await p.keyboard.down('KeyW');
+await reken(9);
+const na = await p.evaluate(() => ({ v: __md.R.v.snelheid * 3.6, na: __md.R.v.naduw }));
+await p.keyboard.up('KeyW');
+assert.ok(na.v > 1100 && na.na > 0.9, 'De naverbrander doet te weinig: ' + JSON.stringify(na));
+await p.keyboard.press('t');
+await reken(1);
+const vuur = await p.evaluate(() => ({ over: __md.R.v.aantalFlares, vuur: __md.R.v.sporen.vuur.length }));
+assert.deepEqual(vuur, { over: 50, vuur: 10 }, 'De flares gaan niet af');
+await stap(1);
+await foto('flares');
+await p.keyboard.press('l');
+await reken(12);
+const laag = await p.evaluate(() => ({
+  laag: __md.R.v.laag,
+  boven: __md.R.v.boven,
+  y: __md.R.v.pos.y,
+  g: __md.R.v.g_,
+}));
+await p.keyboard.press('l');
+console.log('F-35 met naverbrander', na.v.toFixed(0), 'km/u, scheert op', laag.y.toFixed(0), 'm');
+assert.ok(laag.laag && laag.boven > 2 && laag.y < 45 && laag.g < 7.2, 'Laagvliegen gaat mis: ' + JSON.stringify(laag));
+assert.equal(await p.evaluate(() => __md.R.v.laag), false, 'Laagvliegen gaat niet uit');
 const zicht = new Set();
 for (let i = 0; i < 7; i++) {
   await p.keyboard.press('c');

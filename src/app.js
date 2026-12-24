@@ -9,6 +9,7 @@ import { Wedstrijd } from './wedstrijd.js';
 import { Spelers } from './spelers.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
+import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
@@ -234,18 +235,31 @@ HULP.trekkerPad = HULP.autoPad;
 HULP.chinook = tik ? HULP.heli : [...HULP.heli.slice(0, -1), ['K', 'landen en uitstappen']];
 HULP.chinookPad = HULP.heliPad;
 HULP.f35 = tik
-  ? [['Pijlen', 'omhoog en omlaag'], ['Links slepen', 'gas, rem en sturen'], ...HULP.heli.slice(2)]
+  ? [
+      ['Pijlen', 'omhoog en omlaag'],
+      ['Links slepen', 'gas, rem en sturen'],
+      ['Helemaal naar voren', 'naverbrander'],
+      ['Ster', 'flares'],
+      ['Berg', 'laag over de daken scheren'],
+      ...HULP.heli.slice(2),
+    ]
   : [
       ['Spatie', 'omhoog'],
       ['Shift', 'omlaag'],
       ['W S', 'gas en rem'],
+      ['W vasthouden', 'naverbrander'],
       ['A D', 'draaien'],
+      ['L', 'laag over de daken scheren'],
+      ['T', 'flares'],
       ['C', 'andere camera'],
       ['J', 'landen en uitstappen'],
     ];
 HULP.f35Pad = [
   ['RT LT', 'omhoog en omlaag'],
   ['Linker stick', 'gas, rem en sturen'],
+  ['Helemaal naar voren', 'naverbrander'],
+  ['X', 'flares'],
+  ['B', 'laag over de daken scheren'],
   ['Y', 'andere camera'],
   ['Kruisje omhoog', 'landen en uitstappen'],
 ];
@@ -312,7 +326,11 @@ function toonRit() {
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
   $('#k_chinook').setAttribute('aria-pressed', s === 'chinook');
-  $('#k_camera').hidden = $('#meter').hidden = !s;
+  $('#k_camera').hidden = !s;
+  // de F-35 heeft zijn eigen meters, in de helm
+  $('#meter').hidden = !s || s === 'f35';
+  $('#d_flare').hidden = $('#d_laag').hidden = s !== 'f35';
+  body.classList.toggle('straalt', s === 'f35');
   $('#m_hoogvak').hidden = !lucht;
   if (s) $('#schop').hidden = true;
   $('#duim').hidden = !s || !tik;
@@ -476,6 +494,37 @@ function toeter(a) {
   else {
     G.toeter(false);
     if (S.fiets && !R?.v) G.toeter(a, true);
+  }
+}
+/** flares afschieten; geeft of je in de F-35 zit */
+function flares() {
+  if (R?.v?.soort !== 'f35' || F.aan) return false;
+  if (!R.v.flares() && !R.v.salvo)
+    melding(t(R.v.staat ? 'Eerst opstijgen' : 'De flares zijn op. Land om bij te vullen.'), 2200);
+  return true;
+}
+/** laagvliegen aan of uit; geeft of je in de F-35 zit */
+function scheer() {
+  if (R?.v?.soort !== 'f35' || F.aan) return false;
+  if (R.v.staat) melding(t('Eerst opstijgen'), 1600);
+  else melding(t(R.v.scheer() ? 'Laagvliegen: hij volgt zelf de daken' : 'Laagvliegen uit'), 1800);
+  return true;
+}
+let helm = null,
+  alarmT = 0;
+/** de meters in de helm van de F-35 */
+function helmBij(dt) {
+  const v = R?.v,
+    aan = v?.soort === 'f35' && !F.aan && staat === 'lopen';
+  $('#helm').hidden = !aan;
+  if (!aan) return;
+  helm ||= new Helm($('#helm'), M);
+  helm.teken(v, ['cockpit', 'neus'].includes(R.R.stand.f35));
+  $('#d_laag').setAttribute('aria-pressed', v.laag);
+  alarmT = v.gevaar ? alarmT - dt : 0;
+  if (v.gevaar && alarmT <= 0) {
+    alarmT = 0.55;
+    G.alarm();
   }
 }
 function camera(n, terug) {
@@ -812,6 +861,13 @@ for (const [id, k] of [
   for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(e, zet(0));
   b.addEventListener('contextmenu', (e) => e.preventDefault());
 }
+for (const [id, doe] of [
+  ['#d_flare', flares],
+  ['#d_laag', scheer],
+]) {
+  $(id).addEventListener('pointerdown', doe);
+  $(id).addEventListener('contextmenu', (e) => e.preventDefault());
+}
 doek.addEventListener(
   'wheel',
   (e) => {
@@ -855,7 +911,8 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyJ') rijd('f35');
   else if (e.code === 'KeyK') rijd('chinook');
   else if (e.code === 'KeyP') foto(true);
-  else if (e.code === 'KeyT') toeter(true);
+  else if (e.code === 'KeyT') flares() || toeter(true);
+  else if (e.code === 'KeyL') scheer();
   else if (RL.aan && e.code === 'KeyN') RL.ga(RL.i + 1);
   else if (RL.aan && e.code === 'KeyB') RL.ga(RL.i - 1);
   else if (e.code === 'KeyC') camera(undefined, e.shiftKey);
@@ -1195,8 +1252,9 @@ const PAD = new Pad({
     const d = $('dialog[open]');
     if (d) d.close();
     else if (F?.aan) foto(false);
+    else if (staat === 'lopen') scheer();
   },
-  x: (in_) => (W ? (ook.hoogPad = in_) : staat === 'lopen' && toeter(in_)),
+  x: (in_) => (W ? (ook.hoogPad = in_) : staat === 'lopen' && ((in_ && !$('dialog[open]') && flares()) || toeter(in_))),
   y: (in_) => (W ? (ook.trucPad = in_) : in_ && staat === 'lopen' && !$('dialog[open]') && camera()),
   start: (in_) => in_ && staat === 'lopen' && (W ? wedstrijdStop() : $('#menu').open ? $('#menu').close() : openMenu()),
   terug: (in_) => in_ && staat === 'lopen' && !W && (kaart.open ? kaart.close() : openKaart()),
@@ -1286,6 +1344,14 @@ const TOETSEN = [
     ['Spatie, Shift', 'omhoog en omlaag'],
     ['W S, A D', 'vooruit en achteruit, draaien'],
     ['Q E', 'opzij'],
+  ],
+  [
+    'F-35',
+    ['J', 'instappen, landen en uitstappen'],
+    ['Spatie, Shift', 'omhoog en omlaag'],
+    ['W vasthouden', 'naverbrander'],
+    ['L', 'laag over de daken scheren'],
+    ['T', 'flares'],
   ],
   [
     'Camera en scherm',
@@ -1466,6 +1532,7 @@ function lus(nu) {
       s = Math.sin(S.kijk);
     M.teken(S.x + c * S.dx, S.oog + S.dy + (M.ophoging?.(S.x, S.z) || 0), S.z - s * S.dx, S.kijk, S.hoogte, dt);
   }
+  helmBij(dt);
   if (nu > gt) {
     // toerentallen lopen vloeiender mee als het geluid vaker wordt bijgesteld dan de meters
     gt = nu + (R.v ? 30 : 90);
@@ -1612,6 +1679,10 @@ function leef(dt) {
       PAD.tril(k);
     };
     R.opSchakel = () => G.schakel();
+    R.opEffect = (wat, v) => {
+      G[wat](Math.hypot(v.x - M.cam.position.x, v.z - M.cam.position.z, v.pos.y - M.cam.position.y));
+      if (v === R.v) PAD.tril(wat === 'flare' ? 0.3 : 0.9, wat === 'flare' ? 90 : 420);
+    };
     R.opUit = (v) => {
       if (RL.soort === 'vlucht' && v.soort === 'heli') RL.stop();
       toeter(false);

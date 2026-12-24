@@ -96,9 +96,10 @@ een geclaimde taak eruit:
   (Claude). Bestand: `src/bakens.js`.
 - `Afgerond` **F-35.** Idee van Wim: zelf vliegen met een F-35B. Hij stijgt recht omhoog op, haalt ruim 800 km/u en landt zelf
   (Claude). Bestanden: `src/f35.js`, `src/heli.js`, `src/voertuig.js`, `src/geluid.js`, `bouw/f35.py`.
-- `Aan het werk` (Claude, branch `claude/f35-echt`, sinds 24-12-2026) **F-35 echter.** Wens van Wim: meters in beeld zoals in de
-  helm van de vlieger, laag over de grond scheren, hard optrekken met naverbrander en bulderend geluid, en flares. Bestanden:
-  `src/f35.js`, `src/geluid.js`, `src/app.js`.
+- `Afgerond` **F-35 echter.** Wens van Wim: groene meters zoals in de helm van de vlieger (snelheid, Mach, g, hoogte, koers),
+  laagvliegen dat zelf over de daken scheert, een naverbrander tot 1300 km/u met bulderend en knetterend geluid, een knal door
+  de geluidsmuur, flares met rook, en damp aan de vleugels (Claude). Bestanden: `src/f35.js`, `src/flares.js`, `src/helm.js`,
+  `src/geluid.js`, `src/camera.js`, `src/app.js`.
 - `Afgerond` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors die door elkaar draaien. Zwaarder en
   trager dan de helikopter, met een knop, toets K, zes camera's en eigen geluid (Claude). Bestanden: `src/chinook.js`,
   `src/geluid.js`, `bouw/chinook.py`.

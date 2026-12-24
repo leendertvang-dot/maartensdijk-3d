@@ -172,7 +172,9 @@ export class Regie {
       const wil = v.kijk;
       this.volg += hoekje(wil - this.volg) * naar(dt, heli ? 2.1 : 3.2 + snel * 0.05);
     }
-    const basis = heli ? plek.ver + Math.min(4, snel * 0.07) : plek.ver + Math.min(1.5, snel * 0.03),
+    // bij hard optrekken blijft de camera even achter
+    this.sleep = (this.sleep || 0) + ((v.naduw || 0) * 5 - (this.sleep || 0)) * naar(dt, 1.6);
+    const basis = heli ? plek.ver + this.sleep + Math.min(4, snel * 0.07) : plek.ver + Math.min(1.5, snel * 0.03),
       ver = basis * this.zoom * (s === 'rondom' ? 1.1 : 1),
       hk = klem((heli ? -0.3 : -0.17) + this.dh, -1.35, 0.5),
       k = this.volg + this.dk,
@@ -199,6 +201,10 @@ export class Regie {
       heli ? undefined : 0.12,
     );
     if (heli && vk) this.uit.o.rol = v.rol * 0.1;
+    if (v.tril && s === 'achter') {
+      this.uit.kijk += v.tril * 0.0016 * Math.sin(v.tijd * 67);
+      this.uit.hoogte += v.tril * 0.0022 * Math.sin(v.tijd * 79 + 1);
+    }
     return this.uit;
   }
   /** iemand langs de kant die meekijkt; kiest een nieuwe plek als je voorbij bent */

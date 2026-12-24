@@ -179,6 +179,7 @@
         <p><b id="m_snel">0</b><small>km/u</small></p>
         <p id="m_hoogvak"><b id="m_hoog">0</b><small>m hoog</small></p>
       </div>
+      <canvas id="helm" aria-hidden="true" hidden></canvas>
       <div id="rijhulp" hidden></div>
       <div id="duim" hidden>
         <button id="d_op" aria-label="Omhoog">
@@ -186,6 +187,14 @@
         </button>
         <button id="d_neer" aria-label="Omlaag">
           <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" /></svg>
+        </button>
+        <button id="d_flare" aria-label="Flares">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v5M9 12l-5 6M15 12l5 6M12 13v7M7 8l-2.500-2.500M17 8l2.500-2.500" />
+          </svg>
+        </button>
+        <button id="d_laag" aria-label="Laagvliegen" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M3 19h4l2.500-5h5l2.500 5h4M4 8h13M13 4.500l4 3.500-4 3.500" /></svg>
         </button>
         <button id="d_toet" aria-label="Toeteren">
           <svg viewBox="0 0 24 24"><path d="M4 10v4h3l8 4V6l-8 4zM18.500 9.500c1 1.600 1 3.400 0 5" /></svg>
