@@ -698,7 +698,7 @@ class Overweg {
     this.UB = { ...this.U, uNr: { value: 0 } };
     this.maakDek(M);
     this.maakPalen();
-    M.ophoging = (x, z) => this.hoogte(x, z);
+    M.ophoging = (x, z) => this.hoogte(x, z) + M.diepte(x, z);
     this.zetBomen();
   }
   /** plek langs en naast de weg, vanaf het midden van de overweg */

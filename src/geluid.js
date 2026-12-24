@@ -536,11 +536,11 @@ export class Geluid {
     this.toon(150, 0.5 * k, 0.09, 'sine', this.uit, 0, 70);
     this.tikje(620, 0.5 * k, 0.05, 0.9);
   }
-  /** bal op de grond, of tegen het rammelende hek */
-  balstuit(k, hek) {
+  /** bal op de grond, of tegen paal of lat */
+  balstuit(k, paal) {
     if (!this.c || !this.aan) return;
-    this.tikje(hek ? 480 : 260, 0.35 * k, 0.08, 0.9);
-    if (hek)
+    this.tikje(paal ? 480 : 260, 0.35 * k, 0.08, 0.9);
+    if (paal)
       for (const [f, w] of [
         [1240, 0],
         [1870, 0.03],
