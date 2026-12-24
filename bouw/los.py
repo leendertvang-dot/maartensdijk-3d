@@ -668,7 +668,7 @@ print("losse gebouwen", nl, "bijzonder", sum(p.s == "eigen" for p in PN))
 def aanvullen(p):
     """vangnet: geen grote kale stukken aan de voorkant, en altijd een raam beneden"""
     o = getattr(p, "o", None) or {}
-    if o.get("schuurdeur") is not None or o.get("extra") or p.opp < 30:
+    if o.get("schuurdeur") is not None or o.get("extra") or o.get("vast") or p.opp < 30:
         return
     R_ = getattr(p, "ramen", [])
     dicht = ("deur", "garage", "schuurdeur")

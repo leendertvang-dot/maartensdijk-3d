@@ -510,7 +510,10 @@ for i, (g, p) in enumerate(KAV):
                 if t == 0 or le < 0.8:
                     continue
                 w = "geen"
-                if t in (1, 3):
+                eigen = t == 1 and p is not None and (getattr(p, "o", None) or {}).get("tuinmuur")
+                if eigen:
+                    w = "muur"
+                elif t in (1, 3):
                     w = laag if t == 1 or r.random() < 0.7 else "geen"
                 elif t in (2, 4):
                     w = hoog if not groot or r.random() < 0.45 else ("haag" if r.random() < 0.5 else "geen")
@@ -527,7 +530,8 @@ for i, (g, p) in enumerate(KAV):
                 elif w == "schutting":
                     schutting(A - n * 0.05, B_ - n * 0.05, 1.78, sk, t == 2)
                 elif w == "muur":
-                    muurtje(A - n * 0.12, B_ - n * 0.12, 0.45, p.st.steen, p.st.t)
+                    m_ = ("steen_oud", (0.30, 0.46, 0.62)) if eigen else (p.st.steen, p.st.t)
+                    muurtje(A - n * 0.12, B_ - n * 0.12, 0.45, *m_)
                 elif w == "hek":
                     hekje(A - n * 0.05, B_ - n * 0.05, 0.85, WIT if hh > 0.8 else (0.12, 0.13, 0.13))
                 nd[w] += le
