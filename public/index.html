@@ -217,10 +217,18 @@
         <button id="st_stop">Stoppen</button>
       </section>
       <p id="roep" aria-live="assertive" hidden></p>
+      <section id="vooraf" aria-label="Niveau kiezen" hidden>
+        <h2>Hoe goed is Oranje?</h2>
+        <button data-niveau="makkelijk">Makkelijk</button>
+        <button data-niveau="normaal">Normaal</button>
+        <button data-niveau="moeilijk">Moeilijk</button>
+        <button id="v_stop" class="kaal">Terug</button>
+      </section>
       <section id="einde" aria-label="Uitslag" hidden>
         <h2></h2>
         <p></p>
         <button id="e_weer" class="wijzer"><span>Nog een keer</span></button>
+        <button id="e_ander" class="kaal">Ander niveau</button>
         <button id="e_stop" class="kaal">Stoppen</button>
       </section>
       <div id="kracht" aria-hidden="true" hidden><i></i></div>

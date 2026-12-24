@@ -494,6 +494,7 @@ button {
 }
 @media (pointer: coarse) {
   .wedstrijd #rijhulp {
+    max-width: calc(100vw - 32px);
     bottom: auto;
     top: calc(max(16px, env(safe-area-inset-top)) + 58px);
   }
@@ -555,6 +556,7 @@ button {
   text-shadow: 0 3px 18px #0c1f2ea0;
   pointer-events: none;
 }
+#vooraf,
 #einde {
   position: fixed;
   left: 50%;
@@ -569,14 +571,29 @@ button {
   width: min(360px, calc(100vw - 32px));
   box-shadow: 0 10px 34px #0c1f2e66;
 }
+#vooraf h2,
 #einde h2 {
   font-size: 30px;
 }
 #einde p {
   font-size: 19px;
 }
+#vooraf h2 {
+  margin-bottom: 6px;
+}
+#vooraf [data-niveau] {
+  background: var(--bord);
+  color: var(--wit);
+  border-radius: 8px;
+  padding: 14px 16px 11px;
+  font-size: 19px;
+  font-weight: 700;
+}
 #einde .wijzer {
   justify-content: center;
+  min-height: 52px;
+  padding: 12px 34px 9px 18px;
+  font-size: 19px;
 }
 @media (max-width: 480px) {
   #stand :is(span, button) {
@@ -595,7 +612,7 @@ button {
     right: calc(max(22px, env(safe-area-inset-right)) + 100px);
   }
 }
-:is(#schop, #pass, #stand, #roep, #einde, #kracht)[hidden] {
+:is(#schop, #pass, #stand, #roep, #vooraf, #einde, #kracht)[hidden] {
   display: none;
 }
 /* rondleiding: het informatiebord */

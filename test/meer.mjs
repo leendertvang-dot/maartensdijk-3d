@@ -234,14 +234,19 @@ assert.ok(voet.poort < 7, 'Je kunt niet door de poort naar binnen');
 // ---- wedstrijd: begint met V, twee ploegen spelen, klok en punten, einde en terug naar lopen ----
 await p.keyboard.press('v');
 await wacht(() => __md.wedstrijd()[0]);
+await stap(2);
+assert.ok(await p.isVisible('#vooraf'), 'Geen keuze voor het niveau');
+await p.click('#vooraf [data-niveau=makkelijk]');
 await stap(4);
+assert.equal(await p.isVisible('#vooraf'), false);
 await foto('wedstrijd');
 const potje = await p.evaluate(() => {
   const [W, SP] = __md.wedstrijd(),
     { VB, S } = __md,
-    r = { schoten: 0, oranje: 0, buiten: 0, stil: 0 },
+    r = { slidings: 0, feest: 0, schoten: 0, oranje: 0, buiten: 0, stil: 0 },
     schop = W.op.schop;
   W.op.schop = (k) => (r.schoten++, schop(k));
+  W.op.glij = () => r.slidings++;
   let vast = 0,
     lx = 0,
     lz = 0;
@@ -251,10 +256,11 @@ const potje = await p.evaluate(() => {
       bal = W.heeft === j,
       x = bal ? -j.x * 0.1 : VB.p.x - j.x,
       z = bal ? 1 : VB.p.z - j.z;
-    W.tik(1 / 60, { x, z, sprint: true, schiet: bal && j.z > 4 && i % 60 < 30 });
+    W.tik(1 / 60, { x, z, sprint: true, schiet: bal ? j.z > 4 && i % 60 < 30 : i % 400 === 0 });
+    if (W.fase === 'doel' && W.held.v > 3) r.feest++;
     VB.tik(1 / 60, null);
     if (W.heeft?.ploeg === 1) r.oranje++;
-    if (Math.abs(VB.p.x) > 8.05 && VB.p.y < 1) r.buiten++;
+    if (VB.waar === 'veld' && Math.abs(VB.p.x) > 8.05 && VB.p.y < 1) r.buiten++;
     if (Math.hypot(VB.p.x - lx, VB.p.z - lz) < 1.5) r.stil = Math.max(r.stil, ++vast / 60);
     else [vast, lx, lz] = [0, VB.p.x, VB.p.z];
   }
@@ -265,6 +271,7 @@ const potje = await p.evaluate(() => {
 console.log('wedstrijd', JSON.stringify(potje));
 assert.equal(potje.fase, 'klaar', 'De wedstrijd stopt niet');
 assert.ok(potje.stand[0] > 0 && potje.schoten > 20 && potje.oranje > 300, 'Er wordt niet echt gespeeld');
+assert.ok(potje.slidings > 3 && potje.feest > 30, 'Geen slidings of niemand juicht');
 assert.ok(potje.stil < 12 && !potje.buiten, 'De bal blijft ergens hangen of gaat door het hek');
 await stap(2);
 assert.ok(await p.isVisible('#einde'), 'Geen uitslag');

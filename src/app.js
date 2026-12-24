@@ -251,21 +251,25 @@ HULP.f35Pad = [
 ];
 HULP.voetbal = tik
   ? [
-      ['Links slepen', 'rennen, verder slepen is sprinten'],
-      ['Bal', 'schieten, langer is harder'],
+      ['Links slepen', 'rennen, en mikken tijdens het schieten'],
+      ['Bal', 'schieten, langer is hoger en harder'],
+      ['Bal zonder balbezit', 'sliding'],
       ['Pijl', 'overspelen of van speler wisselen'],
     ]
   : [
       ['W A S D', 'rennen over het veld'],
-      ['Shift', 'sprinten'],
-      ['Spatie', 'schieten, langer is harder'],
+      ['Spatie', 'schieten, langer is hoger en harder'],
+      ['W S', 'mikken tijdens het schieten'],
+      ['Shift', 'sprinten, en krul in je schot'],
+      ['Spatie zonder bal', 'sliding'],
       ['E', 'overspelen of van speler wisselen'],
       ['V', 'wedstrijd stoppen'],
     ];
 HULP.voetbalPad = [
   ['Linker stick', 'rennen over het veld'],
-  ['RT', 'sprinten'],
-  ['A', 'schieten, langer is harder'],
+  ['RT', 'sprinten, en krul in je schot'],
+  ['A', 'schieten, langer is hoger en harder'],
+  ['A zonder bal', 'sliding'],
   ['B', 'overspelen of van speler wisselen'],
   ['Start', 'wedstrijd stoppen'],
 ];
@@ -877,8 +881,14 @@ function voetbal(dt) {
   $('#kracht').hidden = tik || !VB.kracht;
   $('#kracht').style.setProperty('--kracht', VB.kracht);
 }
-$('#k_voetbal').onclick = $('#e_weer').onclick = () => wedstrijd();
-$('#st_stop').onclick = $('#e_stop').onclick = () => wedstrijdStop();
+$('#k_voetbal').onclick = $('#e_ander').onclick = () => wedstrijd();
+$('#e_weer').onclick = () => wedstrijd(bewaar.lees('niveau', 'normaal'));
+for (const b of document.querySelectorAll('#vooraf [data-niveau]'))
+  b.onclick = () => {
+    bewaar.zet('niveau', b.dataset.niveau);
+    wedstrijd(b.dataset.niveau);
+  };
+$('#st_stop').onclick = $('#v_stop').onclick = $('#e_stop').onclick = () => wedstrijdStop();
 let roepT = 0;
 function roep(tekst, ms = 900) {
   const r = $('#roep');
@@ -887,8 +897,8 @@ function roep(tekst, ms = 900) {
   clearTimeout(roepT);
   roepT = setTimeout(() => (r.hidden = true), ms);
 }
-/** nieuwe wedstrijd, vanaf elke plek in het dorp */
-async function wedstrijd() {
+/** nieuwe wedstrijd, vanaf elke plek in het dorp; zonder niveau vraagt hij er eerst om */
+async function wedstrijd(niveau) {
   if (staat !== 'lopen' || F.aan || R.wacht) return;
   if (S.fiets) fiets(false);
   RL.stop();
@@ -906,43 +916,59 @@ async function wedstrijd() {
     R.wacht = false;
   }
   if (R.v) R.klaar();
-  waas();
+  if (!W) waas();
   S.stop();
   S.zet(VB.x - VB.m.half[0] - 1.5, VB.z, -Math.PI / 2);
   document.exitPointerLock?.();
   S.losseMuis = true;
   $('#melding').classList.remove('aan');
   $('#einde').hidden = true;
+  $('#vooraf').hidden = !!niveau;
   schopPad = schopDuim = passPad = passDuim = false;
-  W = new Wedstrijd(VB, {
-    fluit(soort) {
-      G.fluitje(soort === 'eind' ? 3 : soort === 'begin' ? 1 : 0);
-      if (soort === 'begin') roep(t('Begin!'));
+  W = new Wedstrijd(
+    VB,
+    {
+      fluit(soort) {
+        G.fluitje(soort === 'eind' ? 3 : soort === 'begin' ? 1 : 0);
+        if (soort === 'begin') roep(t('Begin!'));
+      },
+      schop: (k) => G.schop(k),
+      glij: () => G.glij(),
+      fout(ploeg) {
+        G.fluitje(1);
+        roep(t('Overtreding!'), 1100);
+      },
+      doel(ploeg) {
+        G.doelpunt();
+        PAD.tril(0.6, 300);
+        roep(t(ploeg ? 'Tegendoelpunt' : 'Doelpunt!'), 2000);
+      },
+      klaar() {
+        const [a, b] = W.stand;
+        $('#einde h2').textContent = t(a > b ? 'Gewonnen!' : a < b ? 'Verloren' : 'Gelijkspel');
+        $('#einde p').textContent = `${t('Blauw')} ${a} - ${b} ${t('Oranje')}`;
+        $('#einde').hidden = false;
+        $('#schop').hidden = $('#pass').hidden = true;
+        rijhulp();
+        $('#e_weer').focus();
+      },
     },
-    schop: (k) => G.schop(k),
-    doel(ploeg) {
-      G.doelpunt();
-      PAD.tril(0.6, 300);
-      roep(t(ploeg ? 'Tegendoelpunt' : 'Doelpunt!'), 2000);
-    },
-    klaar() {
-      const [a, b] = W.stand;
-      $('#einde h2').textContent = t(a > b ? 'Gewonnen!' : a < b ? 'Verloren' : 'Gelijkspel');
-      $('#einde p').textContent = `${t('Blauw')} ${a} - ${b} ${t('Oranje')}`;
-      $('#einde').hidden = false;
-      $('#schop').hidden = $('#pass').hidden = true;
-      $('#e_weer').focus();
-    },
-  });
+    niveau,
+  );
   VB.opDoel = (kant) => W?.doelpunt(kant);
   SP.begin(W);
   body.classList.add('wedstrijd');
-  $('#stand').hidden = false;
-  $('#schop').hidden = $('#pass').hidden = !tik;
+  $('#schop').hidden = $('#pass').hidden = !tik || !niveau;
+  $('#stand').hidden = !niveau;
   M.belVers = true;
   toonRit();
-  rijhulp('voetbal');
-  doek.focus();
+  if (niveau) {
+    rijhulp('voetbal');
+    doek.focus();
+  } else {
+    rijhulp();
+    $(`#vooraf [data-niveau=${bewaar.lees('niveau', 'normaal')}]`).focus({ focusVisible: true });
+  }
 }
 function wedstrijdStop() {
   if (!W) return;
@@ -952,7 +978,7 @@ function wedstrijdStop() {
   VB.erop = true;
   SP.stop();
   body.classList.remove('wedstrijd');
-  for (const id of ['#stand', '#schop', '#pass', '#einde', '#roep', '#kracht']) $(id).hidden = true;
+  for (const id of ['#stand', '#schop', '#pass', '#vooraf', '#einde', '#roep', '#kracht']) $(id).hidden = true;
   S.stop();
   S.losseMuis = false;
   S.zet(VB.x, VB.z + 5, 0);
@@ -969,7 +995,7 @@ function speelWedstrijd(dt) {
     op = (T_.v || 0) - (T_.a || 0) - S.joy[1] - (q?.ly || 0),
     opzij = (T_.r || T_.dr || 0) - (T_.l || T_.dl || 0) + S.joy[0] + (q?.lx || 0);
   // een open venster zet de wedstrijd stil
-  if (!$('dialog[open]')) {
+  if (!$('dialog[open]') && $('#vooraf').hidden) {
     // de camera kijkt naar het oosten: vooruit is x, rechts is z
     W.tik(dt, {
       x: op,
@@ -988,8 +1014,10 @@ function speelWedstrijd(dt) {
     s = Math.ceil(W.tijd),
     stand = `${W.stand[0]} - ${W.stand[1]}`,
     tijd = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  if (tel && tel !== W.getoond) roep(tel);
-  W.getoond = tel;
+  if ($('#vooraf').hidden) {
+    if (tel && tel !== W.getoond) roep(tel);
+    W.getoond = tel;
+  }
   if ($('#st_punten').textContent !== stand) $('#st_punten').textContent = stand;
   if ($('#st_tijd').textContent !== tijd) $('#st_tijd').textContent = tijd;
   $('#schop').style.setProperty('--kracht', W.kracht);
@@ -1001,7 +1029,7 @@ function speelWedstrijd(dt) {
 const ALS = {
   // in een venster of op het startscherm loop je met het kruisje langs de knoppen
   loop(stap) {
-    const d = $('dialog[open]') || (staat === 'begin' ? $('#begin') : null);
+    const d = $('dialog[open]') || (staat === 'begin' ? $('#begin') : W && !$('#vooraf').hidden ? $('#vooraf') : null);
     if (!d) return false;
     const l = [...d.querySelectorAll('button,input,a,summary')].filter(
         (e) => !e.disabled && e.offsetParent && e.tabIndex >= 0,
@@ -1015,7 +1043,8 @@ const PAD = new Pad({
   gekoppeld: () => staat === 'lopen' && melding(t('Spelcontroller gevonden'), 2200),
   a(in_) {
     if (W) {
-      if (in_ && !$('#einde').hidden) wedstrijd();
+      if (in_ && !$('#vooraf').hidden) return document.activeElement?.click();
+      if (in_ && !$('#einde').hidden) wedstrijd(bewaar.lees('niveau', 'normaal'));
       schopPad = in_;
       return;
     }

@@ -488,6 +488,12 @@ export class Geluid {
       this.toon(2440, 0.05, lang, 'square', this.uit, i * 0.34);
     }
   }
+  /** sliding: schoenen en broek over de vloer */
+  glij() {
+    if (!this.c || !this.aan) return;
+    this.tikje(1500, 0.32, 0.5, 0.7);
+    this.tikje(420, 0.3, 0.34, 0.8);
+  }
   /** fluitje en een klein gejuich */
   doelpunt() {
     if (!this.c || !this.aan) return;

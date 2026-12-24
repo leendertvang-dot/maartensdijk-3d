@@ -35,9 +35,25 @@ const zet = (dt) => {
   const { jij: j, heeft } = W,
     { p } = VB,
     los = heeft !== j;
-  W.tik(dt, los ? { x: (p.x - j.x) * 2, z: (p.z - j.z) * 2, sprint: 1 } : { x: -j.x * 0.1, z: 1, schiet: j.z > 5 });
+  // schuin mikken tijdens het opladen
+  if (!los && W.kracht) return (W.tik(dt, { x: 0.8, z: 0.4, schiet: W.kracht < 0.75 }), VB.tik(dt, null), SP.tik(dt));
+  W.tik(
+    dt,
+    los
+      ? { x: (p.x - j.x) * 2, z: (p.z - j.z) * 2, sprint: 1 }
+      : { x: -j.x * 0.1, z: 1, schiet: j.z > 5 && W.kracht < 0.75 },
+  );
   VB.tik(dt, null);
   SP.tik(dt);
+};
+/** speel door tot iets gebeurt, bijvoorbeeld 'W.jij.glij'; geeft of dat lukte */
+window.potjetot = (wat, max = 60) => {
+  const klaar = new Function('W', 'VB', 'return ' + wat);
+  for (let t = 0; t < max; t += 1 / 60) {
+    if (klaar(W, VB)) return true;
+    zet(1 / 60);
+  }
+  return false;
 };
 /** cam = [x, noord, oog, kijk, hoogte, fov] of niets voor de spelcamera */
 window.potjebeeld = (tellen, staand = false, cam = null, n = 24) => {

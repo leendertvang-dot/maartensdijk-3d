@@ -179,6 +179,54 @@ def speler(M):
             haar = haar + (0.004 * np.sin(R.x * 95) * np.sin(R.y * 95) * np.sin(R.z * 95)).astype(np.float32)
         G, kies = soorten(R, (gezicht, "huid"), (haar, "haar"))
         stel(M, f"hoofd{i}", R, G, 620, kies, binnen=0)
+        # ogen, wenkbrauwen en een mond, net op de huid
+        voor = lambda y, z, uit=0.001: np.array(
+            [
+                np.linspace(0.16, 0, 320)[
+                    np.argmax(
+                        R.lees(
+                            np.ascontiguousarray(G, np.float32),
+                            np.stack([np.linspace(0.16, 0, 320), np.full(320, y), np.full(320, z)], 1),
+                        )
+                        < 0
+                    )
+                ]
+                + uit,
+                y,
+                z,
+            ]
+        )
+        for s in (1, -1):
+            V, T, N = draai([(0, -1), (0.7, -0.7), (1, 0), (0.7, 0.7), (0, 1)], 8, "z")
+            for maat, c, mat in (
+                ((0.004, 0.0125, 0.0068), voor(0.030, 0.746, -0.0012), "veer"),
+                ((0.004, 0.0058, 0.0062), voor(0.030, 0.746, 0.0004), "haar"),
+            ):
+                e = (np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]) * V[T[:, 0]]).sum()
+                M.bij(
+                    f"hoofd{i}",
+                    V * maat + c * [1, s, 1],
+                    T if e > 0 else T[:, ::-1],
+                    V / (np.linalg.norm(V, axis=1, keepdims=True) + 1e-9),
+                    mat,
+                    binnen=0,
+                )
+            pijp(
+                M,
+                f"hoofd{i}",
+                [voor(y, z) * [1, s, 1] for y, z in ((0.016, 0.763), (0.030, 0.767), (0.044, 0.762))],
+                0.0034,
+                "haar",
+                5,
+            )
+        pijp(
+            M,
+            f"hoofd{i}",
+            [voor(abs(y), 0.681 + 6 * y * y, 0.0) * [1, np.sign(y) or 1, 1] for y in (-0.021, -0.01, 0, 0.01, 0.021)],
+            0.0032,
+            "borst",
+            5,
+        )
     # been: korte broek over de dij, daaronder huid; kous en schoen
     R = Rooster((-0.15, 0, -0.52), (0.15, 0.15, 0.12), RS)
     pijpje = smax(staaf(R, (0, 0, 0), (0.0, 0, -0.30), 0.100, 0.106), -0.255 - R.z, 0.008)
