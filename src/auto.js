@@ -258,7 +258,13 @@ export class Auto extends Voertuig {
       this.in.rem > 0 && this.v > 0.4 ? 1 : 0,
       Math.abs(this.stuur) > 0.2 && Math.abs(this.v) < 9 && this.tijd % 0.8 < 0.42 ? 1 : 0,
     );
-    this.midden.set(this.x, 0.6, this.z);
-    this.zet(this.p.set(this.x, 0, this.z), this.q.setFromEuler(this.e.set(0, this.kijk, 0)));
+    // op de overweg loopt de weg iets omhoog
+    const op = (b) => this.M.ophoging?.(this.x + Math.sin(this.kijk) * b, this.z + Math.cos(this.kijk) * b) || 0,
+      voor = op(-BASIS / 2),
+      achter = op(BASIS / 2),
+      y = (voor + achter) / 2;
+    this.midden.set(this.x, 0.6 + y, this.z);
+    this.e.set(Math.atan((voor - achter) / BASIS), this.kijk, 0, 'YXZ');
+    this.zet(this.p.set(this.x, y, this.z), this.q.setFromEuler(this.e));
   }
 }

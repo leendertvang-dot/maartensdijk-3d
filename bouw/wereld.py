@@ -15,7 +15,7 @@ snel = "snel" in sys.argv[1:]
 omgeving = dict(os.environ, SNEL="1" if snel else "0", PYTHONUTF8="1")
 stappen = ["kaart", "model", "inpak", "plekken", "dakhoogte"]
 if not snel:
-    stappen += ["wegen", "klank"]  # hangen alleen van de straten af
+    stappen += ["wegen", "spoor", "klank"]  # hangen alleen van de straten af
 for stap in stappen:
     t = time.time()
     r = subprocess.run(

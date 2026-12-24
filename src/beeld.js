@@ -121,7 +121,7 @@ export class Beeld {
         uniform sampler2D tC,tD,tH;
         uniform vec4 uIn,uUit;
         uniform vec2 uJ;
-        uniform mat4 uTerug,uDing[20];
+        uniform mat4 uTerug,uDing[22];
         uniform float uNieuw,uMax,uKlem;
         out vec4 o;
         vec3 yc(vec3 c){
@@ -165,7 +165,7 @@ export class Beeld {
           m1/=9.;
           m2=sqrt(max(m2/9.-m1*m1,0.));
           int ding=int((1.-nr)*255.+.5);
-          vec4 P=(ding>0&&ding<19?uDing[ding]:uTerug)*vec4((b+.5+zo)/uIn.xy*2.-1.,z*2.-1.,1.);
+          vec4 P=(ding>0&&ding<22&&ding!=19?uDing[ding]:uTerug)*vec4((b+.5+zo)/uIn.xy*2.-1.,z*2.-1.,1.);
           vec2 hu=P.xy/P.w*.5+.5;
           hu+=u-(b+.5+zo-uJ)/uIn.xy;
           if(uNieuw>.5||hu.x<0.||hu.y<0.||hu.x>1.||hu.y>1.){
@@ -189,7 +189,7 @@ export class Beeld {
           float hw=w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y;
           h=yc(max(h/hw,0.));
           // een gewicht onder nul hoort bij iets dat beweegt: wat daarachter vandaan komt begint opnieuw
-          bool los=ding>0&&ding<19;
+          bool los=ding>0&&ding<22&&ding!=19;
           float W=los==(hm.a<0.)?abs(hm.a):0.;
           float v=length((hu-u)*uUit.xy);
           // je eigen voertuig staat stil in beeld, ook als de wereld eronder door schuift: dan mag het langer opbouwen
@@ -215,7 +215,7 @@ export class Beeld {
         uUit: v4(),
         uJ: v2(),
         uTerug: m4(),
-        uDing: { value: Array.from({ length: 20 }, () => new T.Matrix4()) },
+        uDing: { value: Array.from({ length: 22 }, () => new T.Matrix4()) },
         uNieuw: { value: 1 },
         uMax: { value: 26 },
         uKlem: { value: 1.5 },

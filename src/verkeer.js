@@ -150,7 +150,7 @@ export class Verkeer {
     this.g.visible = a;
   }
   /** jij: lopend, op de fiets of in een voertuig; jij = {x, z, vx, vz, maat} of niets als je vliegt */
-  tik(dt, jij, stil = []) {
+  tik(dt, jij, stil = [], overweg = null) {
     if (!this.aan) return;
     const { lijn, L } = this,
       los = [];
@@ -171,7 +171,13 @@ export class Verkeer {
       const langs = (b, vs, eigen) => {
         const ds = (b.s - a.s) * a.r,
           half = (a.maat[0] + b.maat[0]) / 2;
-        if (vs * a.r < -1 && ds > -8 && ds < 130 && Math.abs(b.o - baan + a.r * 1.2) < (w + b.maat[1]) / 2 + 0.4)
+        // ook wie stilstaat voor de overweg is een tegenligger
+        if (
+          (vs * a.r < -1 || b.r === -a.r) &&
+          ds > -8 &&
+          ds < 130 &&
+          Math.abs(b.o - baan + a.r * 1.2) < (w + b.maat[1]) / 2 + 0.4
+        )
           tegen = Math.min(tegen, ds);
         if (ds <= 0 || ds > 90) return;
         const opzij = (o) => Math.abs(b.o - o) < (w + b.maat[1]) / 2 + (eigen ? 0.55 : 0.3);
@@ -181,11 +187,20 @@ export class Verkeer {
       };
       for (const b of L) if (b !== a) langs(b, b.v * b.r, false);
       for (const b of los) langs(b, b.vs, true);
+      // rood licht op de overweg: wachten voor de streep, tenzij remmen niet meer lukt
+      const streep = overweg?.rood ? overweg.tot(a.s, a.r) - a.maat[0] / 2 : -9;
+      if (streep < -0.8) a.wachtRood = false;
+      else if (streep < 90 && (a.wachtRood || streep > (a.v * a.v) / (snel ? 9 : 5))) {
+        a.wachtRood = true;
+        if (!kop || streep < kop.gat) kop = { gat: streep, v: 0, b: { o: a.o, maat: a.maat }, rood: true };
+      }
       // langzaam verkeer inhalen als de andere helft vrij is
       const traag = kop && kop.v < a.wens - 2.5;
       if (a.inhaal === undefined) {
         if (
           traag &&
+          !kop.rood &&
+          !(overweg && overweg.tot(a.s, a.r) < 130 && overweg.tot(a.s, a.r) > -40) &&
           kop.gat < (snel ? 26 : 9) &&
           tegen > 60 + a.v * 4 &&
           (!kop.eigen || Math.abs(kop.v) > 0.5 || a.wacht > 2.5)
@@ -234,15 +249,16 @@ export class Verkeer {
         kijk = Math.atan2(-(p.dx * a.r), -(p.dz * a.r)) - Math.atan2((a.o - oud) * a.r, Math.max(a.v * dt, 0.02)) * 0.9;
       a.x = p.x;
       a.z = p.z;
+      const y = this.M.ophoging?.(p.x, p.z) || 0;
       a.kijk = kijk;
       if (a.fiets) {
         a.fiets.sprong ||= a.sprong;
-        a.fiets.beweeg(p.x, 0.02, p.z, kijk, a.v, klem(-a.vo * a.r * 0.08, -0.12, 0.12), dt);
+        a.fiets.beweeg(p.x, 0.02 + y, p.z, kijk, a.v, klem(-a.vo * a.r * 0.08, -0.12, 0.12), dt);
       } else {
         a.rol += (a.v / 0.33) * dt;
-        a.auto.zet(p.x, 0.02, p.z, kijk, a.rol, a.rem);
+        a.auto.zet(p.x, 0.02 + y, p.z, kijk, a.rol, a.rem);
         a.vorig.copy(a.nu);
-        a.nu.makeRotationY(kijk).setPosition(p.x, 0, p.z);
+        a.nu.makeRotationY(kijk).setPosition(p.x, y, p.z);
         if (a.sprong) a.vorig.copy(a.nu);
       }
       a.sprong = false;
@@ -287,8 +303,8 @@ export class Verkeer {
 }
 
 // Schaduw onder en naast het verkeer: per vlak wordt uitgerekend of de zon achter de auto zit
-class Schaduwen {
-  constructor(M, n) {
+export class Schaduwen {
+  constructor(M, n, hoog = 0.045) {
     const g = new T.InstancedBufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2));
     g.setIndex([0, 2, 1, 0, 3, 2]);
@@ -327,7 +343,7 @@ class Schaduwen {
             vec2 z=-normalize(uZon.xz),q=vec2(-z.y,z.x);
             float r=length(i_b.xy)*.5+.35+i_a.w*.06,l=i_b.z/uZon.y*length(uZon.xz)+.4;
             vec2 w=q*position.x*r+z*(position.y>0.?r+l:-r);
-            vP=vec3(i_a.x+w.x,.045,i_a.y+w.y);
+            vP=vec3(i_a.x+w.x,${hoog.toFixed(3)},i_a.y+w.y);
             float c=cos(i_a.z),s=sin(i_a.z);
             mat2 R=mat2(c,s,-s,c);
             vL=R*w;
