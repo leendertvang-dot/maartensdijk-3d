@@ -34,6 +34,15 @@ REG = [
      dict(m=("steen_bruin", (0.60, 0.74, 0.88)), pan=("pan_donker", (1.2, 1.2, 1.2)), koz=WIT, dk=V("navy"), goot=ZINK, schoor=0)),
     (("Prinses Amalialaan", "Prinses Arianelaan", "Prinses Alexialaan", "Prinsenlaan", "Drakensteyn", "Nassauhof"), (2000, 2025), F_oudlaag,
      dict(m=("steen_rood", (1.03, 1.00, 0.97)), pan=DP, koz=V("creme"), dk=V("flesgroen"), goot=WIT, kap=("verf", WIT), schoor=1, groot="stolp")),
+    # ---- Tolakkerweg: twee onder een kap uit de jaren vijftig, oudere huizen ertussen ----
+    (("Tolakkerweg",), (1950, 1960), F_twee57,
+     dict(m=("steen_oud", (1.22, 1.10, 1.06)), pan=DP, koz=WIT, dk=("groen", "navy", "wit", "donkerrood", "antraciet"), per_huis=1, goot=WIT, kap=("rabat", R("antraciet")), kraam=("slaap", 2.2), schoor=1)),
+    (("Tolakkerweg",), (1920, 1949), F_oudlaag,
+     dict(m=("steen_rood", (1.02, 0.94, 0.90)), pan=DP, koz=V("creme"), dk=V("flesgroen"), goot=WIT, kap=("verf", WIT), schoor=2, groot="stolp")),
+    (("Tolakkerweg", "Koningin Wilhelminaweg"), (1800, 1919), F_oudlaag,
+     dict(m=("stuc", (1.06, 1.05, 1.00)), pan=("pan_oranje", (0.78, 0.74, 0.80)), koz=WIT, dk=V("flesgroen"), goot=WIT, schoor=2, groot="stolp")),
+    (("Tolakkerweg",), (1961, 2000), F_bung,
+     dict(m=("steen_licht", (0.92, 0.84, 0.80)), pan=DP, koz=WIT, dk=V("antraciet"), goot=WIT, kap=("verf", WIT), schoor=2)),
     # ---- jaren zeventig ----
     (("Wolfsmelk", "Zwanebloem", "Bereklauw", "Egelskop", "Reigersbek", "Hondsdraf", "Dierenriem"), (1976, 1979), f_kruiden,
      dict(m=("steen_bruin", (1.08, 1.36, 1.37)), pan=DP, koz=WIT, dk="hout", hout=("groen", "groen", "groen", "navy", "zwart"), goot=ZINK, kap="hout", opb="hout", schoor=0)),
