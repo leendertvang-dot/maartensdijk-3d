@@ -99,7 +99,7 @@ const frag =
     in float vA,vS1,vS2,vS3,vBin;
     flat in vec2 vM;
     uniform vec4 uMa[${N}],uMb[${N}];
-    uniform vec4 uLamp,uBal,uJij,uSpeler[6];
+    uniform vec4 uLamp,uBal,uJij,uSpeler[10];
     uniform vec3 uLak,uLak2,uBies;
     uniform float uNr,uFlits,uBinnen,uVaag;
     uniform sampler2D tScherm;
@@ -239,7 +239,7 @@ const frag =
         ao*=1.-.75*uBal.w*uBal.w/max(dot(b,b),uBal.w*uBal.w);
         schuif=step(min(d,length(b)),uBal.w*3.);
         // spelers als staande staven in de zon
-        for(int i=0;i<6;i++){
+        for(int i=0;i<10;i++){
           if(uSpeler[i].w<.5)continue;
           vec3 s=uSpeler[i].xyz-vP;
           float t=max(dot(s.xz,uZon.xz),0.)/dot(uZon.xz,uZon.xz),h=clamp(t*uZon.y,.05,1.62),e=length(cross(s+vec3(0,h,0),uZon)),
@@ -388,7 +388,7 @@ export class Voertuig {
       uLak2: { value: new T.Vector3(...STOF.lak2[0]) },
       uBies: { value: new T.Vector3(...STOF.lak[0]) },
       uNr: { value: nr },
-      uSpeler: { value: Array.from({ length: 6 }, () => new T.Vector4()) },
+      uSpeler: { value: Array.from({ length: 10 }, () => new T.Vector4()) },
       uJij: { value: new T.Vector4() },
       uBal: { value: new T.Vector4(0, -99, 0, 0.11) }, // alleen voor de vloer van het voetbalveld
       uKubus: { value: 0 }, // alleen aan voor het voertuig waar de kubus omheen hangt

@@ -1,4 +1,4 @@
-// Het straatvoetbalveld op het plein van de Kingschool: hekken, doelen en een bal die je kunt dribbelen en schieten.
+// Het voetbalveld op het plein van de Kingschool: twee blauwe doelen en een bal die je kunt dribbelen en schieten.
 import * as T from 'three';
 import { Voertuig, laadModel } from './voertuig.js';
 
@@ -11,7 +11,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   recht = new T.Quaternion();
 
 export class Voetbal {
-  /** opDoel(kant) is gezet tijdens een wedstrijd: dan zijn de poorten dicht en telt die de punten. op = { schop(kracht), stuit(kracht, hek), doelpunt(aantal), binnen() } */
+  /** opDoel(kant) is gezet tijdens een wedstrijd: dan kan de bal uit gaan en telt die de punten. op = { schop(kracht), stuit(kracht, paal), doelpunt(aantal), binnen() } */
   constructor(M, op = {}) {
     this.M = M;
     this.op = op;
@@ -31,17 +31,17 @@ export class Voetbal {
     this.z = -m.plek[1];
     veld.g.scale.setScalar(m.schaal);
     veld.deel('vloer', null, { schaduw: false });
-    this.fijn = [veld.deel('hek'), veld.deel('doel')];
+    this.fijn = [veld.deel('net', null, { schaduw: false }), veld.deel('doel')];
     bal.deel('bal');
     veld.U.uLak2.value.set(0.012, 0.085, 0.5); // blauwe doelen
     bal.U.uLak2.value.set(0.78, 0.78, 0.76);
     M.voertuigen.add(veld.g, bal.g);
     veld.zet(new T.Vector3(this.x, 0, this.z), recht);
-    // het hek staat stil en hoort dus bij de vaste dingen in de schaduwkaart
+    // de doelen staan stil en horen dus bij de vaste dingen in de schaduwkaart
     const [b, l] = m.half;
     veld.sch.userData.bol = new T.Box3(
       new T.Vector3(this.x - b - 1, 0, this.z - l - 2),
-      new T.Vector3(this.x + b + 1, m.kop, this.z + l + 2),
+      new T.Vector3(this.x + b + 1, m.doel[1] + 0.3, this.z + l + 2),
     );
     M.sch.add(veld.sch);
     M.schp = null;
@@ -143,13 +143,13 @@ export class Voetbal {
       v.z -= nz * weg * 1.4;
     }
   }
-  stuit(as, naar, veer, hek = true) {
+  stuit(as, naar, veer, paal = false) {
     const { p, v } = this,
       k = Math.abs(v[as]);
     p[as] = naar;
     v[as] *= -veer;
     this.bocht = 0;
-    if (k > 1.2) this.op.stuit?.(Math.min(1, k / 16), hek);
+    if (k > 1.2) this.op.stuit?.(Math.min(1, k / 16), paal);
   }
   beweeg(dt) {
     const { p, v, m } = this,
@@ -169,7 +169,7 @@ export class Voetbal {
     p.addScaledVector(v, dt);
     if (p.y < grond) {
       if (v.y < -0.7) {
-        this.stuit('y', grond, 0.62, false);
+        this.stuit('y', grond, 0.62);
         v.x *= 0.94;
         v.z *= 0.94;
       } else {
@@ -190,9 +190,9 @@ export class Voetbal {
           (vlak * dt) / r,
         ),
       );
-    if (this.waar === 'veld') this.binnenHek(r, b, l, db, dh);
+    if (this.waar === 'veld' || this.waar === 'uit') this.opOfUit(r, b, l, db, dh, dd);
     else if (this.waar === 'doel') {
-      // in de kooi achter de doellijn
+      // in het net achter de doellijn
       const kant = Math.sign(p.z);
       if (Math.abs(p.x) > db - r) this.stuit('x', Math.sign(p.x) * (db - r), 0.3);
       if (p.y > dh - r) this.stuit('y', dh - r, 0.3);
@@ -205,18 +205,22 @@ export class Voetbal {
       }
     } else if (!this.terug) this.terug = this.opDoel ? 1.2 : 2.4;
   }
-  binnenHek(r, b, l, db, dh) {
-    const { p, v, m } = this,
+  /** er staat geen hek: de bal rolt gewoon over de lijn */
+  opOfUit(r, b, l, db, dh, dd) {
+    const { p, v } = this,
       kx = Math.sign(p.x) || 1,
-      kz = Math.sign(p.z) || 1;
-    if (Math.abs(p.x) > b - r) {
-      // de poorten liggen schuin tegenover elkaar: west aan de noordkant, oost aan de zuidkant
-      const u = p.z * kx,
-        poort = !this.opDoel && u > m.poort[0] + r && u < m.poort[1] - r;
-      if (!poort && p.y < m.zij + r * 0.5) this.stuit('x', kx * (b - r), 0.68);
-      else if (Math.abs(p.x) > b + r) this.waar = 'buiten';
+      kz = Math.sign(p.z) || 1,
+      Z = Math.abs(p.z);
+    // tegen de buitenkant van het net
+    if (Z > l + 0.1 && Z < l + dd + r && Math.abs(p.x) < db + r && p.y < dh + r) {
+      if (l + dd + r - Z < db + r - Math.abs(p.x)) this.stuit('z', kz * (l + dd + r), 0.2);
+      else this.stuit('x', kx * (db + r), 0.2);
     }
-    if (Math.abs(p.z) <= l - r - 0.08) return;
+    const uit = Math.abs(p.x) > b + r || (Z > l + r && !(Math.abs(p.x) < db && p.y < dh));
+    if (this.opDoel) {
+      if (uit) this.waar = 'uit';
+    } else if (Math.abs(p.x) > b + 7 || Z > l + 7) this.waar = 'buiten'; // te ver weg: terug naar de stip
+    if (this.waar !== 'veld' || Math.abs(Z - l) > 0.5) return;
     // paal en lat zijn rond, daar kan de bal alle kanten op
     const paal = (as, plek, dik = 0.05) => {
       const da = p[as] - plek,
@@ -237,11 +241,7 @@ export class Voetbal {
     };
     if (p.y < dh && paal('x', kx * db)) return;
     if (Math.abs(p.x) < db && paal('y', dh)) return;
-    if (Math.abs(p.x) < db && p.y < dh) {
-      if (Math.abs(p.z) > l) this.waar = 'doel';
-    } else if (p.y < m.kop + r * 0.5) {
-      if (Math.abs(p.z) > l - r) this.stuit('z', kz * (l - r), 0.68);
-    } else if (Math.abs(p.z) > l + r) this.waar = 'buiten';
+    if (Math.abs(p.x) < db && p.y < dh && Math.abs(p.z) > l && v.z * kz > 0) this.waar = 'doel';
   }
   // ---- wat de motor van alles wat beweegt wil weten ----
   bij(oog, f) {
@@ -253,21 +253,17 @@ export class Voetbal {
   dingen() {
     return this.bal.g.visible ? [[NR, this.bal.nu, this.bal.vorig]] : [];
   }
-  /** staat hier een hek of doel? */
+  /** staat hier een doel? */
   raak(x, z) {
     x -= this.x;
     z -= this.z;
-    const { half, doel, poort } = this.m,
-      [b, l] = half,
-      [db, , dd] = doel,
+    const [, l] = this.m.half,
+      [db, , dd] = this.m.doel,
       X = Math.abs(x),
       Z = Math.abs(z),
-      dik = 0.1;
-    if (X > b + dik || Z > l + dd + dik) return null;
-    const u = z * Math.sign(x),
-      zij = X > b - dik && Z < l + dik && !(u > poort[0] && u < poort[1]),
-      kop = Math.abs(Z - l) < dik && X > db - 0.05,
-      kooi = Z > l && ((Math.abs(X - db) < dik && Z < l + dd) || (Math.abs(Z - l - dd) < dik && X < db + dik));
-    return zij || kop || kooi ? this : null;
+      dik = 0.1,
+      zijkant = Math.abs(X - db) < dik && Z > l - dik && Z < l + dd + dik,
+      achter = Math.abs(Z - l - dd) < dik && X < db + dik;
+    return zijkant || achter ? this : null;
   }
 }

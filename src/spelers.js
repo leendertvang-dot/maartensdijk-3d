@@ -1,4 +1,4 @@
-// De voetballers in beeld: zes poppen die rennen, schieten en duiken, en de camera langs de zijlijn.
+// De voetballers in beeld: tien poppen die rennen, schieten en duiken, en de camera langs de zijlijn.
 import * as T from 'three';
 import { Voertuig, laadModel } from './voertuig.js';
 import { KOP } from './glsl.js';
@@ -7,10 +7,10 @@ import { HERHAAL, TRUC } from './wedstrijd.js';
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
   demp = (van, naar, dt, k) => van + (naar - van) * (1 - Math.exp(-dt * k));
-const NRS = [27, 28, 29, 30, 31, 8], // bewegingsnummers
+const NRS = [27, 28, 29, 30, 31, 8, 35, 36, 37, 38], // bewegingsnummers
   SHIRT = [
     [0.012, 0.075, 0.42],
-    [0.72, 0.16, 0.012],
+    [0.52, 0.008, 0.012],
   ],
   KEEPER = [
     [0.5, 0.46, 0.03],
@@ -44,7 +44,7 @@ class Pop extends Voertuig {
       };
     // huidskleur per speler; de rest van de materialen blijft gedeeld
     const huid = model.huid;
-    U.uMa.value[huid].set(...HUID[(s.i + s.ploeg * 2) % 3], 0.55);
+    U.uMa.value[huid].set(...HUID[(s.i * 2 + s.ploeg) % 3], 0.55);
     this.romp = groep([0, 0, model.heup[2]], this.lijf);
     this.deel('romp', this.romp, o).material = mat;
     this.deel('hoofd' + ((s.i + s.ploeg) % 2), this.romp, o);
@@ -299,12 +299,13 @@ const pijlFrag =
 
 const PUBLIEK = 33, // bewegingsnummer
   GROEPEN = 5;
-/** toeschouwers achter het hek; ze springen op bij een doelpunt */
+/** toeschouwers langs de lijn; ze springen op bij een doelpunt */
 class Publiek extends Voertuig {
   constructor(M, model, veld) {
     super(M, model, PUBLIEK);
     this.U.uLak.value.set(...SHIRT[0]);
     this.U.uLak2.value.set(0.035, 0.055, 0.1); // spijkerbroek
+    this.U.uMa.value[model.rood].set(...SHIRT[1], 0.7); // supporters van rood
     this.g.scale.setScalar(model.schaal);
     this.groepen = Array.from({ length: GROEPEN }, (_, i) => {
       const g = new T.Group();
@@ -526,7 +527,7 @@ export class Spelers {
   /** camera schuin van boven langs de westelijke zijlijn, loopt mee met de bal; geeft wat M.teken nodig heeft */
   camera(dt, staand) {
     if (this.terug >= 0) {
-      // achter het doel over het hek, of laag naast de paal
+      // hoog achter het doel, of laag naast de paal
       const [bx, by, bz] = this.hp,
         kant = Math.sign(this.film.at(-1).bal[2]) || 1,
         l = this.veld.m.half[1],
