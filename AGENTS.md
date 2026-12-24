@@ -169,6 +169,27 @@ De takenlijst is [docs/klussen.md](docs/klussen.md). De versie op `main` geldt. 
 
 Haal nooit de claim van een ander weg. Lijkt een taak stil te liggen, vraag het dan eerst. Pas alleen je eigen regels aan.
 
+## Werken vanuit een fork
+
+De repo van Leendert (`leendertvang-dot/maartensdijk-3d`) is de echte. Een fork is alleen een werkplek. **Alles gaat dus
+altijd heen en weer: eerst ophalen bij Leendert, daarna terug naar Leendert.**
+
+1. **Ophalen voor je begint.** Werk `main` van de fork bij, met de knop **Sync fork** op GitHub of zo:
+
+   ```
+   git remote add leendert https://github.com/leendertvang-dot/maartensdijk-3d   # eenmalig
+   git fetch leendert main
+   git switch -c jouwnaam/onderwerp leendert/main
+   ```
+
+2. **Claimen bij Leendert.** De takenlijst op zijn `main` geldt, niet die in de fork. Kun je daar zelf geen pull request
+   maken, vraag dan een mens om de claim.
+3. **Terugbrengen zodra het af is.** Push je branch naar de fork en maak een pull request naar `main` van Leendert. Laat
+   klaar werk nooit alleen in de fork staan.
+4. **Weer ophalen na het samenvoegen.** Werk de fork opnieuw bij voordat je aan iets nieuws begint.
+
+Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
+
 ## Samenvoegen met main
 
 1. **Bijwerken.** Haal de nieuwste `main` in je branch. Bij een conflict: begrijp beide kanten en gooi nooit zomaar werk van

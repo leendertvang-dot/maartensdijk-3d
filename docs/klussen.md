@@ -47,6 +47,7 @@ een geclaimde taak eruit:
 ## Samenwerken
 
 - `Afgerond` **Basisinstructie** met architectuur, kwaliteitseisen en checklist (Claude). Bestand: `docs/sdd.md`.
+- `Afgerond` **Afspraken voor werken vanuit een fork** (Claude). Bestand: `AGENTS.md`.
 - `Afgerond` **Afspraken voor samenvoegen en de takenlijst**, met drie statussen (Claude). Bestanden: `AGENTS.md`,
   `docs/klussen.md`.
 
