@@ -457,6 +457,42 @@ export class Geluid {
     s.connect(F).connect(G).connect(doel);
     s.start(t, Math.random() * 1.4, d + 0.05);
   }
+  /** voet tegen de bal */
+  schop(k) {
+    if (!this.c || !this.aan) return;
+    this.toon(150, 0.5 * k, 0.09, 'sine', this.uit, 0, 70);
+    this.tikje(620, 0.5 * k, 0.05, 0.9);
+  }
+  /** bal op de grond, of tegen het rammelende hek */
+  balstuit(k, hek) {
+    if (!this.c || !this.aan) return;
+    this.tikje(hek ? 480 : 260, 0.35 * k, 0.08, 0.9);
+    if (hek)
+      for (const [f, w] of [
+        [1240, 0],
+        [1870, 0.03],
+        [2650, 0.07],
+        [1510, 0.11],
+      ])
+        this.tikje(f * (0.95 + Math.random() * 0.1), 0.4 * k, 0.16, 9, this.uit, w);
+  }
+  /** scheidsrechter: 0 is een tel van het aftellen, anders zoveel keer fluiten */
+  fluitje(n) {
+    if (!this.c || !this.aan) return;
+    if (!n) return this.toon(880, 0.1, 0.09, 'sine');
+    for (let i = 0; i < n; i++) {
+      const lang = i === n - 1 ? 0.6 : 0.22;
+      this.toon(2350, 0.05, lang, 'square', this.uit, i * 0.34);
+      this.toon(2440, 0.05, lang, 'square', this.uit, i * 0.34);
+    }
+  }
+  /** fluitje en een klein gejuich */
+  doelpunt() {
+    if (!this.c || !this.aan) return;
+    this.toon(2350, 0.07, 0.4, 'square', this.uit, 0.15);
+    for (let i = 0; i < 9; i++)
+      this.tikje(620 + Math.random() * 900, 0.09, 0.9 + Math.random() * 0.7, 3, this.uit, 0.2 + Math.random() * 0.35);
+  }
   /** sluiter van de fotostand */
   klik() {
     if (!this.c || !this.aan) return;
