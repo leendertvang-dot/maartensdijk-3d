@@ -682,7 +682,7 @@ $('#f_zoom').oninput = (e) => (F.fov = 12 * (88 / 12) ** (1 - e.target.value / 1
 $('#r_loop').onclick = () => rondleiding('lopend');
 $('#r_vlieg').onclick = $('#b_rond').onclick = () => rondleiding('vlucht');
 $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
-$('#b_trailer').onclick = () => trailer.start();
+$('#b_trailer').onclick = () => trailer.start(R);
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 // knoppen die je vasthoudt
 for (const [id, k] of [
