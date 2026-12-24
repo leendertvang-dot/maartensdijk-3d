@@ -17,6 +17,14 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Nieuw` **Spoorwegovergang daadwerkelijk passeerbaar (hoge prioriteit).** Zorg dat de speler bij de overweg aan de
+  Dorpsweg het spoor in beide richtingen kan oversteken wanneer geen trein nadert en de slagbomen open zijn. Verwijder
+  onterechte botsingsblokkades, behoud de beveiliging bij naderende treinen en test te voet, op de fiets en met voertuigen.
+
+- `Nieuw` **Iconische spoorbovenleiding van Maartensdijk (hoge prioriteit).** Verbeter de bestaande bovenleiding langs het
+  spoor bij Maartensdijk naar de echte situatie: herkenbare masten, portalen, draagarmen, isolatoren en rijdraden, met
+  kloppende afmetingen en plaatsing op basis van referentiefoto's. Zorg dat het geheel ook vanaf de overweg herkenbaar is.
+
 - `Afgerond` **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Wie nog niets koos, begint op de computer
   op Zeer hoog. Houdt de computer dat niet bij, dan gaat hij zelf terug naar Hoog of Normaal. Een eigen keuze en de
   telefoon zijn niet veranderd (Claude). Bestand: `src/app.js`.
@@ -29,6 +37,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
   lange bungalow aan de Tolakkerweg heeft gele steen, dakramen en een laag muurtje (Claude). Bestanden: `bouw/recept.py`,
   `bouw/tabel_dorpsweg.py`.
+- `Aan het werk` (Claude, branch `claude/straten-netter`, sinds 25-12-2026) **Ruimte en kwaliteit in alle straten.** Geparkeerde
+  en rijdende auto's iets kleiner en dichter langs de stoeprand, zodat je elkaar kunt passeren. Straten en gewone huizen
+  van dichtbij netter. Bestanden: `bouw/ding.py`, `bouw/bodem.py`, `bouw/afwerking.py`, `src/dingen.js`, `src/verkeer.js`,
+  `src/wereld.js`.
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen en alle dakkleuren zijn gedaan, zie
   hierboven. Open: winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp
   herkenbaarder en realistischer: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties, begin
