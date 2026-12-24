@@ -31,8 +31,13 @@ await p.addInitScript(() => {
     localStorage.setItem('md_geluid', 'false');
   } catch {}
 });
-const foto = (n) => p.screenshot({ path: path.join(WERK, `ui_${mob ? 'mob_' : ''}${n}.png`) });
-const stap = (n) => p.evaluate((n) => __frame(n), n);
+const foto = (n) => p.screenshot({ path: path.join(WERK, `ui_${mob ? 'mob_' : ''}${n}.png`), timeout: 120000 });
+// wacht tot de beelden af zijn, anders loopt op een trage computer de schermafdruk vast
+const stap = (n) =>
+  p.evaluate((n) => {
+    __frame(n);
+    __md.M.R.getContext().finish();
+  }, n);
 const druk = (toets) => p.keyboard.press(toets);
 const focus = async (s) => assert.ok(await p.locator(s + ':focus-visible').count(), 'Geen zichtbare focus op ' + s);
 const plek = () => p.evaluate(() => [__md.S.x, __md.S.z]);
