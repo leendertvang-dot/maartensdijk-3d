@@ -818,4 +818,84 @@ export class Geluid {
       this.tikje(4200 * r, 0.05, 0.19, 0.6, this.uit, 0.015);
     }
   }
+  // ---- voetbal op het schoolplein ----
+  /** soort komt uit wedstrijd.js, k = hoe hard (0..1), pan = links of rechts in beeld */
+  voetbal(soort, k = 1, pan = 0) {
+    const c = this.c;
+    if (!c || !this.aan) return;
+    const G = c.createGain(),
+      P = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
+    if (P.pan) P.pan.value = pan;
+    G.connect(P).connect(this.uit);
+    let duur = 900;
+    if (soort === 'schop') {
+      this.toon(165, 0.5 * k + 0.08, 0.11, 'sine', G, 0, 62);
+      this.tikje(620, 0.5 * k, 0.05, 0.9, G);
+      this.tikje(2100, 0.16 * k, 0.03, 1, G);
+    } else if (soort === 'stuit') {
+      this.toon(210, 0.22 * k, 0.08, 'sine', G, 0, 110);
+      this.tikje(900, 0.16 * k, 0.03, 1.2, G);
+    } else if (soort === 'bord') {
+      this.tikje(230, 0.9 * k + 0.1, 0.16, 2.4, G);
+      this.tikje(610, 0.4 * k, 0.08, 3, G);
+    } else if (soort === 'paal') {
+      for (const [f, g, d] of [
+        [742, 0.16, 1.3],
+        [1985, 0.11, 0.9],
+        [3790, 0.05, 0.5],
+      ])
+        this.toon(f, g * (0.4 + k), d, 'sine', G);
+      this.tikje(1500, 0.5 * k, 0.03, 0.8, G);
+      duur = 1700;
+    } else if (soort === 'net') this.tikje(3400, 0.2 * k + 0.03, 0.28, 0.6, G);
+    else if (soort === 'tackel' || soort === 'glij') {
+      this.tikje(soort === 'glij' ? 1250 : 430, 0.18 * k, soort === 'glij' ? 0.42 : 0.09, 0.7, G);
+      if (soort === 'tackel') this.toon(130, 0.2 * k, 0.09, 'sine', G, 0, 70);
+    } else if (soort === 'redding') {
+      this.tikje(980, 0.45 * k, 0.06, 0.9, G);
+      this.toon(140, 0.25 * k, 0.1, 'sine', G, 0, 80);
+    } else if (soort === 'fluit') {
+      // een fluitje met een erwt erin: twee hoge tonen die trillen; k keer
+      for (let i = 0; i < k; i++) {
+        const lang = i === k - 1 ? (k > 1 ? 0.85 : 0.42) : 0.24,
+          t = c.currentTime + i * 0.36,
+          V = c.createGain(),
+          A = c.createOscillator(),
+          D = c.createGain();
+        A.frequency.value = 36;
+        D.gain.value = 0.5;
+        A.connect(D).connect(V.gain);
+        V.gain.value = 0.55;
+        V.connect(G);
+        A.start(t);
+        A.stop(t + lang + 0.1);
+        this.toon(2780, 0.075, lang, 'triangle', V, i * 0.36, 2860);
+        this.toon(3140, 0.05, lang, 'sine', V, i * 0.36, 3220);
+        this.tikje(3000, 0.05, lang, 3, V, i * 0.36);
+      }
+      duur = 2600;
+    } else if (soort === 'doelpunt') {
+      // de hele klas juicht
+      const F = [
+        [820, 4],
+        [1300, 5],
+        [2900, 5],
+      ];
+      for (let i = 0; i < 16; i++) {
+        const f = 300 + Math.random() * 260;
+        this.stem(
+          f,
+          f * (1.25 + Math.random() * 0.4),
+          0.9 + Math.random() * 1.1,
+          F,
+          G,
+          0.1,
+          0.12 + Math.random() * 0.5,
+        );
+      }
+      this.tikje(1500, 0.12, 2.2, 0.5, G, 0.1);
+      duur = 3600;
+    }
+    setTimeout(() => P.disconnect(), duur);
+  }
 }

@@ -33,6 +33,9 @@ jobs:
           - naam: Vliegen, rijden, foto en rondvlucht
             bestand: rijden
             tests: node test/meer.mjs
+          - naam: Voetballen
+            bestand: voetbal
+            tests: node test/voetbal.mjs beeld
     steps:
       - name: Code ophalen
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

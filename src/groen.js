@@ -778,6 +778,11 @@ export class Groen {
     }
   }
   /** top van de boom die boven deze plek hangt, 0 als er geen is */
+  /** staat dit in het vak [x, z, x, z] waar even niets het uitzicht mag hinderen? */
+  weg(x, z) {
+    const u = this.uitzicht;
+    return u && x > u[0] && z > u[1] && x < u[2] && z < u[3];
+  }
   kroonhoogte(x, z) {
     let h = 0;
     const a = Math.floor(x / 40) + 500,
@@ -1110,6 +1115,7 @@ export class Groen {
               d = hh ? Math.sqrt(dh * dh + hh * hh) : dh,
               m = b.h * 0.7 + 6;
             if (!alles && dh > m && dx * kx + dz * kz < dh * hoek - m) continue;
+            if (this.weg(b.x, b.z)) continue;
             const [d0, d1] = this.grens(this.info.boom[b.k].H),
               v = V[b.k];
             if (d < d0 + 3) dicht.push([d, b]);
@@ -1150,7 +1156,7 @@ export class Groen {
         if (!alles && md > 24 && mx * kx + mz * kz < md * hoek - 16) continue;
         for (const s of q) {
           const d = Math.hypot(s[0] - cx, s[1] - cz, hh);
-          if (d > D + 3) continue;
+          if (d > D + 3 || this.weg(s[0], s[1])) continue;
           const t = s[5],
             f = (s[0] * 91 + s[1] * 53) & 255;
           if (d < D0 + 3) this.S[s[4]][0].b.zet(s[0], s[1], s[2], s[3], t, f, f);

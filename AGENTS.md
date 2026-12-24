@@ -27,7 +27,7 @@ gaat daarlangs: lees hem voordat je begint en loop de checklist na voordat je kl
 npm ci
 npm start                              # http://localhost:8080, bouwt mee terwijl je werkt
 npx playwright install chromium        # eenmalig, alleen voor de tests
-npm test                               # alles als bezoeker: vertaling, lopen, kaart, vliegen, rijden, foto, rondvlucht
+npm test                               # alles als bezoeker: vertaling, lopen, kaart, vliegen, rijden, foto, rondvlucht, voetbal
 MOB=1 node test/ui.mjs                 # het lopen, de kaart en het menu als telefoon
 npm run rit -- heli "-30,-7,266" "op 6" "camera cockpit" "beeld a"   # vlieg of rijd na, beeld in werk/rit_a.jpg
 npm run beeld -- werk/a.jpg "-20.5,-6,268.6,1.6"   # een plek als plaatje
@@ -64,6 +64,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                         |
 | `trein.js`                  | Treinen, bovenleiding en de overweg met slagbomen in de Dorpsweg                        |
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                      |
+| `wedstrijd.js`              | De voetbalwedstrijd in getallen: bal, spelers, keepers en regels. Tekent niets          |
+| `voetbal.js`                | Laat de wedstrijd lopen: spelers neerzetten, camera langs de zijlijn, herhaling         |
+| `spelers.js`                | Alle voetballers in een tekenopdracht, gebogen langs botten; houdingen en de bal        |
+| `veld.js`                   | Kunstgras met lijnen, doelen met net en boarding op het plein van de Kingschool         |
+| `scorebord.js`              | Scorebord, knoppen en uitslag van het voetballen                                        |
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is      |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                       |
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                               |
@@ -93,6 +98,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                 |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)     |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                |
+| `speler.py`                          | De voetballer, met per punt aan welke botten hij vastzit                              |
 | `trekker.py`                         | De trekker en de kipper                                                               |
 | `f35.py`                             | De F-35                                                                               |
 | `d1.py`, `deel1/`                    | Het eerste stuk Dorpsweg, omgezet uit de Blender-scene                                |
@@ -119,7 +125,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/f35.py`,
-`python bouw/omgeving.py`.
+`python bouw/speler.py`, `python bouw/omgeving.py`.
 
 Gebruik `snel` zolang gebouwen op hun plek blijven. Reken het licht opnieuw uit als gebouwen, bomen of hoge heggen
 erbij komen of verdwijnen.
@@ -136,6 +142,8 @@ Een huis aanpassen gaat zo:
 - `test/kijkpunten.json` bevat 105 vaste kijkpunten. `python test/naast.py s5 d12` legt een render naast je eigen foto uit
   `referentie/`.
 - `python test/gevels.py` geeft een lijst van huizen met een kale of vreemde voorkant.
+- `node test/voetbal.mjs snel` speelt zestien voetbalwedstrijden na zonder browser, in twee tellen. Doe dat na elke wijziging
+  in `src/wedstrijd.js`. De wedstrijd rekent met een vaste stap van 1/120 seconde en is bij hetzelfde `zaad` altijd gelijk.
 - `node test/taal.mjs` meldt zinnen zonder Engelse vertaling. Nieuwe tekst in de code gaat door `t('...')`, de vertaling
   komt in `src/engels.js`.
 - `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
@@ -220,7 +228,8 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
 - Alles wat beweegt heeft een nummer dat in de alfa van de kleurbuffer staat (`1 - nummer / 255`), zodat `beeld.js` weet
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 8 verkeer, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
-  zijn kipper, 24 je eigen trekker, 25 de F-35. Vrij: 26 tot en met 31 (`DINGEN` in `beeld.js`). Doorzichtige lagen mogen de alfa niet
+  zijn kipper, 24 je eigen trekker, 25 de F-35, 32 tot en met 41 de voetballers, 42 de bal. Vrij: 26 tot en met 31 en 43 tot en met 47
+  (`DINGEN` in `beeld.js`; meer dan 48 past niet op elke telefoon). Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.

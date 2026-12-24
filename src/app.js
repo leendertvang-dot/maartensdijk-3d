@@ -8,6 +8,8 @@ import { Foto } from './foto.js';
 import { Pad } from './pad.js';
 import { Rondleiding } from './rondleiding.js';
 import { Meting, STAND_NAAM } from './meting.js';
+import { Voetbal } from './voetbal.js';
+import { Scorebord } from './scorebord.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
@@ -43,6 +45,9 @@ let M,
   F, // fotostand
   RL, // rondleiding
   MT, // snelheid meten
+  VB, // voetballen op het schoolplein
+  SB, // en het scorebord daarvan
+  DORP, // klaar als het hele dorp geladen is
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
   $('#hulp').innerHTML = t(
@@ -162,7 +167,17 @@ function begin(p, metMuis, hoe) {
       setTimeout(() => melding(t('Beweeg de muis om rond te kijken. Met Esc krijg je de muis terug.'), 5200), 1500);
   }
   if (hoe)
-    setTimeout(() => (hoe === 'rond' ? RL.begin('vlucht') : hoe === 'gids' ? RL.begin('lopend') : rijd(hoe)), 220);
+    setTimeout(
+      () =>
+        hoe === 'rond'
+          ? RL.begin('vlucht')
+          : hoe === 'gids'
+            ? RL.begin('lopend')
+            : hoe === 'voetbal'
+              ? voetbal()
+              : rijd(hoe),
+      220,
+    );
 }
 // ---- auto en helikopter ----
 const HULP = {
@@ -212,6 +227,26 @@ const HULP = {
         ['C', 'andere camera'],
         ['H', 'landen en uitstappen'],
       ],
+  bal: [
+    ['W A S D', 'lopen'],
+    ['Shift', 'sprinten'],
+    ['Spatie', 'schieten, langer is harder; zonder bal een sliding'],
+    ['E', 'afspelen, of de bal afpakken'],
+    ['Q', 'andere speler'],
+    ['V', 'stoppen'],
+  ],
+  balDuim: [
+    ['Links slepen', 'lopen, verder slepen is sprinten'],
+    ['Schiet', 'langer is harder; zonder bal een sliding'],
+    ['Pas', 'afspelen, of de bal afpakken'],
+  ],
+  balPad: [
+    ['Linker stick', 'lopen'],
+    ['RT', 'sprinten'],
+    ['B', 'schieten, langer is harder; zonder bal een sliding'],
+    ['A', 'afspelen, of de bal afpakken'],
+    ['LB', 'andere speler'],
+  ],
 };
 HULP.trekker = tik ? HULP.auto : [...HULP.auto.slice(0, -1), ['X', 'uitstappen']];
 HULP.trekkerPad = HULP.autoPad;
@@ -231,6 +266,8 @@ HULP.f35Pad = [
   ['Y', 'andere camera'],
   ['Kruisje omhoog', 'landen en uitstappen'],
 ];
+HULP.voetbal = tik ? HULP.balDuim : HULP.bal;
+HULP.voetbalPad = HULP.balPad;
 let hulpT = 0;
 function rijhulp(soort) {
   const h = $('#rijhulp');
@@ -337,6 +374,56 @@ async function stapIn(soort) {
   } finally {
     R.wacht = false;
   }
+}
+// ---- voetballen ----
+async function voetbal() {
+  if (staat !== 'lopen' || VB.wacht) return;
+  VB.wacht = true;
+  RL.stop();
+  if (S.fiets) fiets(false);
+  const w = setTimeout(() => melding(t('Het veld wordt klaargelegd'), 30000), 250);
+  try {
+    await Promise.all([VB.haal(), DORP]);
+    if (staat !== 'lopen') return;
+    if (R.v) R.klaar();
+    staat = 'voetbal';
+    body.classList.add('voetbal');
+    S.stop();
+    S.losseMuis = true;
+    document.exitPointerLock?.();
+    $('#vb_mee').hidden = true;
+    opnieuw();
+  } catch (e) {
+    console.error(e);
+    clearTimeout(w);
+    melding(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'), 4500);
+  } finally {
+    clearTimeout(w);
+    VB.wacht = false;
+  }
+}
+function opnieuw() {
+  SB.toon(true);
+  VB.begin();
+  $('#melding').classList.remove('aan');
+  waas();
+  M.belVers = true;
+  rijhulp('voetbal');
+  doek.focus();
+}
+function stopVoetbal() {
+  if (staat !== 'voetbal') return;
+  VB.stop();
+  SB.toon(false);
+  staat = 'lopen';
+  body.classList.remove('voetbal');
+  S.losseMuis = false;
+  S.stop();
+  S.zet(...VB.uitgang);
+  waas();
+  M.belVers = true;
+  toonRit();
+  doek.focus();
 }
 // ---- rondleiding ----
 async function vlieg(h, eerste) {
@@ -724,6 +811,8 @@ $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
 $('#b_trekker').onclick = (e) => begin(plek, e.detail > 0, 'trekker');
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 $('#b_f35').onclick = (e) => begin(plek, e.detail > 0, 'f35');
+$('#b_voetbal').onclick = () => begin(plek, false, 'voetbal');
+$('#vb_mee').onclick = voetbal;
 // knoppen die je vasthoudt
 for (const [id, k] of [
   ['#d_op', 'op'],
@@ -766,6 +855,13 @@ for (const knop of document.querySelectorAll('.balk button, #mini')) {
 addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyM' && kaart.open) return kaart.close();
+  if (staat === 'voetbal' && !$('dialog[open]')) {
+    if (e.code === 'KeyV' || e.code === 'Escape') stopVoetbal();
+    else if (e.code === 'KeyG') geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
+    else if (['Space', 'KeyE', 'KeyQ'].includes(e.code) && e.target.tagName !== 'BUTTON')
+      VB.tikje({ Space: 'schiet', KeyE: 'pas', KeyQ: 'wissel' }[e.code]);
+    return;
+  }
   if (staat !== 'lopen' || $('dialog[open]')) return;
   if (F.aan) {
     if (e.code === 'KeyP' || e.code === 'Escape') foto(false);
@@ -779,6 +875,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyH') rijd('heli');
   else if (e.code === 'KeyJ') rijd('f35');
   else if (e.code === 'KeyP') foto(true);
+  else if (e.code === 'KeyV') voetbal();
   else if (e.code === 'KeyT') toeter(true);
   else if (RL.aan && e.code === 'KeyN') RL.ga(RL.i + 1);
   else if (RL.aan && e.code === 'KeyB') RL.ga(RL.i - 1);
@@ -899,6 +996,13 @@ const TOETSEN = [
     ['Spatie, Shift', 'omhoog en omlaag'],
     ['W S, A D', 'vooruit en achteruit, draaien'],
     ['Q E', 'opzij'],
+  ],
+  [
+    'Voetballen',
+    ['V', 'beginnen en stoppen'],
+    ['Spatie', 'schieten, of een sliding'],
+    ['E', 'afspelen, of de bal afpakken'],
+    ['Q', 'andere speler'],
   ],
   [
     'Camera en scherm',
@@ -1054,6 +1158,17 @@ function lus(nu) {
   }
   pad = PAD.lees();
   S.pad = R.pad = $('dialog[open]') ? null : pad;
+  if (staat === 'voetbal') {
+    R.stil(dt);
+    leef(dt);
+    const c = VB.tik(dt, S, S.pad, !!$('dialog[open]'));
+    M.teken(c.x, c.y, c.z, c.kijk, c.hoogte, dt, c.o);
+    if (nu > gt) {
+      gt = nu + 90;
+      werkGeluidBij();
+    }
+    return;
+  }
   if (F.aan) {
     // de wereld staat stil, alleen de camera beweegt
     F.tik(dt, R.duim, S.pad);
@@ -1090,6 +1205,7 @@ function lus(nu) {
     }
     mini();
     straat(nu);
+    $('#vb_mee').hidden = !!R.v || !VB.veld || VB.wacht || VB.afstand(S.x, S.z) > 9;
   }
 }
 /** verkeer en dieren weten waar jij bent, en wat er geparkeerd staat */
@@ -1184,7 +1300,24 @@ function leef(dt) {
           );
       },
     });
+    VB = new Voetbal(M);
+    SB = new Scorebord({
+      knop(naam, a) {
+        VB.knop[naam] = a;
+        if (a) VB.tikje(naam);
+      },
+      opnieuw,
+      stop: stopVoetbal,
+    });
+    VB.opSein = (soort, k, pan) => {
+      G.voetbal(soort, k, pan);
+      if (soort === 'fluit' && VB.w.fase === 'einde') setTimeout(() => VB.aan && SB.uitslag(VB.w), 1600);
+      if (soort === 'doelpunt' || soort === 'paal') PAD.tril(soort === 'paal' ? 0.4 : 0.8);
+    };
+    VB.opStand = (w) => SB.zet(w);
+    VB.opSnede = () => (M.belVers = true);
     S.opKijk = (dk, dh) => {
+      if (staat === 'voetbal') return true;
       if (F.aan) {
         F.draai(dk, dh);
         return true;
@@ -1224,7 +1357,8 @@ function leef(dt) {
     b.onclick = (e) => begin(plek, e.detail > 0);
     $('#anders').hidden = false;
     setTimeout(() => $('#waas').classList.add('weg'), 120);
-    M.laadRest().then(
+    DORP = M.laadRest();
+    DORP.then(
       async () => {
         // de rest vast ophalen zodra het dorp er staat, dan is instappen direct
         try {
@@ -1236,13 +1370,14 @@ function leef(dt) {
           await R.haal('heli');
           await R.haal('trekker');
           await R.haal('f35');
+          await VB.haal();
         } catch (e) {
           console.error(e);
         }
       },
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
-    window.__md = { M, S, meet, R, V, F, RL, MT, G };
+    window.__md = { M, S, meet, R, V, F, RL, MT, G, VB };
   } catch (e) {
     console.error(e);
     fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'));

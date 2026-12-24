@@ -8,6 +8,7 @@ straten, huizen en tuinen staan op hun echte plek. De site bestaat alleen uit lo
 - Lopen (W A S D), fietsen (F), rijden (R) en vliegen met een helikopter (H).
 - Zeven camerastanden per voertuig (C of 1 tot 7), van de cockpit tot langs de weg.
 - Een rondleiding langs acht plekken met bron, te voet of als rondvlucht op automaat.
+- Voetballen op het schoolplein (V): vijf tegen vijf, met herhaling van elk doelpunt.
 - Verkeer op de Dorpsweg en de A27, vogels, eenden en geluid dat bij de plek hoort.
 - Een fotostand (P), een kaart (M), een spelcontroller en een Engelse versie.
 

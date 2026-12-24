@@ -2,6 +2,7 @@ import { Motor } from '../src/motor.js';
 import { Speler } from '../src/speler.js';
 import { Rit } from '../src/rit.js';
 import { Leven } from '../src/leven.js';
+import { Voetbal } from '../src/voetbal.js';
 const q = new URLSearchParams(location.search),
   d = document.getElementById('doek');
 const M = new Motor(d, 'data/', { bewaar: true, aa: q.get('aa') !== '0', werkers: 2 });
@@ -32,6 +33,20 @@ window.instap = async (soort, x, z, kijk) => {
 window.haalLeven = async () => {
   window.V = await new Leven(M).laad();
   V.tik(0.01);
+};
+/** het voetbalveld en de spelers; balbeeld() speelt en tekent de wedstrijd */
+window.haalVoetbal = async () => {
+  window.VB = new Voetbal(M);
+  await VB.haal();
+};
+window.balbeeld = (n = 20, dt = 1 / 60) => {
+  M.B.leeg = true;
+  for (let i = 0; i < n; i++) {
+    const p = VB.tik(i ? dt : 0, S, null);
+    M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, i ? dt : 1.3, p.o);
+    if (i === 2 || i === 4) belicht();
+  }
+  return { tri: M.R.info.render.triangles, calls: M.R.info.render.calls };
 };
 const jij = () => {
   const v = window.R?.v;
