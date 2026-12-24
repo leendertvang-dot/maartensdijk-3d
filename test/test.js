@@ -25,19 +25,37 @@ window.klaar = (async () => {
   return performance.now() - t;
 })();
 /** een wedstrijd waarin de computer ook voor jou speelt; daarna een beeld ervan */
-window.potje = async () => {
+window.potje = async (niveau) => {
   window.SP ||= await Spelers.laad(M, VB);
-  window.W = new Wedstrijd(VB);
+  window.W = new Wedstrijd(VB, {}, niveau);
   VB.opDoel = (k) => W.doelpunt(k);
   SP.begin(W);
 };
 const zet = (dt) => {
   const { jij: j, heeft } = W,
     { p } = VB,
-    los = heeft !== j;
-  W.tik(dt, los ? { x: (p.x - j.x) * 2, z: (p.z - j.z) * 2, sprint: 1 } : { x: -j.x * 0.1, z: 1, schiet: j.z > 5 });
-  VB.tik(dt, null);
+    los = heeft !== j,
+    // schuin mikken tijdens het opladen
+    laadt = !los && W.kracht;
+  W.tik(
+    dt,
+    laadt
+      ? { x: 0.8, z: 0.4, schiet: W.kracht < 0.75 }
+      : los
+        ? { x: (p.x - j.x) * 2, z: (p.z - j.z) * 2, sprint: 1, schiet: W.fase === 'spel' && p.y > 0.8 && W.naar === j }
+        : { x: -j.x * 0.1, z: 1, schiet: j.z > 5 && W.kracht < 0.75, ...window.WIL },
+  );
+  if (W.fase !== 'herhaling') VB.tik(dt, null);
   SP.tik(dt);
+};
+/** speel door tot iets gebeurt, bijvoorbeeld 'W.jij.glij'; geeft of dat lukte */
+window.potjetot = (wat, max = 60) => {
+  const klaar = new Function('W', 'VB', 'return ' + wat);
+  for (let t = 0; t < max; t += 1 / 60) {
+    if (klaar(W, VB)) return true;
+    zet(1 / 60);
+  }
+  return false;
 };
 /** cam = [x, noord, oog, kijk, hoogte, fov] of niets voor de spelcamera */
 window.potjebeeld = (tellen, staand = false, cam = null, n = 24) => {

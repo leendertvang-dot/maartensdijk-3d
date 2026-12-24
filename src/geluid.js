@@ -488,12 +488,41 @@ export class Geluid {
       this.toon(2440, 0.05, lang, 'square', this.uit, i * 0.34);
     }
   }
+  /** sliding: schoenen en broek over de vloer */
+  glij() {
+    if (!this.c || !this.aan) return;
+    this.tikje(1500, 0.32, 0.5, 0.7);
+    this.tikje(420, 0.3, 0.34, 0.8);
+  }
   /** fluitje en een klein gejuich */
   doelpunt() {
     if (!this.c || !this.aan) return;
     this.toon(2350, 0.07, 0.4, 'square', this.uit, 0.15);
     for (let i = 0; i < 9; i++)
       this.tikje(620 + Math.random() * 900, 0.09, 0.9 + Math.random() * 0.7, 3, this.uit, 0.2 + Math.random() * 0.35);
+  }
+  /** geroezemoes langs het veld, 0 is stil; elk beeld opnieuw */
+  menigte(k) {
+    if (!this.c || !this.aan) return;
+    const t = this.c.currentTime;
+    if (!this.volk) {
+      this.volk = this.lus(520, 0.8, 'bandpass', 0, false, this.uit);
+      this.kelen = this.lus(1150, 1.6, 'bandpass', 0, false, this.uit);
+    }
+    if (t < (this.volkT || 0)) return; // het juicht nog
+    this.volk.G.gain.setTargetAtTime(0.16 * k, t, 0.5);
+    this.kelen.G.gain.setTargetAtTime(0.05 * k * k, t, 0.5);
+  }
+  /** het publiek leeft op: k = hoe hard, lang = seconden; k = 0 zet het publiek uit */
+  publiek(k, lang = 0) {
+    if (!this.c || !this.aan || (!k && !this.volk)) return;
+    if (!this.volk) this.menigte(0);
+    const t = this.c.currentTime;
+    this.volkT = k ? t + lang : 0;
+    this.volk.G.gain.cancelScheduledValues(t);
+    this.volk.G.gain.setTargetAtTime(0.55 * k, t, 0.12);
+    this.kelen.G.gain.cancelScheduledValues(t);
+    this.kelen.G.gain.setTargetAtTime(0.4 * k, t, 0.12);
   }
   /** sluiter van de fotostand */
   klik() {
