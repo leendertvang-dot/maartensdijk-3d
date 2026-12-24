@@ -17,6 +17,20 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Nieuw` **Automatisch publiceren naar Netlify (hoge prioriteit).** Zorg dat iedere samengevoegde spelupdate op `main`
+  automatisch wordt gebouwd en gepubliceerd op de bestaande Netlify-site. Controleer de Git-koppeling, buildinstellingen
+  en productiebranch; verifieer na een wijziging dat de nieuwe versie daadwerkelijk online staat. Meld eventuele ontbrekende
+  Netlify-toegang aan de beheerder. Geen handmatige upload per update.
+
+- `Nieuw` **Dorpskerk: kerktoren verbeteren (hoge prioriteit).** Maak de toren herkenbaar en natuurgetrouw aan de echte
+  Dorpskerk van Maartensdijk, met kloppende verhoudingen, spits, ramen en details. Gebruik referentiefoto's.
+- `Nieuw` **Telefoon standaard horizontaal (hoge prioriteit).** Start het spel bij voorkeur in landscape; probeer de
+  schermoriëntatie te vergrendelen waar ondersteund en toon anders een duidelijke draaiaanwijzing. Test iPhone en Android.
+- `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
+  met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
+- `Nieuw` **Balen ophalen bij boerderijen (hoge prioriteit).** Koppel een kar aan de Fendt, rijd naar boerderijen, laad
+  hooi- of strobalen op en vervoer en los ze. Maak de hele cyclus speelbaar, ook op de telefoon.
+
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
@@ -59,6 +73,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
 - `Afgerond` **Aan de horizon**: de hoogspanningslijn ten zuiden van het dorp, de Domtoren en twee zendmasten langs de A27
   (Claude). Bestand: `src/bakens.js`.
+- `Nieuw` **F-35.** Idee van Wim: een straaljager om zelf mee over het dorp te vliegen, naast de helikopter en de auto.
+- `Nieuw` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors om zelf mee te vliegen.
 
 ## Leven in het dorp
 
@@ -69,6 +85,9 @@ een geclaimde taak eruit:
   (Claude). Bestanden: `src/geluid.js`, `bouw/klank.py`.
 - `Afgerond` **Treinen** op het spoor naast de A27, met bovenleiding en een werkende overweg in de Dorpsweg (Claude). Bestand:
   `src/trein.js`.
+
+- `Nieuw` **Voetballen op het King-schoolplein.** Idee van Wim: een voetbalveld op het plein van de Kingschool waar je echt een
+  wedstrijdje kunt spelen, met het camerabeeld van een voetbalgame: schuin van boven langs de zijlijn, meebewegend met de bal.
 
 ## Gebruik
 
