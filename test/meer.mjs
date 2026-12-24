@@ -137,6 +137,118 @@ await p.keyboard.press('j');
 console.log('F-35 terug en geland na', (await reken(120, '!R.v')).toFixed(1), 's');
 assert.equal(await soort(), null, 'De F-35 landt niet');
 
+// ---- voetbalveld: door de poort naar binnen, dribbelen, schieten en scoren, de bal blijft binnen het hek ----
+await p.evaluate(() => {
+  const { S, VB } = __md;
+  S.zet(VB.x, VB.z + 5, 0);
+  // rekenen zonder te tekenen; stuur(S, VB) bepaalt elke stap de toetsen
+  window.__voetbal = (tellen, stuur) => {
+    for (let i = 0; i < tellen * 30; i++) {
+      stuur?.(i / 30);
+      S.tik(1 / 30);
+      VB.tik(1 / 30, S, S.t.op);
+    }
+    for (const k in S.t) S.t[k] = 0;
+  };
+});
+await stap(4);
+assert.match(await p.textContent('#melding'), /dribbelen/, 'Geen uitleg op het voetbalveld');
+await foto('voetbal');
+const voet = await p.evaluate(() => {
+  const { S, VB } = __md,
+    r = {};
+  // naar voren lopen tikt de bal mee
+  __voetbal(4, () => (S.t.v = 1));
+  r.dribbel = -VB.p.z;
+  r.zij = Math.abs(VB.p.x);
+  // van zes meter voor het doel hard schieten met de spatiebalk
+  VB.opnieuw();
+  VB.p.z = -8;
+  S.zet(VB.x, VB.z - 6.8, 0);
+  __voetbal(2, (t) => (S.t.op = t < 0.5 ? 1 : 0));
+  r.doelpunten = VB.doelpunten;
+  __voetbal(3);
+  r.terug = Math.hypot(VB.p.x, VB.p.z);
+  // honderd lage schoten alle kanten op: nooit door het hek heen
+  r.door = 0;
+  for (let i = 0; i < 100; i++) {
+    VB.opnieuw();
+    VB.p.x = ((i * 37) % 14) - 7;
+    VB.p.z = ((i * 53) % 24) - 12;
+    const a = i * 2.4;
+    VB.v.set(Math.cos(a) * 24, 0.5, Math.sin(a) * 24);
+    for (let j = 0; j < 90; j++) {
+      VB.tik(1 / 30, null);
+      const { x, z } = VB.p,
+        u = z * Math.sign(x);
+      if (Math.abs(x) > 8.05 && VB.waar === 'veld' && !(u > 8.9 && u < 10.5)) r.door++;
+      if (Math.abs(z) > 14.05 && VB.waar === 'veld') r.door++;
+    }
+  }
+  VB.opnieuw();
+  // het hek houdt je tegen, door de poort kun je erin
+  S.zet(VB.x + 10, VB.z, Math.PI / 2);
+  __voetbal(4, () => (S.t.v = 1));
+  r.hek = S.x - VB.x;
+  S.zet(VB.x + 10, VB.z + 9.7, Math.PI / 2);
+  __voetbal(4, () => (S.t.v = 1));
+  r.poort = S.x - VB.x;
+  return r;
+});
+console.log('voetbal', JSON.stringify(voet));
+assert.ok(voet.dribbel > 4 && voet.zij < 1.5, 'De bal gaat niet mee met dribbelen');
+assert.ok(voet.doelpunten >= 1, 'Een schot voor het doel telt niet');
+assert.ok(voet.terug < 0.5, 'De bal komt niet terug op de stip');
+assert.equal(voet.door, 0, 'De bal vliegt door het hek');
+assert.ok(voet.hek > 8, 'Je loopt door het hek');
+assert.ok(voet.poort < 7, 'Je kunt niet door de poort naar binnen');
+
+// ---- wedstrijd: begint met V, twee ploegen spelen, klok en punten, einde en terug naar lopen ----
+await p.keyboard.press('v');
+await wacht(() => __md.wedstrijd()[0]);
+await stap(4);
+await foto('wedstrijd');
+const potje = await p.evaluate(() => {
+  const [W, SP] = __md.wedstrijd(),
+    { VB, S } = __md,
+    r = { schoten: 0, oranje: 0, buiten: 0, stil: 0 },
+    schop = W.op.schop;
+  W.op.schop = (k) => (r.schoten++, schop(k));
+  let vast = 0,
+    lx = 0,
+    lz = 0;
+  for (let i = 0; i < 60 * 400 && W.fase !== 'klaar'; i++) {
+    // een eenvoudige speler: naar de bal, dan naar het doel en schieten
+    const j = W.jij,
+      bal = W.heeft === j,
+      x = bal ? -j.x * 0.1 : VB.p.x - j.x,
+      z = bal ? 1 : VB.p.z - j.z;
+    W.tik(1 / 60, { x, z, sprint: true, schiet: bal && j.z > 4 && i % 60 < 30 });
+    VB.tik(1 / 60, null);
+    if (W.heeft?.ploeg === 1) r.oranje++;
+    if (Math.abs(VB.p.x) > 8.05 && VB.p.y < 1) r.buiten++;
+    if (Math.hypot(VB.p.x - lx, VB.p.z - lz) < 1.5) r.stil = Math.max(r.stil, ++vast / 60);
+    else [vast, lx, lz] = [0, VB.p.x, VB.p.z];
+  }
+  SP.tik(0.016);
+  S.stop();
+  return { ...r, stand: W.stand, fase: W.fase };
+});
+console.log('wedstrijd', JSON.stringify(potje));
+assert.equal(potje.fase, 'klaar', 'De wedstrijd stopt niet');
+assert.ok(potje.stand[0] > 0 && potje.schoten > 20 && potje.oranje > 300, 'Er wordt niet echt gespeeld');
+assert.ok(potje.stil < 12 && !potje.buiten, 'De bal blijft ergens hangen of gaat door het hek');
+await stap(2);
+assert.ok(await p.isVisible('#einde'), 'Geen uitslag');
+await p.click('#e_weer');
+await stap(2);
+assert.equal(await p.textContent('#st_punten'), '0 - 0');
+await p.keyboard.press('v');
+await stap(2);
+assert.equal(await p.evaluate(() => __md.wedstrijd()[0]), null);
+assert.equal(await p.isVisible('#stand'), false);
+assert.ok(await p.isVisible('#boven'), 'De knoppen komen niet terug na de wedstrijd');
+
 // ---- trekker: instappen, wegrijden, alle camera's, uitstappen ----
 // op een leeg stuk weg, anders staat de auto van net ervoor
 await p.evaluate(() => {
