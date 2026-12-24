@@ -24,7 +24,8 @@ Zet er geen foto's van andermans huis bij, geen huisnummers en geen namen. Geen 
 
 ## Met code
 
-1. Kies een klus uit [klussen.md](klussen.md) en maak een issue, zodat iedereen ziet dat jij ermee bezig bent.
+1. Kies een taak met de status `Nieuw` uit de [takenlijst](klussen.md) en claim hem eerst. Dan weet iedereen dat jij ermee
+   bezig bent. Hoe dat gaat, staat in [AGENTS.md](../AGENTS.md).
 2. Maak een branch: `git switch -c jouwnaam/onderwerp`.
 3. Lees de basisinstructie in [sdd.md](sdd.md) en daarna [AGENTS.md](../AGENTS.md), met de regels, de mappen en hoe je
    test.

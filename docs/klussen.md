@@ -1,52 +1,79 @@
-# Losse klussen
+# Takenlijst
 
-Elke klus staat op zichzelf en raakt de gebouwen niet. Maak een issue als je begint en vink de klus af in
-dezelfde pull request als het werk. Hoe dat gaat, staat in [AGENTS.md](../AGENTS.md) onder Takenlijst bijhouden.
+Elke taak heeft één status. Zo werken er nooit twee aan hetzelfde.
+
+| Status         | Betekent                            | Wie mag eraan werken?                   |
+| -------------- | ----------------------------------- | --------------------------------------- |
+| `Nieuw`        | toegevoegd, nog niemand is begonnen | iedereen, na hem te claimen             |
+| `Aan het werk` | iemand is bezig                     | alleen wie erbij staat                  |
+| `Afgerond`     | gebouwd, getest en op `main`        | niemand, een vervolg is een nieuwe taak |
+
+**Eerst claimen, dan pas bouwen.** Hoe dat gaat, staat in [AGENTS.md](../AGENTS.md) onder Takenlijst bijhouden. Zo ziet
+een geclaimde taak eruit:
+
+```
+- `Aan het werk` (Codex, branch `codex/rennen`, sinds 24-12-2026) **Rennen op de telefoon.** ...
+```
 
 ## Eerst
 
-- [ ] **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
-      Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
-      Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
-- [ ] **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
-      minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
-      `STAND` in `src/motor.js` aan.
-- [ ] **Luisteren.** Het geluid van de rotor, de motor, de toeter, de koeien en de klok is gemeten, maar nog niet door
-      iemand beluisterd. De trein en de bel van de overweg ook niet. Klinkt iets raar of te hard, schrijf op wat.
-      Bestand: `src/geluid.js`.
-- [x] **Controle bij elke pull request.** GitHub Actions draait `npm ci`, `npm run build` en `prettier --check` (Codex).
-      Bestand: `.github/workflows/controle.yml`.
+- `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
+  Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
+  Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
+- `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
+  minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
+  `STAND` in `src/motor.js` aan.
+- `Nieuw` **Luisteren.** Het geluid van de rotor, de motor, de toeter, de koeien en de klok is gemeten, maar nog niet door
+  iemand beluisterd. De trein en de bel van de overweg ook niet. Klinkt iets raar of te hard, schrijf op wat.
+  Bestand: `src/geluid.js`.
+- `Afgerond` **Controle bij elke pull request.** GitHub Actions draait `npm ci`, `npm run build` en `prettier --check` (Codex).
+  Bestand: `.github/workflows/controle.yml`.
+
+## Verbeteren
+
+- `Nieuw` **Controller in elk scherm.** Hij werkt niet op het startscherm en kan de kaart niet sluiten. Bestand:
+  `src/app.js`.
+- `Nieuw` **Rennen op de telefoon.** Met aanraken kun je alleen lopen. Bestand: `src/speler.js`.
+- `Nieuw` **Geen slow motion op trage apparaten.** Onder 20 beelden per seconde vertraagt het hele spel. Ook duwt een muur de
+  helikopter harder weg bij meer beelden per seconde. Bestanden: `src/app.js`, `src/heli.js`, `src/trein.js`.
+- `Nieuw` **Plek voor meer bewegende dingen.** Alle 21 nummers zijn bezet. Nodig voor elk nieuw soort verkeer. Bestand:
+  `src/beeld.js`.
+- `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
+- `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
+- `Nieuw` **Speltests automatisch op GitHub.** Nu worden alleen de bouw en de opmaak gecontroleerd. Bestand:
+  `.github/workflows/controle.yml`.
 
 ## Samenwerken
 
-- [x] **Basisinstructie** met architectuur, kwaliteitseisen en checklist (Claude). Bestand: `docs/sdd.md`.
-- [x] **Afspraken voor samenvoegen en de takenlijst** (Claude). Bestand: `AGENTS.md`.
+- `Afgerond` **Basisinstructie** met architectuur, kwaliteitseisen en checklist (Claude). Bestand: `docs/sdd.md`.
+- `Afgerond` **Afspraken voor samenvoegen en de takenlijst**, met drie statussen (Claude). Bestanden: `AGENTS.md`,
+  `docs/klussen.md`.
 
 ## Vliegen en rijden
 
-- [x] **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
-- [x] **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
-- [x] **Aan de horizon**: de hoogspanningslijn ten zuiden van het dorp, de Domtoren en twee zendmasten langs de A27
-      (Claude). Bestand: `src/bakens.js`.
+- `Afgerond` **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
+- `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
+- `Afgerond` **Aan de horizon**: de hoogspanningslijn ten zuiden van het dorp, de Domtoren en twee zendmasten langs de A27
+  (Claude). Bestand: `src/bakens.js`.
 
 ## Leven in het dorp
 
-- [x] **Rijdende auto's en fietsers** over de Dorpsweg, hooguit tien tegelijk. Ze rijden rechts, stoppen voor je en halen
-      in als het kan. Ook de A27 rijdt (Claude). Bestanden: `src/verkeer.js`, `src/snelweg.js`.
-- [x] **Vogels in de lucht** en eenden op de Wetering (Claude). Bestand: `src/vogels.js`.
-- [x] **Geluid per plek**: kerkklok op het hele en halve uur, koeien, stemmen bij de scholen, voetstappen per ondergrond
-      (Claude). Bestanden: `src/geluid.js`, `bouw/klank.py`.
-- [x] **Treinen** op het spoor naast de A27, met bovenleiding en een werkende overweg in de Dorpsweg (Claude). Bestand:
-      `src/trein.js`.
+- `Afgerond` **Rijdende auto's en fietsers** over de Dorpsweg, hooguit tien tegelijk. Ze rijden rechts, stoppen voor je en halen
+  in als het kan. Ook de A27 rijdt (Claude). Bestanden: `src/verkeer.js`, `src/snelweg.js`.
+- `Afgerond` **Vogels in de lucht** en eenden op de Wetering (Claude). Bestand: `src/vogels.js`.
+- `Afgerond` **Geluid per plek**: kerkklok op het hele en halve uur, koeien, stemmen bij de scholen, voetstappen per ondergrond
+  (Claude). Bestanden: `src/geluid.js`, `bouw/klank.py`.
+- `Afgerond` **Treinen** op het spoor naast de A27, met bovenleiding en een werkende overweg in de Dorpsweg (Claude). Bestand:
+  `src/trein.js`.
 
 ## Gebruik
 
-- [x] **Rondleiding** langs acht plekken met bron, te voet of als rondvlucht (Claude). Bestand: `src/rondleiding.js`.
-- [x] **Fotostand** met vrije camera en zoom, bewaart in hoge resolutie (Claude). Bestand: `src/foto.js`.
-- [x] **Spelcontroller** voor lopen, rijden en vliegen (Claude). Bestand: `src/pad.js`. Alleen nagebootst getest.
-- [x] **Engelse versie** met een schakelaar op het startscherm en onder Meer (Claude). Bestand: `src/engels.js`.
-- [x] **Toegankelijkheid.** Kaart en menu met het toetsenbord, betere contrasten en zichtbare focus (Codex).
+- `Afgerond` **Rondleiding** langs acht plekken met bron, te voet of als rondvlucht (Claude). Bestand: `src/rondleiding.js`.
+- `Afgerond` **Fotostand** met vrije camera en zoom, bewaart in hoge resolutie (Claude). Bestand: `src/foto.js`.
+- `Afgerond` **Spelcontroller** voor lopen, rijden en vliegen (Claude). Bestand: `src/pad.js`. Alleen nagebootst getest.
+- `Afgerond` **Engelse versie** met een schakelaar op het startscherm en onder Meer (Claude). Bestand: `src/engels.js`.
+- `Afgerond` **Toegankelijkheid.** Kaart en menu met het toetsenbord, betere contrasten en zichtbare focus (Codex).
 
 ## Kloppend maken
 
-- [ ] **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
+- `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).

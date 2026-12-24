@@ -44,7 +44,7 @@ Liever met de hand: `npm run build` en sleep daarna de map `public` naar Netlify
 
 ## Meedoen
 
-- Mensen: lees [docs/meedoen.md](docs/meedoen.md) en kies iets uit [docs/klussen.md](docs/klussen.md).
+- Mensen: lees [docs/meedoen.md](docs/meedoen.md) en claim een taak uit de [takenlijst](docs/klussen.md).
 - Codex, Claude en andere agents: lees eerst [AGENTS.md](AGENTS.md).
 - Iedereen: alles wat je bouwt, gaat langs de basisinstructie in [docs/sdd.md](docs/sdd.md).
 
