@@ -68,6 +68,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                       |
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                               |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                   |
+| `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                    |
 | `pad.js`                    | Spelcontroller                                                                          |
 | `taal.js`, `engels.js`      | Vertalen, en de Engelse zinnen                                                          |
 | `laad.js`                   | Laden en uitpakken in workers                                                           |

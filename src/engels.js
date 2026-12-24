@@ -47,6 +47,9 @@ export const EN = {
   Omhoog: 'Up',
   Omlaag: 'Down',
   Toeteren: 'Horn',
+  'Draai je telefoon een kwartslag, dan zie je meer van het dorp.':
+    'Turn your phone sideways to see more of the village.',
+  'Toch staand spelen': 'Keep playing upright',
   Handrem: 'Handbrake',
   Sluiten: 'Close',
   Terug: 'Back',
