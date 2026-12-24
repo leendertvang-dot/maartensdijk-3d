@@ -8,6 +8,8 @@ const PLEKKEN = [
   { lucht: [-317.1, -319.5, 38, 22, 4] },
 ];
 const SHOTS = [
+  [1.2, 'heli', 'grond', 0],
+  [1.2, 'heli', 'zij', 0],
   [1.5, 'lucht', 7],
   [2.5, 'heli', 'achter', 0],
   [1.5, 'heli', 'grond', 0],
@@ -36,7 +38,8 @@ const SHOTS = [
   [1.5, 'lucht', 5],
   [1.5, 'auto', 'stuur', 0],
   [1.5, 'heli', 'achter', 7],
-  [3, 'lucht', 7],
+  [2, 'heli', 'boven', 7],
+  [3.5, 'lucht', 7],
 ];
 export class Trailer {
   constructor(begin, stop) {
@@ -129,10 +132,11 @@ export class Trailer {
     }
     if (soort === 'heli') {
       const [x, noord, straal, hoogte] = PLEKKEN[halte].lucht;
-      const hoek = deel * 0.8;
+      const hoek = deel * 0.8 + (stand === 'zij' ? 0.35 : 0);
       const y = halte === 2 ? 150 + deel * 90 : halte === 0 ? 8 + deel * 35 : hoogte + 15;
       v.pos.set(x + Math.cos(hoek) * straal, y, -noord + Math.sin(hoek) * straal);
       v.kijk = -hoek;
+      v.motor = true;
       v.v.set(-Math.sin(hoek) * 30, 0, Math.cos(hoek) * 30);
       v.rol = -0.12;
       v.neig = -0.08;
@@ -159,8 +163,8 @@ export class Trailer {
       v.U.uBinnen.value = stand === 'cockpit' || stand === 'stuur' ? 1 : 0;
     }
     if (stand === 'cockpit' || stand === 'stuur') {
-      rit.R.dk = Math.sin(deel * Math.PI * 2) * 0.32;
-      rit.R.dh = -0.12 - Math.sin(deel * Math.PI) * 0.16;
+      rit.R.dk = Math.sin(deel * Math.PI * 2) * 0.22;
+      rit.R.dh = -0.06 - Math.sin(deel * Math.PI) * 0.12;
     }
     if (soort === 'heli') v.k.heli(v, rit.naam(v.x, v.z));
     else v.k.auto(v, rit.naam(v.x, v.z));
@@ -188,9 +192,9 @@ export class Trailer {
     const hoek = i * 0.8 + deel * 0.9;
     const px = x + Math.cos(hoek) * straal;
     const pz = -noord + Math.sin(hoek) * straal;
-    const py = hoogte + 12 * deel;
+    const py = stand === 8 ? 12 + 9 * deel : stand === 9 ? 15 + 8 * deel : hoogte + 12 * deel;
     const kijk = Math.atan2(px - x, pz + noord);
     const helling = Math.atan2(doel - py, straal);
-    motor.teken(px, py, pz, kijk, helling, dt, { fov: 65 });
+    motor.teken(px, py, pz, kijk, helling, dt, { fov: stand === 8 || stand === 9 ? 48 : 58 });
   }
 }
