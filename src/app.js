@@ -147,7 +147,18 @@ function spring(p, vlot) {
   );
 }
 /** hoe: niets is lopen, anders 'auto', 'heli' of 'rond' (rondvlucht) */
+// Mobiele browsers vereisen een gebruikersactie voor volledig scherm en schermvergrendeling.
+async function liggend() {
+  if (!tik) return;
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+    await screen.orientation?.lock?.('landscape');
+  } catch {
+    // De draaiaanwijzing blijft beschikbaar als de browser dit niet toestaat.
+  }
+}
 function begin(p, metMuis, hoe) {
+  void liggend();
   staat = 'lopen';
   body.classList.remove('start');
   $('#begin').hidden = true;
@@ -684,6 +695,7 @@ $('#r_vlieg').onclick = $('#b_rond').onclick = () => rondleiding('vlucht');
 $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
 $('#b_trailer').onclick = async () => {
   if (trailer.aan || trailer.laden) return;
+  void liggend();
   await trailer.start(R);
   if (!trailer.aan) return;
   const vorigeStand = M.stand;
