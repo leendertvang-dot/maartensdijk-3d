@@ -1,0 +1,247 @@
+// Instappen, rijden of vliegen en weer uitstappen. Houdt auto en helikopter bij, ook als ze ergens geparkeerd staan.
+import { laadModel } from './voertuig.js';
+import { laadWegen } from './weg.js';
+import { Auto } from './auto.js';
+import { Heli } from './heli.js';
+import { Regie, BINNEN } from './camera.js';
+import { Klokken } from './klokken.js';
+
+const klem = (v, a, b) => Math.max(a, Math.min(b, v));
+export const CAMERA = {
+  heli: {
+    achter: 'Achter de helikopter',
+    cockpit: 'In de cockpit',
+    neus: 'Camera onder de neus',
+    zij: 'Uit het zijraam',
+    rondom: 'Vrij rondom',
+    grond: 'Vanaf de grond',
+    boven: 'Recht van boven',
+  },
+  auto: {
+    achter: 'Achter de auto',
+    stuur: 'Achter het stuur',
+    kap: 'Op de motorkap',
+    wiel: 'Naast het voorwiel',
+    rondom: 'Vrij rondom',
+    weg: 'Langs de weg',
+    boven: 'Van boven',
+  },
+};
+
+export class Rit {
+  constructor({ M, S, kaart, naam }) {
+    Object.assign(this, { M, S, kaart, naam });
+    this.v = null;
+    this.vloot = {};
+    this.R = new Regie(M);
+    this.wegen = null;
+    this.pad = null; // spelcontroller
+    this.duim = { op: 0, neer: 0, hand: 0 }; // knoppen op het scherm
+  }
+  /** modellen alvast ophalen, zodat instappen meteen gaat */
+  async haal(soort) {
+    const q = (this.bezig ||= {});
+    return (q[soort] ||= (async () => {
+      const { M } = this,
+        heli = soort === 'heli';
+      this.wegen ||= (await laadWegen(M)).wegen;
+      await M.laadDak();
+      const v = new (heli ? Heli : Auto)(M, await laadModel(M.L, heli ? 'helikopter' : 'sportwagen'));
+      v.k = new Klokken(heli ? 1024 : 512, heli ? 320 : 256, this.kaart, M.I.rand);
+      v.U.tScherm.value = v.k.t;
+      v.opStoot = (k) => this.opStoot?.(k, v);
+      v.opGeland = () => this.v === v && this.opGeland?.();
+      v.opSchakel = (r) => this.opSchakel?.(r);
+      v.opZelf = () => this.opZelf?.();
+      v.toon(false);
+      M.voeg(v);
+      return (this.vloot[soort] = v);
+    })().catch((e) => {
+      q[soort] = null;
+      throw e;
+    }));
+  }
+  /** dichtstbijzijnde plek op de rechterweghelft waar de auto past */
+  wegplek(x, z, kijk) {
+    const a = this.vloot.auto,
+      K = [];
+    for (const w of this.wegen) {
+      if (w.s === 1 || w.s === 2 || w.h < 1.4) continue;
+      for (let i = 0; i + 1 < w.P.length; i++) {
+        const [ax, az] = w.P[i],
+          [bx, bz] = w.P[i + 1],
+          l = Math.hypot(bx - ax, bz - az) || 1,
+          ux = (bx - ax) / l,
+          uz = (bz - az) / l,
+          t = klem((x - ax) * ux + (z - az) * uz, 0, l);
+        for (const e of [0, 6, -6, 13, -13, 22, -22]) {
+          const q = t + e;
+          if (q < 0 || q > l) continue;
+          const px = ax + ux * q,
+            pz = az + uz * q;
+          K.push([Math.hypot(px - x, pz - z), px, pz, ux, uz, w.h]);
+        }
+      }
+    }
+    K.sort((p, q) => p[0] - q[0]);
+    for (const [, px, pz, ux, uz, h] of K.slice(0, 400)) {
+      const mee = -Math.sin(kijk) * ux - Math.cos(kijk) * uz >= 0 ? 1 : -1;
+      for (const r of [mee, -mee]) {
+        const dx = ux * r,
+          dz = uz * r,
+          k = Math.atan2(-dx, -dz);
+        for (const o of [Math.min(1.5, h * 0.52), 0.6, 0]) {
+          const X = px - dz * o,
+            Z = pz + dx * o;
+          if (a.past(X, Z, k)) return [X, Z, k];
+        }
+      }
+    }
+    return null;
+  }
+  /** klaarzetten: staat hij al in de buurt, dan loop je ernaartoe; anders wordt hij gebracht */
+  async neem(soort) {
+    const v = await this.haal(soort),
+      { S } = this,
+      d = v.g.visible ? Math.hypot(v.x - S.x, v.z - S.z) : 1e9;
+    if (d > (soort === 'heli' ? 60 : 40) || v.buiten) {
+      const p =
+        soort === 'heli'
+          ? v.vrijePlek(S.x - Math.sin(S.kijk) * 13, S.z - Math.cos(S.kijk) * 13, 220)
+          : this.wegplek(S.x, S.z, S.kijk);
+      if (!p) return null;
+      v.neerzetten(p[0], p[1], p[2] ?? S.kijk + (soort === 'heli' ? 0.5 : 0));
+    }
+    v.toon(true);
+    v.motor = true;
+    v.landt = null;
+    this.uit = false;
+    this.v = this.M.eigen = v;
+    this.R.begin(v);
+    this.zetBinnen();
+    return v;
+  }
+  /** verplaatsen via de kaart, zonder uit te stappen */
+  breng(x, z) {
+    const { v } = this;
+    if (v.soort === 'heli') {
+      const y = Math.max(v.pos.y, this.M.hoogte(x, z) + 45);
+      v.pos.set(x, y, z);
+      v.v.multiplyScalar(0.2);
+      v.staat = false;
+      v.landt = null;
+      v.toeren = 1;
+      v.sprong = true;
+    } else {
+      const p = this.wegplek(x, z, v.kijk);
+      if (p) v.neerzetten(...p);
+    }
+    this.R.begin(v);
+  }
+  /** wil uitstappen. Geeft een tekst als dat nog niet meteen kan. */
+  stapUit() {
+    const { v } = this;
+    if (!v) return;
+    if (v.soort === 'heli' && !v.staat) {
+      if (v.landt) {
+        // tweede keer: meteen op de grond
+        v.neerzetten(v.landt[0], v.landt[1], v.kijk);
+        return this.klaar();
+      }
+      this.uit = true;
+      if (this.binnenDorp(v.x, v.z)) {
+        v.land();
+        return 'landt';
+      }
+      // buiten het dorp is niets om op te lopen: hij brengt je naar de dichtstbijzijnde rand
+      const [x0, y0, x1, y1] = this.M.I.rand;
+      v.land(klem(v.x, x0 + 90, x1 - 90), klem(v.z, 90 - y1, -90 - y0));
+      return 'terug';
+    }
+    if (v.soort === 'heli' && !this.binnenDorp(v.x, v.z)) return 'buiten';
+    if (v.soort === 'auto' && v.snelheid > 1.2) {
+      this.uit = true;
+      return 'remt';
+    }
+    return this.klaar();
+  }
+  binnenDorp(x, z) {
+    const [x0, y0, x1, y1] = this.M.I.rand;
+    return x > x0 + 24 && x < x1 - 14 && -z > y0 + 14 && -z < y1 - 14;
+  }
+  klaar() {
+    const { v, S } = this,
+      s = Math.sin(v.kijk),
+      c = Math.cos(v.kijk),
+      o = v.soort === 'heli' ? 2.1 : 1.7;
+    v.motor = false;
+    v.landt = null;
+    this.uit = false;
+    this.v = null;
+    v.U.uBinnen.value = 0;
+    for (const k in v.in) v.in[k] = 0;
+    // links ernaast, en er schuin naar kijken
+    S.zet(v.x - c * o - s * 0.4, v.z + s * o - c * 0.4, v.kijk - 0.5);
+    this.opUit?.(v);
+    return 'uit';
+  }
+  zetBinnen() {
+    if (this.v) this.v.U.uBinnen.value = BINNEN.has(this.R.stand[this.v.soort]) ? 1 : 0;
+  }
+  camera(n, terug) {
+    const s = n === undefined ? this.R.volgende(this.v, terug ? -1 : 1) : this.R.kies(this.v, n);
+    this.zetBinnen();
+    return CAMERA[this.v.soort][s];
+  }
+  invoer(dt) {
+    const { v, S, pad: p, duim: d } = this,
+      t = S.t,
+      i = v.in,
+      as = (a, b) => (t[a] || 0) - (t[b] || 0),
+      x = klem(as('r', 'l') + as('dr', 'dl') + S.joy[0] + (p?.lx || 0), -1, 1),
+      y = klem(as('v', 'a') - S.joy[1] - (p?.ly || 0), -1, 1);
+    if (v.soort === 'heli') {
+      i.v = y;
+      i.d = x;
+      i.z = klem(as('e', 'q') + (p?.rb || 0) - (p?.lb || 0), -1, 1);
+      i.h = klem((t.op || 0) - (t.snel || 0) + d.op - d.neer + (p?.rt || 0) - (p?.lt || 0), -1, 1);
+    } else {
+      const g = klem((t.v || 0) - (S.joy[1] < 0 ? S.joy[1] * 1.15 : 0) + (p?.rt || 0), 0, 1),
+        r = klem((t.a || 0) + (S.joy[1] > 0.25 ? S.joy[1] * 1.15 : 0) + (p?.lt || 0), 0, 1);
+      // toetsen zijn aan of uit; een klein beetje inloop maakt sturen rustig
+      i.stuur += klem(x - i.stuur, -dt * 5, dt * 5);
+      i.gas = this.uit ? 0 : g;
+      i.rem = this.uit ? 1 : r;
+      i.hand = t.op || d.hand || p?.b ? 1 : 0;
+    }
+    if (p && (p.rx || p.ry)) this.R.draai(-p.rx * dt * 2.4, -p.ry * dt * 1.7);
+  }
+  /** een stap verder; geeft de plek van de camera */
+  tik(dt) {
+    const { v, S } = this;
+    this.invoer(dt);
+    v.tik(dt);
+    if (this.uit && v.soort === 'auto' && v.snelheid < 0.4) {
+      this.klaar();
+      return null;
+    }
+    S.x = v.x;
+    S.z = v.z;
+    S.kijk = v.kijk;
+    if (v.soort === 'heli') v.k.heli(v, this.naam(v.x, v.z));
+    else v.k.auto(v, this.naam(v.x, v.z));
+    return this.R.tik(dt, v);
+  }
+  /** wat geparkeerd staat: rotor uit laten draaien, schaduw van het dichtstbijzijnde voertuig tekenen */
+  stil(dt) {
+    let beste = null;
+    for (const v of Object.values(this.vloot)) {
+      if (!v.g.visible || v === this.v) continue;
+      if (v.soort === 'heli') v.tik(dt);
+      else v.tik(dt);
+      const d = Math.hypot(v.x - this.S.x, v.z - this.S.z);
+      if (!beste || d < beste[0]) beste = [d, v];
+    }
+    this.M.eigen = this.v || (beste && beste[0] < 260 ? beste[1] : null);
+  }
+}

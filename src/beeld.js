@@ -121,7 +121,7 @@ export class Beeld {
         uniform sampler2D tC,tD,tH;
         uniform vec4 uIn,uUit;
         uniform vec2 uJ;
-        uniform mat4 uTerug;
+        uniform mat4 uTerug,uDing[20];
         uniform float uNieuw,uMax,uKlem;
         out vec4 o;
         vec3 yc(vec3 c){
@@ -140,11 +140,12 @@ export class Beeld {
           float ks=2.4*r*r;
           vec3 s=vec3(0.),m1=s,m2=s;
           float w=0.;
-          float z=1.;
+          float z=1.,nr=1.;
           vec2 zo=vec2(0.);
           for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
             ivec2 k=clamp(ib+ivec2(x,y),ivec2(0),mx);
-            vec3 c=yc(texelFetch(tC,k,0).rgb);
+            vec4 t=texelFetch(tC,k,0);
+            vec3 c=yc(t.rgb);
             vec2 e=vec2(x,y)-d;
             float g=exp(-ks*dot(e,e))+1e-5;
             s+=c*g;
@@ -156,13 +157,15 @@ export class Beeld {
               if(q<z){
                 z=q;
                 zo=vec2(x,y);
+                nr=t.a;
               }
             }
           }
           s/=w;
           m1/=9.;
           m2=sqrt(max(m2/9.-m1*m1,0.));
-          vec4 P=uTerug*vec4((b+.5+zo)/uIn.xy*2.-1.,z*2.-1.,1.);
+          int ding=int((1.-nr)*255.+.5);
+          vec4 P=(ding>0&&ding<19?uDing[ding]:uTerug)*vec4((b+.5+zo)/uIn.xy*2.-1.,z*2.-1.,1.);
           vec2 hu=P.xy/P.w*.5+.5;
           hu+=u-(b+.5+zo-uJ)/uIn.xy;
           if(uNieuw>.5||hu.x<0.||hu.y<0.||hu.x>1.||hu.y>1.){
@@ -185,8 +188,12 @@ export class Beeld {
           h+=hm.rgb*w12.x*w12.y;
           float hw=w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y;
           h=yc(max(h/hw,0.));
-          float W=hm.a;
-          vec3 ext=m2*uKlem+.004;
+          // een gewicht onder nul hoort bij iets dat beweegt: wat daarachter vandaan komt begint opnieuw
+          bool los=ding>0&&ding<19;
+          float W=los==(hm.a<0.)?abs(hm.a):0.;
+          float v=length((hu-u)*uUit.xy);
+          // je eigen voertuig staat stil in beeld, ook als de wereld eronder door schuift: dan mag het langer opbouwen
+          vec3 ext=m2*(los?mix(max(uKlem,5.),uKlem,clamp(v*1.2,0.,1.)):uKlem)+.004;
           vec3 dv=h-m1;
           vec3 a=abs(dv/ext);
           float ma=max(a.x,max(a.y,a.z));
@@ -194,10 +201,10 @@ export class Beeld {
             h=m1+dv/ma;
             W*=mix(1.,.45,clamp((ma-1.)*.8,0.,1.));
           }
-          float v=length((hu-u)*uUit.xy);
-          float top=mix(uMax,9.,clamp(v*1.5,0.,1.));
+          // 19: grond met de schaduw van iets dat beweegt, die mag niet blijven hangen
+          float top=ding==19?3.:mix(uMax,9.,clamp(v*1.5,0.,1.));
           W=min(W,top);
-          o=vec4(max(rg((h*W+s*w)/(W+w)),0.),W+w);
+          o=vec4(max(rg((h*W+s*w)/(W+w)),0.),(W+w)*(los?-1.:1.));
         }
       `,
       {
@@ -208,6 +215,7 @@ export class Beeld {
         uUit: v4(),
         uJ: v2(),
         uTerug: m4(),
+        uDing: { value: Array.from({ length: 20 }, () => new T.Matrix4()) },
         uNieuw: { value: 1 },
         uMax: { value: 26 },
         uKlem: { value: 1.5 },
@@ -217,7 +225,7 @@ export class Beeld {
     this.mL = M(
       `
         in vec2 u;
-        uniform sampler2D tC,tD;
+        uniform sampler2D tC,tD,tM;
         uniform vec2 uS;
         out vec4 o;
         void main(){
@@ -226,13 +234,15 @@ export class Beeld {
           for(int i=0;i<16;i++){
             vec2 q=(c+(vec2(i&3,i>>2)+.5)*.25)/s;
             float l=dot(texture(tC,q).rgb,vec3(.2126,.7152,.0722)),k=texture(tD,q*uS).r>.99999?.07:1.;
+            // het eigen voertuig telt niet mee, anders wordt de straat te licht als je binnenin zit
+            k*=step(.999,texture(tM,q*uS).a);
             a+=min(l,1.)*k;
             w+=k;
           }
           o=vec4(a/16.,w/16.,0.,1.);
         }
       `,
-      { tC: t(), tD: t(), uS: v2() },
+      { tC: t(), tD: t(), tM: t(), uS: v2() },
     );
     this.rL = new T.WebGLRenderTarget(24, 14, {
       depthBuffer: false,
@@ -382,6 +392,7 @@ export class Beeld {
     const L = this.mL.uniforms;
     L.tC.value = this.hist[0].texture;
     L.tD.value = this.rt.depthTexture;
+    L.tM.value = this.rt.texture;
     L.uS.value.set(this.vs[0], this.vs[1]);
     this.pas(this.mL, this.rL, 24, 14);
     this.R.setRenderTarget(null);
@@ -429,6 +440,9 @@ export class Beeld {
     P.uUit.value.set(b, H, 1 / b, 1 / H);
     P.uJ.value.set(-this.jx, -this.jy);
     P.uTerug.value.multiplyMatrices(this.vorig, V);
+    // bewegende dingen: eerst terug naar waar ze vorig beeld stonden
+    for (const [i, nu, toen] of this.dingen || [])
+      P.uDing.value[i].copy(nu).invert().premultiply(toen).premultiply(this.vorig).multiply(V);
     P.uNieuw.value = this.leeg ? 1 : 0;
     this.pas(this.mT, c);
     this.leeg = false;

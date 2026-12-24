@@ -9,11 +9,15 @@ Basisregistraties en kaarten via PDOK, https://www.pdok.nl
   Kadastrale Kaart BRK (perceelgrenzen), Kadaster, CC BY 4.0
   TOP10NL (terrein en gebouwfuncties), Kadaster, CC BY 4.0
   Nationaal Wegenbestand NWB (straatnamen), Rijkswaterstaat, CC0
-  Luchtfoto Beeldmateriaal Nederland (kleur van daken en straten), CC BY 4.0
+  Luchtfoto Beeldmateriaal Nederland (kleur van daken, straten en het land rond het dorp), CC BY 4.0
 De gegevens zijn bewerkt: vereenvoudigd, omgezet naar 3D en aangevuld.
 
+RONDLEIDING
+De feiten in de rondleiding komen uit openbare bronnen: Online Museum De Bilt en het Rijksmonumentenregister.
+Bij elke plek staat een link. De teksten zijn voor deze site geschreven.
+
 ZELF GEMAAKT
-Gevels, ramen, tuinen, bomen, planten, auto's, lucht, materialen en geluid zijn voor deze site gemaakt.
+Gevels, ramen, tuinen, bomen, planten, auto's, helikopter, lucht, materialen en geluid zijn voor deze site gemaakt.
 Ze kunnen afwijken van de werkelijkheid. Street View is alleen gebruikt om te kijken hoe een gevel eruitziet.
 Er zit geen beeld van Google in deze site.
 

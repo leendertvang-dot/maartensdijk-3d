@@ -10,8 +10,14 @@ function blok(buf){const d=new DataView(buf),nv=d.getUint32(4,true),ni=d.getUint
  if(mode===1){for(let i=0;i<ni;i++){const q=z[i]|(z[ni+i]<<8);v+=(q>>>1)^-(q&1);I[i]=v}}else{for(let i=0;i<ni;i++){const q=(z[i]|(z[ni+i]<<8)|(z[2*ni+i]<<16)|(z[3*ni+i]<<24))>>>0;v+=(q>>>1)^-(q&1);I[i]=v}}
  const P=new Int16Array(p.buffer);let a=[1e9,1e9,1e9],e=[-1e9,-1e9,-1e9];for(let i=0;i<nv;i++)for(let j=0;j<3;j++){const q=P[i*4+j]*.01;if(q<a[j])a[j]=q;if(q>e[j])e[j]=q}
  return{cx,cy,nv,ni,p:p.buffer,n:n.buffer,u:u.buffer,k:k.buffer,i:I.buffer,breed:nv>65535,a,e}}
+// grote driehoeken vooraan: in de verte is dat deel genoeg
+function grootst(q,ng){const P=new Int16Array(q.p),N=new Int8Array(q.n),I=q.breed?new Uint32Array(q.i):new Uint16Array(q.i),n=ng/3,k=new Uint8Array(n);let nl=0;
+ for(let t=0;t<n;t++){const a=I[t*3]*4,b=I[t*3+1]*4,c=I[t*3+2]*4,ax=P[b]-P[a],ay=P[b+1]-P[a+1],az=P[b+2]-P[a+2],bx=P[c]-P[a],by=P[c+1]-P[a+1],bz=P[c+2]-P[a+2],cx=bx-ax,cy=by-ay,cz=bz-az,
+   x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx,o=Math.sqrt(x*x+y*y+z*z),l=Math.sqrt(Math.max(ax*ax+ay*ay+az*az,bx*bx+by*by+bz*bz,cx*cx+cy*cy+cz*cz)),h=o/(l||1),
+   plat=N[a+1]>110&&Math.max(P[a+1],P[b+1],P[c+1])<60;if(plat?h>22||o>30000:h>45||o>60000){k[t]=1;nl++}}
+ const U=new I.constructor(ng);let v=0,w=nl*3;for(let t=0;t<n;t++)for(let j=0;j<3;j++)U[k[t]?v++:w++]=I[t*3+j];I.set(U);return nl*3}
 async function pak(b){return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
-onmessage=async e=>{const{id,url,soort}=e.data;try{if(Array.isArray(soort)){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const b=await r.arrayBuffer(),o=[],t=[];for(const[a,l,ng]of soort){const q=blok(await pak(b.slice(a,a+l)));q.ng=ng;o.push(q);t.push(q.p,q.n,q.u,q.k,q.i)}postMessage({id,o},t);return}const b=await uit(url);postMessage({id,o:b},[b])}catch(f){postMessage({id,fout:String(f.message||f)})}}`;
+onmessage=async e=>{const{id,url,soort}=e.data;try{if(Array.isArray(soort)){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const b=await r.arrayBuffer(),o=[],t=[];for(const[a,l,ng]of soort){const q=blok(await pak(b.slice(a,a+l)));q.ng=ng;q.nl=grootst(q,ng);o.push(q);t.push(q.p,q.n,q.u,q.k,q.i)}postMessage({id,o},t);return}const b=await uit(url);postMessage({id,o:b},[b])}catch(f){postMessage({id,fout:String(f.message||f)})}}`;
 export class Lader {
   constructor(basis, n = 3) {
     this.basis = basis;

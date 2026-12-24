@@ -1,0 +1,268 @@
+// Loopt het nieuwere deel van de site door: helikopter, auto, camera's, verkeer, foto, rondvlucht, controller en Engels.
+//   node test/meer.mjs        beelden komen in werk/meer_*.png
+import path from 'path';
+import assert from 'node:assert/strict';
+import { browser, luister, server, WERK } from './gereedschap.mjs';
+
+const s = await server(),
+  b = await browser(),
+  c = await b.newContext({ viewport: { width: 960, height: 540 }, acceptDownloads: true }),
+  p = await c.newPage();
+let fouten = 0;
+p.on('pageerror', () => fouten++);
+luister(p);
+await p.addInitScript(() => {
+  // de tekenlus zelf doorstappen, met een klok die per beeld 33 ms verder gaat
+  let rij = [],
+    t = 0;
+  window.requestAnimationFrame = (f) => rij.push(f);
+  window.__frame = (n = 1) => {
+    for (let i = 0; i < n; i++) {
+      t += 33;
+      const l = rij;
+      rij = [];
+      for (const f of l) f(performance.now() + t);
+      window.__md?.M.R.getContext().finish();
+    }
+  };
+  // nagebootste spelcontroller
+  window.__pad = null;
+  navigator.getGamepads = () => [window.__pad];
+  try {
+    localStorage.setItem('md_kw', '"laag"');
+    localStorage.setItem('md_geluid', 'true');
+  } catch {}
+});
+const foto = (n) => p.screenshot({ path: path.join(WERK, `meer_${n}.png`) }),
+  stap = async (n) => {
+    for (let i = 0; i < n; i += 4) await p.evaluate((n) => __frame(n), Math.min(4, n - i));
+  },
+  // alleen de beweging, zonder te tekenen
+  reken = (tellen, klaar = 'false') =>
+    p.evaluate(
+      ([tellen, klaar]) => {
+        const { R, RL, V } = __md,
+          stop = new Function('R', 'RL', 'V', 'return ' + klaar);
+        let t = 0;
+        for (; t < tellen && !stop(R, RL, V); t += 0.033) {
+          R.stil(0.033);
+          if (R.v) R.tik(0.033);
+        }
+        __md.M.belVers = true;
+        return t;
+      },
+      [tellen, klaar],
+    ),
+  soort = () => p.evaluate(() => __md.R.v?.soort ?? null),
+  wacht = (f, a) => p.waitForFunction(f, a, { timeout: 60000, polling: 100 });
+await p.goto(s.url);
+await wacht(() => window.__md?.R.vloot.heli && __md.V.klaar);
+await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
+await stap(2);
+
+// ---- helikopter ----
+await p.click('#b_heli');
+await wacht(() => __md.R.v);
+assert.equal(await soort(), 'heli');
+await stap(2);
+await reken(7); // rotor op toeren
+await p.keyboard.down('Space');
+await reken(4);
+await p.keyboard.up('Space');
+const hoog = await p.evaluate(() => __md.R.v.pos.y);
+console.log('opgestegen tot', hoog.toFixed(1), 'm');
+assert.ok(hoog > 8, 'De helikopter komt niet van de grond');
+const namen = new Set();
+for (let i = 0; i < 7; i++) {
+  await p.keyboard.press('c');
+  await stap(2);
+  namen.add(await p.textContent('#melding'));
+}
+assert.equal(namen.size, 7, 'Er zijn minder dan zeven camerastanden: ' + [...namen].join(', '));
+await foto('heli');
+await p.keyboard.press('h');
+assert.match(await p.textContent('#melding'), /landt/);
+console.log('geland en uitgestapt na', (await reken(60, '!R.v')).toFixed(1), 's');
+assert.equal(await soort(), null);
+
+// ---- auto ----
+await p.keyboard.press('r');
+await wacht(() => __md.R.v);
+assert.equal(await soort(), 'auto');
+await stap(2);
+await p.keyboard.down('KeyW');
+await reken(2);
+await p.keyboard.up('KeyW');
+const kmu = await p.evaluate(() => __md.R.v.snelheid * 3.6);
+console.log('auto rijdt', kmu.toFixed(0), 'km/u');
+assert.ok(kmu > 25, 'De auto trekt niet op');
+await p.keyboard.down('t');
+await stap(1);
+await p.keyboard.up('t');
+await foto('auto');
+await p.keyboard.press('r');
+await reken(12, '!R.v');
+assert.equal(await soort(), null, 'Uitstappen uit de auto lukt niet');
+
+// ---- op dertig plekken instappen en wild rijden: nergens vast, nooit in een muur ----
+const ritten = await p.evaluate(async () => {
+  const { R, S, M } = __md,
+    [x0, y0, x1, y1] = M.I.rand,
+    u = { vast: 0, muur: 0, geen: 0 };
+  let r = 7;
+  const kans = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 30; i++) {
+    S.zet(x0 + 100 + kans() * (x1 - x0 - 200), -(y0 + 100 + kans() * (y1 - y0 - 200)), kans() * 6);
+    R.vloot.auto.g.visible = false;
+    const v = await R.neem('auto');
+    if (!v) {
+      u.geen++;
+      continue;
+    }
+    const [a, b] = [v.x, v.z];
+    let ver = 0;
+    for (let t = 0; t < 300; t++) {
+      if (t % 34 === 0) {
+        const s = kans();
+        Object.assign(S.t, { l: s < 0.25 ? 1 : 0, r: s > 0.75 ? 1 : 0, v: kans() < 0.85 ? 1 : 0 });
+        S.t.a = 1 - S.t.v;
+      }
+      R.tik(0.033);
+      if (M.vast(v.x, v.z)) u.muur++;
+      ver = Math.max(ver, Math.hypot(v.x - a, v.z - b));
+    }
+    // met de neus tegen een boom blijven duwen mag, als je er achteruit maar weg kunt
+    Object.assign(S.t, { l: 0, r: 0, v: 0, a: 1 });
+    for (let t = 0; t < 120 && ver < 3; t++) {
+      R.tik(0.033);
+      ver = Math.max(ver, Math.hypot(v.x - a, v.z - b));
+    }
+    if (ver < 3) {
+      u.vast++;
+      console.log('vast bij', a.toFixed(1), (-b).toFixed(1), M.naam(a, b), (v.kijk * 57.3).toFixed(0));
+    }
+    for (const k in S.t) S.t[k] = 0;
+    R.klaar();
+  }
+  M.belVers = true;
+  return u;
+});
+console.log('dertig ritten', JSON.stringify(ritten));
+assert.deepEqual(ritten, { vast: 0, muur: 0, geen: 0 });
+
+// ---- verkeer: een minuut midden op de weg staan, niemand rijdt je aan ----
+const verkeer = await p.evaluate(() => {
+  const { S, V, M } = __md,
+    jij = { x: -60, z: 3.4, vx: 0, vz: 0, maat: [0.6, 0.6, 1.8] };
+  let raak = 0,
+    langs = new Set();
+  S.zet(-60, 3.4);
+  for (let t = 0; t < 90; t += 0.033) {
+    V.tik(0.033, jij, [], null);
+    if (V.verkeer.raak(jij.x, jij.z)) raak++;
+    const d = V.verkeer.dichtbij(jij.x, jij.z);
+    if (d.d < 8) langs.add(d.a.nr);
+  }
+  M.belVers = true;
+  return { raak, langs: langs.size, aantal: V.verkeer.L.length };
+});
+console.log('verkeer', JSON.stringify(verkeer));
+assert.equal(verkeer.raak, 0, 'Een auto rijdt door je heen');
+assert.ok(verkeer.aantal <= 10, 'Meer dan tien weggebruikers');
+
+// ---- foto ----
+await p.keyboard.press('p');
+await stap(2);
+assert.ok(await p.isVisible('#fotobalk'));
+assert.equal(await p.isVisible('#knoppen'), false);
+await p.evaluate(() => {
+  // klein beeld, dan duurt de test geen minuten
+  const { M } = __md,
+    maat = M.maat.bind(M);
+  M.maat = (b, h, d, vast) => maat(b, h, d, vast && 1);
+  M.kwaliteit = () => {};
+  window.__klok = setInterval(() => __frame(1), 20);
+});
+const [bestand] = await Promise.all([p.waitForEvent('download', { timeout: 120000 }), p.click('#f_maak')]);
+await p.evaluate(() => clearInterval(window.__klok));
+console.log('foto', bestand.suggestedFilename());
+assert.match(bestand.suggestedFilename(), /^maartensdijk-.*\.jpg$/);
+await p.keyboard.press('p');
+await stap(1);
+assert.equal(await p.isVisible('#fotobalk'), false);
+
+// ---- rondvlucht ----
+await p.keyboard.press('m');
+await p.click('#r_vlieg');
+await wacht(() => __md.R.v?.doel);
+await stap(2);
+for (let i = 0; i < 8; i++) {
+  assert.equal(await p.textContent('#gids .nr'), `${i + 1} van 8`);
+  assert.ok(await p.getAttribute('#gids .bron a', 'href'), 'Halte zonder bron');
+  await reken(60, 'R.v.cirkelt');
+  assert.ok(await p.evaluate(() => __md.R.v.cirkelt), 'De helikopter komt niet aan bij halte ' + (i + 1));
+  if (i === 3) {
+    await stap(4);
+    await foto('rondvlucht');
+  }
+  await p.keyboard.press('n');
+}
+assert.equal(await p.isVisible('#gids'), false);
+
+// ---- spelcontroller ----
+const knoppen = (o = {}) =>
+  p.evaluate((o) => {
+    __pad = {
+      connected: true,
+      mapping: 'standard',
+      axes: o.as || [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, (_, i) => ({ value: o.in?.includes(i) ? 1 : 0 })),
+    };
+    __frame(1);
+  }, o);
+const y0 = await p.evaluate(() => __md.R.v.pos.y);
+await knoppen({ in: [7] });
+await reken(1.5);
+await knoppen();
+assert.ok((await p.evaluate(() => __md.R.v.pos.y)) > y0 + 2, 'RT laat de helikopter niet stijgen');
+const camera = () => p.evaluate(() => __md.R.R.stand.heli),
+  was = await camera();
+await knoppen({ in: [3] });
+await knoppen();
+assert.notEqual(await camera(), was, 'Y kiest geen andere camera');
+await knoppen({ in: [9] });
+await knoppen();
+assert.ok(await p.isVisible('#menu'));
+await knoppen({ in: [1] });
+await knoppen();
+assert.equal(await p.isVisible('#menu'), false);
+await p.evaluate(() => (__pad = null));
+
+// ---- Engels ----
+const teksten = () =>
+    p.evaluate(() => {
+      const l = [],
+        w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) l.push(w.currentNode.nodeValue.trim());
+      return l;
+    }),
+  nl = await teksten();
+await p.keyboard.press('m');
+await p.keyboard.press('m');
+await p.click('#k_menu');
+await p.click('#taal label:has([value=en])');
+assert.equal(await p.getAttribute('html', 'lang'), 'en');
+const en = await teksten();
+assert.ok(en.includes('Map') && en.includes('Helicopter') && !en.includes('Kaart'), 'Niet alles is Engels');
+await foto('engels');
+await p.click('#taal label:has([value=nl])');
+const terug = await teksten();
+assert.deepEqual(
+  terug.filter((x) => en.includes(x) && !nl.includes(x) && /[a-z]{2}/.test(x) && !/\d/.test(x)),
+  [],
+  'Terug naar het Nederlands laat iets Engels staan',
+);
+await b.close();
+s.stop();
+console.log(fouten ? `MISLUKT: ${fouten} fout(en)` : 'goed');
+process.exitCode = fouten ? 1 : 0;

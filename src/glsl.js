@@ -12,6 +12,11 @@ export const LICHT = `
   uniform vec2 uVer;
   uniform float uTijd,uRuis;
   uniform vec2 uBel;
+  // uVlieg: vanuit de lucht gezien (0..1), 1 / zichtafstand, hoogte boven de kronen; w = voertuigschaduw aan
+  uniform vec4 uVlieg;
+  uniform sampler2DShadow tVoer;
+  uniform mat4 uVoer;
+  uniform vec2 uVoerM;
   const float LB=-1.1;
   float ign(vec2 p){
     return fract(52.9829189*fract(dot(floor(p),vec2(.06711056,.00583715)))+uRuis*.61803399);
@@ -21,6 +26,11 @@ export const LICHT = `
   vec2 kuv(vec2 xz){
     return vec2((xz.x-uKaart.x)*uKaart.z,(-xz.y-uKaart.y)*uKaart.w);
   }
+  // de licht- en schaduwkaarten houden op bij de rand van het dorp, daarbuiten is het open veld
+  bool buiten(vec2 u){
+    vec2 a=abs(u-.5);
+    return max(a.x,a.y)>.4995;
+  }
   vec3 omgeving(vec3 n){
     vec3 q=n*n;
     return q.x*(n.x>0.?vec3(1.18,1.35,1.50):vec3(2.30,2.30,2.20))+q.y*(n.y>0.?vec3(1.92,2.17,2.70):vec3(1.12,1.12,.72))+q.z*(n.z>0.?vec3(1.68,1.81,1.80):vec3(1.15,1.32,1.50));
@@ -29,8 +39,14 @@ export const LICHT = `
   void plek(vec3 p,out vec4 a,out vec4 b){
     float h=p.y<4.2?(p.y-1.1)/3.1:1.+(p.y-4.2)/4.8;
     vec3 q=vec3(kuv(p.xz),clamp((h+.5)/3.,.1667,.8333));
+    a=b=vec4(1.);
+    if(buiten(q.xy))return;
     a=textureLod(tLV1,q,0.)*2.;
     b=textureLod(tLV2,q,0.)*2.;
+    // ruim boven de daken staat niets meer in de weg
+    float v=smoothstep(11.,24.,p.y);
+    a=mix(a,vec4(1.),v);
+    b=mix(b,vec4(1.),v);
   }
   vec3 omgevingp(vec3 n,vec4 a,vec4 b){
     vec3 q=n*n;
@@ -38,18 +54,20 @@ export const LICHT = `
   }
   float gebouwschaduw(vec3 p,vec3 n){
     vec3 q=p+n*.5;
-    return smoothstep(-.35,.25,q.y-textureLod(tS,kuv(q.xz),0.).r*25.5);
+    vec2 u=kuv(q.xz);
+    return buiten(u)?1.:smoothstep(-.35,.25,q.y-textureLod(tS,u,0.).r*25.5);
   }
   // zon in de kronen: op vijf hoogten vooraf uitgerekend, 1 = vrij
   float zonkroon(vec3 p){
     float h=(p.y-4.5)/3.5;
+    if(buiten(kuv(p.xz)))return 1.;
     float t=textureLod(tZV,vec3(kuv(p.xz),(clamp(h,0.,4.)+.5)*.2),0.).r;
     return mix(t,1.,clamp((p.y-18.5)/3.5,0.,1.));
   }
   float boomschaduw(vec3 p){
     vec2 g=p.xz-uZon.xz/uZon.y*max(p.y,0.);
-    float b=textureLod(tB,kuv(g),0.).r;
-    return b;
+    vec2 u=kuv(g);
+    return buiten(u)?1.:textureLod(tB,u,0.).r;
   }
   vec3 lucht(vec3 d,float lod){
     float el=asin(clamp(d.y,-1.,1.));
@@ -78,9 +96,39 @@ export const LICHT = `
   vec3 horizon(vec3 k,vec3 p){
     vec3 v=p-uOog;
     float d=length(v);
-    if(d<uVer.x)return k;
+    float t=smoothstep(uVer.x,uVer.y,d);
+    if(uVlieg.x>0.)t=max(t,uVlieg.x*(1.-exp(-pow(d*uVlieg.y,1.35))));
+    if(t<=0.)return k;
     v/=d;
-    return mix(k,hem(lucht(normalize(vec3(v.x,max(v.y,0.)+.03,v.z)),4.)),smoothstep(uVer.x,uVer.y,d));
+    return mix(k,hem(lucht(normalize(vec3(v.x,max(v.y,0.)+.03,v.z)),4.)),t);
+  }
+  // schaduw van het eigen voertuig: een kleine kaart die elk beeld opnieuw wordt getekend, zachter naarmate het hoger hangt
+  float voerschaduw(vec3 p,float af){
+    if(uVlieg.w<.5)return 1.;
+    vec4 s=uVoer*vec4(p,1.);
+    vec3 c=s.xyz*.5+.5;
+    vec2 e=abs(s.xy);
+    if(max(e.x,e.y)>.985||c.z>1.||c.z<0.)return 1.;
+#ifdef VAST
+    float a=0.;
+#else
+    float a=ign(gl_FragCoord.xy+3.)*6.28318;
+#endif
+    float r=0.,w=(.014+max(c.z*uVoerM.x-9.,0.)*.0046)*uVoerM.y;
+    for(int i=0;i<8;i++){
+      float f=float(i),h=a+f*2.39996;
+      r+=texture(tVoer,vec3(c.xy+vec2(cos(h),sin(h))*sqrt((f+.5)*.125)*w,c.z-af));
+    }
+    return r*.125;
+  }
+  // hemellicht dat onder het voertuig wegvalt: uVoet = plek (x, z), hoogte boven de grond; uVoetR = richting en halve maten
+  uniform vec3 uVoet;
+  uniform vec4 uVoetR;
+  float voerao(vec3 p){
+    if(uVlieg.w<.5||p.y>uVoet.z+.6)return 1.;
+    vec2 d=p.xz-uVoet.xy,q=abs(vec2(d.x*uVoetR.x-d.y*uVoetR.y,d.x*uVoetR.y+d.y*uVoetR.x))-uVoetR.zw;
+    float s=length(max(q,0.))+min(max(q.x,q.y),0.),h=uVoet.z;
+    return 1.-.86*exp(-h*1.1)*smoothstep(.42+h*1.5,-.38-h*.4,s);
   }
   vec3 klaar(vec3 c,vec3 p){
     return horizon(afwerking(nevel(c,p)),p);
@@ -97,10 +145,15 @@ export const LICHT = `
 #ifdef VAST
     float r=texture(tNabij,vec3(c.xy+t*vec2(-.9,-.35),c.z))+texture(tNabij,vec3(c.xy+t*vec2(.35,-.9),c.z))+texture(tNabij,vec3(c.xy+t*vec2(.9,.35),c.z))+texture(tNabij,vec3(c.xy+t*vec2(-.35,.9),c.z));
 #else
+    // een schuin vlak loopt binnen de vlek van diepte: die helling telt mee, anders werpt de weg schaduw op zichzelf
+    vec3 r0=vec3(uNabij[0].x,uNabij[1].x,uNabij[2].x),r1=vec3(uNabij[0].y,uNabij[1].y,uNabij[2].y),r2=vec3(uNabij[0].z,uNabij[1].z,uNabij[2].z);
+    float nf=dot(n,r2),l2=dot(r2,r2);
+    vec2 hel=nf<0.?-vec2(dot(n,r0)/dot(r0,r0),dot(n,r1)/dot(r1,r1))*l2/nf*smoothstep(.12,.3,-nf*inversesqrt(l2)):vec2(0.);
     float a=ign(gl_FragCoord.xy)*6.28318,r=0.;
     for(int i=0;i<8;i++){
       float f=float(i),h=a+f*2.39996;
-      r+=texture(tNabij,vec3(c.xy+t*vec2(cos(h),sin(h))*sqrt((f+.5)*.125)*3.1,c.z));
+      vec2 d=t*vec2(cos(h),sin(h))*sqrt((f+.5)*.125)*3.1;
+      r+=texture(tNabij,vec3(c.xy+d,c.z+dot(d,hel)));
     }
     r*=.5;
 #endif
@@ -108,5 +161,6 @@ export const LICHT = `
   }
 `;
 export const VLAKTE = `
-float zonlicht(vec3 p,vec3 n){float a=gebouwschaduw(p,n);float b=boomschaduw(p);vec2 g=p.xz-uZon.xz/uZon.y*max(p.y,0.);float r=texture(tRuis,g*.115).g*.65+texture(tRuis,g*.31).g*.35;b=clamp(b+(r-.42)*1.5*b*(1.-b)*2.2,0.,1.);b=smoothstep(.02,.85,b);return nabijschaduw(p,n,a*b);}
+float zonvrij(vec3 p,vec3 n){float a=gebouwschaduw(p,n);float b=boomschaduw(p);vec2 g=p.xz-uZon.xz/uZon.y*max(p.y,0.);float r=texture(tRuis,g*.115).g*.65+texture(tRuis,g*.31).g*.35;b=clamp(b+(r-.42)*1.5*b*(1.-b)*2.2,0.,1.);b=smoothstep(.02,.85,b);return nabijschaduw(p,n,a*b);}
+float zonlicht(vec3 p,vec3 n){return zonvrij(p,n)*voerschaduw(p,0.);}
 `;

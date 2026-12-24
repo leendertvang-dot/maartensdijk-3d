@@ -4,14 +4,43 @@ import { Lader, pixels } from './laad.js';
 import { Wereld } from './wereld.js';
 import { Groen } from './groen.js';
 import { Dingen, lucht, water } from './dingen.js';
+import { Omgeving } from './omgeving.js';
+import { Kubus } from './voertuig.js';
 import { Beeld } from './beeld.js';
 // uit: beeldpunten op het scherm (miljoen), in: aandeel dat echt berekend wordt
+// kub: zijden van de spiegeling op het eigen voertuig die elk beeld worden ververst
+// fijn, grof: tot hoeveel meter een blok alle details en de gewone vorm houdt; omg: aandeel van de bomen buiten het dorp
 export const STAND = {
-  laag: { uit: 1.4, in: 0.62, sch: 1024, gras: 0.4, kr: 0.7, ver: 460, fijn: 60, ao: false },
-  midden: { uit: 2.1, in: 0.62, sch: 1536, gras: 0.75, kr: 0.95, ver: 650, fijn: 90, ao: true },
-  hoog: { uit: 2.6, in: 0.76, sch: 2048, gras: 1, kr: 1.15, ver: 950, fijn: 140, ao: true },
-  ultra: { uit: 5, in: 1, sch: 3072, gras: 1, kr: 1.5, ver: 1500, fijn: 260, ao: true },
+  laag: {
+    uit: 1.4,
+    in: 0.62,
+    sch: 1024,
+    gras: 0.4,
+    kr: 0.7,
+    ver: 460,
+    fijn: 60,
+    grof: 150,
+    omg: 0.4,
+    ao: false,
+    kub: 0,
+  },
+  midden: {
+    uit: 2.1,
+    in: 0.62,
+    sch: 1536,
+    gras: 0.75,
+    kr: 0.95,
+    ver: 650,
+    fijn: 90,
+    grof: 210,
+    omg: 0.7,
+    ao: true,
+    kub: 1,
+  },
+  hoog: { uit: 2.6, in: 0.76, sch: 2048, gras: 1, kr: 1.15, ver: 950, fijn: 140, grof: 290, omg: 1, ao: true, kub: 1 },
+  ultra: { uit: 5, in: 1, sch: 3072, gras: 1, kr: 1.5, ver: 1500, fijn: 260, grof: 520, omg: 1, ao: true, kub: 2 },
 };
+const ZICHT = 11000; // zo ver kijk je vanuit de lucht, in meters
 // beeldkleur <-> licht, zelfde kromme als lin() in glsl.js
 const licht = (d) => (0.105 * Math.pow(d, 0.88)) / Math.pow(1.055 - d, 1.378),
   kleur = (l) => {
@@ -44,11 +73,17 @@ export class Motor {
     this.sc = new T.Scene();
     this.sch = new T.Scene();
     this.sc.matrixAutoUpdate = false;
+    this.voertuigen = new T.Group();
+    this.sc.add(this.voertuigen);
+    this.vloot = [];
+    this.leven = []; // verkeer, snelweg, vogels: alles met een eigen bij(), dingen() of raak()
+    this.schV = new T.Scene();
+    this.scv = new T.OrthographicCamera(-1, 1, 1, -1, 0.5, 900);
     this.cam = new T.PerspectiveCamera(54, 1, 0.12, 2600);
     this.scm = new T.OrthographicCamera(-1, 1, 1, -1, 1, 280);
     this.tijd = 0;
     this.pr = 1;
-    this.laatst = [1e9, 1e9, 9];
+    this.laatst = [1e9, 1e9, 9, 0];
     this.schp = null;
     const leeg = (f = T.RedFormat, v = 255) => {
       const t = new T.DataTexture(new Uint8Array(f === T.RedFormat ? 4 : 16).fill(v), 2, 2, f);
@@ -89,6 +124,15 @@ export class Motor {
       uVs: { value: new T.Vector4() },
       uRuis: { value: 0 },
       uBel: { value: new T.Vector2(1, 1) },
+      uVlieg: { value: new T.Vector4() },
+      tVoer: { value: null },
+      uVoer: { value: new T.Matrix4() },
+      uVoerM: { value: new T.Vector2(1, 1) },
+      uWas: { value: new T.Vector4() }, // luchtstroom onder de rotor: x, z, kracht
+      uVoet: { value: new T.Vector3() },
+      uVoetR: { value: new T.Vector4(1, 0, 1, 1) },
+      tKubus: { value: null },
+      uKubus: { value: 0 },
     };
   }
   tex(b, o = {}) {
@@ -359,6 +403,7 @@ export class Motor {
     U.tGrond.value = this.een(this.grond, this.KW, this.KH, { hard: 1 });
     this.bots = new Uint8Array(await p.bots);
     this.straat = new Uint8Array(await p.str);
+    this.O = new Omgeving(this.sc, U, I);
     this.W = new Wereld(this.sc, U, I);
     const ding = await p.ding,
       plj = await p.plj,
@@ -389,6 +434,8 @@ export class Motor {
         }
       this.laatst[0] = 1e9;
     }
+    await this.O.laad(this.L, this.G, { klein: this.klein, an: this.ad });
+    this.laatst[0] = 1e9;
     this.compleet = true;
   }
   schaduwLijst() {
@@ -451,8 +498,7 @@ export class Motor {
     this.s = s;
     this.G.zetLod(s.kr);
     this.G.dichtheid(s.gras);
-    this.cam.far = Math.max(2600, s.ver);
-    this.U.uVer.value.set(s.ver * 0.62, s.ver * 0.96);
+    this.G.aandeel(s.omg);
     this.schaduw(s.sch);
     this.B.ao = s.ao;
     this.B.schaal = s.in;
@@ -462,28 +508,30 @@ export class Motor {
     this.rtS?.dispose();
     this.rtS = null;
     this.schp = null;
+    // Een schaduwkaart moet bestaan voordat er iets mee getekend wordt, ook als hij nog leeg is.
+    this.nulS ||= this.schaduwkaart(2, 2);
+    this.U.tVoer.value ||= this.nulS.depthTexture;
     if (!px) {
       this.U.uNab.value.w = 0;
-      if (!this.nulS) {
-        const d = new T.DepthTexture(2, 2, T.UnsignedIntType);
-        d.compareFunction = T.LessEqualCompare;
-        this.nulS = new T.WebGLRenderTarget(2, 2, { depthTexture: d });
-        this.R.setRenderTarget(this.nulS);
-        this.R.clear();
-        this.R.setRenderTarget(null);
-      }
       this.U.tNabij.value = this.nulS.depthTexture;
       return;
     }
     const w = px,
-      h = Math.round(px * 0.62),
-      d = new T.DepthTexture(w, h, T.UnsignedIntType);
-    d.compareFunction = T.LessEqualCompare;
-    d.magFilter = d.minFilter = T.LinearFilter;
-    this.rtS = new T.WebGLRenderTarget(w, h, { depthTexture: d });
-    this.U.tNabij.value = d;
+      h = Math.round(px * 0.62);
+    this.rtS = this.schaduwkaart(w, h);
+    this.U.tNabij.value = this.rtS.depthTexture;
     this.U.uNab.value.set(1 / w, 1 / h, 0.05, 1);
     this.bereik = px > 1800 ? 46 : px > 1200 ? 40 : 32;
+  }
+  schaduwkaart(b, h) {
+    const d = new T.DepthTexture(b, h, T.UnsignedIntType);
+    d.compareFunction = T.LessEqualCompare;
+    d.magFilter = d.minFilter = T.LinearFilter;
+    const r = new T.WebGLRenderTarget(b, h, { depthTexture: d });
+    this.R.setRenderTarget(r);
+    this.R.clear();
+    this.R.setRenderTarget(null);
+    return r;
   }
   tekenSchaduw() {
     const { U, cam, scm } = this,
@@ -533,41 +581,115 @@ export class Motor {
     this.laatst[0] = 1e9;
     return true;
   }
-  maat(b, h, dpr) {
-    const pr = Math.min(dpr, Math.sqrt((this.s.uit * 1e6) / (b * h)));
+  /** vast: precies zoveel beeldpunten per punt, voor een foto */
+  maat(b, h, dpr, vast) {
+    const pr = vast || Math.min(dpr, Math.sqrt((this.s.uit * 1e6) / (b * h)));
     this.R.setPixelRatio(1);
     this.b = Math.round(b * pr);
     this.h = Math.round(h * pr);
     this.R.setSize(this.b, this.h, false);
     this.B.maat(this.b, this.h, this.b, this.h);
     this.cam.aspect = b / h;
-    this.cam.fov = b / h < 0.8 ? 70 : b / h < 1.2 ? 60 : 54;
+    this.fov = this.cam.fov = b / h < 0.8 ? 70 : b / h < 1.2 ? 60 : 54;
     this.cam.updateProjectionMatrix();
     this.laatst[0] = 1e9;
   }
-  teken(x, y, z, kijk, hoogte, dt) {
+  // hoe hoog je hangt bepaalt hoe ver je kijkt en hoeveel detail er nodig is
+  vlieghoogte(y, near) {
+    const { cam, U, s } = this,
+      a = this.O.klaar ? Math.min(1, Math.max(0, (y - 9) / 55)) : 0,
+      V = s.ver * (ZICHT / s.ver) ** a;
+    this.hh = Math.max(0, y - 9);
+    this.verBlok = s.ver + (Math.max(s.ver, 2700) - s.ver) * a;
+    U.uVer.value.set(V * 0.62, V * 0.96);
+    U.uVlieg.value.set(a, 1 / 5600, this.hh, U.uVlieg.value.w);
+    cam.near = near ?? (y > 40 ? 0.4 : 0.12);
+    cam.far = a > 0 ? 15000 : 2600;
+  }
+  voeg(v) {
+    this.voertuigen.add(v.g);
+    this.vloot.push(v);
+  }
+  // schaduw en spiegeling van het voertuig waar je in zit; wat geparkeerd staat gaat mee in de gewone schaduwkaart
+  tekenVoertuig() {
+    const { U, R, scv } = this,
+      v = this.eigen;
+    if (v !== this.vorigEigen) {
+      // wat geparkeerd staat hoort bij de vaste dingen in de schaduwkaart
+      for (const q of this.vloot) if (q !== v && q.sch.parent !== this.sch) this.sch.add(q.sch);
+      this.vorigEigen = v;
+      this.schp = null;
+    }
+    this.B.dingen = this.vloot.filter((q) => q.g.visible).map((q) => [q.nr, q.nu, q.vorig]);
+    for (const q of this.leven) this.B.dingen.push(...(q.dingen?.() || []));
+    U.uVlieg.value.w = v?.g.visible ? 1 : 0;
+    for (const q of this.vloot) q.U.uKubus.value = 0;
+    if (!v?.g.visible) return;
+    const b = v.breedte,
+      p = v.midden;
+    U.uVoet.value.set(v.g.position.x, v.g.position.z, Math.max(0, v.g.position.y));
+    U.uVoetR.value.set(Math.cos(v.kijk), Math.sin(v.kijk), ...v.voet);
+    this.rtV ||= this.schaduwkaart(1024, 1024);
+    U.tVoer.value = this.rtV.depthTexture;
+    scv.left = scv.bottom = -b;
+    scv.right = scv.top = b;
+    scv.position.copy(p).addScaledVector(zon, 9);
+    scv.lookAt(p);
+    scv.updateMatrixWorld();
+    scv.updateProjectionMatrix();
+    U.uVoer.value.multiplyMatrices(scv.projectionMatrix, scv.matrixWorldInverse);
+    U.uVoerM.value.set(scv.far - scv.near, 0.5 / b);
+    if (this.schV.children[0] !== v.sch) {
+      this.schV.clear();
+      this.schV.add(v.sch);
+    }
+    R.setRenderTarget(this.rtV);
+    R.setClearColor(0xffffff, 1);
+    R.clear();
+    R.render(this.schV, scv);
+    R.setRenderTarget(null);
+    if (this.s.kub) {
+      this.kubus ||= new Kubus(this);
+      U.tKubus.value = null;
+      this.kubus.teken(p, this.s.kub);
+      U.tKubus.value = this.kubus.rt.texture;
+      v.U.uKubus.value = 1;
+    }
+  }
+  teken(x, y, z, kijk, hoogte, dt, o = {}) {
     const { cam, U } = this;
     this.tijd += dt;
     U.uTijd.value = this.tijd;
     this.kijk = kijk;
     cam.position.set(x, y, z);
-    cam.rotation.set(hoogte, kijk, 0, 'YXZ');
+    cam.rotation.set(hoogte, kijk, o.rol || 0, 'YXZ');
     cam.updateMatrixWorld();
+    if (!this.eigenFov) cam.fov = o.fov || this.fov;
+    this.vlieghoogte(y, o.near);
+    cam.updateProjectionMatrix();
     U.uOog.value.copy(cam.position);
     this.R.info.reset();
-    if (this.s.sch) this.tekenSchaduw();
+    if (this.s.sch) {
+      U.uNab.value.w = y < 45 ? 1 : 0;
+      if (y < 45) this.tekenSchaduw();
+    }
+    for (const q of this.leven) q.bij(cam.position, this.s.kr);
+    this.tekenVoertuig();
     const l = this.laatst,
       vh = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect);
     let dk = Math.abs(((((kijk - l[2] + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI);
-    if (Math.hypot(x - l[0], z - l[1]) > 1.6 || dk > 0.14) {
+    const hh = this.hh;
+    if (Math.hypot(x - l[0], z - l[1]) > 1.6 + hh * 0.05 || Math.abs(y - l[3]) > 1.5 + hh * 0.08 || dk > 0.14) {
       const ho = Math.min(3.1, vh + 0.24 + Math.abs(hoogte) * 0.5),
         c = Math.cos(ho),
         kx = -Math.sin(kijk),
         kz = -Math.cos(kijk);
-      this.G.bij(x, z, kx, kz, c, Math.abs(hoogte) > 0.9 || y > 12);
-      this.D.bij(x, z, kx, kz, c, this.s.kr, Math.abs(hoogte) > 0.9 || y > 12);
-      this.W.zicht(cam.position, this.s.ver, this.s.fijn);
-      this.laatst = [x, z, kijk];
+      // van boven gezien ligt ook wat achter je voeten staat in beeld
+      const alles = Math.abs(hoogte) > 0.9 || (hoogte < -0.25 && y > 12);
+      this.G.bij(x, z, kx, kz, c, alles, hh);
+      this.D.bij(x, z, kx, kz, c, this.s.kr, alles, hh);
+      this.W.zicht(cam.position, this.verBlok, this.s.fijn, this.s.grof);
+      this.laatst = [x, z, kijk, y];
     }
     const zs = Math.max(
       0,
@@ -654,6 +776,50 @@ export class Motor {
     if (i < 0 || j < 0 || i >= w || j >= h) return '';
     const n = this.straat[j * w + i];
     return n ? this.I.namen[n - 1] : '';
+  }
+  /** hoogtekaart van daken en muren, alleen nodig om te vliegen en voor de vogels */
+  laadDak() {
+    return (this.dakP ||= this.L.beeld('dak.webp').then((b) => {
+      this.dak = { d: pixels(b, 0), b: b.width, h: b.height };
+      b.close?.();
+    }));
+  }
+  /** hoogste muur, dak of heg op een plek (dak.webp, per vierkante meter) */
+  dakhoogte(x, z) {
+    const d = this.dak;
+    if (!d) return 0;
+    const i = Math.floor(x - this.I.rand[0]),
+      j = Math.floor(this.I.rand[3] + z);
+    return i < 0 || j < 0 || i >= d.b || j >= d.h ? 0 : d.d[j * d.b + i] * 0.25;
+  }
+  /** staat hier iets dat kan bewegen: verkeer of je eigen geparkeerde auto en helikopter */
+  hinder(x, z, zelf) {
+    for (const q of this.leven) {
+      const r = q.raak?.(x, z);
+      if (r) return r;
+    }
+    for (const v of this.vloot) {
+      if (v === zelf || !v.g.visible || (v.pos && !v.staat)) continue;
+      const dx = x - v.x,
+        dz = z - v.z,
+        s = Math.sin(v.kijk),
+        c = Math.cos(v.kijk);
+      if (dx * dx + dz * dz < 9 && Math.abs(dx * c - dz * s) < v.voet[0] && Math.abs(dx * s + dz * c) < v.voet[1])
+        return v;
+    }
+    return null;
+  }
+  /** staat er iets vast op deze plek: muur, stam, auto, water (bots.bin, per kwart meter) */
+  vast(x, z) {
+    const [x0, y0, w, h, r] = this.I.h,
+      i = Math.floor((x - x0) / r),
+      j = Math.floor((-z - y0) / r);
+    if (i < 0 || j < 0 || i >= w || j >= h) return true;
+    return !!((this.bots[j * Math.ceil(w / 8) + (i >> 3)] >> (i & 7)) & 1);
+  }
+  /** daken en boomkronen samen */
+  hoogte(x, z) {
+    return Math.max(this.dakhoogte(x, z), this.G.kroonhoogte(x, z));
   }
   bodem(x, z) {
     const [x0, y0] = this.I.rand,

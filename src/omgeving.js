@@ -1,0 +1,163 @@
+// Alles buiten het gebouwde dorp: weilanden, bossen, plassen en steden tot aan de horizon, uit de open luchtfoto.
+import * as T from 'three';
+import { KOP, LICHT, VLAKTE } from './glsl.js';
+
+// zelfde indeling als in bouw/omgeving.py: west, noord, breedte in meters
+const BINNEN = [-2324, 1770, 4096],
+  VER = [-11027, 10472, 21504];
+export const FOTO = `
+  uniform sampler2D tFotoB,tFotoV;
+  uniform float uFoto;
+  const vec4 FB=vec4(${BINNEN[0]}.,${BINNEN[1]}.,${(1 / BINNEN[2]).toFixed(9)},0.);
+  const vec4 FV=vec4(${VER[0]}.,${VER[1]}.,${(1 / VER[2]).toFixed(9)},0.);
+  vec2 fotob(vec2 xz){
+    return vec2(xz.x-FB.x,FB.y+xz.y)*FB.z;
+  }
+`;
+const vert =
+  KOP +
+  `
+    in vec3 position;
+    uniform mat4 projectionMatrix,viewMatrix;
+    out vec3 vP;
+    void main(){
+      vP=position;
+      gl_Position=projectionMatrix*(viewMatrix*vec4(position,1.));
+    }
+  `;
+const frag =
+  KOP +
+  LICHT +
+  VLAKTE +
+  FOTO +
+  `
+    in vec3 vP;
+    uniform sampler2DArray tLaag;
+    out vec4 o;
+    void main(){
+      vec2 x=vP.xz,b=fotob(x),v=vec2(x.x-FV.x,FV.y+x.y)*FV.z;
+      float ds=distance(vP,uOog);
+      vec4 w=texture(tFotoV,v);
+      vec2 r=abs(b-.5);
+      float k=smoothstep(.499,.455,max(r.x,r.y));
+      vec3 a=w.rgb;
+      if(k>0.)a=mix(a,texture(tFotoB,b).rgb,k);
+      float n1=texture(tRuis,x*.0131).r,n2=texture(tRuis,x*.057).r,n3=texture(tRuis,x*.41).b;
+      // dichtbij heeft de foto te weinig scherpte: gras en aarde van het dorp eroverheen
+      float dicht=smoothstep(260.,20.,ds),groen=smoothstep(.0,.25,(a.g-max(a.r,a.b))/a.g);
+      if(dicht>0.){
+        vec3 g=texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/vec3(.100,.150,.025),s=texture(tLaag,vec3(x*vec2(.4,-.4),24.),LB).rgb/vec3(.099,.075,.048);
+        a*=mix(vec3(1.),mix(s,g,groen),dicht);
+      }
+      a*=.86+.28*(n1*.6+n2*.4);
+      a*=mix(1.,.80+.40*n3,smoothstep(700.,60.,ds)*.6);
+      vec3 up=vec3(0.,1.,0.);
+      // bos op de foto is van boven gezien donker, van opzij vang je de verlichte kronen
+      float l=dot(a,vec3(.3,.6,.1)),bos=smoothstep(.085,.045,l)*groen*smoothstep(500.,1500.,ds);
+      a*=1.+1.1*bos;
+      float zon=voerschaduw(vP,0.);
+      // gras houdt licht vast tussen de sprieten en laat het door als je tegen de zon in kijkt, net als in het dorp
+      vec3 K=(vP-uOog)/ds;
+      float te=max(dot(K,uZon),0.);
+      vec3 c=a*(EZ*zon*mix(uZon.y,.235,groen)+omgeving(up)*mix(.92,.60,groen)*voerao(vP));
+      c+=a*vec3(2.5,2.3,1.)*EZ*zon*(.03+te*te*.20)*.7*groen;
+      c*=PI1;
+      // open water spiegelt de lucht
+      float wat=smoothstep(.7,.3,w.a)*(1.-k);
+      if(wat>0.){
+        vec3 V=normalize(uOog-vP),N=normalize(vec3((n3-.5)*.05,1.,(n2-.5)*.05)),R=reflect(-V,N);
+        R.y=max(abs(R.y),.01);
+        float f=.022+.978*pow(1.-max(V.y,0.),5.);
+        vec3 h=lin(lucht(normalize(R),2.));
+        h+=vec3(1.,.72,.42)*pow(max(dot(normalize(vec3(R.x,max(R.y,.36),R.z)),uZon),0.),900.)*(.5+n3)*9.;
+        c=mix(c,mix(vec3(.010,.014,.012),h,clamp(f*1.05,0.,1.)),wat);
+      }
+      o=vec4(horizon(afwerking(nevel(c,vP)),vP),1.);
+    }
+  `;
+
+export class Omgeving {
+  constructor(sc, U, info) {
+    this.sc = sc;
+    this.U = U;
+    this.rand = info.rand;
+    const leeg = new T.DataTexture(new Uint8Array([90, 100, 40, 255]), 1, 1, T.RGBAFormat);
+    leeg.needsUpdate = true;
+    U.tFotoB = { value: leeg };
+    U.tFotoV = { value: leeg };
+    U.uFoto = { value: 0 };
+    this.klaar = false;
+  }
+  // Pas ophalen als het dorp er staat: op straat zie je er weinig van.
+  async laad(L, G, opt) {
+    const [b, v, bo] = await Promise.all([
+      L.beeld('omg_binnen.webp', opt.klein),
+      L.beeld('omg_ver.webp', opt.klein),
+      L.bin('omg_bomen.bin'),
+    ]);
+    const tex = (q) => {
+      const t = new T.Texture(q);
+      t.flipY = false;
+      t.premultiplyAlpha = false;
+      t.colorSpace = T.SRGBColorSpace;
+      t.wrapS = t.wrapT = T.ClampToEdgeWrapping;
+      t.generateMipmaps = true;
+      t.minFilter = T.LinearMipmapLinearFilter;
+      t.anisotropy = opt.an;
+      t.needsUpdate = true;
+      t.onUpdate = () => q.close?.();
+      return t;
+    };
+    this.U.tFotoB.value = tex(b);
+    this.U.tFotoV.value = tex(v);
+    this.grond();
+    this.masten();
+    G.omgeving(bo);
+    this.U.uFoto.value = 1;
+    this.klaar = true;
+  }
+  grond() {
+    // een raam om het dorp heen, fijner naarmate het dichterbij is
+    const [x0, y0, x1, y1] = this.rand,
+      as = (a, b, uit) => {
+        const l = [];
+        for (const d of [9400, 5200, 2600, 1200, 500, 160]) l.push(a - Math.min(d, a - uit[0]));
+        const n = 8;
+        for (let i = 0; i <= n; i++) l.push(a + ((b - a) * i) / n);
+        for (const d of [160, 500, 1200, 2600, 5200, 9400]) l.push(b + Math.min(d, uit[1] - b));
+        return l;
+      },
+      X = as(x0, x1, [VER[0], VER[0] + VER[2]]),
+      Z = as(-y1, -y0, [-VER[1], VER[2] - VER[1]]),
+      P = [],
+      I = [];
+    X[0] = VER[0];
+    X[X.length - 1] = VER[0] + VER[2];
+    Z[0] = -VER[1];
+    Z[Z.length - 1] = VER[2] - VER[1];
+    for (const z of Z) for (const x of X) P.push(x, -0.02, z);
+    const n = X.length;
+    for (let j = 0; j < Z.length - 1; j++)
+      for (let i = 0; i < n - 1; i++) {
+        const mx = (X[i] + X[i + 1]) / 2,
+          mz = (Z[j] + Z[j + 1]) / 2;
+        if (mx > x0 && mx < x1 && mz > -y1 && mz < -y0) continue;
+        const a = j * n + i;
+        I.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
+      }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
+    g.setIndex(I);
+    g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5);
+    const o = new T.Mesh(
+      g,
+      new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: vert, fragmentShader: frag, uniforms: this.U }),
+    );
+    o.frustumCulled = false;
+    o.matrixAutoUpdate = false;
+    o.renderOrder = 5;
+    this.sc.add(o);
+    this.o = o;
+  }
+  masten() {}
+}
