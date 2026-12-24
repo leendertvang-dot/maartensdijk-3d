@@ -13,7 +13,7 @@ from voertuig import *
 HALF = 0.4
 PUBLIEK = 0.35  # het publiek staat nog verder uit elkaar
 PLEK = (-853.5, -262.0)  # middenstip in lokale meters: x en noord
-B, L = 10.0, 17.8  # halve breedte en halve lengte; de echte doelen staan hier ook (luchtfoto PDOK)
+B, L = 10.0, 17.6  # halve breedte en halve lengte; de echte doelen staan hier ook (luchtfoto PDOK)
 VLOER = 0.07  # net boven de tegels van het plein
 DOEL = (1.5, 2.0, 1.0)  # halve breedte, hoogte, diepte
 BAL = 0.11
@@ -272,12 +272,14 @@ def publiek(M):
             stel(N, "x", R, G, 600, kies, binnen=0)
             vormen[stand, i] = N.delen["x"][0]
     toeval = np.random.default_rng(5)
-    # x = noord, y = west: de verre kant is oost, dus y negatief; daar staan ze twee rijen dik, ook achter de doelen
-    plek = [(x, -B - 1.5) for x in np.arange(-16.4, 16.5, 1.12) if abs(x) > 0.6]
-    plek += [(x, -B - 2.35) for x in np.arange(-15.8, 15.9, 1.36)]
-    plek += [(k * (L + 1.5), y) for k in (1, -1) for y in (-8.8, -7.8, -6.7, -5.5, -4.4, -3.3, 3.4, 4.5, 5.6, 6.6)]
+    # x = noord, y = west: de verre kant is oost, dus y negatief. De eerste rij staat in de kuil, de tweede erachter op de
+    # rand; daar blijven de bomen vrij. Achter de doelen staan er ook een paar.
+    bomen, rand = (-17.4, -12.4, -5.1, 6.6, 11.6), 0.45 + 0.02
+    plek = [(x, -B - 1.5, 0) for x in np.arange(-16.4, 16.5, 1.12)]
+    plek += [(x, -B - 3.25, rand) for x in np.arange(-16.9, 17, 1.3) if min(abs(x - b) for b in bomen) > 0.6]
+    plek += [(k * (L + 0.7), y, 0) for k in (1, -1) for y in (-8.8, -7.8, -6.7, -5.5, -4.4, -3.3, 3.4, 4.5, 5.6, 6.6)]
     plek.sort(key=lambda q: np.arctan2(q[0], -q[1]))  # buren in dezelfde groep
-    for n, (x, y) in enumerate(plek):
+    for n, (x, y, op) in enumerate(plek):
         x, y = x + toeval.uniform(-0.12, 0.12), y + toeval.uniform(-0.15, 0.05)
         kijk = np.arctan2(-y * 0.8, -x * 0.5) + toeval.uniform(-0.2, 0.2)
         c, s, maat = np.cos(kijk), np.sin(kijk), toeval.uniform(0.9, 1.05)
@@ -288,7 +290,7 @@ def publiek(M):
             mat[q["m1"] == MAT["broek"]] = MAT[("broek", "stof", "broek", "bruin")[n % 4]]
             M.bij(
                 f"{stand}{n * 5 // len(plek)}",
-                (q["V"] * maat @ draai_ + (x, y, 0.02)) * PUBLIEK,
+                (q["V"] * maat @ draai_ + (x, y, 0.02 + op)) * PUBLIEK,
                 q["T"],
                 q["N"] @ draai_,
                 mat,

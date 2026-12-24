@@ -29,6 +29,7 @@ export class Voetbal {
     this.m = m;
     this.x = m.plek[0];
     this.z = -m.plek[1];
+    this.y = -M.I.kuil.diep; // het plein ligt verdiept
     veld.g.scale.setScalar(m.schaal);
     veld.deel('vloer', null, { schaduw: false });
     this.fijn = [veld.deel('spijl'), veld.deel('doel')];
@@ -36,11 +37,11 @@ export class Voetbal {
     veld.U.uLak2.value.set(0.012, 0.085, 0.5); // blauwe doelen
     bal.U.uLak2.value.set(0.78, 0.78, 0.76);
     M.voertuigen.add(veld.g, bal.g);
-    veld.zet(new T.Vector3(this.x, 0, this.z), recht);
+    veld.zet(new T.Vector3(this.x, this.y, this.z), recht);
     // de doelen staan stil en horen dus bij de vaste dingen in de schaduwkaart
     const [b, l] = m.half;
     veld.sch.userData.bol = new T.Box3(
-      new T.Vector3(this.x - b - 1, 0, this.z - l - 2),
+      new T.Vector3(this.x - b - 1, this.y, this.z - l - 2),
       new T.Vector3(this.x + b + 1, m.doel[1] + 0.3, this.z + l + 2),
     );
     M.sch.add(veld.sch);
@@ -65,13 +66,13 @@ export class Voetbal {
   /** de bal tekenen waar hij is; ook elk beeld nodig als hij stilligt */
   zet() {
     if (!this.bal) return;
-    const { p, x, z } = this;
-    this.bal.zet((this.w ||= new T.Vector3()).set(p.x + x, p.y, p.z + z), this.draai);
-    this.veld.U.uBal.value.set(p.x + x, p.y, p.z + z, this.m.bal);
+    const { p, x, y, z } = this;
+    this.bal.zet((this.w ||= new T.Vector3()).set(p.x + x, p.y + y, p.z + z), this.draai);
+    this.veld.U.uBal.value.set(p.x + x, p.y + y, p.z + z, this.m.bal);
   }
   /** alleen het beeld van de bal, voor de herhaling */
   toon(x, y, z, q) {
-    const w = (this.w ||= new T.Vector3()).set(x + this.x, y, z + this.z);
+    const w = (this.w ||= new T.Vector3()).set(x + this.x, y + this.y, z + this.z);
     this.bal.zet(w, (this.q ||= new T.Quaternion()).fromArray(q));
     this.veld.U.uBal.value.set(w.x, w.y, w.z, this.m.bal);
   }

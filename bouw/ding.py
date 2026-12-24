@@ -262,7 +262,8 @@ for (pl,), t, c in bgt["straatmeubilair"]:
         p = (x, y, r.uniform(0, 6.28), 1.0, int(r.integers(0, 4)))
         # op het plein van de Kingschool zijn dit de twee voetbaldoelen, die maakt voetbal.py
         if not (abs(x + 853.5) < 3 and abs(abs(y + 262) - 19) < 3):
-            zet("speel", *p)
+            # een glijbaan staat vlak naast de kuil en niet half erin
+            zet("speel", p[0] - 1.8 * (schoolplein.RAND.distance(Point(x, y)) < 1), *p[1:])
     elif pl == "abri":
         zet("abri", x, y, ro)
     elif pl == "fietsenrek":
@@ -388,6 +389,9 @@ for i, o in enumerate(OBJ["struik"]):
     if o[3] > 1.15 and o[4] in (0, 1, 2):
         OBJ["struik"][i] = (*o[:4], 7 if o[4] != 1 else 8, o[5])
 BOOMH = {int(k): v["H"] for k, v in json.load(open(SITE + "/planten.json"))["boom"].items()}
+for x, y, *_ in OBJ["boom"]:
+    if schoolplein.RAND.buffer(0.5).contains(Point(x, y)):
+        schoolplein.bak(BK, LI, x, y)
 DEEL1.dingen(globals())
 # ---- wegschrijven ----
 import os

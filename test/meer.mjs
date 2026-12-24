@@ -244,9 +244,13 @@ const voet = await p.evaluate(() => {
   S.zet(VB.x + 12.5, VB.z, Math.PI / 2);
   __voetbal(4, () => (S.t.v = 1));
   r.op = S.x - VB.x;
-  S.zet(VB.x, VB.z - 21, Math.PI);
+  S.zet(VB.x, VB.z - 19.6, Math.PI);
   __voetbal(4, () => (S.t.v = 1));
   r.net = S.z - VB.z;
+  // het plein ligt verdiept en de schuurtjes zijn dicht
+  const { M } = __md;
+  r.diep = [M.ophoging(VB.x, VB.z), M.ophoging(VB.x + 12.3, VB.z + 10), M.ophoging(VB.x + 20, VB.z)];
+  r.schuur = S.vast(VB.x - 18.5, VB.z - 11.6);
   return r;
 });
 console.log('voetbal', JSON.stringify(voet));
@@ -256,6 +260,8 @@ assert.ok(voet.terug < 0.5, 'De bal komt niet terug op de stip');
 assert.ok(voet.weg > 20 && voet.kwijt === 0, 'De bal komt niet terug als hij van het veld rolt');
 assert.ok(voet.op < 9, 'Je kunt niet zo het veld op lopen');
 assert.ok(voet.net < -18.5, 'Je loopt dwars door het doel');
+assert.ok(voet.diep[0] < -0.4 && voet.diep[1] < -0.1 && voet.diep[1] > -0.4 && !voet.diep[2], 'Het plein is niet diep');
+assert.ok(voet.schuur, 'Je loopt door het schuurtje');
 
 // ---- wedstrijd: begint met V, twee ploegen spelen, klok en punten, einde en terug naar lopen ----
 await p.keyboard.press('v');

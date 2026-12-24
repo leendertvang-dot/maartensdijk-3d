@@ -110,7 +110,7 @@ const frag =
     // vloer van het voetbalveld, x opzij en y in de lengte, in meters vanaf de middenstip:
     // versleten grijs asfalt van een schoolplein, met dunne witte lijnen
     vec3 speelvloer(vec2 q){
-      float w=max(max(fwidth(q.x),fwidth(q.y)),1e-4),r=length(q),lx=10.-abs(q.x),ly=17.8-abs(q.y);
+      float w=max(max(fwidth(q.x),fwidth(q.y)),1e-4),r=length(q),lx=10.-abs(q.x),ly=17.6-abs(q.y);
       float d=max(abs(min(lx,ly)-.05),0.);
       if(min(lx,ly)>.05)d=min(d,min(abs(q.y),abs(r-3.)));
       d=min(d,max(r-.07,0.));

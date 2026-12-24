@@ -317,7 +317,7 @@ class Publiek extends Voertuig {
         k: 0,
       };
     });
-    this.p.set(veld.x, 0, veld.z);
+    this.p.set(veld.x, veld.y, veld.z);
   }
   p = new T.Vector3();
   q = new T.Quaternion();
@@ -401,7 +401,10 @@ export class Spelers {
     const { sch } = this.publiek,
       { x, z, m } = this.veld,
       [b, l] = m.half;
-    sch.userData.bol = new T.Box3(new T.Vector3(x - b, 0, z - l - 3), new T.Vector3(x + b + 2, 2.5, z + l + 3));
+    sch.userData.bol = new T.Box3(
+      new T.Vector3(x - b, this.veld.y, z - l - 3),
+      new T.Vector3(x + b + 4, 2.5, z + l + 3),
+    );
     if (aan) {
       this.publiek.zet(this.publiek.p, this.publiek.q);
       this.M.sch.add(sch);
@@ -468,8 +471,10 @@ export class Spelers {
       for (const n of ['x', 'z', 'loop', 'truc', 'schop', 'kop'])
         if (Math.abs(b[n] - a[n]) < 0.5) p.s[n] = tussen(a[n], b[n]);
       const { s } = p;
-      p.beweeg(veld.x, veld.z, veld.m.vloer, this.tijd, dt * HERHAAL.traag, { laadt: i === f.laadt ? f.kracht : 0 });
-      veld.vloer.uSpeler.value[i].set(s.x + veld.x, veld.m.vloer, s.z + veld.z, 1);
+      p.beweeg(veld.x, veld.z, veld.y + veld.m.vloer, this.tijd, dt * HERHAAL.traag, {
+        laadt: i === f.laadt ? f.kracht : 0,
+      });
+      veld.vloer.uSpeler.value[i].set(s.x + veld.x, veld.y + veld.m.vloer, s.z + veld.z, 1);
       p.s = echt;
     });
     this.hp = [x, y, z];
@@ -498,17 +503,17 @@ export class Spelers {
       t = doel ? w.sinds : 0;
     this.poppen.forEach((p, i) => {
       const s = w.spelers[i];
-      p.beweeg(veld.x, veld.z, veld.m.vloer, this.tijd, Math.min(dt, 0.1), {
+      p.beweeg(veld.x, veld.z, veld.y + veld.m.vloer, this.tijd, Math.min(dt, 0.1), {
         laadt: s === w.heeft && w.isBaas(s) ? w.kracht : 0,
         feest: doel && s.juich > 0 && !s.keeper,
         sip: doel && !s.juich && !s.keeper && t > 0.6,
         t,
       });
-      U.uSpeler.value[i].set(s.x + veld.x, veld.m.vloer, s.z + veld.z, 1);
+      U.uSpeler.value[i].set(s.x + veld.x, veld.y + veld.m.vloer, s.z + veld.z, 1);
     });
     this.mik.visible = w.mikt;
     if (w.mikt) {
-      this.mik.position.set(w.mik.x + veld.x, w.mik.y + veld.m.vloer, veld.m.half[1] * w.mikKant + veld.z);
+      this.mik.position.set(w.mik.x + veld.x, w.mik.y + veld.y + veld.m.vloer, veld.m.half[1] * w.mikKant + veld.z);
       this.mik.scale.setScalar(0.3 - 0.12 * w.kracht);
       this.mik.lookAt(this.M.cam.position);
       this.MU.uKracht.value = w.kracht;
@@ -517,7 +522,7 @@ export class Spelers {
       const s = w.baas[i];
       m.visible = !!s && !doel;
       if (!s) return;
-      m.position.set(s.x + veld.x, veld.m.vloer + 2.02 + 0.04 * Math.sin(this.tijd * 4), s.z + veld.z);
+      m.position.set(s.x + veld.x, veld.y + veld.m.vloer + 2.02 + 0.04 * Math.sin(this.tijd * 4), s.z + veld.z);
       m.scale.setScalar(0.17);
       m.quaternion.copy(this.M.cam.quaternion);
     });
@@ -536,7 +541,7 @@ export class Spelers {
         dz = bz - z;
       return {
         x: x + this.veld.x,
-        y,
+        y: y + this.veld.y,
         z: z + this.veld.z,
         kijk: Math.atan2(-dx, -dz),
         hoogte: Math.atan2(Math.max(0.7, by) - y, Math.max(1.5, Math.hypot(dx, dz))),
@@ -568,7 +573,7 @@ export class Spelers {
       dz = mz - z;
     return {
       x: x + this.veld.x,
-      y,
+      y: y + this.veld.y,
       z: z + this.veld.z,
       kijk: Math.atan2(-dx, -dz),
       hoogte: -Math.atan2(y - tussen(0.6, 1), Math.hypot(dx, dz)),
