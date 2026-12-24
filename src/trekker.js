@@ -10,6 +10,31 @@ const groep = (ouder, x, y, z) => {
   return g;
 };
 
+/** lak en velgen, en een bestuurder op de stoel met zijn handen aan het stuur; g is de groep van de trekker zelf */
+export function kleedAan(v, g, mens) {
+  const [x, z] = v.model.stoel,
+    [hx, hy, hz] = mens.heup,
+    o = { schaduw: false },
+    m = new Voertuig(v.M, mens, v.nr);
+  v.U.uLak.value.set(0.33, 0.03, 0.012);
+  v.U.uLak2.value.set(0.56, 0.52, 0.42);
+  m.U.uLak.value.set(0.04, 0.07, 0.16);
+  m.U.uLak2.value.set(0.05, 0.06, 0.09);
+  g.add(m.g);
+  m.deel('lijf2', groep(m.g, x - hx, 0, z - hz), o);
+  for (const s of [1, -1]) {
+    const heup = groep(m.g, x, hy * s, z),
+      knie = new T.Group();
+    heup.rotation.x = 1.35;
+    knie.position.y = -mens.dij;
+    knie.rotation.x = -1.2;
+    heup.add(knie);
+    m.deel('dij', heup, o);
+    m.deel('scheen', knie, o);
+  }
+  return m;
+}
+
 class Stuk extends Voertuig {
   constructor(M, model, nr, maat, midden) {
     super(M, model, nr);
@@ -52,7 +77,7 @@ export class Trekker {
   constructor(M, model, mens, nr) {
     this.M = M;
     this.model = model;
-    const { wielen: w, haak, dissel, voor, achter, stoel } = model,
+    const { wielen: w, haak, dissel, voor, achter } = model,
       o = { schaduw: false };
     this.g = new T.Group();
     this.lang = voor - haak + dissel + achter;
@@ -66,29 +91,10 @@ export class Trekker {
     kop.wielen('voorwiel', w.voor);
     bak.deel('kipper', bak.g, o);
     bak.wielen('karwiel', w.kar);
-    kop.U.uLak.value.set(0.33, 0.03, 0.012);
-    kop.U.uLak2.value.set(0.56, 0.52, 0.42);
     bak.U.uLak.value.set(0.035, 0.1, 0.05);
-    bak.U.uLak2.value.copy(kop.U.uLak2.value);
     this.g.add(kop.g, bak.g);
-    // de bestuurder zit op de stoel, met de handen aan het stuur
-    this.mens = new Voertuig(M, mens, nr);
-    const [hx, hy, hz] = mens.heup,
-      m = this.mens;
-    m.U.uLak.value.set(0.04, 0.07, 0.16);
-    m.U.uLak2.value.set(0.05, 0.06, 0.09);
-    kop.g.add(m.g);
-    m.deel('lijf2', groep(m.g, stoel[0] - hx, 0, stoel[1] - hz), o);
-    for (const s of [1, -1]) {
-      const heup = groep(m.g, stoel[0], hy * s, stoel[1]),
-        knie = new T.Group();
-      heup.rotation.x = 1.35;
-      knie.position.y = -mens.dij;
-      knie.rotation.x = -1.2;
-      heup.add(knie);
-      m.deel('dij', heup, o);
-      m.deel('scheen', knie, o);
-    }
+    this.mens = kleedAan(kop, kop.g, mens);
+    bak.U.uLak2.value.copy(kop.U.uLak2.value);
     this.u = {};
     this.w = {};
     this.tijd = 0;

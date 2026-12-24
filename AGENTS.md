@@ -58,6 +58,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                    |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                   |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                      |
+| `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen              |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp         |
 | `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                         |
 | `trein.js`                  | Treinen, bovenleiding en de overweg met slagbomen in de Dorpsweg                        |
@@ -217,7 +218,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
 - Alles wat beweegt heeft een nummer dat in de alfa van de kleurbuffer staat (`1 - nummer / 255`), zodat `beeld.js` weet
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 8 verkeer, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
-  zijn kipper. Vrij: 24 tot en met 31 (`DINGEN` in `beeld.js`). Doorzichtige lagen mogen de alfa niet
+  zijn kipper, 24 je eigen trekker. Vrij: 25 tot en met 31 (`DINGEN` in `beeld.js`). Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.

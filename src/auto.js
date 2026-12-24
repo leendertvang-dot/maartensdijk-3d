@@ -1,13 +1,9 @@
-// De sportwagen: model, rijgedrag, botsen en versnellingen.
+// Rijden met de sportwagen: model, rijgedrag, botsen en versnellingen. De trekker (boer.js) rijdt met eigen getallen op dezelfde manier.
 import * as T from 'three';
 import { Voertuig } from './voertuig.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
-  naar = (dt, k) => 1 - Math.exp(-dt * k),
-  BASIS = 2.66, // afstand tussen de assen
-  TOP = 58,
-  // snelheid waarbij elke versnelling is uitgedraaid, in m/s
-  VERSN = [15, 24, 33, 42, 51, 62];
+  naar = (dt, k) => 1 - Math.exp(-dt * k);
 // omtrek die nergens in mag komen: [rechts, achteruit]
 const HOEKEN = [
   [-0.82, -2.06],
@@ -26,41 +22,45 @@ const HOEKEN = [
   [-0.93, -1.3],
 ];
 // zo dicht op elkaar dat een lantaarnpaal er niet tussendoor glipt
-const OMTREK = HOEKEN.flatMap(([a, b], i) => {
-  const [c, d] = HOEKEN[(i + 1) % HOEKEN.length],
-    n = Math.ceil(Math.hypot(c - a, d - b) / 0.19);
-  return Array.from({ length: n }, (_, j) => [a + ((c - a) * j) / n, b + ((d - b) * j) / n]);
-});
+const omtrek = (hoeken) =>
+  hoeken.flatMap(([a, b], i) => {
+    const [c, d] = hoeken[(i + 1) % hoeken.length],
+      n = Math.ceil(Math.hypot(c - a, d - b) / 0.19);
+    return Array.from({ length: n }, (_, j) => [a + ((c - a) * j) / n, b + ((d - b) * j) / n]);
+  });
+const SPORT = {
+  soort: 'auto',
+  nr: 1, // nummer voor de bewegingsvector
+  basis: 2.66, // afstand tussen de assen
+  top: 58,
+  achteruit: 9,
+  // snelheid waarbij elke versnelling is uitgedraaid, in m/s, en hoe hard hij daarin trekt
+  versn: [15, 24, 33, 42, 51, 62],
+  trek: [9.4, 7.8, 5.9, 4.4, 3.3, 2.5],
+  toeren: { stil: 880, gas: 2600, top: 7100, weg: 900 },
+  uitslag: 0.56, // van de voorwielen
+  greep: { weg: 10.6, los: 6.5, gras: 5.6 },
+  stroef: { weg: 0.14, los: 0.9, gras: 1.5 },
+  breedte: 2.75, // van het vlak waarin zijn schaduw valt
+  hoog: 0.6, // midden boven de weg
+  voet: [0.86, 2.12], // halve breedte en lengte op de grond
+  hoeken: HOEKEN,
+};
 
 export class Auto extends Voertuig {
-  constructor(M, model) {
-    super(M, model, 1);
-    this.soort = 'auto';
-    this.breedte = 2.75;
-    this.voet = [0.86, 2.12]; // halve breedte en lengte op de grond
+  constructor(M, model, wat = SPORT) {
+    super(M, model, wat.nr);
+    this.wat = wat;
+    this.soort = wat.soort;
+    this.breedte = wat.breedte;
+    this.voet = wat.voet;
+    this.omtrek = omtrek(wat.hoeken);
     this.midden = new T.Vector3();
     // de carrosserie veert los van de wielen
     this.kast = this.anker = new T.Group();
     this.g.add(this.kast);
-    for (const n of ['romp', 'binnen', 'glas']) this.deel(n, this.kast);
-    const [sx, sy, sz] = model.stuur,
-      kolom = new T.Group();
-    kolom.position.set(-sy, sz, -sx);
-    kolom.rotation.x = -model.stuurhoek;
-    this.kast.add(kolom);
-    this.stuurwiel = this.deel('stuur', kolom);
     this.wielen = [];
-    for (const [i, [x, y]] of model.assen.entries())
-      for (const s of [-1, 1]) {
-        const n = new T.Group(),
-          kant = new T.Group();
-        n.position.set(s * y, model.straal, -x);
-        if (s > 0) kant.rotation.y = Math.PI;
-        n.add(kant);
-        this.g.add(n);
-        this.deel('klauw', kant);
-        this.wielen.push({ n, w: this.deel('wiel', kant), s, voor: !i, h: 0 });
-      }
+    this.bouw(model);
     this.x = this.z = this.kijk = 0;
     this.v = this.vz = this.draai = this.stuur = 0;
     this.duik = this.hel = this.deining = 0;
@@ -77,6 +77,27 @@ export class Auto extends Voertuig {
     this.q = new T.Quaternion();
     this.e = new T.Euler();
   }
+  /** de delen van het model op hun plek */
+  bouw(model) {
+    for (const n of ['romp', 'binnen', 'glas']) this.deel(n, this.kast);
+    const [sx, sy, sz] = model.stuur,
+      kolom = new T.Group();
+    kolom.position.set(-sy, sz, -sx);
+    kolom.rotation.x = -model.stuurhoek;
+    this.kast.add(kolom);
+    this.stuurwiel = this.deel('stuur', kolom);
+    for (const [i, [x, y]] of model.assen.entries())
+      for (const s of [-1, 1]) {
+        const n = new T.Group(),
+          kant = new T.Group();
+        n.position.set(s * y, model.straal, -x);
+        if (s > 0) kant.rotation.y = Math.PI;
+        n.add(kant);
+        this.g.add(n);
+        this.deel('klauw', kant);
+        this.wielen.push({ n, w: this.deel('wiel', kant), s, voor: !i, straal: model.straal });
+      }
+  }
   neerzetten(x, z, kijk) {
     Object.assign(this, { x, z, kijk, v: 0, vz: 0, draai: 0, stuur: 0, slip: 0, sprong: true });
     this.plaats(0);
@@ -89,7 +110,7 @@ export class Auto extends Voertuig {
     const s = Math.sin(kijk),
       c = Math.cos(kijk),
       r = [];
-    for (const [a, b] of OMTREK) {
+    for (const [a, b] of this.omtrek) {
       const e = 1 + ruim,
         X = x + c * a * e + s * b * e,
         Z = z - s * a * e + c * b * e;
@@ -102,8 +123,11 @@ export class Auto extends Voertuig {
     if (this.vast(x, z, kijk, 0.08).length) return false;
     const s = Math.sin(kijk),
       c = Math.cos(kijk);
-    for (let b = -1.95; b < 2.1; b += 0.38)
-      for (let a = -0.66; a < 0.7; a += 0.33) if (this.M.vast(x + c * a + s * b, z - s * a + c * b)) return false;
+    // stappen kleiner dan een vakje van de botsingskaart, anders blijft een paaltje onder de vloer onopgemerkt
+    const [hb, hl] = this.voet;
+    for (let b = 0.17 - hl; b < hl - 0.02; b += 0.17)
+      for (let a = 0.2 - hb; a < hb - 0.16; a += 0.17)
+        if (this.M.vast(x + c * a + s * b, z - s * a + c * b)) return false;
     return true;
   }
   /** staat er gras, grind of straat onder de wielen */
@@ -112,14 +136,16 @@ export class Auto extends Voertuig {
     return g === 1 || g === 0 ? 'weg' : g === 7 || g === 8 ? 'los' : 'gras';
   }
   tik(dt) {
-    const i = this.in;
+    const i = this.in,
+      { wat } = this,
+      { versn } = wat;
     this.tijd += dt;
     const o = this.ondergrond(),
-      greep = o === 'weg' ? 10.6 : o === 'los' ? 6.5 : 5.6,
+      greep = wat.greep[o],
       av = Math.abs(this.v);
     this.ruig = o !== 'weg';
     // sturen: bij hoge snelheid minder uitslag
-    const maxS = 0.56 / (1 + (av / 11) ** 1.35),
+    const maxS = wat.uitslag / (1 + (av / 11) ** 1.35),
       doel = -i.stuur * maxS;
     this.stuur += klem(doel - this.stuur, -dt * (1.5 + maxS * 2), dt * (1.5 + maxS * 2));
     // gas en rem; rem bij stilstand is achteruit
@@ -128,16 +154,16 @@ export class Auto extends Voertuig {
     if (i.gas > 0) {
       if (this.v < -0.4) rem = i.gas;
       else {
-        const n = klem(this.versnelling - 1, 0, 5),
-          trek = [9.4, 7.8, 5.9, 4.4, 3.3, 2.5][n];
-        a = i.gas * Math.min(trek, greep * 0.82) * (this.schakel > 0 ? 0.15 : 1) * klem((TOP - this.v) / 6, 0, 1);
+        const n = klem(this.versnelling - 1, 0, versn.length - 1),
+          trek = wat.trek[n];
+        a = i.gas * Math.min(trek, greep * 0.82) * (this.schakel > 0 ? 0.15 : 1) * klem((wat.top - this.v) / 6, 0, 1);
       }
     }
     if (i.rem > 0) {
       if (this.v > 0.4) rem = i.rem;
-      else a = -i.rem * 4.2 * klem((9 + this.v) / 3, 0, 1);
+      else a = -i.rem * 4.2 * klem((wat.achteruit + this.v) / 3, 0, 1);
     }
-    const weer = 0.0009 * this.v * av + (o === 'gras' ? 1.5 : o === 'los' ? 0.9 : 0.14) * klem(this.v, -1, 1);
+    const weer = 0.0009 * this.v * av + wat.stroef[o] * klem(this.v, -1, 1);
     let rem_ = rem * greep * 0.98 + (i.hand ? 5.2 : 0);
     if (!i.gas && !rem && !i.rem) rem_ += 0.55; // motorrem
     if (!this.motor) rem_ += 3;
@@ -147,7 +173,7 @@ export class Auto extends Voertuig {
     const lang = (this.v - voor) / Math.max(dt, 1e-3);
     // draaien om de achteras, begrensd door de grip; handrem laat de achterkant los
     const grens = (greep * (i.hand ? 1.35 : 1)) / Math.max(av, 1.5),
-      wil = klem((this.v * Math.tan(this.stuur)) / BASIS, -grens, grens) * (i.hand && av > 5 ? 1.7 : 1);
+      wil = klem((this.v * Math.tan(this.stuur)) / wat.basis, -grens, grens) * (i.hand && av > 5 ? 1.7 : 1);
     this.draai += (wil - this.draai) * naar(dt, i.hand ? 4.5 : 10);
     // dwars wegglijden (vz: snelheid opzij, naar rechts)
     const uit = this.draai * this.v,
@@ -161,11 +187,11 @@ export class Auto extends Voertuig {
     this.schakel -= dt;
     const n = this.versnelling;
     if (this.v > 0.2) {
-      if (n < 6 && this.v > VERSN[n - 1] * (i.gas > 0.6 ? 0.96 : 0.62) && this.schakel < -0.25) {
+      if (n < versn.length && this.v > versn[n - 1] * (i.gas > 0.6 ? 0.96 : 0.62) && this.schakel < -0.25) {
         this.versnelling++;
         this.schakel = 0.2;
         this.opSchakel?.(1);
-      } else if (n > 1 && this.v < VERSN[n - 2] * (i.gas > 0.6 ? 0.72 : 0.42) && this.schakel < -0.25) {
+      } else if (n > 1 && this.v < versn[n - 2] * (i.gas > 0.6 ? 0.72 : 0.42) && this.schakel < -0.25) {
         this.versnelling--;
         this.schakel = 0.14;
         this.opSchakel?.(-1);
@@ -174,8 +200,9 @@ export class Auto extends Voertuig {
     const t = !this.motor
       ? 0
       : Math.max(
-          880 + i.gas * (av < 1 ? 2600 : 0),
-          (av / VERSN[this.versnelling - 1]) * 7100 * (this.v < 0 ? 1.6 : 1) + (i.gas && av < 6 ? 900 : 0),
+          wat.toeren.stil + i.gas * (av < 1 ? wat.toeren.gas : 0),
+          (av / versn[this.versnelling - 1]) * wat.toeren.top * (this.v < 0 ? 1.6 : 1) +
+            (i.gas && av < 6 ? wat.toeren.weg : 0),
         );
     this.toeren += (t - this.toeren) * naar(dt, this.schakel > 0 ? 14 : 9);
     // veren: neus omhoog bij gas, omlaag bij remmen, overhellen in de bocht
@@ -187,7 +214,11 @@ export class Auto extends Voertuig {
     this.plaats(dt);
   }
   rijden(dt) {
-    const stap = Math.max(1, Math.ceil(((Math.abs(this.v) + Math.abs(this.vz)) * dt) / 0.18)),
+    // kleine stappen; in een bocht zwaaien de hoeken extra ver uit
+    const stap = Math.max(
+        1,
+        Math.ceil(((Math.abs(this.v) + Math.abs(this.vz) + Math.abs(this.draai) * this.voet[1]) * dt) / 0.12),
+      ),
       d = dt / stap;
     for (let k = 0; k < stap; k++) {
       const kijk = this.kijk + this.draai * d,
@@ -202,6 +233,7 @@ export class Auto extends Voertuig {
         this.kijk = kijk;
         continue;
       }
+      if (Math.abs(this.v) < 1.5 && this.wring(dt)) return;
       // van de geraakte kant af duwen en langs het obstakel schuiven
       let nx = 0,
         nz = 0;
@@ -242,13 +274,27 @@ export class Auto extends Voertuig {
       return;
     }
   }
+  /** klem tussen twee dingen: stapvoets verder door de neus iets te draaien. Geeft of dat lukte. */
+  wring(dt) {
+    const stap = Math.sign(this.v) * dt * 0.8;
+    for (const draai of [0.35, -0.35, 1, -1]) {
+      const kijk = this.kijk + draai * dt,
+        x = this.x - Math.sin(kijk) * stap,
+        z = this.z - Math.cos(kijk) * stap;
+      if (this.vast(x, z, kijk).length) continue;
+      Object.assign(this, { x, z, kijk, vz: 0, draai: 0 });
+      return true;
+    }
+    return false;
+  }
   plaats(dt) {
-    const w = (this.v / this.model.straal) * dt;
+    const weg = this.v * dt,
+      { basis, hoog } = this.wat;
     for (const r of this.wielen) {
       if (r.voor) r.n.rotation.y = this.stuur;
-      if (r.voor || !this.in.hand) r.w.rotation.x += w * r.s;
+      if (r.voor || !this.in.hand) r.w.rotation.x += (weg / r.straal) * r.s;
     }
-    this.stuurwiel.rotation.z = this.stuur * 7.5;
+    if (this.stuurwiel) this.stuurwiel.rotation.z = this.stuur * 7.5;
     const tr = this.schok * 0.03 * Math.sin(this.tijd * 57);
     this.kast.position.y = this.deining + tr;
     this.kast.rotation.set(this.duik + tr * 0.4, 0, this.hel + tr * 0.3, 'YXZ');
@@ -260,11 +306,11 @@ export class Auto extends Voertuig {
     );
     // op de overweg loopt de weg iets omhoog
     const op = (b) => this.M.ophoging?.(this.x + Math.sin(this.kijk) * b, this.z + Math.cos(this.kijk) * b) || 0,
-      voor = op(-BASIS / 2),
-      achter = op(BASIS / 2),
+      voor = op(-basis / 2),
+      achter = op(basis / 2),
       y = (voor + achter) / 2;
-    this.midden.set(this.x, 0.6 + y, this.z);
-    this.e.set(Math.atan((voor - achter) / BASIS), this.kijk, 0, 'YXZ');
+    this.midden.set(this.x, hoog + y, this.z);
+    this.e.set(Math.atan((voor - achter) / basis), this.kijk, 0, 'YXZ');
     this.zet(this.p.set(this.x, y, this.z), this.q.setFromEuler(this.e));
   }
 }

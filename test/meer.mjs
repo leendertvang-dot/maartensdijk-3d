@@ -56,7 +56,7 @@ const foto = (n) => p.screenshot({ path: path.join(WERK, `meer_${n}.png`) }),
   soort = () => p.evaluate(() => __md.R.v?.soort ?? null),
   wacht = (f, a) => p.waitForFunction(f, a, { timeout: 60000, polling: 100 });
 await p.goto(s.url);
-await wacht(() => window.__md?.R.vloot.heli && __md.V.klaar);
+await wacht(() => window.__md?.R.vloot.trekker && __md.V.klaar);
 await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
 await stap(2);
 
@@ -104,51 +104,96 @@ await p.keyboard.press('r');
 await reken(12, '!R.v');
 assert.equal(await soort(), null, 'Uitstappen uit de auto lukt niet');
 
-// ---- op dertig plekken instappen en wild rijden: nergens vast, nooit in een muur ----
-const ritten = await p.evaluate(async () => {
-  const { R, S, M } = __md,
-    [x0, y0, x1, y1] = M.I.rand,
-    u = { vast: 0, muur: 0, geen: 0 };
-  let r = 7;
-  const kans = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 30; i++) {
-    S.zet(x0 + 100 + kans() * (x1 - x0 - 200), -(y0 + 100 + kans() * (y1 - y0 - 200)), kans() * 6);
-    R.vloot.auto.g.visible = false;
-    const v = await R.neem('auto');
-    if (!v) {
-      u.geen++;
-      continue;
-    }
-    const [a, b] = [v.x, v.z];
-    let ver = 0;
-    for (let t = 0; t < 300; t++) {
-      if (t % 34 === 0) {
-        const s = kans();
-        Object.assign(S.t, { l: s < 0.25 ? 1 : 0, r: s > 0.75 ? 1 : 0, v: kans() < 0.85 ? 1 : 0 });
-        S.t.a = 1 - S.t.v;
-      }
-      R.tik(0.033);
-      if (M.vast(v.x, v.z)) u.muur++;
-      ver = Math.max(ver, Math.hypot(v.x - a, v.z - b));
-    }
-    // met de neus tegen een boom blijven duwen mag, als je er achteruit maar weg kunt
-    Object.assign(S.t, { l: 0, r: 0, v: 0, a: 1 });
-    for (let t = 0; t < 120 && ver < 3; t++) {
-      R.tik(0.033);
-      ver = Math.max(ver, Math.hypot(v.x - a, v.z - b));
-    }
-    if (ver < 3) {
-      u.vast++;
-      console.log('vast bij', a.toFixed(1), (-b).toFixed(1), M.naam(a, b), (v.kijk * 57.3).toFixed(0));
-    }
-    for (const k in S.t) S.t[k] = 0;
-    R.klaar();
-  }
-  M.belVers = true;
-  return u;
+// ---- trekker: instappen, wegrijden, alle camera's, uitstappen ----
+// op een leeg stuk weg, anders staat de auto van net ervoor
+await p.evaluate(() => {
+  __md.R.vloot.auto.g.visible = false;
+  __md.S.zet(-300, -13, -Math.PI / 2);
 });
-console.log('dertig ritten', JSON.stringify(ritten));
-assert.deepEqual(ritten, { vast: 0, muur: 0, geen: 0 });
+await p.keyboard.press('x');
+await wacht(() => __md.R.v);
+assert.equal(await soort(), 'trekker');
+assert.equal(await p.getAttribute('#k_trekker', 'aria-pressed'), 'true');
+await stap(2);
+await p.keyboard.down('KeyW');
+// niet sturen: de weg buigt verderop, dus stoppen zodra hij op snelheid is
+await reken(6, 'R.v.snelheid > 6');
+const boer = await p.evaluate(() => __md.R.v.snelheid * 3.6);
+await stap(1);
+await foto('trekker');
+await p.keyboard.up('KeyW');
+console.log('trekker rijdt', boer.toFixed(0), 'km/u');
+assert.ok(boer > 20 && boer < 52, 'De trekker rijdt niet zoals een trekker');
+const standen = new Set();
+for (let i = 0; i < 7; i++) {
+  await p.keyboard.press('c');
+  await stap(1);
+  standen.add(await p.textContent('#melding'));
+  if (i === 0) await foto('trekker_stuur');
+}
+assert.equal(standen.size, 7, 'De trekker heeft minder dan zeven camerastanden');
+await p.keyboard.press('x');
+await reken(12, '!R.v');
+assert.equal(await soort(), null, 'Uitstappen uit de trekker lukt niet');
+
+// ---- op dertig plekken instappen en wild rijden: nergens vast, nooit in een muur ----
+const wild = (wat) =>
+  p.evaluate(async (wat) => {
+    const { R, S, M } = __md,
+      [x0, y0, x1, y1] = M.I.rand,
+      u = { vast: 0, muur: 0, geen: 0 };
+    let r = 7;
+    const kans = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 30; i++) {
+      S.zet(x0 + 100 + kans() * (x1 - x0 - 200), -(y0 + 100 + kans() * (y1 - y0 - 200)), kans() * 6);
+      for (const q of Object.values(R.vloot)) q.g.visible = false;
+      const v = await R.neem(wat);
+      if (!v) {
+        u.geen++;
+        continue;
+      }
+      const [a, b] = [v.x, v.z];
+      let ver = 0;
+      for (let t = 0; t < 300; t++) {
+        if (t % 34 === 0) {
+          const s = kans();
+          Object.assign(S.t, { l: s < 0.25 ? 1 : 0, r: s > 0.75 ? 1 : 0, v: kans() < 0.85 ? 1 : 0 });
+          S.t.a = 1 - S.t.v;
+        }
+        R.tik(0.033);
+        if (M.vast(v.x, v.z)) u.muur++;
+        ver = Math.max(ver, Math.hypot(v.x - a, v.z - b));
+      }
+      // met de neus tegen een boom blijven duwen mag, als je er met een paar keer steken maar weg kunt
+      for (let t = 0; t < 1080 && ver < 3; t++) {
+        // steken: achteruit en vooruit, eerst recht en dan met het stuur om
+        const i = Math.floor(t / 90) % 6,
+          terug = i % 2 === 0;
+        Object.assign(S.t, {
+          a: terug ? 1 : 0,
+          v: terug ? 0 : 1,
+          l: i === 2 || i === 5 ? 1 : 0,
+          r: i === 3 || i === 4 ? 1 : 0,
+        });
+
+        R.tik(0.033);
+        ver = Math.max(ver, Math.hypot(v.x - a, v.z - b));
+      }
+      if (ver < 3) {
+        u.vast++;
+        console.log('vast bij', a.toFixed(1), (-b).toFixed(1), M.naam(a, b), (v.kijk * 57.3).toFixed(0));
+      }
+      for (const k in S.t) S.t[k] = 0;
+      R.klaar();
+    }
+    M.belVers = true;
+    return u;
+  }, wat);
+for (const wat of ['auto', 'trekker']) {
+  const ritten = await wild(wat);
+  console.log('dertig ritten met de', wat, JSON.stringify(ritten));
+  assert.deepEqual(ritten, { vast: 0, muur: 0, geen: 0 });
+}
 
 // ---- verkeer: een minuut midden op de weg staan, niemand rijdt je aan ----
 const verkeer = await p.evaluate(() => {

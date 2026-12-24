@@ -1,8 +1,9 @@
-// Instappen, rijden of vliegen en weer uitstappen. Houdt auto en helikopter bij, ook als ze ergens geparkeerd staan.
+// Instappen, rijden of vliegen en weer uitstappen. Houdt auto, trekker en helikopter bij, ook als ze ergens geparkeerd staan.
 import { laadModel } from './voertuig.js';
 import { laadWegen } from './weg.js';
 import { Auto } from './auto.js';
 import { Heli } from './heli.js';
+import { Boer } from './boer.js';
 import { Regie, BINNEN } from './camera.js';
 import { Klokken } from './klokken.js';
 
@@ -19,6 +20,15 @@ export const CAMERA = {
   },
   auto: {
     achter: 'Achter de auto',
+    stuur: 'Achter het stuur',
+    kap: 'Op de motorkap',
+    wiel: 'Naast het voorwiel',
+    rondom: 'Vrij rondom',
+    weg: 'Langs de weg',
+    boven: 'Van boven',
+  },
+  trekker: {
+    achter: 'Achter de trekker',
     stuur: 'Achter het stuur',
     kap: 'Op de motorkap',
     wiel: 'Naast het voorwiel',
@@ -46,9 +56,13 @@ export class Rit {
         heli = soort === 'heli';
       this.wegen ||= (await laadWegen(M)).wegen;
       await M.laadDak();
-      const v = new (heli ? Heli : Auto)(M, await laadModel(M.L, heli ? 'helikopter' : 'sportwagen'));
-      v.k = new Klokken(heli ? 1024 : 512, heli ? 320 : 256, this.kaart, M.I.rand);
-      v.U.tScherm.value = v.k.t;
+      let v;
+      if (soort === 'trekker') v = new Boer(M, await laadModel(M.L, 'trekker'), await laadModel(M.L, 'leven'));
+      else {
+        v = new (heli ? Heli : Auto)(M, await laadModel(M.L, heli ? 'helikopter' : 'sportwagen'));
+        v.k = new Klokken(heli ? 1024 : 512, heli ? 320 : 256, this.kaart, M.I.rand);
+        v.U.tScherm.value = v.k.t;
+      }
       v.opStoot = (k) => this.opStoot?.(k, v);
       v.opGeland = () => this.v === v && this.opGeland?.();
       v.opSchakel = (r) => this.opSchakel?.(r);
@@ -61,10 +75,10 @@ export class Rit {
       throw e;
     }));
   }
-  /** dichtstbijzijnde plek op de rechterweghelft waar de auto past */
-  wegplek(x, z, kijk) {
-    const a = this.vloot.auto,
-      K = [];
+  /** dichtstbijzijnde plek op de rechterweghelft waar dit voertuig past */
+  wegplek(x, z, kijk, a = this.vloot.auto) {
+    const K = [];
+    let krap = null;
     for (const w of this.wegen) {
       if (w.s === 1 || w.s === 2 || w.h < 1.4) continue;
       for (let i = 0; i + 1 < w.P.length; i++) {
@@ -93,11 +107,14 @@ export class Rit {
         for (const o of [Math.min(1.5, h * 0.52), 0.6, 0]) {
           const X = px - dz * o,
             Z = pz + dx * o;
-          if (a.past(X, Z, k)) return [X, Z, k];
+          if (!a.past(X, Z, k)) continue;
+          // hij moet er ook weg kunnen rijden
+          if (a.past(X + dx * 3.5, Z + dz * 3.5, k)) return [X, Z, k];
+          krap ||= [X, Z, k];
         }
       }
     }
-    return null;
+    return krap;
   }
   /** klaarzetten: staat hij al in de buurt, dan loop je ernaartoe; anders wordt hij gebracht */
   async neem(soort) {
@@ -108,7 +125,7 @@ export class Rit {
       const p =
         soort === 'heli'
           ? v.vrijePlek(S.x - Math.sin(S.kijk) * 13, S.z - Math.cos(S.kijk) * 13, 220)
-          : this.wegplek(S.x, S.z, S.kijk);
+          : this.wegplek(S.x, S.z, S.kijk, v);
       if (!p) return null;
       v.neerzetten(p[0], p[1], p[2] ?? S.kijk + (soort === 'heli' ? 0.5 : 0));
     }
@@ -133,7 +150,7 @@ export class Rit {
       v.toeren = 1;
       v.sprong = true;
     } else {
-      const p = this.wegplek(x, z, v.kijk);
+      const p = this.wegplek(x, z, v.kijk, v);
       if (p) v.neerzetten(...p);
     }
     this.R.begin(v);
@@ -159,7 +176,7 @@ export class Rit {
       return 'terug';
     }
     if (v.soort === 'heli' && !this.binnenDorp(v.x, v.z)) return 'buiten';
-    if (v.soort === 'auto' && v.snelheid > 1.2) {
+    if (v.soort !== 'heli' && v.snelheid > 1.2) {
       this.uit = true;
       return 'remt';
     }
@@ -173,7 +190,7 @@ export class Rit {
     const { v, S } = this,
       s = Math.sin(v.kijk),
       c = Math.cos(v.kijk),
-      o = v.soort === 'heli' ? 2.1 : 1.7;
+      o = v.soort === 'heli' ? 2.1 : v.voet[0] + 0.84;
     v.motor = false;
     v.landt = null;
     this.uit = false;
@@ -221,7 +238,7 @@ export class Rit {
     const { v, S } = this;
     this.invoer(dt);
     v.tik(dt);
-    if (this.uit && v.soort === 'auto' && v.snelheid < 0.4) {
+    if (this.uit && v.soort !== 'heli' && v.snelheid < 0.4) {
       this.klaar();
       return null;
     }
@@ -229,7 +246,7 @@ export class Rit {
     S.z = v.z;
     S.kijk = v.kijk;
     if (v.soort === 'heli') v.k.heli(v, this.naam(v.x, v.z));
-    else v.k.auto(v, this.naam(v.x, v.z));
+    else v.k?.auto(v, this.naam(v.x, v.z));
     return this.R.tik(dt, v);
   }
   /** wat geparkeerd staat: rotor uit laten draaien, schaduw van het dichtstbijzijnde voertuig tekenen */

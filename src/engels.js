@@ -12,12 +12,13 @@ export const EN = {
   'Opnieuw proberen': 'Try again',
   Helikopter: 'Helicopter',
   Auto: 'Car',
+  Trekker: 'Tractor',
   Rondvlucht: 'Flying tour',
   'Kies een plek': 'Pick a spot',
   'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.':
     'Drag on the left to walk, drag further to run. Drag on the right to look around.',
-  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>H</kbd> helikopter, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
-    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>H</kbd> helicopter, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
+  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
+    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
   '3D-beeld van Maartensdijk': '3D view of Maartensdijk',
   'Zet JavaScript aan om door het dorp te lopen.': 'Turn on JavaScript to walk through the village.',
   // knoppen
@@ -38,6 +39,7 @@ export const EN = {
   'Fiets (F)': 'Bike (F)',
   Fiets: 'Bike',
   'Auto (R)': 'Car (R)',
+  'Trekker (X)': 'Tractor (X)',
   'Helikopter (H)': 'Helicopter (H)',
   'Kaart openen': 'Open the map',
   'km/u': 'km/h',
@@ -161,6 +163,7 @@ export const EN = {
   'Vanaf de grond': 'From the ground',
   'Recht van boven': 'Straight from above',
   'Achter de auto': 'Behind the car',
+  'Achter de trekker': 'Behind the tractor',
   'Achter het stuur': 'Behind the wheel',
   'Op de motorkap': 'On the bonnet',
   'Naast het voorwiel': 'Next to the front wheel',
@@ -171,6 +174,7 @@ export const EN = {
     'Move the mouse to look around. Press Esc to get the mouse back.',
   'De helikopter komt eraan': 'The helicopter is on its way',
   'De auto komt eraan': 'The car is on its way',
+  'De trekker komt eraan': 'The tractor is on its way',
   'De rotor komt op toeren. Houd daarna de spatiebalk vast om op te stijgen.':
     'The rotor is spinning up. Then hold the space bar to take off.',
   'De rotor komt op toeren. Houd daarna de pijl omhoog vast.': 'The rotor is spinning up. Then hold the up arrow.',

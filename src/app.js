@@ -38,7 +38,7 @@ let M,
   kwal = bewaar.lees('kw', 'auto'),
   plek = null,
   meldT = 0,
-  R, // auto en helikopter
+  R, // auto, trekker en helikopter
   V, // verkeer, vogels en eenden
   F, // fotostand
   RL, // rondleiding
@@ -48,7 +48,7 @@ bijTaal(() => {
   $('#hulp').innerHTML = t(
     tik
       ? 'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.'
-      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>H</kbd> helikopter, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
+      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
   );
 });
 function fout(tekst) {
@@ -144,7 +144,7 @@ function spring(p, vlot) {
     vlot ? 0 : 190,
   );
 }
-/** hoe: niets is lopen, anders 'auto', 'heli' of 'rond' (rondvlucht) */
+/** hoe: niets is lopen, anders 'auto', 'trekker', 'heli' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
   staat = 'lopen';
   body.classList.remove('start');
@@ -213,6 +213,8 @@ const HULP = {
         ['H', 'landen en uitstappen'],
       ],
 };
+HULP.trekker = tik ? HULP.auto : [...HULP.auto.slice(0, -1), ['X', 'uitstappen']];
+HULP.trekkerPad = HULP.autoPad;
 let hulpT = 0;
 function rijhulp(soort) {
   const h = $('#rijhulp');
@@ -233,12 +235,13 @@ function rijhulp(soort) {
 function toonRit() {
   const s = R?.v?.soort;
   $('#k_auto').setAttribute('aria-pressed', s === 'auto');
+  $('#k_trekker').setAttribute('aria-pressed', s === 'trekker');
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_camera').hidden = $('#meter').hidden = !s;
   $('#m_hoogvak').hidden = s !== 'heli';
   $('#duim').hidden = !s || !tik;
   $('#d_op').hidden = $('#d_neer').hidden = s !== 'heli';
-  $('#d_hand').hidden = $('#d_toet').hidden = s !== 'auto';
+  $('#d_hand').hidden = $('#d_toet').hidden = !s || s === 'heli';
   body.classList.toggle('rijdt', !!s);
   rijhulp(s);
 }
@@ -275,7 +278,17 @@ async function stapIn(soort) {
   if (S.fiets) fiets(false);
   R.wacht = true;
   const w = setTimeout(
-    () => melding(t(soort === 'heli' ? 'De helikopter komt eraan' : 'De auto komt eraan'), 20000),
+    () =>
+      melding(
+        t(
+          soort === 'heli'
+            ? 'De helikopter komt eraan'
+            : soort === 'trekker'
+              ? 'De trekker komt eraan'
+              : 'De auto komt eraan',
+        ),
+        20000,
+      ),
     250,
   );
   try {
@@ -376,7 +389,7 @@ async function maakFoto() {
 }
 // ---- toeter en fietsbel ----
 function toeter(a) {
-  if (R?.v?.soort === 'auto') G.toeter(a);
+  if (R?.v && R.v.soort !== 'heli') G.toeter(a);
   else {
     G.toeter(false);
     if (S.fiets && !R?.v) G.toeter(a, true);
@@ -409,7 +422,7 @@ function geluid(a) {
 function werkGeluidBij() {
   const c = M.cam.position,
     v = R?.v,
-    { heli: h, auto: a } = R?.vloot || {},
+    { heli: h, auto: a, trekker: b } = R?.vloot || {},
     binnen = v?.U.uBinnen.value && !F.aan ? 1 : 0,
     leeft = V?.klaar && V.aan,
     q = leeft && V.verkeer.dichtbij(c.x, c.z);
@@ -441,6 +454,7 @@ function werkGeluidBij() {
       zit: v === a && !F.aan,
       binnen,
     },
+    trekker: b?.g.visible && b.motor ? { ...b.klank, zit: v === b && !F.aan, binnen } : leeft && V.verkeer.boer,
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
     trein: leeft && V.trein.dichtbij(c.x, c.z),
     bel: leeft && V.trein.overweg.rood && V.trein.overweg.m,
@@ -668,6 +682,7 @@ $('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = openKaart
 $('#k_menu').onclick = openMenu;
 $('#k_fiets').onclick = () => fiets(!S.fiets);
 $('#k_auto').onclick = () => rijd('auto');
+$('#k_trekker').onclick = () => rijd('trekker');
 $('#k_heli').onclick = () => rijd('heli');
 $('#k_camera').onclick = () => {
   camera();
@@ -680,6 +695,7 @@ $('#f_zoom').oninput = (e) => (F.fov = 12 * (88 / 12) ** (1 - e.target.value / 1
 $('#r_loop').onclick = () => rondleiding('lopend');
 $('#r_vlieg').onclick = $('#b_rond').onclick = () => rondleiding('vlucht');
 $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
+$('#b_trekker').onclick = (e) => begin(plek, e.detail > 0, 'trekker');
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 // knoppen die je vasthoudt
 for (const [id, k] of [
@@ -732,6 +748,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') openKaart();
   else if (e.code === 'KeyF') fiets(!S.fiets);
   else if (e.code === 'KeyR') rijd('auto');
+  else if (e.code === 'KeyX') rijd('trekker');
   else if (e.code === 'KeyH') rijd('heli');
   else if (e.code === 'KeyP') foto(true);
   else if (e.code === 'KeyT') toeter(true);
@@ -1053,8 +1070,8 @@ function leef(dt) {
   const v = R.v,
     vliegt = v?.soort === 'heli' && !v.staat,
     k = v ? v.kijk : S.kijk,
-    vaart = v ? (v.soort === 'auto' ? v.v : 0) : 0,
-    maat = (q) => (q.soort === 'auto' ? [4.5, 2, 1.3] : [9, 3, 3]),
+    vaart = v && v.soort !== 'heli' ? v.v : 0,
+    maat = (q) => ({ auto: [4.5, 2, 1.3], trekker: [4.3, 2.2, 2.7] })[q.soort] || [9, 3, 3],
     stil = M.vloot
       .filter((q) => q !== v && q.g.visible && q.staat !== false)
       .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }));
@@ -1189,6 +1206,7 @@ function leef(dt) {
           V.eenden.opKwaak = (x, z) => G.kwaak(x, z);
           await R.haal('auto');
           await R.haal('heli');
+          await R.haal('trekker');
         } catch (e) {
           console.error(e);
         }

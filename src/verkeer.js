@@ -324,6 +324,11 @@ export class Verkeer {
     }
     return null;
   }
+  /** de trekker, voor het motorgeluid */
+  get boer() {
+    const a = this.aan && this.L.find((q) => q.trekker);
+    return a && { x: a.x, z: a.z, v: a.v, toeren: 950 + a.v * 130, gas: a.rem ? 0 : 0.45 };
+  }
   /** dichtstbijzijnde auto, voor het geluid */
   dichtbij(x, z) {
     let b = null;
