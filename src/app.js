@@ -796,11 +796,12 @@ const ALS = {
   loop(stap) {
     const d = $('dialog[open]') || (staat === 'begin' ? $('#begin') : null);
     if (!d) return false;
+    // alles wat te zien is; offsetParent is leeg bij een vaste knop zoals de taalknop
     const l = [...d.querySelectorAll('button,input,a,summary')].filter(
-        (e) => !e.disabled && e.offsetParent && e.tabIndex >= 0,
+        (e) => !e.disabled && e.getClientRects().length && e.tabIndex >= 0,
       ),
       i = l.indexOf(document.activeElement);
-    l[(i + stap + l.length) % l.length]?.focus({ focusVisible: true });
+    l[(Math.max(i, stap < 0 ? 0 : -1) + stap + l.length) % l.length]?.focus({ focusVisible: true });
     return true;
   },
 };
@@ -823,7 +824,7 @@ const PAD = new Pad({
   x: (in_) => staat === 'lopen' && toeter(in_),
   y: (in_) => in_ && staat === 'lopen' && !$('dialog[open]') && camera(),
   start: (in_) => in_ && staat === 'lopen' && ($('#menu').open ? $('#menu').close() : openMenu()),
-  terug: (in_) => in_ && staat === 'lopen' && (kaart.open ? kaart.close() : openKaart()),
+  terug: (in_) => in_ && staat === 'lopen' && (kaart.open ? kaart.close() : !$('dialog[open]') && openKaart()),
   op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && rijd('heli'),
   neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && foto(!F.aan),
   links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && rijd('auto'),
@@ -1017,6 +1018,8 @@ const route = (s) => {
 function lus(nu) {
   requestAnimationFrame(lus);
   if (document.hidden || kaart.open) {
+    // ook op de kaart de controller uitlezen, anders kan B hem niet sluiten
+    if (!document.hidden) PAD.lees();
     vorig = nu;
     return;
   }
@@ -1025,6 +1028,7 @@ function lus(nu) {
   vorig = nu;
   if (ruw < 200) meet.voeg(ruw, nu);
   if (staat === 'begin') {
+    PAD.lees();
     if (!rustig) rs = (rs + dt * 0.9) % 190;
     const [x, y, h] = route(62 + rs),
       [, , h2] = route(74 + rs);
