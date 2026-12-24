@@ -33,7 +33,7 @@ een geclaimde taak eruit:
 
 - `Nieuw` **Controller in elk scherm.** Hij werkt niet op het startscherm en kan de kaart niet sluiten. Bestand:
   `src/app.js`.
-- `Nieuw` **Rennen op de telefoon.** Met aanraken kun je alleen lopen. Bestand: `src/speler.js`.
+- `Aan het werk` (Claude, branch `claude/rennen`, sinds 24-12-2026) **Rennen op de telefoon.** Met aanraken kun je alleen lopen. Bestand: `src/speler.js`.
 - `Nieuw` **Geen slow motion op trage apparaten.** Onder 20 beelden per seconde vertraagt het hele spel. Ook duwt een muur de
   helikopter harder weg bij meer beelden per seconde. Bestanden: `src/app.js`, `src/heli.js`, `src/trein.js`.
 - `Nieuw` **Plek voor meer bewegende dingen.** Alle 21 nummers zijn bezet. Nodig voor elk nieuw soort verkeer. Bestand:
