@@ -29,7 +29,7 @@ Elke klus staat op zichzelf en raakt de gebouwen niet. Zet je naam erbij als je 
 - [x] **Vogels in de lucht** en eenden op de Wetering (Claude). Bestand: `src/vogels.js`.
 - [x] **Geluid per plek**: kerkklok op het hele en halve uur, koeien, stemmen bij de scholen, voetstappen per ondergrond
       (Claude). Bestanden: `src/geluid.js`, `bouw/klank.py`.
-- [ ] **Treinen** op het spoor naast de A27.
+- [ ] **Treinen** op het spoor naast de A27 (Claude, bezig in `claude/treinen`).
 
 ## Gebruik
 
