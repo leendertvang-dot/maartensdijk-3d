@@ -60,8 +60,32 @@ await wacht(() => window.__md?.R.vloot.chinook && __md.V.klaar);
 await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
 await stap(2);
 
-// ---- helikopter ----
-await p.click('#b_heli');
+const knoppen = (o = {}) =>
+  p.evaluate((o) => {
+    __pad = {
+      connected: true,
+      mapping: 'standard',
+      axes: o.as || [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, (_, i) => ({ value: o.in?.includes(i) ? 1 : 0 })),
+    };
+    __frame(1);
+  }, o);
+/** een knop indrukken en weer loslaten */
+const druk = async (nr) => {
+    await knoppen({ in: [nr] });
+    await knoppen();
+  },
+  PAD_KNOP = { a: 0, b: 1, y: 3, terug: 8, start: 9, op: 12, neer: 13, links: 14, rechts: 15 },
+  actief = () => p.evaluate(() => document.activeElement?.id || document.activeElement?.textContent);
+
+// ---- helikopter, gekozen met de controller op het startscherm ----
+await druk(PAD_KNOP.links);
+assert.equal(await actief(), 'taalknop', 'Omhoog of links begint niet onderaan');
+await druk(PAD_KNOP.rechts);
+assert.equal(await actief(), 'loop', 'Het kruisje loopt niet rond op het startscherm');
+for (let i = 0; i < 10 && (await actief()) !== 'b_heli'; i++) await druk(PAD_KNOP.rechts);
+assert.equal(await actief(), 'b_heli', 'Het kruisje komt niet bij de helikopter');
+await druk(PAD_KNOP.a);
 await wacht(() => __md.R.v);
 assert.equal(await soort(), 'heli');
 await stap(2);
@@ -584,16 +608,6 @@ for (let i = 0; i < 8; i++) {
 assert.equal(await p.isVisible('#gids'), false);
 
 // ---- spelcontroller ----
-const knoppen = (o = {}) =>
-  p.evaluate((o) => {
-    __pad = {
-      connected: true,
-      mapping: 'standard',
-      axes: o.as || [0, 0, 0, 0],
-      buttons: Array.from({ length: 17 }, (_, i) => ({ value: o.in?.includes(i) ? 1 : 0 })),
-    };
-    __frame(1);
-  }, o);
 const y0 = await p.evaluate(() => __md.R.v.pos.y);
 await knoppen({ in: [7] });
 await reken(1.5);
@@ -610,6 +624,18 @@ assert.ok(await p.isVisible('#menu'));
 await knoppen({ in: [1] });
 await knoppen();
 assert.equal(await p.isVisible('#menu'), false);
+// de knop terug opent de kaart en B sluit hem weer
+await druk(PAD_KNOP.terug);
+assert.ok(await p.isVisible('#kaart'), 'De controller opent de kaart niet');
+await druk(PAD_KNOP.b);
+assert.equal(await p.isVisible('#kaart'), false, 'De controller sluit de kaart niet');
+// op de kaart kies je met het kruisje een plek
+await druk(PAD_KNOP.terug);
+for (let i = 0; i < 20 && !(await actief()).startsWith('Dorpskerk'); i++) await druk(PAD_KNOP.neer);
+assert.match(await actief(), /^Dorpskerk/, 'Het kruisje komt niet bij de borden op de kaart');
+await druk(PAD_KNOP.a);
+assert.equal(await p.isVisible('#kaart'), false, 'A kiest de plek niet');
+await wacht(() => Math.hypot(__md.R.v.pos.x + 974.5, __md.R.v.pos.z + 15.5) < 40);
 await p.evaluate(() => (__pad = null));
 
 // ---- Engels ----

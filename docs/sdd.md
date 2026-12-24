@@ -90,4 +90,3 @@ Oude code hoeft niet in één keer om. **Maak het niet erger, en ruim op wat je 
   het terrein, in Basis.
 - De nummers voor bewegende dingen (tot en met 32) zijn op. Voor iets nieuws moet `DINGEN` in `src/beeld.js` omhoog.
 - Onder 20 beelden per seconde gaat het spel in slow motion.
-- De controller werkt niet op het startscherm en op de kaart.
