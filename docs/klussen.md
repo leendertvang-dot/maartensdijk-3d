@@ -32,7 +32,7 @@ een geclaimde taak eruit:
   doseerbaar gas en remmen toe, bijvoorbeeld een analoog gaspedaal op mobiel en controller, met geleidelijke acceleratie
   en een bruikbare lage snelheid voor manoeuvreren. Test vooral auto en trekker, ook met kar.
 
-- `Nieuw` **Eigen Gazelle-fiets zichtbaar tijdens het fietsen (hoge prioriteit).** Toon een herkenbare Gazelle-fiets van de speler in
+- `Aan het werk` (Claude, branch `claude/eigen-fiets`, sinds 24-12-2026) **Eigen Gazelle-fiets zichtbaar tijdens het fietsen (hoge prioriteit).** Toon een herkenbare Gazelle-fiets van de speler in
   beeld tijdens het fietsen, met zichtbaar stuur in de eerste persoon en een passend fietsmodel in de derde persoon.
   Laat de weergave aansluiten op sturen en bewegen; test ook op de telefoon.
 
