@@ -20,7 +20,7 @@ Elke klus staat op zichzelf en raakt de gebouwen niet. Zet je naam erbij als je 
 
 - [x] **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
 - [x] **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
-- [ ] **Aan de horizon** ontbreken nog bekende bakens, zoals de Domtoren en de hoogspanningslijn ten zuiden van het dorp.
+- [ ] **Aan de horizon** (Claude, bezig in `claude/horizon`) ontbreken nog bekende bakens, zoals de Domtoren en de hoogspanningslijn ten zuiden van het dorp.
       Bestand: `src/omgeving.js`.
 
 ## Leven in het dorp
