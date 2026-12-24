@@ -25,6 +25,7 @@ KL = dict(
     blauw=(0.03, 0.07, 0.20),
     leem=(0.38, 0.33, 0.24),
     roodbruin=(0.15, 0.062, 0.042),
+    babyblauw=(0.38, 0.62, 0.80),
 )
 V = lambda n: VF(*KL[n])
 R = lambda n: RB(*KL[n])
@@ -765,6 +766,52 @@ def F_bung(h, o):  # bungalow: lage brede gevel
     if g.zmax > 5.2:
         m = g.S[int(np.argmax(g.Z))]
         h.raam("slaap", m - 0.8, 3.55, 1.6, 1.15, kz)
+
+
+def van_links(h):
+    """zet x = 0 links voor wie op straat voor de gevel staat"""
+    h.sp = bool(h.g.u @ np.array([-h.g.n[1], h.g.n[0]]) < 0)
+    return h
+
+
+def F_houthuis(h, o):  # klein houten huis: deur links van het midden, aan elke kant een breed raam
+    g, L, kz = h.g, h.L, o["koz"]
+    van_links(h)
+    for s in np.arange(0, L + 0.1, L / max(1, round(L / 2.4))):  # latten over de naden van de planken
+        kist(g, max(0, s - 0.05), min(L, s + 0.05), 0.12, min(h.t, 3.1) - 0.05, 0.035, "rabat", o["m"][1], 0, "new")
+    kist(g, 0, L, 0, 0.14, 0.02, "verf", V("antraciet"), 0, "tn")
+    if h.t < 2.3 or L < 2.5:
+        return
+    if h.p.deur is None and L > 8:
+        h.raam("smalr", L * 0.05, 0.92, L * 0.20, 1.42, kz)
+        h.deur("deurglas", L * 0.335, 0.98, o["dk"], kader=kz, boven=0.36)
+        h.raam("smalr", L * 0.60, 0.74, L * 0.23, 1.66, kz)
+    elif L > 8:
+        h.raam("een2", L * 0.12, 0.9, 2.2, 1.4, kz)
+        h.raam("klein", L * 0.72, 1.2, 0.8, 0.9, kz)
+    else:
+        h.raam("klein", L * 0.5 - 0.45, 1.15, 0.9, 0.95, kz)
+
+
+def F_bung77(h, o):  # lange bungalow onder een groot dak: ramen met grijze vakken ernaast en een glazen entree
+    g, L, kz = h.g, h.L, o["koz"]
+    van_links(h)
+    if h.t < 2.2 or L < 10:
+        return
+    grijs = lambda a, b: kist(g, *sorted((h.X(a, 0)[0], h.X(b, 0)[0])), 0.55, 2.4, 0.03, "rabat", R("grijs"), 0, "tnew")
+    if h.g.n @ h.p.front < 0.75:
+        for x in np.arange(1.0, L - 2.4, 3.4):
+            h.raam("een2", x, 0.75, 2.3, 1.5, kz)
+        return
+    h.raam("deur70", 0.6, 0.12, 1.25, 2.26, kz)
+    h.raam("smalr", 4.0, 0.85, 2.3, 1.45, kz)
+    h.raam("een", 7.3, 0.85, 1.0, 1.5, kz)
+    grijs(8.36, 9.0)
+    h.raam("pui3", 9.75, 0.12, 1.15, 2.3, kz)
+    h.deur("deurglas", 11.0, 0.95, o["dk"], kader=kz)
+    grijs(12.05, 12.4)
+    h.raam("een", 12.45, 0.85, 1.05, 1.5, kz)
+    grijs(13.55, 13.95)
 
 
 def F_prins(h, o):
