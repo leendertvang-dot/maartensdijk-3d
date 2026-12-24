@@ -17,6 +17,10 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Nieuw` **Spoorwegovergang daadwerkelijk passeerbaar (hoge prioriteit).** Zorg dat de speler bij de overweg aan de
+  Dorpsweg het spoor in beide richtingen kan oversteken wanneer geen trein nadert en de slagbomen open zijn. Verwijder
+  onterechte botsingsblokkades, behoud de beveiliging bij naderende treinen en test te voet, op de fiets en met voertuigen.
+
 - `Nieuw` **Iconische spoorbovenleiding van Maartensdijk (hoge prioriteit).** Verbeter de bestaande bovenleiding langs het
   spoor bij Maartensdijk naar de echte situatie: herkenbare masten, portalen, draagarmen, isolatoren en rijdraden, met
   kloppende afmetingen en plaatsing op basis van referentiefoto's. Zorg dat het geheel ook vanaf de overweg herkenbaar is.
