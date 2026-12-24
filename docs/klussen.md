@@ -41,8 +41,8 @@ een geclaimde taak eruit:
   `src/beeld.js`.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
-- `Aan het werk` (Claude, branch `claude/speltests`, sinds 24-12-2026) **Speltests automatisch op GitHub.** Nu worden alleen de bouw en de opmaak gecontroleerd. Bestand:
-  `.github/workflows/controle.yml`.
+- `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
+  Bestand: `.github/workflows/speltests.yml`.
 
 ## Samenwerken
 

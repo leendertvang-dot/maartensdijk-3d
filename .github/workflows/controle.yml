@@ -34,4 +34,4 @@ jobs:
         run: npm run build
 
       - name: Opmaak controleren
-        run: npx prettier --check src test "public/*.css" "public/*.html" .github/workflows/controle.yml
+        run: npx prettier --check src test "public/*.css" "public/*.html" ".github/workflows/*.yml"
