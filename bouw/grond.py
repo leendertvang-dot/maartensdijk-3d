@@ -71,7 +71,17 @@ for (f, fy, pl, h), t, c in bgt["wegdeel"]:
             )
         )
 for (f, fy, pl), t, c in bgt["ondersteunendwegdeel"]:
-    T.append(("berm", geo(t, c), "gras", None, 0.03))
+    g = geo(t, c)
+    if fy != "open verharding":
+        T.append(("berm", g, "gras", None, 0.03))
+    elif pl == "beton element":  # losse randen langs de provinciale weg
+        T.append(("stoep", g, "beton", (1.05, 1.05, 1.03), 0.07))
+    elif f == "verkeerseiland":
+        T.append(("stoep", g, "klinkers_grijs", (1.15, 1.12, 1.05), 0.07))
+    elif g.area > 200:  # de overrijdbare ring van de rotonde
+        T.append(("plein", g, "klinkers_grijs", (1.35, 1.24, 1.05), 0.02))
+    else:  # klinkerstrook tussen twee rijstroken
+        T.append(("weg", g, "klinkers_rood", None, 0))
 for (f, pl), t, c in bgt["waterdeel"]:
     W.append(geo(t, c))
 for (f,), t, c in bgt["ondersteunendwaterdeel"]:

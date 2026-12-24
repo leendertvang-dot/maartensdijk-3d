@@ -3,9 +3,9 @@
 import numpy as np, gzip, struct, math, json, mapbox_earcut as ec
 
 S = 80.0
-BX = -1380.0
+BX = -1620.0  # een paar blokken weiland buiten de rand van het dorp
 BY = -1080.0
-NBX = 28
+NBX = 31
 NBY = 20
 
 
