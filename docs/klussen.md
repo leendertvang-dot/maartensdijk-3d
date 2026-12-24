@@ -17,6 +17,10 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Nieuw` **Eigen fiets zichtbaar tijdens het fietsen (hoge prioriteit).** Toon de fiets van de speler daadwerkelijk in
+  beeld tijdens het fietsen, met zichtbaar stuur in de eerste persoon en een passend fietsmodel in de derde persoon.
+  Laat de weergave aansluiten op sturen en bewegen; test ook op de telefoon.
+
 - `Nieuw` **Automatisch publiceren naar Netlify (hoge prioriteit).** Zorg dat iedere samengevoegde spelupdate op `main`
   automatisch wordt gebouwd en gepubliceerd op de bestaande Netlify-site. Controleer de Git-koppeling, buildinstellingen
   en productiebranch; verifieer na een wijziging dat de nieuwe versie daadwerkelijk online staat. Meld eventuele ontbrekende
