@@ -78,6 +78,7 @@ Klopt een punt niet, dan is het werk nog niet klaar. Kan het echt niet anders, s
 - [ ] Het kan uit en de rest werkt dan door.
 - [ ] Het voldoet aan de kwaliteitseisen. Bij werk aan het beeld staat de meting van voor en na erbij.
 - [ ] Er is een test voor en alle bestaande tests slagen.
+- [ ] De takenlijst in [klussen.md](klussen.md) is bijgewerkt.
 - [ ] Verandert de architectuur, dan is dat eerst overlegd en is dit document aangepast.
 
 ## 5. Waar de code hier nog niet aan voldoet

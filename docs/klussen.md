@@ -1,6 +1,7 @@
 # Losse klussen
 
-Elke klus staat op zichzelf en raakt de gebouwen niet. Zet je naam erbij als je begint.
+Elke klus staat op zichzelf en raakt de gebouwen niet. Maak een issue als je begint en vink de klus af in
+dezelfde pull request als het werk. Hoe dat gaat, staat in [AGENTS.md](../AGENTS.md) onder Takenlijst bijhouden.
 
 ## Eerst
 
@@ -15,6 +16,11 @@ Elke klus staat op zichzelf en raakt de gebouwen niet. Zet je naam erbij als je 
       Bestand: `src/geluid.js`.
 - [x] **Controle bij elke pull request.** GitHub Actions draait `npm ci`, `npm run build` en `prettier --check` (Codex).
       Bestand: `.github/workflows/controle.yml`.
+
+## Samenwerken
+
+- [x] **Basisinstructie** met architectuur, kwaliteitseisen en checklist (Claude). Bestand: `docs/sdd.md`.
+- [x] **Afspraken voor samenvoegen en de takenlijst** (Claude). Bestand: `AGENTS.md`.
 
 ## Vliegen en rijden
 

@@ -151,6 +151,33 @@ Een huis aanpassen gaat zo:
 - Opmaak: `npx prettier --write` voor JS, CSS en HTML, `black -l 120` voor Python. Tabellen met `# fmt: off` blijven zoals
   ze zijn.
 
+## Takenlijst bijhouden
+
+De takenlijst is [docs/klussen.md](docs/klussen.md). Zo ziet iedereen wat er bezig is, klaar is en nog moet.
+
+1. **Voor je begint:** kijk in de takenlijst en in de open issues of iemand er al mee bezig is. Zo niet, maak dan een issue
+   met wat je gaat doen, je branch en de bestanden die je raakt.
+2. **Tijdens het werk:** kom je iets tegen dat je niet meteen oplost, zet het dan als nieuwe regel met `- [ ]` in de lijst.
+3. **Als het klaar is:** zet de taak op `- [x]`, met wie het deed en in welk bestand. Doe dat in dezelfde pull request als
+   het werk. Stond de taak er nog niet in, voeg hem dan toe.
+4. **Deels af:** laat de taak open en schrijf erbij wat er nog moet. Vink nooit iets af dat niet getest is.
+
+Pas alleen je eigen regels aan, dan zitten anderen niet in de weg.
+
+## Samenvoegen met main
+
+1. **Bijwerken.** Haal de nieuwste `main` in je branch. Bij een conflict: begrijp beide kanten en gooi nooit zomaar werk van
+   een ander weg. Voor `public/data` geldt de regel onder Git.
+2. **Controleren.** Loop de checklist in [docs/sdd.md](docs/sdd.md) na en draai `npm test`, na het bijwerken.
+3. **Noteren.** Werk de takenlijst bij en zet `Closes #nummer` van het issue in de pull request. Dat is Engels, want alleen
+   dan sluit GitHub het issue vanzelf.
+4. **Wachten op groen.** Voeg niets samen zolang een controle op GitHub loopt of rood is, of een vraag nog openstaat.
+5. **Toestemming.** Een agent voegt pas samen als een mens dat voor deze pull request heeft gezegd.
+6. **Samenvoegen** met een merge commit: `Voeg pull request #nummer samen voor onderwerp`. Nooit rechtstreeks naar `main`
+   pushen en `main` nooit overschrijven.
+7. **Nakijken.** Kijk of `main` klopt en de site online nog start. Is er iets stuk, draai de samenvoeging dan terug met een
+   nieuwe pull request en zet het probleem in de takenlijst.
+
 ## Valkuilen
 
 - De shaders zijn `RawShaderMaterial` met GLSL 3. Gewone three.js-materialen en lampen doen hier niets.
