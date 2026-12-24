@@ -61,8 +61,10 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Claude, branch `claude/kerktoren`, sinds 24-12-2026) **Dorpskerk: kerktoren verbeteren (hoge prioriteit).** Maak de toren herkenbaar en natuurgetrouw aan de echte
   Dorpskerk van Maartensdijk, met kloppende verhoudingen, spits, ramen en details. Gebruik referentiefoto's.
-- `Aan het werk` (Claude, branch `claude/liggend`, sinds 24-12-2026) **Telefoon standaard horizontaal (hoge prioriteit).** Start het spel bij voorkeur in landscape; probeer de
-  schermoriëntatie te vergrendelen waar ondersteund en toon anders een duidelijke draaiaanwijzing. Test iPhone en Android.
+- `Afgerond` **Telefoon standaard horizontaal.** Bij het begin gaat de telefoon op volledig scherm en liggend waar de
+  browser dat toelaat. Staat hij daarna nog rechtop, dan vraagt een blokje om hem te draaien, dat je kunt wegtikken
+  (Claude). Bestanden: `src/liggend.js`, `public/index.html`, `public/stijl.css`. Alleen nagebootst getest, nog niet op
+  een echte iPhone of Android.
 - `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
 - `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Zichtbare balen en balen ophalen bij boerderijen (hoge prioriteit).** De trekker is volgens de speler al

@@ -14,6 +14,7 @@ import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
+import { zetLiggend } from './liggend.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -164,6 +165,7 @@ function spring(p, vlot) {
 }
 /** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
+  zetLiggend();
   staat = 'lopen';
   body.classList.remove('start');
   $('#begin').hidden = true;

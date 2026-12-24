@@ -26,6 +26,10 @@ await p.addInitScript(() => {
   window.__frame = (n = 1) => {
     for (let i = 0; i < n; i++) window.__f?.(performance.now() + i * 16);
   };
+  // volledig scherm en draaien nabootsen: alleen bijhouden dat de site erom vraagt
+  window.__liggend = [];
+  Element.prototype.requestFullscreen = async () => window.__liggend.push('vol');
+  if (window.ScreenOrientation) ScreenOrientation.prototype.lock = async (s) => window.__liggend.push(s);
   try {
     localStorage.setItem('md_kw', '"laag"');
     localStorage.setItem('md_geluid', 'false');
@@ -72,6 +76,19 @@ await p.waitForTimeout(700);
 await stap(2);
 await p.waitForTimeout(500);
 await foto(2);
+// op de telefoon: vragen om liggend, en anders om te draaien
+const draai = () => p.isVisible('#draai');
+assert.deepEqual(await p.evaluate(() => window.__liggend), mob ? ['vol', 'landscape'] : []);
+assert.equal(await draai(), mob, 'De draaiaanwijzing hoort alleen op een staande telefoon');
+if (mob) {
+  await foto('draaien');
+  await p.setViewportSize({ width: 844, height: 390 });
+  assert.equal(await draai(), false, 'Liggend hoort er geen draaiaanwijzing te zijn');
+  await p.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await draai(), true);
+  await p.tap('#draai button');
+  assert.equal(await draai(), false, 'De draaiaanwijzing gaat niet weg');
+}
 assert.equal(await p.getAttribute('#k_geluid', 'aria-pressed'), 'false');
 if (mob) await p.tap('#k_geluid');
 else await druk('g');
