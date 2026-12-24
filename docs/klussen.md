@@ -108,8 +108,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Treinen** op het spoor naast de A27, met bovenleiding en een werkende overweg in de Dorpsweg (Claude). Bestand:
   `src/trein.js`.
 
-- `Aan het werk` (Claude, branch `claude/voetbal`, sinds 24-12-2026) **Voetballen op het King-schoolplein.** Idee van Wim: een voetbalveld op het plein van de Kingschool waar je echt een
-  wedstrijdje kunt spelen, met het camerabeeld van een voetbalgame: schuin van boven langs de zijlijn, meebewegend met de bal.
+- `Afgerond` **Voetballen op het King-schoolplein.** Een straatvoetbalveld met hekken en blauwe doelen, los te dribbelen en te
+  schieten, en een wedstrijd van twee tegen twee met keepers, klok en stand. De camera kijkt schuin van boven langs de zijlijn
+  en loopt mee met de bal (Claude, branch `claude/voetbalveld`; Wim koos deze versie, `claude/voetbal` is niet meer nodig).
+  Bestanden: `src/voetbal.js`, `src/wedstrijd.js`, `src/spelers.js`, `bouw/voetbal.py`.
 
 ## Gebruik
 
