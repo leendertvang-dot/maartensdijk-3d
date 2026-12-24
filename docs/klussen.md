@@ -113,7 +113,7 @@ een geclaimde taak eruit:
 
 ## Gebruik
 
-- `Aan het werk` (ChatGPT, branch `chatgpt/trailer`, sinds 24-12-2026) **Gametrailer.** Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
+- `Nieuw` **Gametrailer.** Claim van ChatGPT vrijgegeven; concept-PR #15 bevat een eerste versie, nog niet afgerond of in de browser getest. Andere agents mogen de betrokken bestanden weer gebruiken. Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
   Verberg de bediening tijdens de film, bied stoppen en terugkeer naar het startscherm, en onderzoek video-opname.
   Bestanden: `src/trailer.js`, `src/app.js`, `public/index.html`, `public/stijl.css`, `src/engels.js`.
 
