@@ -143,6 +143,7 @@ export class Geluid {
     }
     if (o.heli) this.tikHeli(o.heli);
     if (o.auto) this.tikAuto(o.auto);
+    this.tikTrekker(o.trekker);
     this.tikVerkeer(o.verkeer);
     this.tikTrein(o.trein, o.bel, t);
     this.tikPlekken(o, t);
@@ -235,6 +236,55 @@ export class Geluid {
     zet(H.uit.gain, 1.5 * ver * (T < 0.02 ? 0 : 0.25 + 0.75 * T * T), 0.12);
     zet(H.F.frequency, binnen ? 1300 : klem(15000 / (1 + d / 60), 700, 15000), 0.12);
     if (H.P.pan) zet(H.P.pan, zit ? 0 : pan, 0.1);
+  }
+  // ---- trekker: zware diesel, vier trage klappen per twee omwentelingen ----
+  tikTrekker(o) {
+    const c = this.c,
+      t = c.currentTime,
+      { d, pan } = o ? this.hoor(o.x, o.z, 0.8) : { d: 1e3, pan: 0 };
+    if (!this.B) {
+      if (d > 140) return;
+      const uit = c.createGain(),
+        F = c.createBiquadFilter(),
+        P = c.createStereoPanner ? c.createStereoPanner() : c.createGain(),
+        re = new Float32Array([
+          0, 0.12, 0.3, 0.14, 1, 0.16, 0.24, 0.12, 0.62, 0.1, 0.14, 0.08, 0.36, 0.05, 0.07, 0.04, 0.2,
+        ]),
+        w = c.createPeriodicWave(
+          re,
+          re.map((a, i) => a * Math.sin(i * i * 1.1)),
+        );
+      uit.gain.value = 0;
+      F.type = 'lowpass';
+      uit.connect(F).connect(P).connect(this.uit);
+      const q = [0, 9].map((cent) => {
+        const k = c.createOscillator();
+        k.setPeriodicWave(w);
+        k.detune.value = cent;
+        k.connect(uit);
+        k.start();
+        return k;
+      });
+      // tikkende verstuivers en banden op de weg
+      this.B = {
+        uit,
+        F,
+        P,
+        q,
+        tik: this.lus(1900, 1.8, 'bandpass', 0, false, F),
+        rol: this.lus(210, 0.8, 'bandpass', 0, false, P),
+      };
+    }
+    const B = this.B,
+      zet = (p, w, k = 0.07) => p.setTargetAtTime(w, t, k),
+      ver = d > 140 ? 0 : o.zit ? 1 : 1.3 / (1 + (d / 10) ** 1.3),
+      { toeren = 0, gas = 0, v = 0, binnen = 0 } = o || {};
+    if (ver) for (const k of B.q) zet(k.frequency, Math.max(4, toeren / 120));
+    zet(B.uit.gain, ver * (0.1 + gas * 0.08) * (toeren > 200 ? 1 : 0));
+    zet(B.F.frequency, (520 + gas * 900 + toeren * 0.3) * (binnen ? 0.5 : 1));
+    zet(B.tik.G.gain, ver * (0.02 + gas * 0.02));
+    zet(B.rol.G.gain, ver * Math.min(0.12, v * 0.011));
+    if (B.P.pan) zet(B.P.pan, o?.zit ? 0 : pan);
   }
   // ---- auto: motor met acht cilinders, banden en gierende bocht ----
   tikAuto({ toeren, gas, v, slip, x, z, zit, binnen, los }) {

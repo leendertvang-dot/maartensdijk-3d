@@ -8,7 +8,7 @@ import { browser, luister, server, WERK } from './gereedschap.mjs';
 
 const [soort, plek, ...stappen] = process.argv.slice(2);
 if (!stappen.length) {
-  console.log('Gebruik: node test/rit.mjs heli|auto "x,y,richting" "op 6" "camera cockpit" "beeld a" ...');
+  console.log('Gebruik: node test/rit.mjs heli|auto|trekker "x,y,richting" "op 6" "camera cockpit" "beeld a" ...');
   process.exit(1);
 }
 const [x, y, r = 0] = plek.split(',').map(Number),

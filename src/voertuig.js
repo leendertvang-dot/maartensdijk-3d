@@ -226,7 +226,15 @@ const diep = [
 ];
 
 // Model uit public/data: een hoekpunt is 20 bytes (plek, richting + contactschaduw, twee materialen + lijnen, beeldplek)
-export async function laadModel(L, naam) {
+export function laadModel(L, naam) {
+  // het verkeer en je eigen trekker delen een model
+  const al = (L.modellen ||= {});
+  return (al[naam] ||= haalModel(L, naam).catch((e) => {
+    al[naam] = null;
+    throw e;
+  }));
+}
+async function haalModel(L, naam) {
   const [j, b] = await Promise.all([L.json(naam + '.json'), L.bin(naam + '.bin')]),
     delen = {};
   for (const n in j.delen) {
