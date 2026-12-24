@@ -25,9 +25,9 @@ een geclaimde taak eruit:
   spoor bij Maartensdijk naar de echte situatie: herkenbare masten, portalen, draagarmen, isolatoren en rijdraden, met
   kloppende afmetingen en plaatsing op basis van referentiefoto's. Zorg dat het geheel ook vanaf de overweg herkenbaar is.
 
-- `Aan het werk` (Claude, branch `claude/desktop-kwaliteit`, sinds 24-12-2026) **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Start de desktopversie standaard met de
-  hoogste beschikbare grafische kwaliteitsstand, zonder dat de speler die handmatig hoeft te kiezen. Respecteer een
-  expliciet opgeslagen gebruikerskeuze, behoud de mogelijkheid om kwaliteit te verlagen en wijzig de mobiele standaard niet.
+- `Afgerond` **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Wie nog niets koos, begint op de computer
+  op Zeer hoog. Houdt de computer dat niet bij, dan gaat hij zelf terug naar Hoog of Normaal. Een eigen keuze en de
+  telefoon zijn niet veranderd (Claude). Bestand: `src/app.js`.
 
 - `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
   bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
