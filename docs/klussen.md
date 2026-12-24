@@ -68,6 +68,10 @@ een geclaimde taak eruit:
 
 ## Gebruik
 
+- `Nieuw` **Gametrailer.** Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
+  Verberg de bediening tijdens de film, bied stoppen en terugkeer naar het startscherm, en onderzoek video-opname.
+  Bestanden: `src/trailer.js`, `src/app.js`, `public/index.html`, `public/stijl.css`, `src/engels.js`.
+
 - `Afgerond` **Rondleiding** langs acht plekken met bron, te voet of als rondvlucht (Claude). Bestand: `src/rondleiding.js`.
 - `Afgerond` **Fotostand** met vrije camera en zoom, bewaart in hoge resolutie (Claude). Bestand: `src/foto.js`.
 - `Afgerond` **Spelcontroller** voor lopen, rijden en vliegen (Claude). Bestand: `src/pad.js`. Alleen nagebootst getest.
