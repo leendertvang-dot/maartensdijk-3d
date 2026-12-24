@@ -13,7 +13,17 @@ export class Trailer {
       if (this.aan && e.key === 'Escape') this.stop();
     });
   }
-  start() {
+  async start(rit) {
+    if (this.aan || this.laden) return;
+    this.laden = true;
+    try {
+      await Promise.all([rit.haal('heli'), rit.haal('auto')]);
+      this.rit = rit;
+    } catch {
+      this.rit = null;
+    } finally {
+      this.laden = false;
+    }
     this.tijd = 0;
     this.aan = true;
     this.neemOp();
@@ -23,6 +33,7 @@ export class Trailer {
   }
   stop() {
     this.aan = false;
+    this.verbergVoertuig();
     if (this.opname?.state === 'recording') this.opname.stop();
     this.begin.hidden = false;
     this.stopknop.hidden = true;
@@ -56,6 +67,43 @@ export class Trailer {
       // De film blijft afspelen als opnemen niet wordt ondersteund.
     }
   }
+  verbergVoertuig() {
+    if (!this.voertuig) return;
+    this.voertuig.U.uBinnen.value = 0;
+    this.voertuig.toon(false);
+    this.rit.M.eigen = null;
+    this.voertuig = null;
+  }
+  binnen(dt, soort, deel, motor) {
+    const rit = this.rit;
+    if (!rit) return false;
+    const v = rit.vloot[soort];
+    if (this.voertuig !== v) {
+      this.verbergVoertuig();
+      this.voertuig = v;
+      v.toon(true);
+      rit.M.eigen = v;
+      rit.R.kies(v, soort === 'heli' ? 'cockpit' : 'stuur');
+      v.U.uBinnen.value = 1;
+      this.weg = soort === 'auto' ? rit.wegplek(-50, -24, Math.PI / 2) : null;
+    }
+    if (soort === 'heli') {
+      v.pos.set(-624 + deel * 280, 100 + deel * 100, -262);
+      v.kijk = -Math.PI / 2;
+      v.toeren = 1;
+      v.staat = false;
+      v.plaats(dt);
+    } else {
+      if (!this.weg) return false;
+      const [x, z, kijk] = this.weg;
+      v.neerzetten(x - Math.sin(kijk) * deel * 18, z - Math.cos(kijk) * deel * 18, kijk);
+      v.v = 2.25;
+      v.plaats(dt);
+    }
+    const p = rit.R.tik(dt, v);
+    motor.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
+    return true;
+  }
   tik(dt, motor, leven) {
     this.tijd += dt;
     const i = Math.floor(this.tijd / DUUR);
@@ -65,13 +113,16 @@ export class Trailer {
     }
     const [x, noord, straal, hoogte, doel] = HALTES[i].lucht;
     const deel = (this.tijd % DUUR) / DUUR;
+    if (leven.klaar) leven.tik(dt, null, [], null);
+    if (i === 2 && this.binnen(dt, 'heli', deel, motor)) return;
+    if (i === 5 && this.binnen(dt, 'auto', deel, motor)) return;
+    this.verbergVoertuig();
     const hoek = i * 0.8 + deel * 1.4;
     const px = x + Math.cos(hoek) * straal;
     const pz = -noord + Math.sin(hoek) * straal;
     const py = i === 0 ? 8 + deel * 65 : hoogte + deel * 12;
     const kijk = Math.atan2(px - x, pz + noord);
     const helling = Math.atan2(doel - py, straal);
-    if (leven.klaar) leven.tik(dt, null, [], null);
     motor.teken(px, py, pz, kijk, helling, dt);
   }
 }
