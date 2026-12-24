@@ -1,7 +1,33 @@
 import { HALTES } from './rondleiding.js';
 
-// Elke opname heeft een eigen camerabeweging en duurt acht seconden.
-const DUUR = 8;
+// Korte montage: alle voertuigcamera's, afgewisseld met herkenbare dorpsbeelden.
+const SHOTS = [
+  [1.5, 'lucht', 7],
+  [2.5, 'heli', 'achter', 0],
+  [1.5, 'heli', 'grond', 0],
+  [1.5, 'heli', 'cockpit', 1],
+  [1.5, 'heli', 'neus', 1],
+  [1.5, 'lucht', 3],
+  [1.5, 'heli', 'zij', 3],
+  [1.5, 'heli', 'rondom', 3],
+  [1.5, 'heli', 'boven', 4],
+  [2, 'heli', 'cockpit', 2],
+  [1.5, 'lucht', 4],
+  [1.5, 'auto', 'wiel', 0],
+  [2, 'auto', 'stuur', 0],
+  [1.5, 'auto', 'kap', 0],
+  [1.5, 'auto', 'achter', 1],
+  [1.5, 'auto', 'weg', 1],
+  [1.5, 'auto', 'rondom', 1],
+  [1.5, 'auto', 'boven', 1],
+  [1.5, 'lucht', 6],
+  [2, 'heli', 'cockpit', 2],
+  [1.5, 'heli', 'neus', 7],
+  [1.5, 'lucht', 5],
+  [1.5, 'auto', 'stuur', 0],
+  [1.5, 'heli', 'achter', 7],
+  [3, 'lucht', 7],
+];
 export class Trailer {
   constructor(begin, stop) {
     this.begin = begin;
@@ -25,6 +51,7 @@ export class Trailer {
       this.laden = false;
     }
     this.tijd = 0;
+    this.shot = -1;
     this.aan = true;
     this.neemOp();
     this.begin.hidden = true;
@@ -74,22 +101,27 @@ export class Trailer {
     this.rit.M.eigen = null;
     this.voertuig = null;
   }
-  binnen(dt, soort, deel, motor) {
+  binnen(dt, soort, stand, halte, deel, motor, nieuw) {
     const rit = this.rit;
     if (!rit) return false;
     const v = rit.vloot[soort];
-    if (this.voertuig !== v) {
+    if (this.voertuig !== v || nieuw) {
       this.verbergVoertuig();
       this.voertuig = v;
       v.toon(true);
       rit.M.eigen = v;
-      rit.R.kies(v, soort === 'heli' ? 'cockpit' : 'stuur');
-      v.U.uBinnen.value = 1;
+      rit.R.kies(v, stand);
+      v.U.uBinnen.value = stand === 'cockpit' || stand === 'stuur' ? 1 : 0;
       this.weg = soort === 'auto' ? rit.wegplek(-50, -24, Math.PI / 2) : null;
     }
     if (soort === 'heli') {
-      v.pos.set(-624 + deel * 280, 100 + deel * 100, -262);
-      v.kijk = -Math.PI / 2;
+      const [x, noord, straal, hoogte] = HALTES[halte].lucht;
+      const hoek = deel * 0.8;
+      const y = halte === 2 ? 150 + deel * 90 : halte === 0 ? 8 + deel * 35 : hoogte + 15;
+      v.pos.set(x + Math.cos(hoek) * straal, y, -noord + Math.sin(hoek) * straal);
+      v.kijk = -hoek;
+      v.rol = -0.12;
+      v.neig = -0.08;
       v.toeren = 1;
       v.staat = false;
       v.plaats(dt);
@@ -97,7 +129,7 @@ export class Trailer {
       if (!this.weg) return false;
       const [x, z, kijk] = this.weg;
       v.neerzetten(x - Math.sin(kijk) * deel * 18, z - Math.cos(kijk) * deel * 18, kijk);
-      v.v = 2.25;
+      v.v = 12;
       v.plaats(dt);
     }
     const p = rit.R.tik(dt, v);
@@ -106,23 +138,27 @@ export class Trailer {
   }
   tik(dt, motor, leven) {
     this.tijd += dt;
-    const i = Math.floor(this.tijd / DUUR);
-    if (i >= HALTES.length) {
+    let tijd = this.tijd;
+    let i = 0;
+    while (i < SHOTS.length && tijd >= SHOTS[i][0]) tijd -= SHOTS[i++][0];
+    if (i >= SHOTS.length) {
       this.stop();
       return;
     }
-    const [x, noord, straal, hoogte, doel] = HALTES[i].lucht;
-    const deel = (this.tijd % DUUR) / DUUR;
+    const [duur, soort, stand, halte] = SHOTS[i];
+    const deel = tijd / duur;
+    const nieuw = this.shot !== i;
+    this.shot = i;
     if (leven.klaar) leven.tik(dt, null, [], null);
-    if (i === 2 && this.binnen(dt, 'heli', deel, motor)) return;
-    if (i === 5 && this.binnen(dt, 'auto', deel, motor)) return;
+    if (soort !== 'lucht' && this.binnen(dt, soort, stand, halte, deel, motor, nieuw)) return;
     this.verbergVoertuig();
-    const hoek = i * 0.8 + deel * 1.4;
+    const [x, noord, straal, hoogte, doel] = HALTES[soort === 'lucht' ? stand : halte].lucht;
+    const hoek = i * 0.8 + deel * 0.9;
     const px = x + Math.cos(hoek) * straal;
     const pz = -noord + Math.sin(hoek) * straal;
-    const py = i === 0 ? 8 + deel * 65 : hoogte + deel * 12;
+    const py = hoogte + 12 * deel;
     const kijk = Math.atan2(px - x, pz + noord);
     const helling = Math.atan2(doel - py, straal);
-    motor.teken(px, py, pz, kijk, helling, dt);
+    motor.teken(px, py, pz, kijk, helling, dt, { fov: 65 });
   }
 }
