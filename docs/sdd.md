@@ -163,52 +163,34 @@ flowchart TD
 
 ### 4.2 Regels tussen de lagen
 
-1. Een bestand gebruikt alleen zijn eigen laag en de lagen waar in de tekening een pijl naartoe gaat.
-2. **Terugpraten gaat met een seintje.** `Speler` roept `opStap` aan; `app.js` koppelt daar het geluid aan. De speler
-   weet dus niets van geluid. Dit werkt nu al zo.
-3. **Vragen over de wereld gaan naar het terrein**, niet naar de tekenmotor.
-4. **Niemand hangt van buitenaf functies aan een ander object.** Aanmelden gaat via een functie die daarvoor bedoeld is.
-5. Een hulpfunctie die in twee bestanden nodig is, staat in `reken.js`.
+1. Een onderdeel gebruikt alleen zijn eigen laag en de lagen waar in de tekening een pijl naartoe gaat.
+2. **Terugpraten gaat met een seintje.** De speler meldt dat er een stap is gezet; de app laat daar een geluid bij horen.
+   De speler weet dus niets van geluid. Dit werkt nu al zo.
+3. **Vragen over de wereld gaan naar het terrein**, niet naar het deel dat tekent.
+4. **Onderdelen veranderen elkaar niet van buitenaf.** Wie iets toevoegt aan een ander onderdeel, meldt zich daar aan.
+5. **Alles staat op één plek.** Wat meer onderdelen nodig hebben, hoort in de basislaag.
 
 **Waar het nu nog niet klopt**
 
-| Afwijking                                                                                 | Regel  | Oplossing                    |
-| ----------------------------------------------------------------------------------------- | ------ | ---------------------------- |
-| `motor.js` tekent, laadt, en beantwoordt ook vragen over botsen, hoogte en straatnamen.   | 3      | `terrein`, `texturen`        |
-| `trein.js` hangt zelf `ophoging` aan de motor.                                            | 4      | aanmelden bij `terrein`      |
-| `app.js` bevat ook de kaart, het menu en de automatische kwaliteit.                       | 1 taak | `kaart`, `menu`, `kwaliteit` |
-| `klem` staat in negen bestanden, `naar` in vier; botsen wordt op twee plekken uitgelezen. | 5      | `reken`, `terrein`           |
+| Afwijking                                                                                      | Regel                  | Oplossing                                 |
+| ---------------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------- |
+| Het deel dat tekent, laadt ook alles en beantwoordt vragen over botsen, hoogte en straatnamen. | 3                      | apart terrein en apart laden van texturen |
+| De trein past de tekenmotor van buitenaf aan voor de hoogte van de overweg.                    | 4                      | aanmelden bij het terrein                 |
+| De app bevat ook de kaart, het menu en de automatische beeldkwaliteit.                         | één taak per onderdeel | drie eigen onderdelen                     |
+| Rekenhulpjes en de controle op botsen staan op meer plekken.                                   | 5                      | naar de basislaag                         |
 
 ### 4.3 De twee belangrijkste afspraken
 
-**Terrein** (doel) is de enige plek die antwoord geeft op vragen over de wereld. Het tekent niets, dus je kunt het testen
-zonder videokaart.
-
-| Vraag                | Antwoord                                         |
-| -------------------- | ------------------------------------------------ |
-| `vast(x, z)`         | staat hier een muur, stam of water?              |
-| `bodem(x, z)`        | welk soort ondergrond is dit?                    |
-| `hoogte(x, z)`       | hoe hoog is het hoogste dak, de boom of de mast? |
-| `ophoging(x, z)`     | ligt de weg hier hoger, zoals bij de overweg?    |
-| `naam(x, z)`         | welke straat is dit?                             |
-| `hinder(x, z, zelf)` | staat of rijdt hier een voertuig?                |
-
-Bomen, bakens, de overweg en voertuigen melden zich bij het terrein aan als bron. Het terrein hoeft ze zelf niet te
+**Het terrein (doel) is de enige plek die vragen over de wereld beantwoordt.** Kun je hier lopen? Welke ondergrond is
+dit? Hoe hoog is het hier? Welke straat is dit? Staat er een voertuig in de weg? Het terrein tekent niets, dus het is te
+testen zonder videokaart. Bomen, masten, de overweg en voertuigen melden zich aan. Het terrein hoeft ze zelf niet te
 kennen.
 
-**Alles wat beweegt** heeft dezelfde functies. Wat niet van toepassing is, mag ontbreken.
+**Alles wat beweegt, werkt op dezelfde manier.** Een auto, trein of vogel rekent zelf uit waar hij is, bepaalt hoeveel
+detail er nodig is, onthoudt waar hij het vorige beeld was en kan zeggen of je hem raakt. Zo past een nieuw soort
+verkeer erin zonder de rest te veranderen.
 
-| Functie        | Doet                                                               | Nu           |
-| -------------- | ------------------------------------------------------------------ | ------------ |
-| `onthoud()`    | bewaart de vorige plek, één keer per beeld                         | nog te maken |
-| `tik(dt, ...)` | rekent `dt` seconden verder                                        | ja           |
-| `bij(oog, f)`  | kiest wat zichtbaar is en met hoeveel detail                       | ja           |
-| `dingen()`     | geeft nummer, plek nu en vorige plek, zodat beweging scherp blijft | ja           |
-| `raak(x, z)`   | zegt of je dit object raakt                                        | ja           |
-| `toon(aan)`    | zet het aan of uit                                                 | ja           |
-
-De klassen `Auto`, `Heli` en `Fietser` delen hun basis in `Voertuig`. Verder combineren we losse onderdelen en maken we
-geen diepere overerving.
+Voertuigen delen één gezamenlijke basis. Verder combineren we losse onderdelen en maken we geen diepere overerving.
 
 ## 5. Hoe het spel loopt
 
@@ -225,16 +207,16 @@ flowchart LR
   e --> f["6. Geluid en meters"]
 ```
 
-- **Tijd:** alle beweging rekent met `dt`, nooit met een vaste hoeveelheid per beeld (K4).
+- **Tijd:** alle beweging rekent met de verstreken tijd, nooit met een vaste hoeveelheid per beeld (K4).
 - **Traag apparaat:** een lang beeld wordt verdeeld in stappen van hoogstens 0,05 seconde, met een grens van 0,25
   seconde. Nu gaat de tijd boven 0,05 seconde verloren, waardoor het spel in slow motion gaat.
 - **Vorige plek:** die wordt vóór de eerste stap bewaard. Gebeurt dat bij elke stap, dan gaan bewegende dingen vegen.
-- **Tekenen verandert het spel niet.** Rekenen en plaatsen zijn aparte functies, zoals `rijden` en `plaats` in `auto.js`.
+- **Tekenen verandert het spel niet.** Rekenen en tekenen blijven gescheiden.
 
 ### 5.2 Toestanden (doel)
 
-De site is altijd in precies één toestand. Nu is dit verdeeld over `staat`, `F.aan`, `kaart.open` en `R.v`. Daardoor
-kan een scherm vergeten worden, zoals nu met de controller op de kaart.
+De site is altijd in precies één toestand. Nu wordt dat op meer plekken bijgehouden. Daardoor kan een scherm vergeten
+worden, zoals nu met de controller op de kaart.
 
 ```mermaid
 stateDiagram-v2
@@ -324,17 +306,17 @@ Een wijziging is klaar als:
 
 Elke stap is een eigen pull request of een paar kleine. Na elke stap werkt alles nog.
 
-| Stap | Wat                                                                       | Eisen          |
-| ---- | ------------------------------------------------------------------------- | -------------- |
-| 1    | Controller in elk scherm, rennen op de telefoon, spatie op knoppen        | F1, F9, T1     |
-| 2    | `taal.mjs` en `trein.mjs` in GitHub Actions                               | F4, F10        |
-| 3    | `reken.js` en `terrein.js`, met de eerste rekentests                      | regels 3 tot 5 |
-| 4    | Tijd in stappen, en de helikopterduw tegen muren los van de beeldsnelheid | K4             |
-| 5    | Meten op echte apparaten en de getallen met een ster vastzetten           | K1, K2, K3, K9 |
-| 6    | Laden vanaf de speler, opnieuw proberen, zware dingen vooraf klaarzetten  | K3, K7, K8     |
-| 7    | Eén toestand; `kaart`, `menu` en `kwaliteit` uit `app.js`; menu pauzeert  | F9, T2         |
-| 8    | Volume, y-as en rustige camera                                            | T3, T4         |
-| 9    | Ontdekkaart                                                               | F12            |
+| Stap | Wat                                                                             | Eisen          |
+| ---- | ------------------------------------------------------------------------------- | -------------- |
+| 1    | Controller in elk scherm, rennen op de telefoon, spatie op knoppen              | F1, F9, T1     |
+| 2    | `taal.mjs` en `trein.mjs` in GitHub Actions                                     | F4, F10        |
+| 3    | Gedeeld rekenwerk en het terrein als eigen onderdelen, met tests                | regels 3 tot 5 |
+| 4    | Tijd in stappen, en de helikopterduw tegen muren los van de beeldsnelheid       | K4             |
+| 5    | Meten op echte apparaten en de getallen met een ster vastzetten                 | K1, K2, K3, K9 |
+| 6    | Laden vanaf de speler, opnieuw proberen, zware dingen vooraf klaarzetten        | K3, K7, K8     |
+| 7    | Eén toestand; kaart, menu en beeldkwaliteit als eigen onderdelen; menu pauzeert | F9, T2         |
+| 8    | Volume, y-as en rustige camera                                                  | T3, T4         |
+| 9    | Ontdekkaart                                                                     | F12            |
 
 ## 9. Risico's en open vragen
 
