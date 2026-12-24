@@ -223,13 +223,18 @@ await c.close();
       ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
       : { viewport: { width: 1200, height: 675 } },
   );
-  const q = await c2.newPage();
-  q.on('pageerror', () => fouten++);
-  await q.addInitScript(() => (window.requestAnimationFrame = () => 1)); // alleen de start, niet tekenen
+  let q;
   const begin = async (keuze) => {
+    // steeds een verse pagina: weggaan terwijl het dorp nog binnenkomt duurt op de testmachine soms te lang
+    await q?.close();
+    q = await c2.newPage();
+    q.on('pageerror', () => fouten++);
+    await q.addInitScript((k) => {
+      window.requestAnimationFrame = () => 1; // alleen de start, niet tekenen
+      if (k) localStorage.setItem('md_kw', JSON.stringify(k));
+      else localStorage.clear();
+    }, keuze);
     await q.goto(s.url);
-    await q.evaluate((k) => (k ? localStorage.setItem('md_kw', JSON.stringify(k)) : localStorage.clear()), keuze);
-    await q.reload();
     await q.waitForFunction(() => window.__md, null, { timeout: 120000, polling: 200 });
     return q.evaluate(() => __md.M.stand);
   };
