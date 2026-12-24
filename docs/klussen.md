@@ -122,6 +122,8 @@ een geclaimde taak eruit:
   koppen, steekpasses, schijnbewegingen, conditie, publiek, herhaling na een doelpunt, een radar, cijfers na afloop en met
   z'n tweeën spelen (Claude).
   Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `src/app.js`, `bouw/voetbal.py`.
+- `Aan het werk` (Claude, branch `claude/voetbaltoetsen`, sinds 24-12-2026) **Andere toetsen bij voetbal.** Wens van Wim: X is passen en
+  afpakken, C is schieten, Z is rennen. Bestanden: `src/app.js`, `src/wedstrijd.js`.
 
 ## Gebruik
 
