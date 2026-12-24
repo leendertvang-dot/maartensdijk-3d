@@ -34,10 +34,9 @@ Zet er geen foto's van andermans huis bij, geen huisnummers en geen namen. Geen 
 Houd een pull request klein: een onderwerp per keer. Zo kunnen meer mensen tegelijk werken zonder elkaar in de weg te
 zitten.
 
-GitHub controleert de bouw en de opmaak bij elke pull request. Verander je iets in `src/`, `public/` of `test/`, dan loopt
-GitHub ook het spel na, op de laptop en als telefoon. Open bij een fout het tabblad **Checks** en klik op de stap die
-mislukte. Bij een mislukte speltest staan de beelden een week lang onderaan bij **Artifacts**. Je kunt dezelfde controle
-lokaal uitvoeren met Node.js 22.
+GitHub controleert de bouw en de opmaak bij elke pull request. Open bij een fout het tabblad **Checks** en klik op de stap
+die mislukte. De speltests draaien daar niet vanzelf, want die kosten minuten van GitHub. Draai ze op je eigen computer,
+met Node.js 22.
 
 ```
 npm ci
