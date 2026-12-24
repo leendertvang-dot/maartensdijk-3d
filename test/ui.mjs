@@ -53,7 +53,7 @@ if (mob) await p.tap('#loop');
 else {
   await druk('Tab');
   await focus('#loop');
-  for (const k of ['#b_auto', '#b_trekker', '#b_heli', '#b_rond', '#plekstart']) {
+  for (const k of ['#b_auto', '#b_trekker', '#b_heli', '#b_f35', '#b_rond', '#plekstart']) {
     await druk('Tab');
     await focus(k);
   }
@@ -61,7 +61,7 @@ else {
   await focus('#kies');
   await druk('Escape');
   await focus('#plekstart');
-  for (let i = 0; i < 5; i++) await druk('Shift+Tab');
+  for (let i = 0; i < 6; i++) await druk('Shift+Tab');
   await focus('#loop');
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);

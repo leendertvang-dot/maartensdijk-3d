@@ -142,6 +142,7 @@ export class Geluid {
       this.vt = t + (0.6 + Math.random() * 4.5) / (0.35 + o.boom);
     }
     if (o.heli) this.tikHeli(o.heli);
+    if (o.f35) this.tikJet(o.f35);
     if (o.auto) this.tikAuto(o.auto);
     this.tikTrekker(o.trekker);
     this.tikVerkeer(o.verkeer);
@@ -236,6 +237,50 @@ export class Geluid {
     zet(H.uit.gain, 1.5 * ver * (T < 0.02 ? 0 : 0.25 + 0.75 * T * T), 0.12);
     zet(H.F.frequency, binnen ? 1300 : klem(15000 / (1 + d / 60), 700, 15000), 0.12);
     if (H.P.pan) zet(H.P.pan, zit ? 0 : pan, 0.1);
+  }
+  // ---- F-35: bulderende straal, ruisende lucht en de fluit van de motor ----
+  tikJet({ toeren, gas, hang, v, x, y, z, zit, binnen }) {
+    const c = this.c,
+      t = c.currentTime;
+    if (!this.J) {
+      if (toeren < 0.02) return;
+      const uit = c.createGain(),
+        F = c.createBiquadFilter(),
+        P = c.createStereoPanner ? c.createStereoPanner() : c.createGain(),
+        fluit = c.createOscillator(),
+        fg = c.createGain();
+      uit.gain.value = 0;
+      F.type = 'lowpass';
+      uit.connect(F).connect(P).connect(this.uit);
+      fluit.type = 'triangle';
+      fg.gain.value = 0;
+      fluit.connect(fg).connect(uit);
+      fluit.start();
+      this.J = {
+        uit,
+        F,
+        P,
+        fluit,
+        fg,
+        bulder: this.lus(85, 0.7, 'lowpass', 0, false, uit),
+        scheur: this.lus(520, 0.6, 'bandpass', 0, false, uit),
+        sis: this.lus(2600, 0.5, 'bandpass', 0, false, uit),
+      };
+    }
+    const J = this.J,
+      { d, pan } = this.hoor(x, z, y),
+      zet = (p, w, k = 0.1) => p.setTargetAtTime(w, t, k),
+      ver = zit ? (binnen ? 0.5 : 0.75) : 1.6 / (1 + d / 45),
+      T = toeren;
+    zet(J.fluit.frequency, 350 + T * 1900 + gas * 700);
+    zet(J.fg.gain, 0.022 * T * (0.4 + hang * 0.6));
+    zet(J.bulder.G.gain, T * T * (0.5 + gas * 0.9 + hang * 0.35));
+    zet(J.scheur.G.gain, T * T * (0.12 + gas * 0.42));
+    zet(J.scheur.F.frequency, 380 + gas * 420);
+    zet(J.sis.G.gain, T * (0.05 + hang * 0.06) + Math.min(0.16, v * 0.0008));
+    zet(J.uit.gain, T < 0.02 ? 0 : 0.55 * ver, 0.12);
+    zet(J.F.frequency, binnen ? 1100 : klem(15000 / (1 + d / 120), 500, 15000), 0.12);
+    if (J.P.pan) zet(J.P.pan, zit ? 0 : pan);
   }
   // ---- trekker: zware diesel, vier trage klappen per twee omwentelingen ----
   tikTrekker(o) {

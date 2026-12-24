@@ -56,7 +56,7 @@ const foto = (n) => p.screenshot({ path: path.join(WERK, `meer_${n}.png`) }),
   soort = () => p.evaluate(() => __md.R.v?.soort ?? null),
   wacht = (f, a) => p.waitForFunction(f, a, { timeout: 60000, polling: 100 });
 await p.goto(s.url);
-await wacht(() => window.__md?.R.vloot.trekker && __md.V.klaar);
+await wacht(() => window.__md?.R.vloot.f35 && __md.V.klaar);
 await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
 await stap(2);
 
@@ -103,6 +103,39 @@ await foto('auto');
 await p.keyboard.press('r');
 await reken(12, '!R.v');
 assert.equal(await soort(), null, 'Uitstappen uit de auto lukt niet');
+
+// ---- F-35: recht omhoog, hard vooruit, ver weg en zelf terug, camera's ----
+await p.keyboard.press('j');
+await wacht(() => __md.R.v);
+assert.equal(await soort(), 'f35');
+await stap(2);
+await reken(4);
+await p.keyboard.down('Space');
+await reken(4);
+const recht = await p.evaluate(() => ({ y: __md.R.v.pos.y, v: __md.R.v.snelheid }));
+assert.ok(recht.y > 20 && recht.v < 3, 'De F-35 stijgt niet recht op');
+await p.keyboard.up('Space');
+await p.keyboard.down('KeyW');
+await reken(12);
+const jet = await p.evaluate(() => ({ v: __md.R.v.snelheid * 3.6, hang: __md.R.v.hang, wielen: __md.R.v.wielen }));
+await stap(1);
+await foto('f35');
+await p.keyboard.up('KeyW');
+console.log('F-35 vliegt', jet.v.toFixed(0), 'km/u');
+assert.ok(
+  jet.v > 600 && jet.hang === 0 && jet.wielen === 0,
+  'De F-35 vliegt niet op zijn vleugels: ' + JSON.stringify(jet),
+);
+const zicht = new Set();
+for (let i = 0; i < 7; i++) {
+  await p.keyboard.press('c');
+  await stap(1);
+  zicht.add(await p.textContent('#melding'));
+}
+assert.equal(zicht.size, 7, 'De F-35 heeft minder dan zeven camerastanden');
+await p.keyboard.press('j');
+console.log('F-35 terug en geland na', (await reken(120, '!R.v')).toFixed(1), 's');
+assert.equal(await soort(), null, 'De F-35 landt niet');
 
 // ---- trekker: instappen, wegrijden, alle camera's, uitstappen ----
 // op een leeg stuk weg, anders staat de auto van net ervoor

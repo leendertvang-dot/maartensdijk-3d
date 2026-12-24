@@ -119,7 +119,7 @@ export class Klokken {
       c.textAlign = 'right';
       c.fillText(tekst || '', B * 2 - 22, 30);
       c.textAlign = 'left';
-      c.fillText('ROTOR', B + 22, H - 26);
+      c.fillText(h.soort === 'heli' ? 'ROTOR' : 'MOTOR', B + 22, H - 26);
       c.fillStyle = '#2d3a44';
       c.fillRect(B + 112, H - 35, B - 144, 16);
       c.fillStyle = h.toeren > 0.94 ? '#39b54a' : '#ffb400';

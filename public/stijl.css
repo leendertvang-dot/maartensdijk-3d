@@ -1018,7 +1018,7 @@ summary {
   /* bord op de tweede rij, naast het vervoer */
   .straatbord {
     top: calc(max(16px, env(safe-area-inset-top)) + 55px);
-    max-width: calc(100vw - 200px);
+    max-width: calc(100vw - 280px);
   }
   #anders {
     grid-template-columns: repeat(2, 1fr);

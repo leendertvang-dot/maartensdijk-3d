@@ -42,6 +42,9 @@ const STOF = {
   snavel: [[0.56, 0.4, 0.03], 0.45, 0, 0, 0, 0],
   // lading van de kipper
   gras: [[0.085, 0.11, 0.022], 1, 0, 0, 0, 14],
+  // F-35: doffe verf met naden, en de getinte kap
+  verf: [[0.1, 0.11, 0.12], 0.5, 0.12, 0, 0, 15],
+  kap: [[0.02, 0.015, 0.006], 0.05, 0, 0, 0, 0],
 };
 const SOORTEN = Object.values(STOF),
   N = SOORTEN.length;
@@ -102,6 +105,47 @@ const frag =
   ` +
   SPIEGEL +
   `
+    float zaag(float t){ return abs(fract(t)-.5)*2.; }
+    // afstand tot de dichtstbijzijnde naad van de F-35; elke regel is een luik of plaatrand
+    float panelen(vec3 q,bool rechts){
+      float d=1.,x=q.x,y=q.y,z=q.z;
+      bool onder=vN.y<-.35,boven=vN.y>.35;
+      if(z>2.9&&y>.9||y>1.7&&x<-4.4){
+        // staartvinnen en stabilo's
+        return min(abs(z-2.55),1.);
+      }
+      if(y>1.72){
+        // vleugel: voorrandklep, tankluiken en vleugeltip
+        float voor=2.35-(y-1.45)*1.005;
+        d=min(d,abs(x-voor+.62));
+        if(x<voor-.62){
+          d=min(d,abs(y-3.62));
+          d=min(d,abs(x-voor+2.05));
+        }
+        return min(d,abs(y-5.06));
+      }
+      d=min(d,abs(x-6.70));
+      d=min(d,abs(x-5.92));
+      if(!boven||x<3.)d=min(d,abs(x-3.42-.16*zaag((z+y)*1.7)));
+      if(onder){
+        if(x>-2.7&&x<1.75){ d=min(d,abs(y-.30));d=min(d,abs(y-1.04)); }
+        d=min(d,abs(x-1.75-.22*zaag(y*1.9)));
+        d=min(d,abs(x+2.70+.22*zaag(y*1.9)));
+        d=min(d,abs(x+4.25));
+      } else {
+        d=min(d,abs(x-.62+.24*zaag(y*1.9)));
+        d=min(d,abs(x+1.05));
+        d=min(d,abs(x+2.75+.24*zaag(y*1.9)));
+        d=min(d,abs(x+4.35));
+        if(boven&&x<.62&&x>-4.35)d=min(d,abs(y-.52));
+        // losse luikjes, links en rechts niet gelijk
+        vec2 k=abs(vec2(x-(rechts?-.25:-1.9),y-1.12))-vec2(.34,.20);
+        d=min(d,abs(max(k.x,k.y)));
+        k=abs(vec2(x-4.75,z-1.62))-vec2(.42,.13);
+        if(!boven)d=min(d,abs(max(k.x+.25*abs(k.y),k.y)));
+      }
+      return d;
+    }
     void main(){
       if(uVaag>0.&&ign(gl_FragCoord.xy+5.)<uVaag)discard;
       vec3 N=normalize(vN),V=normalize(uOog-vP);
@@ -117,9 +161,26 @@ const frag =
         a=mix(a,uBies,clamp((.017-abs(vS3-.052))/w+.5,0.,1.));
       }
       if(soort==2)a=uLak2;
-      float ruw=A.a,metaal=B.x,laag=B.y,ao=vA;
+      float ruw=A.a,metaal=B.x,naad=1.;
+      if(soort==15){
+        // naden per beeldpunt uitgerekend: x vooruit, y opzij, z omhoog op het toestel
+        vec3 q=vec3(-vL.z,abs(vL.x),vL.y);
+        naad=abs(vS1)<.49?abs(vS1):1.;
+        naad=min(naad,panelen(q,vL.x>0.));
+        // lichte baan over elke naad, zoals de reparatietape op het echte toestel
+        float baan=1.-smoothstep(.030,.036,naad),r1=texture(tRuis,vec2(q.x*.09,q.y*.13+q.z*.11)).r,
+              r2=texture(tRuis,vec2(q.x*.55,q.y*.8+q.z*.7)).g,veeg=texture(tRuis,vec2(q.x*.035,q.y*1.7+q.z*1.3)).b;
+        a=mix(uLak*(.84+.30*r1),uLak2,baan*.8);
+        // vette vingers, regenstrepen naar achteren en roet bij de uitlaat
+        a*=.92+.16*r2;
+        a*=1.-.30*smoothstep(.52,.80,veeg);
+        a*=mix(1.,.62+.25*r2,smoothstep(-4.9,-6.3,q.x)*(1.-smoothstep(.9,1.7,q.y)));
+        ruw=.80+.06*r2;
+        metaal=0.;
+      }
+      float laag=B.y,ao=vA;
       // kier tussen panelen
-      float fw=max(fwidth(vS1),1e-5),kier=soort==7?0.:1.-smoothstep(.0014,.0014+fw*1.2,abs(vS1));
+      float fw=max(fwidth(vS1),1e-5),kier=soort==7?0.:1.-smoothstep(.0014,.0014+fw*1.2,soort==15?naad:abs(vS1));
       kier*=min(1.,.0036/fw);
       float nv=max(dot(N,V),.001);
       if(soort==1){
@@ -206,6 +267,13 @@ const glasFrag =
         F*=.3;
         a=.04;
         h=vec3(.03)+EZ*zl*pow(max(dot(-V,uZon),0.),24.)*.05;
+      }
+      if(m==37&&!in_){
+        // goudbruine laag op de kap van de F-35
+        a=.50;
+        tint=vec3(.030,.020,.007);
+        F=mix(F,1.,.10);
+        h*=vec3(1.,.86,.62);
       }
       if(m==9){
         a=.06;
