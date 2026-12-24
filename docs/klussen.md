@@ -21,7 +21,7 @@ een geclaimde taak eruit:
   hoogste beschikbare grafische kwaliteitsstand, zonder dat de speler die handmatig hoeft te kiezen. Respecteer een
   expliciet opgeslagen gebruikerskeuze, behoud de mogelijkheid om kwaliteit te verlagen en wijzig de mobiele standaard niet.
 
-- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Maak het hele dorp herkenbaarder en realistischer:
+- `Aan het werk` (Claude, branch `claude/gebouwen-mooier`, sinds 24-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Maak het hele dorp herkenbaarder en realistischer:
   gevels, daken, ramen, deuren, materialen, kleuren en verhoudingen van woningen, winkels, scholen en boerderijen.
   Gebruik echte referenties, begin met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
 - `Aan het werk` (Claude, branch `claude/gas-doseren`, sinds 24-12-2026) **Snelheid nauwkeurig regelen (hoge prioriteit).** Spelers melden dat voertuigen te snel te hard gaan. Voeg
@@ -128,8 +128,8 @@ een geclaimde taak eruit:
 
 ## Gebruik
 
-- `Aan het werk` (Claude, branch `claude/github-online`, sinds 24-12-2026) **Online via GitHub.** Wens van Wim: het spel ook zonder
-  Netlify online, op GitHub Pages. Daarvoor komt `public/app.js` in git. Bestanden: `public/app.js`, `.gitignore`, `README.md`.
+- `Nieuw` **Online via GitHub.** Het spel ook zonder Netlify online, op GitHub Pages. Uitgezocht: alles staat er al, alleen
+  `public/app.js` ontbreekt omdat GitHub niet zelf bouwt. Voorlopig niet nodig (Wim). Bestanden: `.gitignore`, `README.md`.
 - `Nieuw` **Gametrailer.** Claim van ChatGPT vrijgegeven; concept-PR #15 bevat een eerste versie, nog niet afgerond of in de browser getest. Andere agents mogen de betrokken bestanden weer gebruiken. Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
   Verberg de bediening tijdens de film, bied stoppen en terugkeer naar het startscherm, en onderzoek video-opname.
   Bestanden: `src/trailer.js`, `src/app.js`, `public/index.html`, `public/stijl.css`, `src/engels.js`.
@@ -142,4 +142,7 @@ een geclaimde taak eruit:
 
 ## Kloppend maken
 
+- `Aan het werk` (Claude, branch `claude/tolakkerweg`, sinds 24-12-2026) **Tolakkerweg netjes.** Wens van Wim: de weg houdt nu op in het
+  weiland, omdat de wereld daar ophoudt. Westrand opschuiven met open data, zodat de hele weg met rotonde en huizen er staat.
+  Bestanden: `bouw/bronnen/`, `bouw/paden.py`, `bouw/basis.py`, `public/data`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
