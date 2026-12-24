@@ -68,6 +68,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Treinen** op het spoor naast de A27, met bovenleiding en een werkende overweg in de Dorpsweg (Claude). Bestand:
   `src/trein.js`.
 
+- `Nieuw` **Voetballen op het King-schoolplein.** Idee van Wim: een voetbalveld op het plein van de Kingschool waar je echt een
+  wedstrijdje kunt spelen, met het camerabeeld van een voetbalgame: schuin van boven langs de zijlijn, meebewegend met de bal.
+
 ## Gebruik
 
 - `Aan het werk` (ChatGPT, branch `chatgpt/trailer`, sinds 24-12-2026) **Gametrailer.** Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
