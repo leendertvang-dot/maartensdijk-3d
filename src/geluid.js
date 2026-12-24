@@ -142,6 +142,8 @@ export class Geluid {
       this.vt = t + (0.6 + Math.random() * 4.5) / (0.35 + o.boom);
     }
     if (o.heli) this.tikHeli(o.heli);
+    // twee grote rotoren: trager en lager
+    if (o.chinook) this.tikHeli(o.chinook, 'N', 0.61);
     if (o.f35) this.tikJet(o.f35);
     if (o.auto) this.tikAuto(o.auto);
     this.tikTrekker(o.trekker);
@@ -150,9 +152,9 @@ export class Geluid {
     this.tikPlekken(o, t);
   }
   // ---- helikopter: bladslag, turbine en staartrotor ----
-  tikHeli({ toeren, kracht, x, z, y, zit, binnen, slag }) {
+  tikHeli({ toeren, kracht, x, z, y, zit, binnen, slag }, naam = 'H', diep = 1) {
     const c = this.c;
-    if (!this.H) {
+    if (!this[naam]) {
       if (toeren < 0.02) return;
       const uit = c.createGain(),
         F = c.createBiquadFilter(),
@@ -171,10 +173,10 @@ export class Geluid {
       vorm.curve = K;
       puls.type = 'sawtooth';
       puls.connect(vorm);
-      const laag = (f, q, diep, vast, doel = uit) => {
+      const laag = (f, q, slag, vast, doel = uit) => {
         const l = this.lus(f, q, 'bandpass', vast, false, doel),
           m = c.createGain();
-        m.gain.value = diep;
+        m.gain.value = slag;
         vorm.connect(m).connect(l.G.gain);
         return { ...l, m };
       };
@@ -216,20 +218,20 @@ export class Geluid {
       H.lucht = this.lus(5200, 0.5, 'highpass', 0.02, false, uit);
       puls.start();
       bas.start();
-      this.H = H;
+      this[naam] = H;
     }
-    const H = this.H,
+    const H = this[naam],
       t = c.currentTime,
       { d, pan } = this.hoor(x, z, y),
       zet = (p, w, k = 0.08) => p.setTargetAtTime(w, t, k),
       ver = zit ? (binnen ? 0.62 : 0.8) : 1.5 / (1 + d / 16),
       T = toeren;
-    zet(H.puls.frequency, Math.max(0.3, T * 18.5));
-    zet(H.bas.frequency, 24 + T * 31);
-    zet(H.fluit.o.frequency, 300 + T * 2320);
-    zet(H.fluit.B.frequency, 400 + T * 2300);
-    zet(H.fluit2.o.frequency, 620 + T * 4700);
-    zet(H.staart.o.frequency, 4 + T * 104);
+    zet(H.puls.frequency, Math.max(0.3, T * 18.5 * diep));
+    zet(H.bas.frequency, 24 + T * 31 * diep);
+    zet(H.fluit.o.frequency, 300 + T * 2320 * diep);
+    zet(H.fluit.B.frequency, 400 + T * 2300 * diep);
+    zet(H.fluit2.o.frequency, 620 + T * 4700 * diep);
+    zet(H.staart.o.frequency, 4 + T * 104 * diep);
     zet(H.fluit.G.gain, 0.034 * Math.min(1, T * 3) * (binnen ? 0.7 : 1));
     zet(H.lucht.G.gain, 0.03 * T);
     // hard trekken en scherpe bochten laten de bladen klappen
@@ -456,6 +458,42 @@ export class Geluid {
     G.gain.exponentialRampToValueAtTime(0.0006, t + d);
     s.connect(F).connect(G).connect(doel);
     s.start(t, Math.random() * 1.4, d + 0.05);
+  }
+  /** voet tegen de bal */
+  schop(k) {
+    if (!this.c || !this.aan) return;
+    this.toon(150, 0.5 * k, 0.09, 'sine', this.uit, 0, 70);
+    this.tikje(620, 0.5 * k, 0.05, 0.9);
+  }
+  /** bal op de grond, of tegen het rammelende hek */
+  balstuit(k, hek) {
+    if (!this.c || !this.aan) return;
+    this.tikje(hek ? 480 : 260, 0.35 * k, 0.08, 0.9);
+    if (hek)
+      for (const [f, w] of [
+        [1240, 0],
+        [1870, 0.03],
+        [2650, 0.07],
+        [1510, 0.11],
+      ])
+        this.tikje(f * (0.95 + Math.random() * 0.1), 0.4 * k, 0.16, 9, this.uit, w);
+  }
+  /** scheidsrechter: 0 is een tel van het aftellen, anders zoveel keer fluiten */
+  fluitje(n) {
+    if (!this.c || !this.aan) return;
+    if (!n) return this.toon(880, 0.1, 0.09, 'sine');
+    for (let i = 0; i < n; i++) {
+      const lang = i === n - 1 ? 0.6 : 0.22;
+      this.toon(2350, 0.05, lang, 'square', this.uit, i * 0.34);
+      this.toon(2440, 0.05, lang, 'square', this.uit, i * 0.34);
+    }
+  }
+  /** fluitje en een klein gejuich */
+  doelpunt() {
+    if (!this.c || !this.aan) return;
+    this.toon(2350, 0.07, 0.4, 'square', this.uit, 0.15);
+    for (let i = 0; i < 9; i++)
+      this.tikje(620 + Math.random() * 900, 0.09, 0.9 + Math.random() * 0.7, 3, this.uit, 0.2 + Math.random() * 0.35);
   }
   /** sluiter van de fotostand */
   klik() {

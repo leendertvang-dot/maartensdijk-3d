@@ -17,8 +17,8 @@ export const EN = {
   'Kies een plek': 'Pick a spot',
   'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.':
     'Drag on the left to walk, drag further to run. Drag on the right to look around.',
-  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
-    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
+  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
+    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>K</kbd> Chinook, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
   '3D-beeld van Maartensdijk': '3D view of Maartensdijk',
   'Zet JavaScript aan om door het dorp te lopen.': 'Turn on JavaScript to walk through the village.',
   // knoppen
@@ -122,6 +122,39 @@ export const EN = {
   'gas, rem en sturen': 'throttle, brake and steer',
   sturen: 'steer',
   Spatie: 'Space',
+  'schieten op het voetbalveld': 'shoot on the football pitch',
+  Schieten: 'Shoot',
+  Voetbal: 'Football',
+  'Voetbal (V)': 'Football (V)',
+  Overspelen: 'Pass',
+  Wedstrijd: 'Match',
+  Uitslag: 'Result',
+  Blauw: 'Blue',
+  Oranje: 'Orange',
+  'Nog een keer': 'Play again',
+  'Begin!': 'Go!',
+  Tegendoelpunt: 'They scored',
+  'Gewonnen!': 'You won!',
+  Verloren: 'You lost',
+  Gelijkspel: 'Draw',
+  Bal: 'Ball',
+  Pijl: 'Arrow',
+  'Het voetbalveld komt eraan': 'The football pitch is on its way',
+  'wedstrijd beginnen en stoppen': 'start and stop a match',
+  'wedstrijd stoppen': 'stop the match',
+  'rennen over het veld': 'run across the pitch',
+  'rennen, verder slepen is sprinten': 'run, drag further to sprint',
+  sprinten: 'sprint',
+  'schieten, langer is harder': 'shoot, hold longer for more power',
+  'overspelen of van speler wisselen': 'pass or switch player',
+  'Doelpunt!': 'Goal!',
+  'Doelpunt! Dat is nummer {0}.': 'Goal! That is number {0}.',
+  'Loop tegen de bal om te dribbelen. Houd A vast en laat los om te schieten. Met Voetbal bovenin begin je een wedstrijd.':
+    'Walk into the ball to dribble. Hold A and let go to shoot. Football at the top starts a match.',
+  'Loop tegen de bal om te dribbelen. Houd de balknop vast en laat los om te schieten. Met Voetbal bovenin begin je een wedstrijd.':
+    'Walk into the ball to dribble. Hold the ball button and let go to shoot. Football at the top starts a match.',
+  'Loop tegen de bal om te dribbelen. Houd spatie vast en laat los om te schieten. Met V begin je een wedstrijd.':
+    'Walk into the ball to dribble. Hold space and let go to shoot. Press V to start a match.',
   'Spatie, Shift': 'Space, Shift',
   handrem: 'handbrake',
   toeteren: 'horn',
@@ -163,6 +196,7 @@ export const EN = {
   'Vanaf de grond': 'From the ground',
   'Recht van boven': 'Straight from above',
   'Achter de F-35': 'Behind the F-35',
+  'Achter de Chinook': 'Behind the Chinook',
   'Vanaf de vleugel': 'From the wing',
   'Achter de auto': 'Behind the car',
   'Achter de trekker': 'Behind the tractor',
@@ -177,6 +211,9 @@ export const EN = {
   'De helikopter komt eraan': 'The helicopter is on its way',
   'De auto komt eraan': 'The car is on its way',
   'De F-35 komt eraan': 'The F-35 is on its way',
+  Chinook: 'Chinook',
+  'Chinook (K)': 'Chinook (K)',
+  'De Chinook komt eraan': 'The Chinook is on its way',
   'De motor start. Houd daarna RT vast om op te stijgen, en geef dan gas met de linker stick.':
     'The engine is starting. Then hold RT to take off, and use the left stick for throttle.',
   'De motor start. Houd daarna de pijl omhoog vast, en geef dan gas door links omhoog te slepen.':

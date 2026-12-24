@@ -4,6 +4,9 @@ import { Geluid } from './geluid.js';
 import { Rit } from './rit.js';
 import { STANDEN } from './camera.js';
 import { Leven } from './leven.js';
+import { Voetbal } from './voetbal.js';
+import { Wedstrijd } from './wedstrijd.js';
+import { Spelers } from './spelers.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
 import { Rondleiding } from './rondleiding.js';
@@ -41,8 +44,11 @@ let M,
   hoogste = gekozen === null && !tik,
   plek = null,
   meldT = 0,
-  R, // auto, trekker, helikopter en F-35
+  R, // auto, trekker, helikopter, F-35 en Chinook
   V, // verkeer, vogels en eenden
+  VB, // voetbalveld
+  SP, // de spelers in beeld, pas geladen bij de eerste wedstrijd
+  W = null, // de wedstrijd die bezig is
   F, // fotostand
   RL, // rondleiding
   MT, // snelheid meten
@@ -51,7 +57,7 @@ bijTaal(() => {
   $('#hulp').innerHTML = t(
     tik
       ? 'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.'
-      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
+      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
   );
 });
 function fout(tekst) {
@@ -154,7 +160,7 @@ function spring(p, vlot) {
     vlot ? 0 : 190,
   );
 }
-/** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35' of 'rond' (rondvlucht) */
+/** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
   staat = 'lopen';
   body.classList.remove('start');
@@ -164,7 +170,7 @@ function begin(p, metMuis, hoe) {
   geluid(bewaar.lees('geluid', true));
   spring(p);
   doek.focus();
-  if (!tik && metMuis && hoe !== 'rond') {
+  if (!tik && metMuis && hoe !== 'rond' && hoe !== 'voetbal') {
     try {
       doek.requestPointerLock()?.catch?.(() => {});
     } catch {}
@@ -172,7 +178,17 @@ function begin(p, metMuis, hoe) {
       setTimeout(() => melding(t('Beweeg de muis om rond te kijken. Met Esc krijg je de muis terug.'), 5200), 1500);
   }
   if (hoe)
-    setTimeout(() => (hoe === 'rond' ? RL.begin('vlucht') : hoe === 'gids' ? RL.begin('lopend') : rijd(hoe)), 220);
+    setTimeout(
+      () =>
+        hoe === 'rond'
+          ? RL.begin('vlucht')
+          : hoe === 'gids'
+            ? RL.begin('lopend')
+            : hoe === 'voetbal'
+              ? wedstrijd()
+              : rijd(hoe),
+      220,
+    );
 }
 // ---- auto en helikopter ----
 const HULP = {
@@ -225,6 +241,8 @@ const HULP = {
 };
 HULP.trekker = tik ? HULP.auto : [...HULP.auto.slice(0, -1), ['X', 'uitstappen']];
 HULP.trekkerPad = HULP.autoPad;
+HULP.chinook = tik ? HULP.heli : [...HULP.heli.slice(0, -1), ['K', 'landen en uitstappen']];
+HULP.chinookPad = HULP.heliPad;
 HULP.f35 = tik
   ? [['Pijlen', 'omhoog en omlaag'], ['Links slepen', 'gas, rem en sturen'], ...HULP.heli.slice(2)]
   : [
@@ -240,6 +258,26 @@ HULP.f35Pad = [
   ['Linker stick', 'gas, rem en sturen'],
   ['Y', 'andere camera'],
   ['Kruisje omhoog', 'landen en uitstappen'],
+];
+HULP.voetbal = tik
+  ? [
+      ['Links slepen', 'rennen, verder slepen is sprinten'],
+      ['Bal', 'schieten, langer is harder'],
+      ['Pijl', 'overspelen of van speler wisselen'],
+    ]
+  : [
+      ['W A S D', 'rennen over het veld'],
+      ['Shift', 'sprinten'],
+      ['Spatie', 'schieten, langer is harder'],
+      ['E', 'overspelen of van speler wisselen'],
+      ['V', 'wedstrijd stoppen'],
+    ];
+HULP.voetbalPad = [
+  ['Linker stick', 'rennen over het veld'],
+  ['RT', 'sprinten'],
+  ['A', 'schieten, langer is harder'],
+  ['B', 'overspelen of van speler wisselen'],
+  ['Start', 'wedstrijd stoppen'],
 ];
 let hulpT = 0;
 function rijhulp(soort) {
@@ -265,13 +303,15 @@ function toonRit() {
   $('#k_trekker').setAttribute('aria-pressed', s === 'trekker');
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
+  $('#k_chinook').setAttribute('aria-pressed', s === 'chinook');
   $('#k_camera').hidden = $('#meter').hidden = !s;
   $('#m_hoogvak').hidden = !lucht;
+  if (s) $('#schop').hidden = true;
   $('#duim').hidden = !s || !tik;
   $('#d_op').hidden = $('#d_neer').hidden = !lucht;
   $('#d_hand').hidden = $('#d_toet').hidden = !s || lucht;
   body.classList.toggle('rijdt', !!s);
-  rijhulp(s);
+  if (!W) rijhulp(s);
 }
 async function rijd(soort) {
   if (staat !== 'lopen' || R.wacht) return;
@@ -320,6 +360,7 @@ const komt = (soort) =>
     trekker: t('De trekker komt eraan'),
     heli: t('De helikopter komt eraan'),
     f35: t('De F-35 komt eraan'),
+    chinook: t('De Chinook komt eraan'),
   })[soort];
 async function stapIn(soort) {
   if (S.fiets) fiets(false);
@@ -456,7 +497,7 @@ function geluid(a) {
 function werkGeluidBij() {
   const c = M.cam.position,
     v = R?.v,
-    { heli: h, f35: j, auto: a, trekker: b } = R?.vloot || {},
+    { heli: h, f35: j, chinook: n, auto: a, trekker: b } = R?.vloot || {},
     binnen = v?.U.uBinnen.value && !F.aan ? 1 : 0,
     leeft = V?.klaar && V.aan,
     q = leeft && V.verkeer.dichtbij(c.x, c.z);
@@ -478,6 +519,7 @@ function werkGeluidBij() {
       binnen,
     },
     f35: j?.g.visible && { ...j.klank, zit: v === j && !F.aan, binnen },
+    chinook: n?.g.visible && { ...n.klank, zit: v === n && !F.aan, binnen },
     auto: a?.g.visible && {
       toeren: a.toeren,
       gas: a.in.gas,
@@ -720,6 +762,7 @@ $('#k_auto').onclick = () => rijd('auto');
 $('#k_trekker').onclick = () => rijd('trekker');
 $('#k_heli').onclick = () => rijd('heli');
 $('#k_f35').onclick = () => rijd('f35');
+$('#k_chinook').onclick = () => rijd('chinook');
 $('#k_camera').onclick = () => {
   camera();
   doek.focus();
@@ -734,6 +777,13 @@ $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
 $('#b_trekker').onclick = (e) => begin(plek, e.detail > 0, 'trekker');
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 $('#b_f35').onclick = (e) => begin(plek, e.detail > 0, 'f35');
+$('#b_chinook').onclick = (e) => begin(plek, e.detail > 0, 'chinook');
+$('#b_voetbal').onclick = () =>
+  begin(
+    P.plekken.find((p) => p.naam === 'Voetbalveld'),
+    false,
+    'voetbal',
+  );
 // knoppen die je vasthoudt
 for (const [id, k] of [
   ['#d_op', 'op'],
@@ -782,12 +832,20 @@ addEventListener('keydown', (e) => {
     else if (e.code === 'Enter' && e.target.tagName !== 'BUTTON') maakFoto();
     return;
   }
+  if (W) {
+    // tijdens een wedstrijd doen alleen deze toetsen iets
+    if (e.code === 'KeyV' || e.code === 'Escape') wedstrijdStop();
+    else if (e.code === 'KeyG') geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
+    return;
+  }
+  if (e.code === 'KeyV') return wedstrijd();
   if (e.code === 'KeyM') openKaart();
   else if (e.code === 'KeyF') fiets(!S.fiets);
   else if (e.code === 'KeyR') rijd('auto');
   else if (e.code === 'KeyX') rijd('trekker');
   else if (e.code === 'KeyH') rijd('heli');
   else if (e.code === 'KeyJ') rijd('f35');
+  else if (e.code === 'KeyK') rijd('chinook');
   else if (e.code === 'KeyP') foto(true);
   else if (e.code === 'KeyT') toeter(true);
   else if (RL.aan && e.code === 'KeyN') RL.ga(RL.i + 1);
@@ -800,6 +858,155 @@ addEventListener('keyup', (e) => e.code === 'KeyT' && toeter(false));
 addEventListener('blur', () => toeter(false));
 // een tabblad op de achtergrond hoort stil te zijn, anders blijft de rotor doordraaien
 document.addEventListener('visibilitychange', () => (document.hidden ? G.c?.suspend() : G.c?.resume()));
+// ---- voetballen ----
+let schopPad = false,
+  schopDuim = false,
+  passPad = false,
+  passDuim = false;
+for (const [id, doe] of [
+  ['#schop', (a) => (schopDuim = a)],
+  ['#pass', (a) => (passDuim = a)],
+]) {
+  const b = $(id),
+    zet = (a) => () => {
+      doe(a);
+      b.classList.toggle('in', a);
+    };
+  b.addEventListener('pointerdown', (e) => {
+    b.setPointerCapture(e.pointerId);
+    zet(true)();
+  });
+  for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(e, zet(false));
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+function voetbal(dt) {
+  const S_ = R.v ? null : S;
+  VB.tik(dt, S_, S.t.op || schopPad || schopDuim);
+  if (tik) $('#schop').hidden = !S_ || !VB.erop;
+  $('#schop').style.setProperty('--kracht', VB.kracht);
+  $('#kracht').hidden = tik || !VB.kracht;
+  $('#kracht').style.setProperty('--kracht', VB.kracht);
+}
+$('#k_voetbal').onclick = $('#e_weer').onclick = () => wedstrijd();
+$('#st_stop').onclick = $('#e_stop').onclick = () => wedstrijdStop();
+let roepT = 0;
+function roep(tekst, ms = 900) {
+  const r = $('#roep');
+  r.textContent = tekst;
+  r.hidden = false;
+  clearTimeout(roepT);
+  roepT = setTimeout(() => (r.hidden = true), ms);
+}
+/** nieuwe wedstrijd, vanaf elke plek in het dorp */
+async function wedstrijd() {
+  if (staat !== 'lopen' || F.aan || R.wacht) return;
+  if (S.fiets) fiets(false);
+  RL.stop();
+  R.wacht = true;
+  try {
+    if (!VB.bal) {
+      melding(t('Het voetbalveld komt eraan'), 20000);
+      await VB.laad();
+    }
+    SP ||= await Spelers.laad(M, VB);
+  } catch (e) {
+    console.error(e);
+    return melding(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'), 4500);
+  } finally {
+    R.wacht = false;
+  }
+  if (R.v) R.klaar();
+  waas();
+  S.stop();
+  S.zet(VB.x - VB.m.half[0] - 1.5, VB.z, -Math.PI / 2);
+  document.exitPointerLock?.();
+  S.losseMuis = true;
+  $('#melding').classList.remove('aan');
+  $('#einde').hidden = true;
+  schopPad = schopDuim = passPad = passDuim = false;
+  W = new Wedstrijd(VB, {
+    fluit(soort) {
+      G.fluitje(soort === 'eind' ? 3 : soort === 'begin' ? 1 : 0);
+      if (soort === 'begin') roep(t('Begin!'));
+    },
+    schop: (k) => G.schop(k),
+    doel(ploeg) {
+      G.doelpunt();
+      PAD.tril(0.6, 300);
+      roep(t(ploeg ? 'Tegendoelpunt' : 'Doelpunt!'), 2000);
+    },
+    klaar() {
+      const [a, b] = W.stand;
+      $('#einde h2').textContent = t(a > b ? 'Gewonnen!' : a < b ? 'Verloren' : 'Gelijkspel');
+      $('#einde p').textContent = `${t('Blauw')} ${a} - ${b} ${t('Oranje')}`;
+      $('#einde').hidden = false;
+      $('#schop').hidden = $('#pass').hidden = true;
+      $('#e_weer').focus();
+    },
+  });
+  VB.opDoel = (kant) => W?.doelpunt(kant);
+  SP.begin(W);
+  body.classList.add('wedstrijd');
+  $('#stand').hidden = false;
+  $('#schop').hidden = $('#pass').hidden = !tik;
+  M.belVers = true;
+  toonRit();
+  rijhulp('voetbal');
+  doek.focus();
+}
+function wedstrijdStop() {
+  if (!W) return;
+  W = null;
+  VB.opDoel = null;
+  VB.opnieuw();
+  VB.erop = true;
+  SP.stop();
+  body.classList.remove('wedstrijd');
+  for (const id of ['#stand', '#schop', '#pass', '#einde', '#roep', '#kracht']) $(id).hidden = true;
+  S.stop();
+  S.losseMuis = false;
+  S.zet(VB.x, VB.z + 5, 0);
+  waas();
+  M.belVers = true;
+  rijhulp();
+  toonRit();
+  doek.focus();
+}
+/** een beeld van de wedstrijd; geeft de camera */
+function speelWedstrijd(dt) {
+  const T_ = S.t,
+    q = S.pad,
+    op = (T_.v || 0) - (T_.a || 0) - S.joy[1] - (q?.ly || 0),
+    opzij = (T_.r || T_.dr || 0) - (T_.l || T_.dl || 0) + S.joy[0] + (q?.lx || 0);
+  // een open venster zet de wedstrijd stil
+  if (!$('dialog[open]')) {
+    // de camera kijkt naar het oosten: vooruit is x, rechts is z
+    W.tik(dt, {
+      x: op,
+      z: opzij,
+      sprint: T_.snel || S.ren || q?.snel,
+      schiet: T_.op || schopPad || schopDuim,
+      pass: T_.e || T_.q || passPad || passDuim,
+    });
+    VB.tik(dt, null);
+    SP.tik(dt);
+  } else {
+    VB.zet();
+    SP.zet();
+  }
+  const tel = W.aftellen,
+    s = Math.ceil(W.tijd),
+    stand = `${W.stand[0]} - ${W.stand[1]}`,
+    tijd = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  if (tel && tel !== W.getoond) roep(tel);
+  W.getoond = tel;
+  if ($('#st_punten').textContent !== stand) $('#st_punten').textContent = stand;
+  if ($('#st_tijd').textContent !== tijd) $('#st_tijd').textContent = tijd;
+  $('#schop').style.setProperty('--kracht', W.kracht);
+  $('#kracht').hidden = tik || !W.kracht;
+  $('#kracht').style.setProperty('--kracht', W.kracht);
+  return SP.camera(dt, innerHeight > innerWidth);
+}
 // ---- spelcontroller ----
 const ALS = {
   // in een venster of op het startscherm loop je met het kruisje langs de knoppen
@@ -817,6 +1024,12 @@ const ALS = {
 const PAD = new Pad({
   gekoppeld: () => staat === 'lopen' && melding(t('Spelcontroller gevonden'), 2200),
   a(in_) {
+    if (W) {
+      if (in_ && !$('#einde').hidden) wedstrijd();
+      schopPad = in_;
+      return;
+    }
+    schopPad = in_ && staat === 'lopen' && !F?.aan && !R?.v && !RL?.aan && !$('dialog[open]');
     if (!in_) return;
     const e = document.activeElement;
     if ($('dialog[open]')) e?.click?.();
@@ -825,19 +1038,23 @@ const PAD = new Pad({
     else if (RL?.aan) RL.ga(RL.i + 1);
   },
   b(in_) {
+    if (W) {
+      passPad = in_;
+      return;
+    }
     if (!in_) return;
     const d = $('dialog[open]');
     if (d) d.close();
     else if (F?.aan) foto(false);
   },
-  x: (in_) => staat === 'lopen' && toeter(in_),
+  x: (in_) => staat === 'lopen' && !W && toeter(in_),
   y: (in_) => in_ && staat === 'lopen' && !$('dialog[open]') && camera(),
-  start: (in_) => in_ && staat === 'lopen' && ($('#menu').open ? $('#menu').close() : openMenu()),
-  terug: (in_) => in_ && staat === 'lopen' && (kaart.open ? kaart.close() : openKaart()),
-  op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && rijd('heli'),
-  neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && foto(!F.aan),
-  links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && rijd('auto'),
-  rechts: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && fiets(!S.fiets),
+  start: (in_) => in_ && staat === 'lopen' && (W ? wedstrijdStop() : $('#menu').open ? $('#menu').close() : openMenu()),
+  terug: (in_) => in_ && staat === 'lopen' && !W && (kaart.open ? kaart.close() : openKaart()),
+  op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && rijd('heli'),
+  neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && foto(!F.aan),
+  links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && rijd('auto'),
+  rechts: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && fiets(!S.fiets),
 });
 document.querySelectorAll('[name=kw]').forEach((r) => {
   r.checked = r.value === kwal;
@@ -885,7 +1102,7 @@ function taal(n) {
   $('#taalknop').lang = n === 'en' ? 'nl' : 'en';
   for (const r of document.querySelectorAll('[name=taal]')) r.checked = r.value === n;
   RL?.toon();
-  rijhulp(R?.v?.soort);
+  rijhulp(W ? 'voetbal' : R?.v?.soort);
 }
 $('#taalknop').onclick = () => taal(document.documentElement.lang === 'en' ? 'nl' : 'en');
 for (const r of document.querySelectorAll('[name=taal]')) r.onchange = () => taal(r.value);
@@ -896,6 +1113,15 @@ const TOETSEN = [
     ['Muis, ← →', 'rondkijken'],
     ['Shift', 'rennen of doortrappen'],
     ['F', 'op en van de fiets'],
+    ['Spatie', 'schieten op het voetbalveld'],
+  ],
+  [
+    'Voetbal',
+    ['V', 'wedstrijd beginnen en stoppen'],
+    ['W A S D', 'rennen over het veld'],
+    ['Shift', 'sprinten'],
+    ['Spatie', 'schieten, langer is harder'],
+    ['E', 'overspelen of van speler wisselen'],
   ],
   [
     'Auto',
@@ -1071,6 +1297,7 @@ function lus(nu) {
     F.tik(dt, R.duim, S.pad);
     for (const v of M.vloot) v.vorig.copy(v.nu);
     V.zet();
+    VB.zet();
     if (!F.bezig) F.teken();
     if (nu > mt) {
       mt = nu + 90;
@@ -1080,7 +1307,8 @@ function lus(nu) {
   }
   R.stil(dt);
   leef(dt);
-  const p = R.v && R.tik(dt);
+  if (!W) voetbal(dt);
+  const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
   else {
@@ -1111,7 +1339,10 @@ function leef(dt) {
     vliegt = v?.lucht && !v.staat,
     k = v ? v.kijk : S.kijk,
     vaart = v && !v.lucht ? v.v : 0,
-    maat = (q) => ({ auto: [4.5, 2, 1.3], trekker: [4.3, 2.2, 2.7], f35: [15.6, 10.7, 4.4] })[q.soort] || [9, 3, 3],
+    maat = (q) =>
+      ({ auto: [4.5, 2, 1.3], trekker: [4.3, 2.2, 2.7], f35: [15.6, 10.7, 4.4], chinook: [15.5, 3.8, 5.7] })[
+        q.soort
+      ] || [9, 3, 3],
     stil = M.vloot
       .filter((q) => q !== v && q.g.visible && q.staat !== false)
       .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }));
@@ -1179,6 +1410,26 @@ function leef(dt) {
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.naam(x, z) });
     V = new Leven(M);
     V.toon($('#leven').checked);
+    VB = new Voetbal(M, {
+      schop: (k) => G.schop(k),
+      stuit: (k, hek) => G.balstuit(k, hek),
+      doelpunt(n) {
+        G.doelpunt();
+        PAD.tril(0.6, 300);
+        melding(n === 1 ? t('Doelpunt!') : t('Doelpunt! Dat is nummer {0}.', n), 2600);
+      },
+      binnen: () =>
+        melding(
+          t(
+            pad
+              ? 'Loop tegen de bal om te dribbelen. Houd A vast en laat los om te schieten. Met Voetbal bovenin begin je een wedstrijd.'
+              : tik
+                ? 'Loop tegen de bal om te dribbelen. Houd de balknop vast en laat los om te schieten. Met Voetbal bovenin begin je een wedstrijd.'
+                : 'Loop tegen de bal om te dribbelen. Houd spatie vast en laat los om te schieten. Met V begin je een wedstrijd.',
+          ),
+          6500,
+        ),
+    });
     F = new Foto({ M, S });
     MT = new Meting(M);
     RL = new Rondleiding($('#gids'), {
@@ -1201,6 +1452,7 @@ function leef(dt) {
         F.draai(dk, dh);
         return true;
       }
+      if (W) return true;
       if (!R.v) return false;
       R.R.draai(dk, dh);
       return true;
@@ -1244,17 +1496,19 @@ function leef(dt) {
           V.verkeer.opToeter = (a) => G.toeterVer(a.x, a.z);
           V.trein.opFluit = (x, z) => G.fluit(x, z);
           V.eenden.opKwaak = (x, z) => G.kwaak(x, z);
+          await VB.laad();
           await R.haal('auto');
           await R.haal('heli');
           await R.haal('trekker');
           await R.haal('f35');
+          await R.haal('chinook');
         } catch (e) {
           console.error(e);
         }
       },
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
-    window.__md = { M, S, meet, R, V, F, RL, MT, G };
+    window.__md = { M, S, meet, R, V, VB, wedstrijd: () => [W, SP], F, RL, MT, G };
   } catch (e) {
     console.error(e);
     fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'));
