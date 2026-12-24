@@ -259,7 +259,10 @@ for (pl,), t, c in bgt["straatmeubilair"]:
     if pl == "bank":
         zet("bank", x, y, ro)
     elif pl == "speelvoorziening":
-        zet("speel", x, y, r.uniform(0, 6.28), 1.0, int(r.integers(0, 4)))
+        p = (x, y, r.uniform(0, 6.28), 1.0, int(r.integers(0, 4)))
+        # op het plein van de Kingschool zijn dit de twee voetbaldoelen, die maakt voetbal.py
+        if not (abs(x + 853.5) < 3 and abs(abs(y + 262) - 19) < 3):
+            zet("speel", *p)
     elif pl == "abri":
         zet("abri", x, y, ro)
     elif pl == "fietsenrek":

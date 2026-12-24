@@ -45,7 +45,7 @@ const STOF = {
   // F-35: doffe verf met naden, en de getinte kap
   verf: [[0.1, 0.11, 0.12], 0.5, 0.12, 0, 0, 15],
   kap: [[0.02, 0.015, 0.006], 0.05, 0, 0, 0, 0],
-  // straatvoetbalveld: gekleurde vloer met lijnen
+  // straatvoetbalveld: grijs asfalt met lijnen
   vloer: [[0.03, 0.12, 0.2], 0.7, 0, 0, 0, 16],
 };
 const SOORTEN = Object.values(STOF),
@@ -107,28 +107,22 @@ const frag =
   ` +
   SPIEGEL +
   `
-    // vloer van het voetbalveld, x opzij en y in de lengte, in meters vanaf de middenstip
+    // vloer van het voetbalveld, x opzij en y in de lengte, in meters vanaf de middenstip:
+    // versleten grijs asfalt van een schoolplein, met dunne witte lijnen
     vec3 speelvloer(vec2 q){
-      float w=max(max(fwidth(q.x),fwidth(q.y)),1e-4),r=length(q),ly=14.-abs(q.y),d=1.;
-      float cirkel=length(vec2(max(abs(q.x)-1.5,0.),ly));
-      // terracotta in de cirkel en voor de doelen, groenblauw ertussen
-      float rood=max(clamp((2.5-r)/w+.5,0.,1.),clamp((4.-cirkel)/w+.5,0.,1.));
-      vec3 a=mix(vec3(.022,.115,.150),vec3(.300,.075,.034),rood);
-      a=mix(a,vec3(.075,.080,.082),clamp((max(abs(q.x)-7.8,-ly+.02))/w+.5,0.,1.));
-      if(abs(q.x)<7.75){
-        d=min(d,abs(ly-.12));
-        if(ly>.1){ d=min(d,abs(cirkel-4.));d=min(d,abs(q.y)); }
-      }
-      if(ly>.1)d=min(d,abs(abs(q.x)-7.7));
-      d=min(d,abs(r-2.5));
-      d=min(d,max(r-.09,0.));
-      d=min(d,max(length(vec2(q.x,ly-7.))-.08,0.));
-      float n1=texture(tRuis,q*.071).r,n2=texture(tRuis,q*.43).g,n3=texture(tRuis,q*3.7).b;
-      // de verf is het meest versleten waar het meest gespeeld wordt
-      float slijt=smoothstep(.50,.78,n2*.6+n1*.5)*(.35+.65*exp(-min(r,cirkel)*.35));
-      float lijn=clamp((.035-d)/w+.5,0.,1.)*min(1.,.07/w);
-      a=mix(a,vec3(.62,.62,.59),lijn*(1.-.55*slijt));
-      a=mix(a,vec3(.115,.108,.100),.34*slijt);
+      float w=max(max(fwidth(q.x),fwidth(q.y)),1e-4),r=length(q),lx=10.-abs(q.x),ly=17.8-abs(q.y);
+      float d=max(abs(min(lx,ly)-.05),0.);
+      if(min(lx,ly)>.05)d=min(d,min(abs(q.y),abs(r-3.)));
+      d=min(d,max(r-.07,0.));
+      float n1=texture(tRuis,q*.071).r,n2=texture(tRuis,q*.43).g,n3=texture(tRuis,q*3.7).b,
+            n4=texture(tRuis,vec2(q.x*.21,q.y*.012)).r,n5=texture(tRuis,q*.017+.3).g,grof=texture(tRuis,q*13.).r;
+      vec3 a=vec3(.185,.177,.163);
+      // banen in de lengte van het asfalteren, vlekken en steentjes
+      a*=(.89+.22*n4)*(.90+.20*n5)*(.90+.20*n1)*(.86+.28*n3)*mix(1.,.72+.56*grof,clamp(1.-w*18.,0.,1.));
+      a=mix(a,vec3(.085,.082,.078),.30*smoothstep(.62,.80,n2));
+      // de lijnen zijn half weggesleten
+      float slijt=smoothstep(.36,.74,n2*.6+n1*.5);
+      a=mix(a,vec3(.60,.59,.56),clamp((.035-d)/w+.5,0.,1.)*min(1.,.07/w)*(.80-.55*slijt));
       // ring onder de speler die je bestuurt
       if(uJij.w>.5)a=mix(a,vec3(.85,.80,.10),uJij.z*clamp((.045-abs(length(q-uJij.xy)-.48))/w+.5,0.,1.));
       return a*(.80+.30*n1)*(.86+.28*n3);
@@ -189,7 +183,7 @@ const frag =
         a=mix(a,uBies,clamp((.017-abs(vS3-.052))/w+.5,0.,1.));
       }
       if(soort==2)a=uLak2;
-      if(soort==16)a=speelvloer(vL.xz*2.);
+      if(soort==16)a=speelvloer(vL.xz*2.5);
       float ruw=A.a,metaal=B.x,naad=1.;
       if(soort==15){
         // naden per beeldpunt uitgerekend: x vooruit, y opzij, z omhoog op het toestel
@@ -249,7 +243,7 @@ const frag =
           ao*=1.-.5*exp(-r*r*9.);
           if(min(e,r)<.75)schuif=1.;
         }
-        if(uJij.w>.5&&distance((vL.xz*2.),uJij.xy)<.8)schuif=1.;
+        if(uJij.w>.5&&distance((vL.xz*2.5),uJij.xy)<.8)schuif=1.;
       }
       // ambient per richting, binnen iets warmer door licht dat van de bekleding terugkomt
       vec3 om=omgevingp(N,l1,l2)*ao;

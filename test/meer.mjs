@@ -217,8 +217,8 @@ const voet = await p.evaluate(() => {
   r.zij = Math.abs(VB.p.x);
   // van zes meter voor het doel hard schieten met de spatiebalk
   VB.opnieuw();
-  VB.p.z = -8;
-  S.zet(VB.x, VB.z - 6.8, 0);
+  VB.p.z = -11.8;
+  S.zet(VB.x, VB.z - 10.6, 0);
   __voetbal(2, (t) => (S.t.op = t < 0.5 ? 1 : 0));
   r.doelpunten = VB.doelpunten;
   __voetbal(3);
@@ -236,15 +236,15 @@ const voet = await p.evaluate(() => {
       VB.tik(1 / 30, null);
       ver = Math.max(ver, Math.abs(VB.p.x));
     }
-    if (ver > 8.2) r.weg++;
-    if (Math.abs(VB.p.x) > 15.5 || Math.abs(VB.p.z) > 21.5) r.kwijt++;
+    if (ver > 10.2) r.weg++;
+    if (Math.abs(VB.p.x) > 17.5 || Math.abs(VB.p.z) > 25.3) r.kwijt++;
   }
   VB.opnieuw();
   // er staat geen hek: je loopt overal zo het veld op, maar niet door het doel
-  S.zet(VB.x + 10, VB.z, Math.PI / 2);
+  S.zet(VB.x + 12.5, VB.z, Math.PI / 2);
   __voetbal(4, () => (S.t.v = 1));
   r.op = S.x - VB.x;
-  S.zet(VB.x, VB.z - 17, Math.PI);
+  S.zet(VB.x, VB.z - 21, Math.PI);
   __voetbal(4, () => (S.t.v = 1));
   r.net = S.z - VB.z;
   return r;
@@ -254,8 +254,8 @@ assert.ok(voet.dribbel > 4 && voet.zij < 1.5, 'De bal gaat niet mee met dribbele
 assert.ok(voet.doelpunten >= 1, 'Een schot voor het doel telt niet');
 assert.ok(voet.terug < 0.5, 'De bal komt niet terug op de stip');
 assert.ok(voet.weg > 20 && voet.kwijt === 0, 'De bal komt niet terug als hij van het veld rolt');
-assert.ok(voet.op < 7, 'Je kunt niet zo het veld op lopen');
-assert.ok(voet.net < -14.5, 'Je loopt dwars door het net');
+assert.ok(voet.op < 9, 'Je kunt niet zo het veld op lopen');
+assert.ok(voet.net < -18.5, 'Je loopt dwars door het doel');
 
 // ---- wedstrijd: begint met V, twee ploegen spelen, klok en punten, einde en terug naar lopen ----
 await p.keyboard.press('v');
@@ -341,7 +341,7 @@ const potje = await p.evaluate(() => {
       x,
       z,
       sprint: true,
-      schiet: bal ? j.z > 4 && i % 60 < 30 : W.naar === j && VB.p.y > 0.8 ? i % 6 < 3 : i % 400 === 0,
+      schiet: bal ? j.z > 8 && i % 60 < 30 : W.naar === j && VB.p.y > 0.8 ? i % 6 < 3 : i % 400 === 0,
       hoog: bal && i % 170 < 2,
       truc: bal && i % 110 < 2,
     });
@@ -359,7 +359,7 @@ const potje = await p.evaluate(() => {
     VB.tik(1 / 60, null);
     if (W.heeft?.ploeg === 1) r.rood++;
     if (W.fase === 'uit') r.uit++;
-    if (VB.waar === 'veld' && Math.abs(VB.p.x) > 8.2 && VB.p.y < 1) r.buiten++;
+    if (VB.waar === 'veld' && Math.abs(VB.p.x) > 10.2 && VB.p.y < 1) r.buiten++;
     if (Math.hypot(VB.p.x - lx, VB.p.z - lz) < 1.5) r.stil = Math.max(r.stil, ++vast / 60);
     else [vast, lx, lz] = [0, VB.p.x, VB.p.z];
   }

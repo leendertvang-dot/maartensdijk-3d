@@ -133,9 +133,10 @@ een geclaimde taak eruit:
   koppen, steekpasses, schijnbewegingen, conditie, publiek, herhaling na een doelpunt, een radar, cijfers na afloop en met
   z'n tweeën spelen (Claude).
   Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `src/app.js`, `bouw/voetbal.py`.
-- `Afgerond` **Voetbal: 5 tegen 5 zonder kooi.** Wens van Wim: geen hekken om het veld maar gewone blauwe doelen met een net,
-  vijf tegen vijf, rood tegen blauw en ruim zestig man publiek. De bal kan nu uit, dus er zijn inworpen, corners en
-  doeltrappen (Claude). Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `bouw/voetbal.py`.
+- `Afgerond` **Voetbal: 5 tegen 5 zonder kooi.** Wens van Wim: geen kooi maar hoekige blauwe doelen, vijf
+  tegen vijf, rood tegen blauw en ruim zestig man publiek. Het veld is nu gewoon het grijze schoolplein, met de doelen op
+  hun echte plek (luchtfoto PDOK, twee glijbanen die daar stonden zijn weg). De bal kan nu uit, dus er zijn inworpen, corners en
+  doeltrappen (Claude). Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `bouw/voetbal.py`, `bouw/ding.py`.
 - `Afgerond` **Andere toetsen bij voetbal.** Wens van Wim: X is passen, en zonder bal vasthouden om hem af te pakken; C is
   schieten, Z is rennen. De oude toetsen werken ook nog (Claude). Bestanden: `src/app.js`, `src/wedstrijd.js`.
 

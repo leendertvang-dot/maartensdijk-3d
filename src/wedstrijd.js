@@ -20,12 +20,13 @@ const DUUR = 150, // seconden
   N = 5,
   OPSTELLING = [
     [0, -1],
-    [0, -8],
-    [-4.8, -4.2],
-    [4.8, -4.2],
-    [0, -13.2],
+    [0, -10.5],
+    [-6, -5.5],
+    [6, -5.5],
+    [0, -17],
   ],
   START = [OPSTELLING, OPSTELLING.map(([x, z]) => [-x, -z])],
+  ACHTER = 15, // verder naar een doel lopen veldspelers niet vanzelf
   // wie dekt wie: spits en achter dekken elkaar, links dekt rechts
   DEKT = [1, 0, 3, 2];
 
@@ -279,7 +280,7 @@ export class Wedstrijd {
   opstelling(s) {
     const { x, z, wie } = this.dood,
       [sx, sz] = START[s.ploeg][s.i],
-      naar = s === wie ? [x, z] : s.keeper ? [sx, sz] : [sx * 0.9 + x * 0.1, klem(sz * 0.5 + z * 0.6, -11.5, 11.5)],
+      naar = s === wie ? [x, z] : s.keeper ? [sx, sz] : [sx * 0.9 + x * 0.1, klem(sz * 0.5 + z * 0.6, -ACHTER, ACHTER)],
       dx = naar[0] - s.x,
       dz = naar[1] - s.z,
       d = Math.hypot(dx, dz),
@@ -298,7 +299,7 @@ export class Wedstrijd {
         return d < 0.3 ? [0, 0] : [(dx / d) * v, (dz / d) * v];
       };
     if (!s.juich) return [0, 0];
-    if (s === held) return t < 0.25 || t > 2.1 ? [0, 0] : naar(-4.6, kant * 7.5, t > 1.6 ? 3 : 5.2);
+    if (s === held) return t < 0.25 || t > 2.1 ? [0, 0] : naar(-6.4, kant * (this.l - 6.5), t > 1.6 ? 3 : 5.2);
     return s.keeper || t < 0.4
       ? [0, 0]
       : naar(held.x + [0.9, 1.5, -0.7, 0.3][s.i], held.z - kant * [1.1, 0.1, 1.2, 1.9][s.i], 4.6);
@@ -672,7 +673,7 @@ export class Wedstrijd {
         weg = ander.reduce((a, q) => (af(q, s) < af(a, s) ? q : a)),
         los = af(weg, s) < 1.6 ? Math.sign(s.x - weg.x) * 1.4 : 0,
         x = s.i > 1 ? sx * 1.1 : s.i ? heeft.x * 0.4 : heeft.x * -0.35;
-      return naar(klem(x + los, -this.b + 0.9, this.b - 0.9), klem(heeft.z + vooruit * diep, -11.5, 11.5));
+      return naar(klem(x + los, -this.b + 0.9, this.b - 0.9), klem(heeft.z + vooruit * diep, -ACHTER, ACHTER));
     }
     // de bal is los of van de ander: de dichtstbijzijnde gaat erop af, de tweede dekt
     const bal = { x: p.x + v.x * 0.35, z: p.z + v.z * 0.35 },
@@ -690,7 +691,7 @@ export class Wedstrijd {
     if (heeft && opJacht) return naar(p.x, p.z, s.ploeg ? snel * 0.92 : snel, 0.1);
     // je eigen man dekken; heeft die de bal en is een ander er al, dan ertussen blijven
     const dek = ander[DEKT[s.i]];
-    return naar((dek.x + p.x * 0.4) / 1.5, klem((dek.z - 9 * vooruit) / 1.9, -11, 11));
+    return naar((dek.x + p.x * 0.4) / 1.5, klem((dek.z - 11.5 * vooruit) / 1.9, -14, 14));
   }
   keeper(s, dt) {
     const { p, v } = this.veld,

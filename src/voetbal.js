@@ -31,7 +31,7 @@ export class Voetbal {
     this.z = -m.plek[1];
     veld.g.scale.setScalar(m.schaal);
     veld.deel('vloer', null, { schaduw: false });
-    this.fijn = [veld.deel('net', null, { schaduw: false }), veld.deel('doel')];
+    this.fijn = [veld.deel('spijl'), veld.deel('doel')];
     bal.deel('bal');
     veld.U.uLak2.value.set(0.012, 0.085, 0.5); // blauwe doelen
     bal.U.uLak2.value.set(0.78, 0.78, 0.76);
@@ -192,11 +192,11 @@ export class Voetbal {
       );
     if (this.waar === 'veld' || this.waar === 'uit') this.opOfUit(r, b, l, db, dh, dd);
     else if (this.waar === 'doel') {
-      // in het net achter de doellijn
+      // tussen de spijlen achter de doellijn
       const kant = Math.sign(p.z);
-      if (Math.abs(p.x) > db - r) this.stuit('x', Math.sign(p.x) * (db - r), 0.3);
-      if (p.y > dh - r) this.stuit('y', dh - r, 0.3);
-      if (Math.abs(p.z) > l + dd - r) this.stuit('z', kant * (l + dd - r), 0.3);
+      if (Math.abs(p.x) > db - r) this.stuit('x', Math.sign(p.x) * (db - r), 0.3, true);
+      if (p.y > dh - r) this.stuit('y', dh - r, 0.3, true);
+      if (Math.abs(p.z) > l + dd - r) this.stuit('z', kant * (l + dd - r), 0.3, true);
       if (Math.abs(p.z) < l) this.waar = 'veld';
       else if (!this.terug && Math.abs(p.z) > l + r) {
         this.terug = 2.4;
@@ -211,10 +211,10 @@ export class Voetbal {
       kx = Math.sign(p.x) || 1,
       kz = Math.sign(p.z) || 1,
       Z = Math.abs(p.z);
-    // tegen de buitenkant van het net
+    // tegen de buitenkant van het doel
     if (Z > l + 0.1 && Z < l + dd + r && Math.abs(p.x) < db + r && p.y < dh + r) {
-      if (l + dd + r - Z < db + r - Math.abs(p.x)) this.stuit('z', kz * (l + dd + r), 0.2);
-      else this.stuit('x', kx * (db + r), 0.2);
+      if (l + dd + r - Z < db + r - Math.abs(p.x)) this.stuit('z', kz * (l + dd + r), 0.35, true);
+      else this.stuit('x', kx * (db + r), 0.35, true);
     }
     const uit = Math.abs(p.x) > b + r || (Z > l + r && !(Math.abs(p.x) < db && p.y < dh));
     if (this.opDoel) {

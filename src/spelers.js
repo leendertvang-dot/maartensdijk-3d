@@ -548,7 +548,12 @@ export class Spelers {
       feest = fase === 'doel' && this.w.sinds > 0.9 ? 1 : 0,
       // bij het mikken schuift het beeld naar het doel
       voor = this.w.mikt ? 1.6 : 0,
-      mik = feest ? [held.x, held.z] : [p.x * 0.55 + jij.x * 0.12, klem(p.z * 0.8 + jij.z * 0.12 + voor, -10.5, 10.5)],
+      mik = feest
+        ? [held.x, held.z]
+        : [
+            p.x * 0.55 + jij.x * 0.12,
+            klem(p.z * 0.8 + jij.z * 0.12 + voor, 3.5 - this.veld.m.half[1], this.veld.m.half[1] - 3.5),
+          ],
       k = 1 - Math.exp(-dt * 3.2);
     this.oog ||= [...mik];
     this.dicht = demp(this.dicht || 0, feest, dt, feest ? 2.6 : 6);

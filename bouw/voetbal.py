@@ -1,4 +1,4 @@
-"""Het voetbalveld op het plein van de Kingschool: vloer, twee blauwe doelen met een net, een bal en de spelers.
+"""Het voetbalveld op het plein van de Kingschool: vloer, twee blauwe doelen, een bal en de spelers.
 
 python bouw/voetbal.py   maakt voetbal.bin en speler.bin, met hun json, in public/data
 
@@ -10,10 +10,10 @@ from leven import stel
 from trekker import blok, pijp
 from voertuig import *
 
-HALF = 0.5
-PUBLIEK = 0.4  # het publiek staat nog verder uit elkaar
+HALF = 0.4
+PUBLIEK = 0.35  # het publiek staat nog verder uit elkaar
 PLEK = (-853.5, -262.0)  # middenstip in lokale meters: x en noord
-B, L = 8.0, 14.0  # halve breedte en halve lengte
+B, L = 10.0, 17.8  # halve breedte en halve lengte; de echte doelen staan hier ook (luchtfoto PDOK)
 VLOER = 0.07  # net boven de tegels van het plein
 DOEL = (1.5, 2.0, 1.0)  # halve breedte, hoogte, diepte
 BAL = 0.11
@@ -21,40 +21,29 @@ m = np.maximum
 
 
 def doelen(M):
-    """twee losse doelen: blauwe palen en lat, een dun blauw frame naar achteren en een wit net"""
+    """twee blauwe doelen van vierkante buis met spijlen, zonder net, zoals op een schoolplein"""
     b, h, d = DOEL
-    top = 0.45  # zo diep is het net bovenaan; onderaan is het dieper
+    k_ = 0.04  # halve dikte van een paal
     for s in (1, -1):
-        X = lambda x: (L - 0.03 + x) * s
+        X = lambda x: (L + x) * s
+
+        def staaf(p, q, r, deel="doel", mat="lak2"):
+            """vierkante buis langs een as"""
+            blok(M, deel, np.minimum(p, q) - r, np.maximum(p, q) + r, mat)
+
         for k in (1, -1):
-            pijp(M, "doel", [(X(0), b * k, 0), (X(0), b * k, h + 0.05)], 0.05, "lak2", 14)
-            pijp(
-                M,
-                "doel",
-                [(X(0), b * k, h), (X(top), b * k, h), (X(d), b * k, 0.03), (X(0), b * k, 0.03)],
-                0.02,
-                "lak2",
-                7,
-            )
-        pijp(M, "doel", [(X(0), -b - 0.05, h), (X(0), b + 0.05, h)], 0.05, "lak2", 14)
-        pijp(M, "doel", [(X(d), -b, 0.03), (X(d), b, 0.03)], 0.02, "lak2", 7)
-        pijp(M, "doel", [(X(top), -b, h), (X(top), b, h)], 0.016, "lak2", 7)
-        # het net hangt een beetje door
-        achter = lambda t, y: (X(top + (d - top) * t + 0.05 * np.sin(t * np.pi)), y, h + (0.03 - h) * t)
-        draad = lambda P: pijp(M, "net", P, 0.0045, "veer", 3)
+            staaf((X(0), b * k, 0), (X(0), b * k, h), k_)
+            staaf((X(d), b * k, 0), (X(d), b * k, h - 0.01), k_ * 0.7)
+            for z in (0.10, h / 2, h - 0.01):
+                staaf((X(0), b * k, z), (X(d), b * k, z), 0.018)
+            for x in np.linspace(0, d, 9)[1:-1]:
+                staaf((X(x), b * k, 0.10), (X(x), b * k, h - 0.01), 0.008, "spijl")
+        staaf((X(0), -b, h), (X(0), b, h), k_)
+        for z in (0.10, h / 2, h - 0.01):
+            staaf((X(d), -b, z), (X(d), b, z), 0.018)
         for y in np.linspace(-b, b, 25)[1:-1]:
-            draad([(X(0.04), y, h), (X(top), y, h - 0.02), *(achter(t, y) for t in (0.25, 0.5, 0.75, 1))])
-        for t in np.linspace(0, 1, 17)[1:-1]:
-            draad([achter(t, -b), achter(t, b)])
-            for k in (1, -1):
-                p = achter(t, b * k)
-                draad([(X(0.04), b * k, p[2]), p])
-        for x in (0.15, 0.3):
-            draad([(X(x), -b, h - 0.01), (X(x), b, h - 0.01)])
-        for x in np.arange(0.12, d, 0.12):
-            z = h if x < top else h + (0.03 - h) * (x - top) / (d - top)
-            for k in (1, -1):
-                draad([(X(x), b * k, 0.03), (X(x), b * k, z)])
+            staaf((X(d), y, 0.10), (X(d), y, h - 0.01), 0.008, "spijl")
+            staaf((X(0), y, h - 0.01), (X(d), y, h - 0.01), 0.008, "spijl")
 
 
 def bal(M):
@@ -284,9 +273,9 @@ def publiek(M):
             vormen[stand, i] = N.delen["x"][0]
     toeval = np.random.default_rng(5)
     # x = noord, y = west: de verre kant is oost, dus y negatief; daar staan ze twee rijen dik, ook achter de doelen
-    plek = [(x, -B - 1.5) for x in np.arange(-13.2, 13.3, 0.98) if abs(x) > 0.6]
-    plek += [(x, -B - 2.35) for x in np.arange(-12.7, 12.8, 1.15)]
-    plek += [(k * (L + 2.3), y) for k in (1, -1) for y in (-7.6, -6.7, -5.8, -4.9, -4.0, -3.1, 3.3, 4.2, 5.1, 6.0)]
+    plek = [(x, -B - 1.5) for x in np.arange(-16.4, 16.5, 1.12) if abs(x) > 0.6]
+    plek += [(x, -B - 2.35) for x in np.arange(-15.8, 15.9, 1.36)]
+    plek += [(k * (L + 1.5), y) for k in (1, -1) for y in (-8.8, -7.8, -6.7, -5.5, -4.4, -3.3, 3.4, 4.5, 5.6, 6.6)]
     plek.sort(key=lambda q: np.arctan2(q[0], -q[1]))  # buren in dezelfde groep
     for n, (x, y) in enumerate(plek):
         x, y = x + toeval.uniform(-0.12, 0.12), y + toeval.uniform(-0.15, 0.05)
@@ -312,7 +301,7 @@ if __name__ == "__main__":
     M = Model()
     vloer(M)
     doelen(M)
-    for d in ("vloer", "net", "doel"):
+    for d in ("vloer", "spijl", "doel"):
         for q in M.delen[d]:
             q["V"] = q["V"] * HALF
     bal(M)
