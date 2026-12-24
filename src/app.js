@@ -104,7 +104,7 @@ const meet = {
         t(STAND_NAAM[M.stand]),
         Math.round(M.B.schaal * 100),
       );
-    if (kwal !== 'auto') return;
+    if (kwal !== 'auto' || trailer.aan) return;
     // eerst de berekende resolutie laten meebewegen (onzichtbaar door het optellen), pas daarna de stand
     const r = ['laag', 'midden', 'hoog'],
       i = r.indexOf(M.stand),
@@ -682,7 +682,19 @@ $('#f_zoom').oninput = (e) => (F.fov = 12 * (88 / 12) ** (1 - e.target.value / 1
 $('#r_loop').onclick = () => rondleiding('lopend');
 $('#r_vlieg').onclick = $('#b_rond').onclick = () => rondleiding('vlucht');
 $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
-$('#b_trailer').onclick = () => trailer.start(R);
+$('#b_trailer').onclick = async () => {
+  if (trailer.aan || trailer.laden) return;
+  await trailer.start(R);
+  if (!trailer.aan) return;
+  const vorigeStand = M.stand;
+  const vorigeSchaal = M.B.schaal;
+  stand('ultra');
+  M.B.schaal = STAND.ultra.in;
+  trailer.herstelKwaliteit = () => {
+    stand(vorigeStand);
+    M.B.schaal = vorigeSchaal;
+  };
+};
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 // knoppen die je vasthoudt
 for (const [id, k] of [
