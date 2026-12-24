@@ -1,6 +1,10 @@
 import { Motor } from '../src/motor.js';
 import { Speler } from '../src/speler.js';
 import { Rit } from '../src/rit.js';
+import { Chinook } from '../src/chinook.js';
+import { laadModel } from '../src/voertuig.js';
+import { Klokken } from '../src/klokken.js';
+import { STANDEN } from '../src/camera.js';
 import { Leven } from '../src/leven.js';
 import { Voetbal } from '../src/voetbal.js';
 import { Wedstrijd } from '../src/wedstrijd.js';
@@ -63,9 +67,23 @@ window.instap = async (soort, x, z, kijk) => {
     await kaart.decode();
     window.R = new Rit({ M, S, kaart, naam: (a, b) => M.naam(a, b) });
   }
+  if (soort === 'chinook') await haalChinook();
   S.zet(x, z, kijk);
   await R.neem(soort);
   return [R.v.x, R.v.z, R.v.kijk];
+};
+/** de Chinook zit nog niet in rit.js: hier vast ingehangen om hem te kunnen testen */
+const haalChinook = async () => {
+  await R.haal('heli');
+  STANDEN.chinook = ['achter', 'cockpit', 'neus', 'rondom', 'grond', 'boven'];
+  R.R.stand.chinook = 'achter';
+  const v = new Chinook(M, await laadModel(M.L, 'chinook'));
+  v.k = new Klokken(1024, 320, R.kaart, M.I.rand);
+  v.U.tScherm.value = v.k.t;
+  v.toon(false);
+  M.voeg(v);
+  R.vloot.chinook = v;
+  R.bezig.chinook = Promise.resolve(v);
 };
 /** verkeer, A27, vogels en eenden erbij; daarna loopt het mee in speel() en ritbeeld() */
 window.haalLeven = async () => {
