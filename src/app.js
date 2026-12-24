@@ -300,8 +300,8 @@ HULP.voetbalPad = [
 ];
 HULP.samen = [
   ['Blauw', 'W A S D, Z, C, X, Q, F'],
-  ['Oranje', 'pijlen, rechter Shift, Enter, punt, komma, streep'],
-  ['Of Oranje', 'met een spelcontroller'],
+  ['Rood', 'pijlen, rechter Shift, Enter, punt, komma, streep'],
+  ['Of Rood', 'met een spelcontroller'],
   ['Volgorde', 'rennen, sprinten, schieten, overspelen, voorzet, schijnbeweging'],
 ];
 HULP.samenPad = HULP.samen;
@@ -1062,6 +1062,10 @@ async function wedstrijd(niveau) {
         G.fluitje(1);
         roep(t('Overtreding!'), 1100);
       },
+      uit(soort) {
+        G.fluitje(1);
+        roep(t({ inworp: 'Uit!', corner: 'Corner!', doeltrap: 'Doeltrap' }[soort]), 1000);
+      },
       redding: () => G.publiek(0.8, 0.9),
       doel(ploeg) {
         G.doelpunt();
@@ -1072,15 +1076,7 @@ async function wedstrijd(niveau) {
       klaar() {
         const [a, b] = W.stand;
         $('#einde h2').textContent = t(
-          a === b
-            ? 'Gelijkspel'
-            : W.samen
-              ? a > b
-                ? 'Blauw wint!'
-                : 'Oranje wint!'
-              : a > b
-                ? 'Gewonnen!'
-                : 'Verloren',
+          a === b ? 'Gelijkspel' : W.samen ? (a > b ? 'Blauw wint!' : 'Rood wint!') : a > b ? 'Gewonnen!' : 'Verloren',
         );
         const { schoten, reddingen, bezit } = W.cijfers,
           deel = Math.round((100 * bezit[0]) / (bezit[0] + bezit[1] || 1));
@@ -1091,7 +1087,7 @@ async function wedstrijd(niveau) {
         ]
           .map(([x, n, y]) => `<tr><td>${x}</td><th scope="row">${n}</th><td>${y}</td></tr>`)
           .join('');
-        $('#einde p').textContent = `${t('Blauw')} ${a} - ${b} ${t('Oranje')}`;
+        $('#einde p').textContent = `${t('Blauw')} ${a} - ${b} ${t('Rood')}`;
         $('#einde').hidden = false;
         for (const id of ['#schop', '#pass', '#hoog', '#truc', '#veldje']) $(id).hidden = true;
         rijhulp();
@@ -1179,7 +1175,7 @@ function veldje() {
   x.lineTo(b / 2, h - 8);
   x.arc(b / 2, h / 2, 22, -Math.PI / 2, Math.PI * 1.5);
   x.stroke();
-  for (const s of W.spelers) stip(s, 8, s.keeper ? '#9fb0a6' : s.ploeg ? '#f07a26' : '#3f8cf0', W.isBaas(s) && '#fff');
+  for (const s of W.spelers) stip(s, 8, s.keeper ? '#9fb0a6' : s.ploeg ? '#e2383f' : '#3f8cf0', W.isBaas(s) && '#fff');
   stip(VB.p, 5, '#fff');
   $('#veldje i').style.scale = `${W.jij.adem} 1`;
 }
@@ -1187,7 +1183,7 @@ function veldje() {
 function speelWedstrijd(dt) {
   const T_ = S.t,
     q = S.pad,
-    // met z'n tweeen zijn de pijltjes en de controller van Oranje
+    // met z'n tweeen zijn de pijltjes en de controller van Rood
     { samen } = W,
     q1 = samen ? null : q,
     op = (samen ? in_('KeyW') - in_('KeyS') : (T_.v || 0) - (T_.a || 0)) - S.joy[1] - (q1?.ly || 0),
@@ -1672,7 +1668,7 @@ function leef(dt) {
     V.toon($('#leven').checked);
     VB = new Voetbal(M, {
       schop: (k) => G.schop(k),
-      stuit: (k, hek) => G.balstuit(k, hek),
+      stuit: (k, paal) => G.balstuit(k, paal),
       doelpunt(n) {
         G.doelpunt();
         PAD.tril(0.6, 300);
