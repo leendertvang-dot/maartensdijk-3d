@@ -17,7 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Nieuw` **Eigen fiets zichtbaar tijdens het fietsen (hoge prioriteit).** Toon de fiets van de speler daadwerkelijk in
+- `Nieuw` **Eigen Gazelle-fiets zichtbaar tijdens het fietsen (hoge prioriteit).** Toon een herkenbare Gazelle-fiets van de speler in
   beeld tijdens het fietsen, met zichtbaar stuur in de eerste persoon en een passend fietsmodel in de derde persoon.
   Laat de weergave aansluiten op sturen en bewegen; test ook op de telefoon.
 
