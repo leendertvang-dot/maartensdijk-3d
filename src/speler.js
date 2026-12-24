@@ -3,7 +3,8 @@
 const JOY = 56, // straal van de joystick in beeldpunten
   // rennen met de duim: zoveel keer de straal om te beginnen, en iets minder om te stoppen, zodat het niet knippert
   REN_AAN = 1.45,
-  REN_UIT = 1.2;
+  REN_UIT = 1.2,
+  OOG_FIETS = 1.64;
 
 export class Speler {
   constructor(bits, h, el) {
@@ -17,6 +18,9 @@ export class Speler {
     this.vx = 0;
     this.vz = 0;
     this.fiets = false;
+    this.koers = 0; // waar de fiets heen wijst; je blik mag daar los van zijn
+    this.vaart = 0; // snelheid van de fiets, achteruit is negatief
+    this.trapt = false;
     this.t = {};
     this.stap = 0;
     this.oog = 1.68;
@@ -70,8 +74,9 @@ export class Speler {
   zet(x, z, kijk) {
     [this.x, this.z] = this.vrij(x, z);
     if (kijk !== undefined) this.kijk = kijk;
+    this.koers = this.kijk;
     this.hoogte = 0;
-    this.vx = this.vz = 0;
+    this.vx = this.vz = this.vaart = 0;
   }
   bind(el) {
     const T = this.t,
@@ -191,7 +196,8 @@ export class Speler {
     this.ren = false;
     this.opJoy?.();
     this.sleep = null;
-    this.vx = this.vz = this.snelheid = 0;
+    this.vx = this.vz = this.vaart = this.snelheid = 0;
+    this.trapt = false;
   }
   tik(dt) {
     const t = this.t;
@@ -212,15 +218,9 @@ export class Speler {
       s /= l;
     }
     if (!this.aan) f = s = 0;
-    const hard = t.snel || p?.snel || this.ren,
-      snel = this.fiets ? (hard ? 8.6 : 5.6) : hard ? 5.4 : 2.35,
-      sx = -Math.sin(this.kijk),
-      sz = -Math.cos(this.kijk),
-      dx = (sx * f - sz * s) * snel,
-      dz = (sz * f + sx * s) * snel,
-      k = 1 - Math.exp(-dt * (this.fiets ? 2.2 : 9));
-    this.vx += (dx - this.vx) * k;
-    this.vz += (dz - this.vz) * k;
+    const hard = t.snel || p?.snel || this.ren;
+    if (this.fiets) this.trap(dt, f, s, hard);
+    else this.loop(dt, f, s, hard);
     const v = Math.hypot(this.vx, this.vz),
       n = Math.max(1, Math.ceil((v * dt) / 0.16)),
       los = this.stoot(this.x, this.z), // sta je er al in, dan mag je eruit lopen
@@ -243,6 +243,11 @@ export class Speler {
         break;
       }
     }
+    // tegen een muur of heg: de fiets verliest vaart in de richting waarin hij wijst
+    if (this.fiets) {
+      const langs = -this.vx * Math.sin(this.koers) - this.vz * Math.cos(this.koers);
+      if (Math.abs(langs) < Math.abs(this.vaart)) this.vaart = langs;
+    }
     this.snelheid = v;
     const o = this.stap;
     this.stap += v * dt * (this.fiets ? 0 : 1.32 / Math.max(0.8, Math.sqrt(v / 1.6 + 0.01)));
@@ -251,6 +256,30 @@ export class Speler {
     this.dy = Math.sin(this.stap * Math.PI * 2) * 0.022 * a;
     this.dx = Math.sin(this.stap * Math.PI) * 0.014 * a;
     if (Math.floor(o) !== Math.floor(this.stap) && v > 0.4) this.opStap?.();
-    this.oog += ((this.fiets ? 1.86 : 1.68) - this.oog) * k;
+    this.oog += ((this.fiets ? OOG_FIETS : 1.68) - this.oog) * (1 - Math.exp(-dt * (this.fiets ? 5 : 9)));
+  }
+  loop(dt, f, s, hard) {
+    const snel = hard ? 5.4 : 2.35,
+      sx = -Math.sin(this.kijk),
+      sz = -Math.cos(this.kijk),
+      k = 1 - Math.exp(-dt * 9);
+    this.vx += ((sx * f - sz * s) * snel - this.vx) * k;
+    this.vz += ((sz * f + sx * s) * snel - this.vz) * k;
+  }
+  /** fietsen: links en rechts sturen, en de fiets draait je blik achterna in plaats van opzij te schuiven */
+  trap(dt, f, s, hard) {
+    const stuurt = s * dt * (0.9 + 0.7 * Math.min(1, Math.abs(this.vaart) / 3)) * (this.vaart < -0.2 ? -1 : 1);
+    this.kijk -= stuurt;
+    this.koers -= stuurt;
+    const wil = f > 0 ? f * (hard ? 8.6 : 5.6) : f * 1.3, // achteruit loop je met de fiets aan de hand
+      remt = f < 0 && this.vaart > 0.3;
+    this.vaart += (wil - this.vaart) * (1 - Math.exp(-dt * (remt ? 3.6 : f > 0 ? 1.7 : 0.55)));
+    if (!f && Math.abs(this.vaart) < 0.25) this.vaart = 0;
+    this.trapt = f > 0;
+    const d = Math.atan2(Math.sin(this.kijk - this.koers), Math.cos(this.kijk - this.koers)),
+      most = dt * 2.6;
+    this.koers += Math.max(-most, Math.min(most, d * (1 - Math.exp(-dt * 6))));
+    this.vx = -Math.sin(this.koers) * this.vaart;
+    this.vz = -Math.cos(this.koers) * this.vaart;
   }
 }

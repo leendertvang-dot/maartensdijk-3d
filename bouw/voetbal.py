@@ -11,6 +11,7 @@ from trekker import blok, pijp
 from voertuig import *
 
 HALF = 0.5
+PUBLIEK = 0.4  # het publiek staat nog verder uit elkaar
 PLEK = (-853.5, -262.0)  # middenstip in lokale meters: x en noord
 B, L = 8.0, 14.0  # halve breedte en halve lengte
 VLOER = 0.07  # net boven de tegels van het plein
@@ -179,6 +180,54 @@ def speler(M):
             haar = haar + (0.004 * np.sin(R.x * 95) * np.sin(R.y * 95) * np.sin(R.z * 95)).astype(np.float32)
         G, kies = soorten(R, (gezicht, "huid"), (haar, "haar"))
         stel(M, f"hoofd{i}", R, G, 620, kies, binnen=0)
+        # ogen, wenkbrauwen en een mond, net op de huid
+        voor = lambda y, z, uit=0.001: np.array(
+            [
+                np.linspace(0.16, 0, 320)[
+                    np.argmax(
+                        R.lees(
+                            np.ascontiguousarray(G, np.float32),
+                            np.stack([np.linspace(0.16, 0, 320), np.full(320, y), np.full(320, z)], 1),
+                        )
+                        < 0
+                    )
+                ]
+                + uit,
+                y,
+                z,
+            ]
+        )
+        for s in (1, -1):
+            V, T, N = draai([(0, -1), (0.7, -0.7), (1, 0), (0.7, 0.7), (0, 1)], 8, "z")
+            for maat, c, mat in (
+                ((0.004, 0.0125, 0.0068), voor(0.030, 0.746, -0.0012), "veer"),
+                ((0.004, 0.0058, 0.0062), voor(0.030, 0.746, 0.0004), "haar"),
+            ):
+                e = (np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]) * V[T[:, 0]]).sum()
+                M.bij(
+                    f"hoofd{i}",
+                    V * maat + c * [1, s, 1],
+                    T if e > 0 else T[:, ::-1],
+                    V / (np.linalg.norm(V, axis=1, keepdims=True) + 1e-9),
+                    mat,
+                    binnen=0,
+                )
+            pijp(
+                M,
+                f"hoofd{i}",
+                [voor(y, z) * [1, s, 1] for y, z in ((0.016, 0.763), (0.030, 0.767), (0.044, 0.762))],
+                0.0034,
+                "haar",
+                5,
+            )
+        pijp(
+            M,
+            f"hoofd{i}",
+            [voor(abs(y), 0.681 + 6 * y * y, 0.0) * [1, np.sign(y) or 1, 1] for y in (-0.021, -0.01, 0, 0.01, 0.021)],
+            0.0032,
+            "borst",
+            5,
+        )
     # been: korte broek over de dij, daaronder huid; kous en schoen
     R = Rooster((-0.15, 0, -0.52), (0.15, 0.15, 0.12), RS)
     pijpje = smax(staaf(R, (0, 0, 0), (0.0, 0, -0.30), 0.100, 0.106), -0.255 - R.z, 0.008)
@@ -212,6 +261,69 @@ def speler(M):
     stel(M, "onderarm", R, hand, 110, "huid", binnen=0)
 
 
+def publiek(M):
+    """toeschouwers langs het hek, in vijf groepen, elk in rust en juichend; verzonnen mensen"""
+    kleding = ["jas", "snavel", "leer", "veer", "muts", "stof", "dons", "bruin", "jas", "plaat"]
+    vormen = {}
+    for stand in ("rust", "juich"):
+        for i, breed in enumerate((1.0, 1.12)):
+            R = Rooster((-0.42, -0.62, 0), (0.42, 0.62, 2.35), 0.016)
+            romp = smin(
+                bol(R, (0, 0, 1.22), (0.125 * breed, 0.19 * breed, 0.27)),
+                bol(R, (0, 0, 0.98), (0.12 * breed, 0.165 * breed, 0.17)),
+                0.10,
+            )
+            broek, schoen, hand = [], [], [staaf(R, (0, 0, 1.44), (0.01, 0, 1.56), 0.055)]
+            for k in (1, -1):
+                broek.append(staaf(R, (0, 0.09 * k, 0.93), (0.02, 0.10 * k, 0.12), 0.095, 0.062))
+                schoen.append(staaf(R, (-0.03, 0.10 * k, 0.05), (0.15, 0.12 * k, 0.045), 0.05, 0.042))
+                if stand == "juich":
+                    a, b, c = (0, 0.19 * k, 1.42), (0.05, 0.33 * k, 1.62), (0.08, 0.27 * k, 1.90)
+                else:
+                    a, b, c = (0, 0.19 * k, 1.42), (-0.03, 0.29 * k, 1.17), (0.20, (0.17 + 0.09 * i) * k, 1.10)
+                romp = smin(romp, smin(staaf(R, a, b, 0.062, 0.052), staaf(R, b, c, 0.052, 0.042), 0.02), 0.04)
+                hand.append(bol(R, np.array(c) + (0.03, 0, 0.05 if stand == "juich" else 0), (0.045, 0.04, 0.055)))
+            hoofd = smin(
+                bol(R, (0.02, 0, 1.68), (0.095, 0.077, 0.118)), bol(R, (0.115, 0, 1.655), (0.022, 0.014, 0.02)), 0.02
+            )
+            haar = smax(bol(R, (0, 0, 1.70), (0.108, 0.09, 0.122)), R.x - 0.055 - 0.5 * (R.z - 1.74), 0.01)
+            if i:
+                haar = np.minimum(haar, bol(R, (-0.05, 0, 1.57), (0.062, 0.095, 0.15)))
+            alles = [
+                (romp, "jas"),
+                (np.minimum.reduce(broek), "broek"),
+                (np.minimum.reduce(schoen), "kunststof"),
+                (np.minimum.reduce([*hand, hoofd]), "huid"),
+                (haar, "haar"),
+            ]
+            G, kies = soorten(R, *alles)
+            N = Model()
+            stel(N, "x", R, G, 720, kies, binnen=0)
+            vormen[stand, i] = N.delen["x"][0]
+    toeval = np.random.default_rng(5)
+    # x = noord, y = west: de verre kant is oost, dus y negatief; ook achter allebei de doelen
+    plek = [(x, -B - 0.75) for x in (-9.6, -8.7, -7.9, -5.2, -4.4, -3.5, -0.9, 0.0, 0.8, 3.1, 3.9, 6.6, 7.4, 8.3)]
+    plek += [(k * (L + 1.75), y) for k in (1, -1) for y in (-6.4, -5.5, -4.6, -3.7)]
+    for n, (x, y) in enumerate(plek):
+        x, y = x + toeval.uniform(-0.12, 0.12), y + toeval.uniform(-0.25, 0.05)
+        kijk = np.arctan2(-y * 0.8, -x * 0.5) + toeval.uniform(-0.2, 0.2)
+        c, s, maat = np.cos(kijk), np.sin(kijk), toeval.uniform(0.9, 1.05)
+        for stand in ("rust", "juich"):
+            q = vormen[stand, n % 2]
+            draai_ = np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
+            mat = np.where(q["m1"] == MAT["jas"], MAT[kleding[n % len(kleding)]], q["m1"])
+            mat[q["m1"] == MAT["broek"]] = MAT[("broek", "stof", "broek", "bruin")[n % 4]]
+            M.bij(
+                f"{stand}{n * 5 // len(plek)}",
+                (q["V"] * maat @ draai_ + (x, y, 0.02)) * PUBLIEK,
+                q["T"],
+                q["N"] @ draai_,
+                mat,
+                ao=q["ao"],
+                binnen=0,
+            )
+
+
 if __name__ == "__main__":
     M = Model()
     vloer(M)
@@ -227,3 +339,6 @@ if __name__ == "__main__":
     M = Model()
     speler(M)
     M.schrijf("speler", dict(heup=HEUP, schouder=SCHOUDER, dij=DIJ, boven=BOVEN, huid=MAT["huid"]))
+    M = Model()
+    publiek(M)
+    M.schrijf("publiek", dict(schaal=1 / PUBLIEK))

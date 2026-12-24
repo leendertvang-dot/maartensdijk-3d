@@ -101,7 +101,7 @@ for (naam, beheer, bst), t, c in D["nwb"]:
 # ---- de A27: per rijbaan het midden, de hoogte en de halve breedte, gelijk aan het dijklichaam uit bodem.py ----
 zA = lambda y: 1.2 + 4.6 * np.clip(1 - (abs(y - 22) - 26) / 300, 0, 1) ** 1.4
 SN = {}
-for y in range(-300, 545, 10):
+for y in range(-640, 545, 10):
     l = RIJ[2].intersection(LineString([(-1500, y), (-900, y)]))
     if not l.is_empty:
         SN[y] = (l.bounds[0] - 1.5, l.bounds[2] + 1.5)
