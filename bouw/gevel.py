@@ -33,6 +33,8 @@ def soort(p):
         return "hal" if p.opp > 90 else "huis"
     if -590 < p.c[0] < -500 and -330 < p.c[1] < -205 and p.opp > 180:
         return "winkel"
+    if p.opp > 230 and p.h > 9 and p.jaar > 2000:
+        return "flat"
     if p.opp > 230 and p.c[1] > 25:
         return "stal"
     if p.opp > 260:
@@ -245,6 +247,7 @@ def raam(g, naam, s0, z0, w, h, koz=WIT, dorpel="verf", o=0.012):
     p = getattr(g, "p", None)
     if p is not None:  # onthouden wat waar zit, voor het vangnet in aanvullen()
         p.__dict__.setdefault("ramen", []).append((naam, np.array(g.a) + np.array(g.u) * s0, g.u, g.n, z0, w, h, koz))
+        p.__dict__.setdefault("gaten", []).append((g, naam, s0, z0, w, h))  # voor afwerking.py
     BK.quad(
         (pt(g, s0, z0, o), pt(g, s0 + w, z0, o), pt(g, s0 + w, z0 + h, o), pt(g, s0, z0 + h, o)),
         ((0, 0), (w, 0), (w, h), (0, h)),

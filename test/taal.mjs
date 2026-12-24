@@ -48,8 +48,11 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
   };
   if (f === 'app.js') {
     lijst('const HULP = {', '\n};');
+    lijst('HULP.f35 = tik', '\n    ];');
+    lijst('HULP.f35Pad = [', '\n];');
     lijst('HULP.voetbal = tik', '\n    ];');
     lijst('HULP.voetbalPad = [', '\n];');
+    lijst('HULP.samen = [', '\n];');
     lijst('const TOETSEN = [', '\n];');
   }
   if (f === 'rit.js') lijst('export const CAMERA = {', '\n};');

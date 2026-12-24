@@ -723,6 +723,20 @@ def aanvullen(p):
         for a, b in vrij(g, 3.2, 4.6):
             if b - a > 3.0 and ztop(g, a, b) > 4.75:
                 zet(g, sv, a, b, 3.38, 1.2, 1.6)
+    # nog geen voordeur: dan zit hij opzij, zoals bij veel echte huizen, of in een smalle strook aan de voorkant
+    if p.deur is None and p.s == "huis" and not any(q[0].startswith("deur") for q in R_):
+        kan = [
+            (abs(float(g.n @ p.front)) < 0.5, b - a, g, a, b)
+            for g in p.G
+            if g.n @ p.front > -0.5 and g.L > 1.3
+            for a, b in vrij(g, 0.1, 2.3)
+            if ztop(g, a, min(b, a + 1.1)) > 2.0
+        ]
+        if kan:
+            _, _, g, a, b = min(kan, key=lambda q: (q[0], -q[1]))
+            w = min(0.95, b - a)
+            deur(g, "deurglas", a, w, min(2.12, ztop(g, a, a + w) - 0.12))
+            p.deur = (pt(g, a + w / 2, 0, 1.0), g.n)
 
 
 def recvul(p):

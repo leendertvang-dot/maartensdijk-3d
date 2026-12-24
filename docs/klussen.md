@@ -21,16 +21,21 @@ een geclaimde taak eruit:
   hoogste beschikbare grafische kwaliteitsstand, zonder dat de speler die handmatig hoeft te kiezen. Respecteer een
   expliciet opgeslagen gebruikerskeuze, behoud de mogelijkheid om kwaliteit te verlagen en wijzig de mobiele standaard niet.
 
-- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Maak het hele dorp herkenbaarder en realistischer:
+- `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
+  bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
+  `bouw/afwerking.py`, `bouw/huis.py`, `bouw/los.py`.
+- `Aan het werk` (Claude, branch `claude/dorp-echter`, sinds 24-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen zijn gedaan, zie hierboven. Open:
+  winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder en realistischer:
   gevels, daken, ramen, deuren, materialen, kleuren en verhoudingen van woningen, winkels, scholen en boerderijen.
   Gebruik echte referenties, begin met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
 - `Afgerond` **Snelheid nauwkeurig regelen.** De auto en de trekker trekken geleidelijk op, en hoe ver je het gas intrapt
   bepaalt ook hoe hard je gaat: met weinig gas rij je stapvoets. De joystick remt nu ook geleidelijk (Claude). Bestanden:
   `src/auto.js`, `src/boer.js`, `src/rit.js`, `test/rijden.mjs`. Alleen nagebootst getest; de trekker heeft nog geen kar.
 
-- `Nieuw` **Eigen Gazelle-fiets zichtbaar tijdens het fietsen (hoge prioriteit).** Toon een herkenbare Gazelle-fiets van de speler in
-  beeld tijdens het fietsen, met zichtbaar stuur in de eerste persoon en een passend fietsmodel in de derde persoon.
-  Laat de weergave aansluiten op sturen en bewegen; test ook op de telefoon.
+- `Afgerond` **Je eigen fiets in beeld.** Een zwarte Hollandse stadsfiets, zonder merknaam: je ziet je handen op het stuur, het stuur
+  draait en de fiets helt mee in de bocht, je benen trappen. Met C kijk je van achteren. Na het afstappen blijft hij op zijn
+  standaard staan (Claude). Bestanden: `src/eigenfiets.js`, `src/speler.js`, `bouw/fiets.py`, `test/fiets.mjs`. Op de telefoon
+  alleen nagebootst getest.
 
 - `Nieuw` **Automatisch publiceren naar Netlify (hoge prioriteit).** Zorg dat iedere samengevoegde spelupdate op `main`
   automatisch wordt gebouwd en gepubliceerd op de bestaande Netlify-site. Controleer de Git-koppeling, buildinstellingen
@@ -96,6 +101,10 @@ een geclaimde taak eruit:
   (Claude). Bestand: `src/bakens.js`.
 - `Afgerond` **F-35.** Idee van Wim: zelf vliegen met een F-35B. Hij stijgt recht omhoog op, haalt ruim 800 km/u en landt zelf
   (Claude). Bestanden: `src/f35.js`, `src/heli.js`, `src/voertuig.js`, `src/geluid.js`, `bouw/f35.py`.
+- `Afgerond` **F-35 echter.** Wens van Wim: groene meters zoals in de helm van de vlieger (snelheid, Mach, g, hoogte, koers),
+  laagvliegen dat zelf over de daken scheert, een naverbrander tot 1300 km/u met bulderend en knetterend geluid, een knal door
+  de geluidsmuur, flares met rook, en damp aan de vleugels (Claude). Bestanden: `src/f35.js`, `src/flares.js`, `src/helm.js`,
+  `src/geluid.js`, `src/camera.js`, `src/app.js`.
 - `Afgerond` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors die door elkaar draaien. Zwaarder en
   trager dan de helikopter, met een knop, toets K, zes camera's en eigen geluid (Claude). Bestanden: `src/chinook.js`,
   `src/geluid.js`, `bouw/chinook.py`.
@@ -114,12 +123,21 @@ een geclaimde taak eruit:
   schieten, en een wedstrijd van twee tegen twee met keepers, klok en stand. De camera kijkt schuin van boven langs de zijlijn
   en loopt mee met de bal (Claude, branch `claude/voetbalveld`; Wim koos deze versie, `claude/voetbal` is niet meer nodig).
   Bestanden: `src/voetbal.js`, `src/wedstrijd.js`, `src/spelers.js`, `bouw/voetbal.py`.
-- `Aan het werk` (Claude, branch `claude/voetbal-echt`, sinds 24-12-2026) **Voetbal meer als een echte voetbalgame.** Wens van
-  Wim: mooiere bewegingen, zelf mikken, slidings, juichen na een doelpunt en een niveau kiezen. Bestanden: `src/wedstrijd.js`,
-  `src/spelers.js`, `src/voetbal.js`, en kleine stukken in `src/app.js`.
+- `Afgerond` **Voetbal meer als een echte voetbalgame.** Wens van Wim: zelf mikken met een ring in het doel, krulballen,
+  slidings en overtredingen, juichen met de camera erbij, gezichten, vloeiende bewegingen en drie niveaus. Ook voorzetten,
+  koppen, steekpasses, schijnbewegingen, conditie, publiek, herhaling na een doelpunt, een radar, cijfers na afloop en met
+  z'n tweeën spelen (Claude).
+  Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `src/app.js`, `bouw/voetbal.py`.
+- `Aan het werk` (Claude, branch `claude/voetbal-vijf`, sinds 24-12-2026) **Voetbal: 5 tegen 5 zonder kooi.** Wens van Wim: geen
+  hekken om het veld maar gewone blauwe doelen, vijf tegen vijf, rood tegen blauw en meer publiek. Bestanden: `src/wedstrijd.js`,
+  `src/spelers.js`, `src/voetbal.js`, `bouw/voetbal.py`.
+- `Afgerond` **Andere toetsen bij voetbal.** Wens van Wim: X is passen, en zonder bal vasthouden om hem af te pakken; C is
+  schieten, Z is rennen. De oude toetsen werken ook nog (Claude). Bestanden: `src/app.js`, `src/wedstrijd.js`.
 
 ## Gebruik
 
+- `Nieuw` **Online via GitHub.** Het spel ook zonder Netlify online, op GitHub Pages. Uitgezocht: alles staat er al, alleen
+  `public/app.js` ontbreekt omdat GitHub niet zelf bouwt. Voorlopig niet nodig (Wim). Bestanden: `.gitignore`, `README.md`.
 - `Nieuw` **Gametrailer.** Claim van ChatGPT vrijgegeven; concept-PR #15 bevat een eerste versie, nog niet afgerond of in de browser getest. Andere agents mogen de betrokken bestanden weer gebruiken. Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
   Verberg de bediening tijdens de film, bied stoppen en terugkeer naar het startscherm, en onderzoek video-opname.
   Bestanden: `src/trailer.js`, `src/app.js`, `public/index.html`, `public/stijl.css`, `src/engels.js`.
@@ -132,4 +150,10 @@ een geclaimde taak eruit:
 
 ## Kloppend maken
 
+- `Afgerond` **Tolakkerweg netjes.** Het dorp loopt nu 158 meter verder naar het westen, met open data van PDOK en 3D BAG: de hele weg
+  met rotonde, zebra's, fietspad, bushaltes, het oude raadhuis, twee woongebouwen en ruim zestig huizen en schuren (Claude).
+  Bestanden: `bouw/uitbreiden.py`, `bouw/tolweg.py`, `bouw/basis.py`, `bouw/bijzonder.py`, `bouw/tabel_straten.py`.
+- `Nieuw` **Verkeer op de Tolakkerweg.** De weg is nog leeg. Laat er auto's rijden die de rotonde nemen. Bestand: `src/verkeer.js`.
+- `Nieuw` **Gevels van de Tolakkerweg nakijken.** Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
+  Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).

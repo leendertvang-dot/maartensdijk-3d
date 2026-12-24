@@ -2,11 +2,18 @@
 import * as T from 'three';
 import { Heli } from './heli.js';
 import { KOP } from './glsl.js';
+import { Flares } from './flares.js';
 
 const G = 9.81,
-  TOP = 230, // 830 km/u
+  TOP = 230, // 830 km/u, zo hard gaat hij uit zichzelf
+  TOPNA = 360, // met naverbrander: 1300 km/u, laag bij de grond is dat ook het echte maximum
+  GELUID = 340, // de geluidssnelheid
+  MAXG = 7, // meer mag een F-35B niet
+  LAAG = 11, // meters boven de daken en bomen bij laagvliegen
+  LADING = 60, // flares aan boord
+  SALVO = [5, 0.15], // vijf keer een links en een rechts
   LOS = [48, 95], // tussen deze snelheden neemt de vleugel het over van de straal
-  PLAFOND = 1500;
+  PLAFOND = 3000;
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
   naar = (dt, k) => 1 - Math.exp(-dt * k),
@@ -54,7 +61,7 @@ const vlamVert =
     KOP +
     `
       in vec3 vL;
-      uniform float uKracht,uTijd;
+      uniform float uKracht,uTijd,uNa;
       out vec4 o;
       void main(){
         float l=vL.z,r=length(vL.xy)/.46;
@@ -62,8 +69,13 @@ const vlamVert =
         float ruit=.55+.45*sin(l*7.-r*1.4+sin(uTijd*47.)*.25);
         float k=uKracht*pow(max(1.-l,0.),1.6)*(.75+.5*ruit)*(.93+.07*sin(uTijd*83.));
         vec3 c=mix(vec3(1.,.42,.12),vec3(.55,.62,1.),smoothstep(.0,.5,l)*.55)*k;
+        // naverbrander: schokruiten, een rij felle schijven in de vlam
+        float s=l*7.,f=fract(s)-.5,schijf=exp(-f*f*30.)*exp(-l*2.2);
+        c+=uNa*(vec3(.9,.95,1.)*schijf+vec3(1.,mix(.52,.2,smoothstep(0.,.6,l)),.12)*pow(max(1.-l,0.),1.5)*.75);
+        k+=uNa*(schijf+.1*(1.-l));
         if(k<.01)discard;
-        o=vec4(min(c,vec3(1.)),0.);
+        // dekt af wat erachter zit, anders kleurt gras de vlam groen
+        o=vec4(min(c,vec3(1.)),min(1.,max(c.r,c.b)*.9));
       }
     `;
 
@@ -74,6 +86,77 @@ export class F35 extends Heli {
     this.hang = 1; // 1 = op de straal, 0 = op de vleugels
     this.wielen = 1; // 1 = uit
     this.duw = 0;
+    this.naduw = 0; // naverbrander, 0 tot 1
+    this.g_ = 1; // wat de vlieger voelt, in g
+    this.laag = false; // zelf laag over de daken blijven
+    this.gevaar = false;
+    this.aantalFlares = LADING;
+    this.salvo = 0;
+    this.sporen = new Flares(M);
+    this.hulp = [0, 1, 2].map(() => new T.Vector3());
+  }
+  /** een salvo flares; geeft of er nog waren */
+  flares() {
+    if (this.staat || this.salvo || !this.aantalFlares) return false;
+    this.salvo = SALVO[0];
+    this.salvoT = 0;
+    return true;
+  }
+  /** laagvliegen aan of uit */
+  scheer(aan = !this.laag) {
+    this.laag = aan && !this.staat && !this.landt;
+    return this.laag;
+  }
+  /** plek op het toestel naar de wereld: rechts, omhoog, achteruit */
+  plek(h, x, y, z) {
+    return h.set(x, y, z).applyQuaternion(this.g.quaternion).add(this.g.position);
+  }
+  /** flares, rook, opgejaagd stof en damp aan de vleugels */
+  sporenBij(dt) {
+    const { v, sporen, boven, pos } = this,
+      [a, b, c] = this.hulp,
+      vaart = this.snelheid;
+    if (this.salvo && (this.salvoT -= dt) <= 0) {
+      this.salvo--;
+      this.salvoT = SALVO[1];
+      for (const k of [1, -1]) {
+        if (!this.aantalFlares) break;
+        this.aantalFlares--;
+        this.plek(a, k * 1.5, 1.35, 3.6);
+        // schuin omlaag naar buiten
+        b.set(k * (15 + Math.random() * 5), -13 - Math.random() * 5, 4).applyQuaternion(this.g.quaternion);
+        sporen.schiet(a, b.add(v));
+      }
+      this.opEffect?.('flare');
+    }
+    if (this.staat && !this.motor) this.aantalFlares = LADING; // op de grond wordt hij weer gevuld
+    sporen.damp(
+      dt,
+      [this.plek(a, 5.25, 1.95, 2.9), this.plek(b, -5.25, 1.95, 2.9)],
+      klem((this.g_ - 3.2) / 3, 0, 1) * klem((vaart - 90) / 60, 0, 1) * 0.75,
+    );
+    // vlak boven de grond jaagt hij stof op: een wolk eromheen bij het hangen, een spoor erachter met vaart
+    const hangt = this.hang > 0.5 && this.toeren > 0.6 && boven < 11,
+      scheert = vaart > 110 && boven < 17 && pos.y < 32;
+    this.stofT = (this.stofT || 0) + dt * (hangt ? 46 * (1 - boven / 13) : scheert ? 60 : 0);
+    for (; this.stofT > 1; this.stofT--) {
+      const w = Math.random() * 6.283,
+        r = 2 + Math.random() * 3,
+        achter = scheert ? (14 + Math.random() * vaart * dt) / vaart : 0;
+      c.set(pos.x - v.x * achter + Math.cos(w) * r, 0, pos.z - v.z * achter + Math.sin(w) * r);
+      const s = hangt ? 11 : 3.5;
+      sporen.puf(c.x, this.grond + 0.5, c.z, {
+        vx: Math.cos(w) * s + (scheert ? v.x * 0.06 : 0),
+        vy: scheert ? 2.4 : 0.8,
+        vz: Math.sin(w) * s + (scheert ? v.z * 0.06 : 0),
+        duur: 1.3 + Math.random() * 0.8,
+        van: 0.8,
+        tot: scheert ? 4.6 : 3.4,
+        dek: scheert ? 0.2 : 0.15,
+        stof: 0.75,
+      });
+    }
+    sporen.tik(dt);
   }
   bouw(model) {
     const { uMa, uMb } = this.U;
@@ -98,7 +181,7 @@ export class F35 extends Heli {
     this.straal = groep(model.straal, 'straal');
     const [x, y, z] = model.hoofdwiel;
     this.poten = [groep(model.neuswiel, 'neuspoot'), groep([x, y, z], 'poot'), groep([x, -y, z], 'poot')];
-    this.VU = { ...this.M.U, uKracht: { value: 0 } };
+    this.VU = { ...this.M.U, uKracht: { value: 0 }, uNa: { value: 0 } };
     const kegel = new T.CylinderGeometry(0.16, 0.46, 1, 20, 8, true).rotateX(Math.PI / 2).translate(0, 0, 0.5);
     this.vlam = new T.Mesh(
       kegel,
@@ -112,7 +195,7 @@ export class F35 extends Heli {
         depthWrite: false,
         blending: T.CustomBlending,
         blendSrc: T.OneFactor,
-        blendDst: T.OneFactor,
+        blendDst: T.OneMinusSrcAlphaFactor,
         blendSrcAlpha: T.ZeroFactor,
         blendDstAlpha: T.OneFactor,
       }),
@@ -124,7 +207,9 @@ export class F35 extends Heli {
   }
   neerzetten(x, z, kijk) {
     this.hang = this.wielen = 1;
-    this.duw = 0;
+    this.duw = this.naduw = this.salvo = 0;
+    this.g_ = 1;
+    this.laag = this.gevaar = false;
     super.neerzetten(x, z, kijk);
   }
   /** landen: eerst afremmen, dus het doel ligt verder weg naarmate hij harder gaat; altijd binnen het dorp */
@@ -134,6 +219,7 @@ export class F35 extends Heli {
       weg = 1 + this.snelheid / 30;
     x ??= this.x + this.v.x * weg;
     z ??= this.z + this.v.z * weg;
+    this.laag = false;
     super.land(klem(x, x0 + 90, x1 - 90), klem(z, 90 - y1, -90 - y0));
   }
   /** wat er in de komende seconden onder en voor hem ligt */
@@ -178,7 +264,10 @@ export class F35 extends Heli {
       vs = c * v.x - s * v.z,
       grens = this.rand();
     this.grond = this.bodem();
-    let gas = 0;
+    let gas = 0,
+      na = 0,
+      last = 1;
+    this.gevaar = false;
     if (this.staat) {
       v.set(0, 0, 0);
       this.neig += (0 - this.neig) * naar(dt, 6);
@@ -200,12 +289,18 @@ export class F35 extends Heli {
       // vooruit geeft gas, achteruit remt af; loslaten houdt de vaart vast, en bij lage snelheid gaat hij stilhangen
       let af;
       if (zelf) af = klem((zelf.vf - vf) * 0.9, -26, 16);
-      else if (i.v > 0) af = i.v * (11 + 13 * (1 - hang)) * klem((TOP - vf) / 25, -1, 1);
-      else if (i.v < 0) af = vf > 1 ? i.v * (9 + 17 * (1 - hang)) : klem((i.v * 12 - vf) * 0.8, -5, 5);
+      else if (i.v > 0) {
+        // vol gas vasthouden steekt de naverbrander aan, maar alleen op de vleugels en niet in de hangstand
+        this.vol = i.v > 0.85 && hang < 0.4 ? (this.vol || 0) + dt : 0;
+        na = this.vol > 0.45 ? 1 : 0;
+        const top = na ? TOPNA : TOP;
+        af = i.v * (11 + 5 * (1 - hang) + 14 * this.naduw) * klem((top - vf) / 25, vf > TOP ? -0.15 : -1, 1);
+      } else if (i.v < 0) af = vf > 1 ? i.v * (9 + 17 * (1 - hang)) : klem((i.v * 12 - vf) * 0.8, -5, 5);
       else af = -vf * 0.55 * hang - 0.6 * (1 - hang);
-      gas = klem(af / 24, 0, 1);
+      if (!(i.v > 0)) this.vol = 0;
+      gas = zelf ? klem(af / 24, 0, 1) : Math.max(klem(af / 30, 0, 1), i.v > 0 ? i.v * 0.75 : 0);
       // draaien: hoe harder hij gaat, hoe ruimer de bocht en hoe schuiner hij hangt
-      const maxD = Math.min(0.95, 72 / Math.max(40, Math.abs(vf))),
+      const maxD = Math.min(0.95, 64 / Math.max(40, Math.abs(vf))),
         wilD = (zelf ? zelf.d * maxD : -i.d * maxD) * kracht;
       this.draai += (wilD - this.draai) * naar(dt, 1.9 + 0.8 * hang);
       this.kijk += this.draai * dt;
@@ -220,12 +315,26 @@ export class F35 extends Heli {
       // stijgen en dalen: stilhangend op de straal, met vaart door de neus op te trekken of te laten zakken
       const h = this.boven,
         zak = Math.min(7 + 0.42 * vf, 1.1 + h * (0.55 + 0.35 * (1 - hang))),
-        op = (9 + 0.42 * Math.max(0, vf)) * klem((PLAFOND - pos.y) / 120, 0, 1);
+        op = (9 + (0.42 + 0.3 * this.naduw) * Math.max(0, vf)) * klem((PLAFOND - pos.y) / 120, 0, 1);
       let wilH = hef > 0 ? hef * op : hef * Math.max(1.1, zak);
       // vlak boven de daken trekt hij met vaart zelf op
-      if (hef >= 0 && !zelf && vf > 30) wilH = Math.max(wilH, klem((this.vooruit(2.2) + 9 - pos.y) * 0.9, 0, 45));
-      const trek = 7 + 38 * (1 - hang);
-      v.y += klem((wilH - v.y) * 2, -trek, trek) * dt * kracht - G * (1 - kracht) * dt;
+      const inDeWeg = !zelf && vf > 30 ? this.vooruit(2.2) : 0;
+      if (this.laag && (hef > 0.3 || hang > 0.6)) this.laag = false; // omhoog trekken zet het laagvliegen uit
+      if (this.laag && hef >= 0) {
+        // over daken en bomen heen, en erachter meteen weer omlaag
+        const mis = Math.max(inDeWeg, this.vooruit(1)) + LAAG - pos.y;
+        wilH = klem(mis * (mis > 0 ? 1.5 : 0.7), -38, 75);
+      } else if (hef >= 0 && inDeWeg) wilH = Math.max(wilH, klem((inDeWeg + 9 - pos.y) * 0.9, 0, 45));
+      // waarschuwen als hij binnen anderhalve tel ergens tegenaan komt
+      this.gevaar = !zelf && vf > 60 && pos.y + v.y * 1.4 < (v.y < -4 ? this.vooruit(1.5) + 1 : 0);
+      // de bocht en het optrekken samen mogen niet boven de 7 g komen
+      const inBocht = (this.draai * vf) / G,
+        ruimte = Math.max(12, (Math.sqrt(Math.max(1, MAXG ** 2 - inBocht ** 2)) - 1) * G),
+        trek = 7 + Math.min(38, ruimte) * (1 - hang),
+        omhoog = klem((wilH - v.y) * 2, -Math.min(trek, 36), trek);
+      last = Math.min(MAXG, Math.hypot(inBocht, 1 + omhoog / G));
+      if (omhoog < -G) last = 1 + omhoog / G;
+      v.y += omhoog * dt * kracht - G * (1 - kracht) * dt;
       const klim = Math.atan2(v.y, Math.max(30, vf)),
         zweef = Math.sin(this.tijd * 1.1) * 0.006 * hang,
         neigDoel = klim * (1 - hang) + klem(-af * 0.012, -0.13, 0.13) * hang + 0.05 * (1 - hang) + zweef,
@@ -244,6 +353,16 @@ export class F35 extends Heli {
       if (pos.y <= this.grond + 0.02) this.raakGrond(dt, hef);
     }
     this.duw += (gas - this.duw) * naar(dt, 5);
+    if (na && this.naduw < 0.05 && !this.brandt) {
+      this.brandt = true;
+      this.stoot(0.45);
+      this.opEffect?.('naverbrander');
+    } else if (!na) this.brandt = false;
+    this.naduw += (na - this.naduw) * naar(dt, na ? 7 : 4);
+    this.g_ += (last - this.g_) * naar(dt, 6);
+    const snel = this.snelheid > GELUID;
+    if (snel && !this.wasSnel) this.opEffect?.('knal');
+    this.wasSnel = snel || (this.wasSnel && this.snelheid > GELUID - 12);
     this.schok *= Math.exp(-dt * 5);
     this.plaats(dt);
   }
@@ -293,7 +412,10 @@ export class F35 extends Heli {
       v: this.snelheid,
       toeren: this.toeren,
       gas: this.duw,
+      na: this.naduw,
       hang: this.hang,
+      kijk: this.kijk,
+      g: this.g_,
     };
   }
   plaats(dt) {
@@ -314,13 +436,18 @@ export class F35 extends Heli {
       p.children.forEach((m) => m.userData.schaduw && (m.userData.schaduw.visible = p.visible));
     });
     this.piloot.visible = this.motor && !this.U.uBinnen.value;
-    const gloei = t * klem(0.12 + this.duw * 1.1, 0, 1);
+    const gloei = t * klem(0.1 + this.duw * 0.4 + this.naduw * 0.6, 0, 1);
+    this.VU.uNa.value = this.naduw * (0.92 + 0.08 * Math.sin(this.tijd * 71));
     this.VU.uKracht.value = t > 0.5 ? gloei : 0;
     this.vlam.visible = t > 0.5;
-    this.vlam.scale.set(1, 1, 1.6 + this.duw * 4.2);
+    this.vlam.scale.set(1, 1, 1.4 + this.duw * 1.6 + this.naduw * 5);
     this.U.uFlits.value = t > 0.05 && this.tijd % 1.3 < 0.09 ? 1 : 0;
     this.U.uLamp.value.set(this.motor && this.wielen > 0.5 ? 1 : 0, 0, 0, 0);
-    const tr = this.schok * 0.05 * Math.sin(this.tijd * 61);
+    // schudden: van de naverbrander, en van de lucht vlak boven de grond
+    this.tril = this.staat
+      ? 0
+      : this.naduw * 0.35 + klem((this.g_ - 4) / 4, 0, 0.6) + (this.boven < 30 ? klem(this.snelheid / 500, 0, 0.5) : 0);
+    const tr = this.schok * 0.05 * Math.sin(this.tijd * 61) + this.tril * 0.0025 * Math.sin(this.tijd * 83);
     this.e.set(this.neig + tr, this.kijk, this.rol + tr * 0.7);
     this.q.setFromEuler(this.e);
     // draaien om het hart van de romp, niet om de wielen
@@ -328,6 +455,7 @@ export class F35 extends Heli {
       p = new T.Vector3().copy(this.pos).add(op).sub(op.applyQuaternion(this.q));
     this.zet(p, this.q);
     this.midden.set(0, 1.9, 0).applyQuaternion(this.q).add(this.g.position);
+    this.sporenBij(dt);
     if (this.motor || t > 0.02)
       this.M.U.uWas.value.set(this.pos.x, this.pos.z, klem(1 - (this.boven - 1) / 18, 0, 1) * t * hang * 0.45, 0);
   }

@@ -41,6 +41,9 @@ A = np.frombuffer(
 )
 ver = np.min([shapely.distance(l, shapely.points(A["x"] / 8, A["y"] / 8)) for l in L], axis=0)
 vrij = ver > 3.2 + A["r"] / 20
+# en weg uit het gebouwde dorp, daar staan de echte bomen
+x0, y0, x1, y1 = json.load(open(SITE + "/dorp.json"))["rand"]
+vrij &= np.max([x0 - A["x"] / 8, A["x"] / 8 - x1, y0 - A["y"] / 8, A["y"] / 8 - y1], axis=0) >= 3
 if not vrij.all():
     open(naam, "wb").write(gzip.compress(A[vrij].tobytes(), 9, mtime=0))
-print("bomen van het spoor", int((~vrij).sum()), "van", len(A))
+print("bomen van het spoor en uit het dorp", int((~vrij).sum()), "van", len(A))
