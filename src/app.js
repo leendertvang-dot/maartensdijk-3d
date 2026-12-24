@@ -6,6 +6,7 @@ import { STANDEN } from './camera.js';
 import { Leven } from './leven.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
+import { Trailer } from './trailer.js';
 import { Rondleiding } from './rondleiding.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
@@ -14,6 +15,7 @@ const $ = (s) => document.querySelector(s),
   body = document.body,
   tik = matchMedia('(pointer:coarse)').matches,
   rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const trailer = new Trailer($('#begin'), $('#trailer_stop'));
 const graad = Math.PI / 180,
   bewaar = {
     lees(k, d) {
@@ -680,6 +682,7 @@ $('#f_zoom').oninput = (e) => (F.fov = 12 * (88 / 12) ** (1 - e.target.value / 1
 $('#r_loop').onclick = () => rondleiding('lopend');
 $('#r_vlieg').onclick = $('#b_rond').onclick = () => rondleiding('vlucht');
 $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
+$('#b_trailer').onclick = () => trailer.start();
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 // knoppen die je vasthoudt
 for (const [id, k] of [
@@ -980,6 +983,10 @@ function lus(nu) {
   vorig = nu;
   if (ruw < 200) meet.voeg(ruw, nu);
   if (staat === 'begin') {
+    if (trailer.aan) {
+      trailer.tik(Math.min(0.25, ruw / 1000), M, V);
+      return;
+    }
     if (!rustig) rs = (rs + dt * 0.9) % 190;
     const [x, y, h] = route(62 + rs),
       [, , h2] = route(74 + rs);
