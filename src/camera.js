@@ -6,10 +6,12 @@ const naar = (dt, k) => 1 - Math.exp(-dt * k),
   hoekje = (a) => ((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
 export const STANDEN = {
   heli: ['achter', 'cockpit', 'neus', 'zij', 'rondom', 'grond', 'boven'],
+  f35: ['achter', 'cockpit', 'neus', 'vleugel', 'rondom', 'grond', 'boven'],
   auto: ['achter', 'stuur', 'kap', 'wiel', 'rondom', 'weg', 'boven'],
   trekker: ['achter', 'stuur', 'kap', 'wiel', 'rondom', 'weg', 'boven'],
 };
 // waar de vaste camera's zitten, en hoe ver en hoe hoog je er achteraan rijdt
+const HELI = { neus: [0, 0.62, -2.35], ver: 14.5, op: 0.6, ruim: 5, boven: 58, langs: 7.5, buig: -0.1 };
 const AUTO = { kap: [0, 1.03, -0.72], wiel: [-1.36, 0.62, 0.35], ver: 5.7, op: 0.42, kijk: 0.18, buig: -0.05 };
 export const BINNEN = new Set(['cockpit', 'stuur']);
 const LOS = new Set(['achter', 'rondom', 'boven']);
@@ -17,7 +19,7 @@ const LOS = new Set(['achter', 'rondom', 'boven']);
 export class Regie {
   constructor(M) {
     this.M = M;
-    this.stand = { heli: 'achter', auto: 'achter', trekker: 'achter' };
+    this.stand = { heli: 'achter', f35: 'achter', auto: 'achter', trekker: 'achter' };
     this.dk = this.dh = 0; // eigen kijkrichting, bovenop de stand
     this.rust = 9;
     this.zoom = 1;
@@ -82,24 +84,24 @@ export class Regie {
     this.uit.o = { fov, near };
     return this.uit;
   }
-  /** hoe ver kan de camera naar achteren zonder in een muur, dak of boom te komen */
+  /** hoe ver kan de camera naar achteren zonder in een muur, dak of boom te komen; heli: zoveel meter is sowieso vrij, in de lucht */
   ruimte(p, dx, dy, dz, ver, heli) {
     const M = this.M;
-    for (let t = heli ? 5 : 1.5; t <= ver; t += 0.5) {
+    for (let t = heli || 1.5; t <= ver; t += 0.5) {
       const x = p.x + dx * t,
         y = p.y + dy * t,
         z = p.z + dz * t,
         h = heli ? M.hoogte(x, z) : M.dakhoogte(x, z);
-      if (y < h + 0.25 || y < 0.35) return Math.max(heli ? 5 : 1.6, t - 0.7);
+      if (y < h + 0.25 || y < 0.35) return Math.max(heli || 1.6, t - 0.7);
     }
     return ver;
   }
   tik(dt, v, dtEcht = dt) {
     this.rust += dt;
-    const heli = v.soort === 'heli',
+    const heli = !!v.lucht,
       s = this.stand[v.soort],
       snel = v.snelheid,
-      plek = v.beeld || AUTO;
+      plek = v.beeld || (heli ? HELI : AUTO);
     // na een tijdje niet kijken draait de blik terug, behalve als je zelf rondkijkt of stilstaat
     if (s !== 'rondom' && this.rust > 1.8 && (snel > 3 || !LOS.has(s))) {
       const k = naar(dt, 2.2);
@@ -110,7 +112,7 @@ export class Regie {
     if (s === 'cockpit') {
       const [x, y, z] = v.model.oog;
       this.dk = klem(this.dk, -2.7, 2.7);
-      return this.vast(v, -y, z, -x, 0, -0.1, 66 + breed, 0.06);
+      return this.vast(v, -y, z, -x, 0, plek.buig, 66 + breed, 0.06);
     }
     if (s === 'stuur') {
       const [x, y, z] = v.oog || v.model.oog;
@@ -132,18 +134,19 @@ export class Regie {
     if (s === 'neus') {
       // camera in een bol onder de neus: blijft waterpas
       const m = v.g;
-      m.localToWorld(this.a.set(0, 0.62, -2.35));
+      m.localToWorld(this.a.set(...plek.neus));
       this.uit.kijk = v.kijk + this.dk;
       this.uit.hoogte = klem(-0.34 + this.dh, -1.55, 0.7);
       Object.assign(this.uit, { x: this.a.x, y: this.a.y, z: this.a.z });
       this.uit.o = { rol: v.rol * 0.35, fov: (62 + breed) / Math.sqrt(this.zoom) };
       return this.uit;
     }
+    if (s === 'vleugel') return this.vast(v, -4.6, 3.1, 4.6, -0.62, -0.1, 62 + breed, 0.1);
     if (s === 'zij') return this.vast(v, -1.02, 1.62, 0.12, 1.12, -0.24, 62 + breed, 0.08);
     const p = this.b.copy(v.midden);
     if (heli) p.addScaledVector(v.v, 0);
     if (s === 'boven') {
-      const h = (heli ? 58 : 30) * this.zoom;
+      const h = (heli ? plek.boven : 30) * this.zoom;
       this.volg += hoekje(v.kijk - this.volg) * naar(dt, 1.4);
       const f = Math.min(heli ? 15 : 8, snel * (heli ? 0.4 : 0.45)) * Math.min(1, this.zoom);
       this.af += (f - this.af) * naar(dt, 1.2);
@@ -168,15 +171,15 @@ export class Regie {
       const wil = v.kijk;
       this.volg += hoekje(wil - this.volg) * naar(dt, heli ? 2.1 : 3.2 + snel * 0.05);
     }
-    const basis = heli ? 14.5 + Math.min(4, snel * 0.07) : plek.ver + Math.min(1.5, snel * 0.03),
+    const basis = heli ? plek.ver + Math.min(4, snel * 0.07) : plek.ver + Math.min(1.5, snel * 0.03),
       ver = basis * this.zoom * (s === 'rondom' ? 1.1 : 1),
       hk = klem((heli ? -0.3 : -0.17) + this.dh, -1.35, 0.5),
       k = this.volg + this.dk,
       dx = Math.sin(k) * Math.cos(hk),
       dy = -Math.sin(hk),
       dz = Math.cos(k) * Math.cos(hk);
-    p.y += heli ? 0.6 : plek.op;
-    const r = this.ruimte(p, dx, dy, dz, ver, heli);
+    p.y += plek.op;
+    const r = this.ruimte(p, dx, dy, dz, ver, heli ? plek.ruim : 0);
     this.af = this.af ? (r < this.af ? r : this.af + (r - this.af) * naar(dt, 3)) : r;
     const d = Math.min(this.af, ver),
       cx = p.x + dx * d,
@@ -276,11 +279,11 @@ export class Regie {
       o.t += dt;
       const d = Math.hypot(o.x - p.x, o.z - p.z);
       o.weg = zicht(o.x, o.y, o.z) ? 0 : o.weg + dt;
-      if (o.t > 1.5 && (d > (heli ? 190 : 62) || o.weg > (heli ? 2.2 : 1.4))) this.post = kies();
+      if (o.t > 1.5 && (d > (heli ? 190 + snel * 2.6 : 62) || o.weg > (heli ? 2.2 : 1.4))) this.post = kies();
     }
     const q = this.post,
       d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z),
-      f = (2 * Math.atan(((heli ? 7.5 : 3.6) * this.zoom) / d) * 180) / Math.PI;
+      f = (2 * Math.atan(((heli ? (v.beeld || HELI).langs : 3.6) * this.zoom) / d) * 180) / Math.PI;
     return this.richt(q.x, q.y, q.z, p.x, p.y, p.z, klem(f, heli ? 9 : 12, 62));
   }
 }

@@ -1,9 +1,10 @@
-// Instappen, rijden of vliegen en weer uitstappen. Houdt auto, trekker en helikopter bij, ook als ze ergens geparkeerd staan.
+// Instappen, rijden of vliegen en weer uitstappen. Houdt auto, trekker, helikopter en F-35 bij, ook als ze ergens geparkeerd staan.
 import { laadModel } from './voertuig.js';
 import { laadWegen } from './weg.js';
 import { Auto } from './auto.js';
 import { Heli } from './heli.js';
 import { Boer } from './boer.js';
+import { F35 } from './f35.js';
 import { Regie, BINNEN } from './camera.js';
 import { Klokken } from './klokken.js';
 
@@ -14,6 +15,15 @@ export const CAMERA = {
     cockpit: 'In de cockpit',
     neus: 'Camera onder de neus',
     zij: 'Uit het zijraam',
+    rondom: 'Vrij rondom',
+    grond: 'Vanaf de grond',
+    boven: 'Recht van boven',
+  },
+  f35: {
+    achter: 'Achter de F-35',
+    cockpit: 'In de cockpit',
+    neus: 'Camera onder de neus',
+    vleugel: 'Vanaf de vleugel',
     rondom: 'Vrij rondom',
     grond: 'Vanaf de grond',
     boven: 'Recht van boven',
@@ -53,14 +63,15 @@ export class Rit {
     const q = (this.bezig ||= {});
     return (q[soort] ||= (async () => {
       const { M } = this,
-        heli = soort === 'heli';
+        lucht = soort === 'heli' || soort === 'f35',
+        [Soort, model] = { heli: [Heli, 'helikopter'], f35: [F35, 'f35'], auto: [Auto, 'sportwagen'] }[soort] || [];
       this.wegen ||= (await laadWegen(M)).wegen;
       await M.laadDak();
       let v;
       if (soort === 'trekker') v = new Boer(M, await laadModel(M.L, 'trekker'), await laadModel(M.L, 'leven'));
       else {
-        v = new (heli ? Heli : Auto)(M, await laadModel(M.L, heli ? 'helikopter' : 'sportwagen'));
-        v.k = new Klokken(heli ? 1024 : 512, heli ? 320 : 256, this.kaart, M.I.rand);
+        v = new Soort(M, await laadModel(M.L, model));
+        v.k = new Klokken(lucht ? 1024 : 512, lucht ? 320 : 256, this.kaart, M.I.rand);
         v.U.tScherm.value = v.k.t;
       }
       v.opStoot = (k) => this.opStoot?.(k, v);
@@ -121,13 +132,12 @@ export class Rit {
     const v = await this.haal(soort),
       { S } = this,
       d = v.g.visible ? Math.hypot(v.x - S.x, v.z - S.z) : 1e9;
-    if (d > (soort === 'heli' ? 60 : 40) || v.buiten) {
-      const p =
-        soort === 'heli'
-          ? v.vrijePlek(S.x - Math.sin(S.kijk) * 13, S.z - Math.cos(S.kijk) * 13, 220)
-          : this.wegplek(S.x, S.z, S.kijk, v);
+    if (d > (v.lucht ? 60 : 40) || v.buiten) {
+      const p = v.lucht
+        ? v.vrijePlek(S.x - Math.sin(S.kijk) * v.voorJe, S.z - Math.cos(S.kijk) * v.voorJe, 220)
+        : this.wegplek(S.x, S.z, S.kijk, v);
       if (!p) return null;
-      v.neerzetten(p[0], p[1], p[2] ?? S.kijk + (soort === 'heli' ? 0.5 : 0));
+      v.neerzetten(p[0], p[1], p[2] ?? S.kijk + (v.lucht ? 0.5 : 0));
     }
     v.toon(true);
     v.motor = true;
@@ -141,7 +151,7 @@ export class Rit {
   /** verplaatsen via de kaart, zonder uit te stappen */
   breng(x, z) {
     const { v } = this;
-    if (v.soort === 'heli') {
+    if (v.lucht) {
       const y = Math.max(v.pos.y, this.M.hoogte(x, z) + 45);
       v.pos.set(x, y, z);
       v.v.multiplyScalar(0.2);
@@ -159,7 +169,7 @@ export class Rit {
   stapUit() {
     const { v } = this;
     if (!v) return;
-    if (v.soort === 'heli' && !v.staat) {
+    if (v.lucht && !v.staat) {
       if (v.landt) {
         // tweede keer: meteen op de grond
         v.neerzetten(v.landt[0], v.landt[1], v.kijk);
@@ -175,8 +185,8 @@ export class Rit {
       v.land(klem(v.x, x0 + 90, x1 - 90), klem(v.z, 90 - y1, -90 - y0));
       return 'terug';
     }
-    if (v.soort === 'heli' && !this.binnenDorp(v.x, v.z)) return 'buiten';
-    if (v.soort !== 'heli' && v.snelheid > 1.2) {
+    if (v.lucht && !this.binnenDorp(v.x, v.z)) return 'buiten';
+    if (!v.lucht && v.snelheid > 1.2) {
       this.uit = true;
       return 'remt';
     }
@@ -190,7 +200,7 @@ export class Rit {
     const { v, S } = this,
       s = Math.sin(v.kijk),
       c = Math.cos(v.kijk),
-      o = v.soort === 'heli' ? 2.1 : v.voet[0] + 0.84;
+      o = v.lucht ? v.voet[0] + 1.15 : v.voet[0] + 0.84;
     v.motor = false;
     v.landt = null;
     this.uit = false;
@@ -217,7 +227,7 @@ export class Rit {
       as = (a, b) => (t[a] || 0) - (t[b] || 0),
       x = klem(as('r', 'l') + as('dr', 'dl') + S.joy[0] + (p?.lx || 0), -1, 1),
       y = klem(as('v', 'a') - S.joy[1] - (p?.ly || 0), -1, 1);
-    if (v.soort === 'heli') {
+    if (v.lucht) {
       i.v = y;
       i.d = x;
       i.z = klem(as('e', 'q') + (p?.rb || 0) - (p?.lb || 0), -1, 1);
@@ -238,14 +248,14 @@ export class Rit {
     const { v, S } = this;
     this.invoer(dt);
     v.tik(dt);
-    if (this.uit && v.soort !== 'heli' && v.snelheid < 0.4) {
+    if (this.uit && !v.lucht && v.snelheid < 0.4) {
       this.klaar();
       return null;
     }
     S.x = v.x;
     S.z = v.z;
     S.kijk = v.kijk;
-    if (v.soort === 'heli') v.k.heli(v, this.naam(v.x, v.z));
+    if (v.lucht) v.k.heli(v, this.naam(v.x, v.z));
     else v.k?.auto(v, this.naam(v.x, v.z));
     return this.R.tik(dt, v);
   }
@@ -254,7 +264,7 @@ export class Rit {
     let beste = null;
     for (const v of Object.values(this.vloot)) {
       if (!v.g.visible || v === this.v) continue;
-      if (v.soort === 'heli') v.tik(dt);
+      if (v.lucht) v.tik(dt);
       else v.tik(dt);
       const d = Math.hypot(v.x - this.S.x, v.z - this.S.z);
       if (!beste || d < beste[0]) beste = [d, v];

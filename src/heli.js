@@ -1,4 +1,4 @@
-// De helikopter: model, draaiende rotor, vlieggedrag, opstijgen en landen.
+// De helikopter: model, draaiende rotor, vlieggedrag, opstijgen en landen. De F-35 (f35.js) landt en botst op dezelfde manier.
 import * as T from 'three';
 import { Voertuig } from './voertuig.js';
 import { KOP, LICHT } from './glsl.js';
@@ -51,13 +51,61 @@ const schijfVert =
       }
     `;
 
+const WAT = {
+  soort: 'heli',
+  nr: 2, // nummer voor de bewegingsvector
+  breedte: 6.7, // van het vlak waarin zijn schaduw valt
+  voet: [0.95, 1.9], // halve breedte en lengte op de grond
+  // punten waarop hij staat, [rechts, achteruit]
+  steun: [
+    [0, 0],
+    [1, 1.2],
+    [-1, 1.2],
+    [1, -1.2],
+    [-1, -1.2],
+  ],
+  // ruimte om te landen: straal, aantal punten, hoogste ding dat daar mag staan
+  ruimte: [
+    [0, 1, 0.3],
+    [1.5, 8, 0.3],
+    [3.4, 10, 1.6],
+    [6, 14, 2],
+  ],
+  // ringen die nergens tegenaan mogen: straal, aantal punten, hoogte boven de grond
+  ringen: [
+    [1.7, 8, 0.5],
+    [4.9, 16, 2.5],
+  ],
+  ver: 900, // zover buiten het dorp begint de wind terug
+};
+
 export class Heli extends Voertuig {
-  constructor(M, model) {
-    super(M, model, 2);
-    this.soort = 'heli';
-    this.breedte = 6.7;
-    this.voet = [0.95, 1.9];
+  constructor(M, model, wat = WAT) {
+    super(M, model, wat.nr);
+    this.wat = wat;
+    this.soort = wat.soort;
+    this.voorJe = wat.voorJe || 13; // zoveel meter voor je neus komt hij te staan
+    this.lucht = true; // vliegt, en rijdt dus niet
+    this.breedte = wat.breedte;
+    this.voet = wat.voet;
     this.midden = new T.Vector3();
+    this.bouw(model);
+    this.pos = new T.Vector3();
+    this.v = new T.Vector3();
+    this.q = new T.Quaternion();
+    this.e = new T.Euler(0, 0, 0, 'YXZ');
+    this.kijk = this.neig = this.rol = this.draai = this.neigV = this.rolV = 0;
+    this.toeren = 0; // 0..1
+    this.motor = false;
+    this.hoek = 0.4;
+    this.grond = 0;
+    this.staat = true; // op de grond
+    this.tijd = 0;
+    this.schok = 0;
+    this.in = { v: 0, z: 0, d: 0, h: 0 };
+  }
+  /** de delen van het model op hun plek */
+  bouw(model) {
     this.U.uLak.value.set(0.003, 0.06, 0.235);
     this.U.uLak2.value.set(0.74, 0.74, 0.72);
     this.U.uBies.value.set(0.46, 0.008, 0.014);
@@ -83,7 +131,7 @@ export class Heli extends Voertuig {
       this.deel('knuppel', g, { schaduw: false });
       return g;
     });
-    this.SU = { ...M.U, uHoek: { value: 0 }, uVeeg: { value: 0 }, uZien: { value: 0 } };
+    this.SU = { ...this.M.U, uHoek: { value: 0 }, uVeeg: { value: 0 }, uZien: { value: 0 } };
     this.schijf = new T.Mesh(
       this.maakSchijf(model.straal),
       new T.RawShaderMaterial({
@@ -104,19 +152,6 @@ export class Heli extends Voertuig {
     this.schijf.frustumCulled = false;
     this.schijf.renderOrder = 13;
     this.mast.add(this.schijf);
-    this.pos = new T.Vector3();
-    this.v = new T.Vector3();
-    this.q = new T.Quaternion();
-    this.e = new T.Euler(0, 0, 0, 'YXZ');
-    this.kijk = this.neig = this.rol = this.draai = this.neigV = this.rolV = 0;
-    this.toeren = 0; // 0..1
-    this.motor = false;
-    this.hoek = 0.4;
-    this.grond = 0;
-    this.staat = true; // op de grond
-    this.tijd = 0;
-    this.schok = 0;
-    this.in = { v: 0, z: 0, d: 0, h: 0 };
   }
   maakSchijf(R) {
     // de schijf staat iets hol: de tippen tillen de helikopter
@@ -166,12 +201,7 @@ export class Heli extends Voertuig {
   vrijePlek(x, z, ver = 90) {
     const M = this.M,
       goed = (a, b) => {
-        for (const [r, n, h] of [
-          [0, 1, 0.3],
-          [1.5, 8, 0.3],
-          [3.4, 10, 1.6],
-          [6, 14, 2],
-        ])
+        for (const [r, n, h] of this.wat.ruimte)
           for (let i = 0; i < n; i++) {
             const w = (i / n) * 2 * Math.PI,
               X = a + Math.cos(w) * r,
@@ -190,7 +220,6 @@ export class Heli extends Voertuig {
       }
     return null;
   }
-  /** zelf laten landen op de dichtstbijzijnde vrije plek */
   /** zelf laten landen, vlak bij waar hij nu heen vliegt of bij een opgegeven plek */
   land(x = this.x + this.v.x * 1.6, z = this.z + this.v.z * 1.6) {
     if (this.staat || this.landt) return;
@@ -345,20 +374,14 @@ export class Heli extends Voertuig {
     const s = Math.sin(this.kijk),
       c = Math.cos(this.kijk);
     let h = 0;
-    for (const [a, b] of [
-      [0, 0],
-      [1, 1.2],
-      [-1, 1.2],
-      [1, -1.2],
-      [-1, -1.2],
-    ])
+    for (const [a, b] of this.wat.steun)
       h = Math.max(h, this.M.dakhoogte(this.pos.x + c * a + s * b, this.pos.z - s * a + c * b));
     return h;
   }
   /** aan de rand van de wereld waait een steeds hardere wind terug naar het dorp */
   rand() {
     const [x0, y0, x1, y1] = this.M.I.rand,
-      R = 900,
+      R = this.wat.ver,
       dx = Math.max(x0 - R - this.pos.x, 0) - Math.max(this.pos.x - x1 - R, 0),
       dz = Math.max(-y1 - R - this.pos.z, 0) - Math.max(this.pos.z + y0 - R, 0);
     this.buiten = dx || dz ? 1 : 0;
@@ -370,10 +393,7 @@ export class Heli extends Voertuig {
     let nx = 0,
       nz = 0,
       n = 0;
-    for (const [r, k, y] of [
-      [1.7, 8, 0.5],
-      [4.9, 16, 2.5],
-    ])
+    for (const [r, k, y] of this.wat.ringen)
       for (let i = 0; i < k; i++) {
         const w = (i / k) * 2 * Math.PI,
           c = Math.cos(w),

@@ -38,7 +38,7 @@ let M,
   kwal = bewaar.lees('kw', 'auto'),
   plek = null,
   meldT = 0,
-  R, // auto, trekker en helikopter
+  R, // auto, trekker, helikopter en F-35
   V, // verkeer, vogels en eenden
   F, // fotostand
   RL, // rondleiding
@@ -48,7 +48,7 @@ bijTaal(() => {
   $('#hulp').innerHTML = t(
     tik
       ? 'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.'
-      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
+      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
   );
 });
 function fout(tekst) {
@@ -144,7 +144,7 @@ function spring(p, vlot) {
     vlot ? 0 : 190,
   );
 }
-/** hoe: niets is lopen, anders 'auto', 'trekker', 'heli' of 'rond' (rondvlucht) */
+/** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
   staat = 'lopen';
   body.classList.remove('start');
@@ -215,6 +215,22 @@ const HULP = {
 };
 HULP.trekker = tik ? HULP.auto : [...HULP.auto.slice(0, -1), ['X', 'uitstappen']];
 HULP.trekkerPad = HULP.autoPad;
+HULP.f35 = tik
+  ? [['Pijlen', 'omhoog en omlaag'], ['Links slepen', 'gas, rem en sturen'], ...HULP.heli.slice(2)]
+  : [
+      ['Spatie', 'omhoog'],
+      ['Shift', 'omlaag'],
+      ['W S', 'gas en rem'],
+      ['A D', 'draaien'],
+      ['C', 'andere camera'],
+      ['J', 'landen en uitstappen'],
+    ];
+HULP.f35Pad = [
+  ['RT LT', 'omhoog en omlaag'],
+  ['Linker stick', 'gas, rem en sturen'],
+  ['Y', 'andere camera'],
+  ['Kruisje omhoog', 'landen en uitstappen'],
+];
 let hulpT = 0;
 function rijhulp(soort) {
   const h = $('#rijhulp');
@@ -233,15 +249,17 @@ function rijhulp(soort) {
   hulpT = setTimeout(() => (h.hidden = true), 14000);
 }
 function toonRit() {
-  const s = R?.v?.soort;
+  const s = R?.v?.soort,
+    lucht = !!R?.v?.lucht;
   $('#k_auto').setAttribute('aria-pressed', s === 'auto');
   $('#k_trekker').setAttribute('aria-pressed', s === 'trekker');
   $('#k_heli').setAttribute('aria-pressed', s === 'heli');
+  $('#k_f35').setAttribute('aria-pressed', s === 'f35');
   $('#k_camera').hidden = $('#meter').hidden = !s;
-  $('#m_hoogvak').hidden = s !== 'heli';
+  $('#m_hoogvak').hidden = !lucht;
   $('#duim').hidden = !s || !tik;
-  $('#d_op').hidden = $('#d_neer').hidden = s !== 'heli';
-  $('#d_hand').hidden = $('#d_toet').hidden = !s || s === 'heli';
+  $('#d_op').hidden = $('#d_neer').hidden = !lucht;
+  $('#d_hand').hidden = $('#d_toet').hidden = !s || lucht;
   body.classList.toggle('rijdt', !!s);
   rijhulp(s);
 }
@@ -262,7 +280,19 @@ async function rijd(soort) {
     if (r === 'remt' || zelfde) return;
   }
   RL.stop();
-  if (!(await stapIn(soort)) || soort !== 'heli') return;
+  const v = await stapIn(soort);
+  if (!v?.lucht) return;
+  if (soort === 'f35')
+    return melding(
+      t(
+        pad
+          ? 'De motor start. Houd daarna RT vast om op te stijgen, en geef dan gas met de linker stick.'
+          : tik
+            ? 'De motor start. Houd daarna de pijl omhoog vast, en geef dan gas door links omhoog te slepen.'
+            : 'De motor start. Houd daarna de spatiebalk vast om op te stijgen, en geef dan gas met W.',
+      ),
+      7500,
+    );
   melding(
     t(
       pad
@@ -274,23 +304,17 @@ async function rijd(soort) {
     6500,
   );
 }
+const komt = (soort) =>
+  ({
+    auto: t('De auto komt eraan'),
+    trekker: t('De trekker komt eraan'),
+    heli: t('De helikopter komt eraan'),
+    f35: t('De F-35 komt eraan'),
+  })[soort];
 async function stapIn(soort) {
   if (S.fiets) fiets(false);
   R.wacht = true;
-  const w = setTimeout(
-    () =>
-      melding(
-        t(
-          soort === 'heli'
-            ? 'De helikopter komt eraan'
-            : soort === 'trekker'
-              ? 'De trekker komt eraan'
-              : 'De auto komt eraan',
-        ),
-        20000,
-      ),
-    250,
-  );
+  const w = setTimeout(() => melding(komt(soort), 20000), 250);
   try {
     const v = await R.neem(soort);
     clearTimeout(w);
@@ -389,7 +413,7 @@ async function maakFoto() {
 }
 // ---- toeter en fietsbel ----
 function toeter(a) {
-  if (R?.v && R.v.soort !== 'heli') G.toeter(a);
+  if (R?.v && !R.v.lucht) G.toeter(a);
   else {
     G.toeter(false);
     if (S.fiets && !R?.v) G.toeter(a, true);
@@ -422,7 +446,7 @@ function geluid(a) {
 function werkGeluidBij() {
   const c = M.cam.position,
     v = R?.v,
-    { heli: h, auto: a, trekker: b } = R?.vloot || {},
+    { heli: h, f35: j, auto: a, trekker: b } = R?.vloot || {},
     binnen = v?.U.uBinnen.value && !F.aan ? 1 : 0,
     leeft = V?.klaar && V.aan,
     q = leeft && V.verkeer.dichtbij(c.x, c.z);
@@ -443,6 +467,7 @@ function werkGeluidBij() {
       zit: v === h && !F.aan,
       binnen,
     },
+    f35: j?.g.visible && { ...j.klank, zit: v === j && !F.aan, binnen },
     auto: a?.g.visible && {
       toeren: a.toeren,
       gas: a.in.gas,
@@ -684,6 +709,7 @@ $('#k_fiets').onclick = () => fiets(!S.fiets);
 $('#k_auto').onclick = () => rijd('auto');
 $('#k_trekker').onclick = () => rijd('trekker');
 $('#k_heli').onclick = () => rijd('heli');
+$('#k_f35').onclick = () => rijd('f35');
 $('#k_camera').onclick = () => {
   camera();
   doek.focus();
@@ -697,6 +723,7 @@ $('#r_vlieg').onclick = $('#b_rond').onclick = () => rondleiding('vlucht');
 $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
 $('#b_trekker').onclick = (e) => begin(plek, e.detail > 0, 'trekker');
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
+$('#b_f35').onclick = (e) => begin(plek, e.detail > 0, 'f35');
 // knoppen die je vasthoudt
 for (const [id, k] of [
   ['#d_op', 'op'],
@@ -750,6 +777,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyR') rijd('auto');
   else if (e.code === 'KeyX') rijd('trekker');
   else if (e.code === 'KeyH') rijd('heli');
+  else if (e.code === 'KeyJ') rijd('f35');
   else if (e.code === 'KeyP') foto(true);
   else if (e.code === 'KeyT') toeter(true);
   else if (RL.aan && e.code === 'KeyN') RL.ga(RL.i + 1);
@@ -923,7 +951,7 @@ const mk = $('#mini canvas').getContext('2d'),
 function mini() {
   if (!kb.complete) return;
   const [x, y] = K.punt(S.x, -S.z),
-    s = R?.v ? (R.v.soort === 'heli' ? 0.8 : 1.2) : 1.75;
+    s = R?.v ? (R.v.lucht ? 0.8 : 1.2) : 1.75;
   mk.fillStyle = '#d9e8c7';
   mk.fillRect(0, 0, 336, 336);
   mk.imageSmoothingQuality = 'high';
@@ -1058,7 +1086,7 @@ function lus(nu) {
     mt = nu + 90;
     if (R.v) {
       $('#m_snel').textContent = Math.round(R.v.snelheid * 3.6);
-      if (R.v.soort === 'heli') $('#m_hoog').textContent = Math.round(R.v.pos.y);
+      if (R.v.lucht) $('#m_hoog').textContent = Math.round(R.v.pos.y);
     }
     mini();
     straat(nu);
@@ -1068,10 +1096,10 @@ function lus(nu) {
 function leef(dt) {
   if (!V.klaar) return;
   const v = R.v,
-    vliegt = v?.soort === 'heli' && !v.staat,
+    vliegt = v?.lucht && !v.staat,
     k = v ? v.kijk : S.kijk,
-    vaart = v && v.soort !== 'heli' ? v.v : 0,
-    maat = (q) => ({ auto: [4.5, 2, 1.3], trekker: [4.3, 2.2, 2.7] })[q.soort] || [9, 3, 3],
+    vaart = v && !v.lucht ? v.v : 0,
+    maat = (q) => ({ auto: [4.5, 2, 1.3], trekker: [4.3, 2.2, 2.7], f35: [15.6, 10.7, 4.4] })[q.soort] || [9, 3, 3],
     stil = M.vloot
       .filter((q) => q !== v && q.g.visible && q.staat !== false)
       .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }));
@@ -1167,7 +1195,7 @@ function leef(dt) {
     };
     R.opZelf = () => melding(t('Je vliegt nu zelf. Kies Volgende om de rondvlucht te hervatten.'), 5200);
     R.opStoot = (k, v) => {
-      G.stoot(k, v.soort === 'heli');
+      G.stoot(k, v.lucht);
       PAD.tril(k);
     };
     R.opSchakel = () => G.schakel();
@@ -1207,6 +1235,7 @@ function leef(dt) {
           await R.haal('auto');
           await R.haal('heli');
           await R.haal('trekker');
+          await R.haal('f35');
         } catch (e) {
           console.error(e);
         }

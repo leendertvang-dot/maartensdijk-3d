@@ -635,7 +635,7 @@ export class Motor {
     U.tVoer.value = this.rtV.depthTexture;
     scv.left = scv.bottom = -b;
     scv.right = scv.top = b;
-    scv.position.copy(p).addScaledVector(zon, 9);
+    scv.position.copy(p).addScaledVector(zon, Math.max(9, b * 1.4));
     scv.lookAt(p);
     scv.updateMatrixWorld();
     scv.updateProjectionMatrix();
@@ -806,7 +806,11 @@ export class Motor {
         dz = z - v.z,
         s = Math.sin(v.kijk),
         c = Math.cos(v.kijk);
-      if (dx * dx + dz * dz < 9 && Math.abs(dx * c - dz * s) < v.voet[0] && Math.abs(dx * s + dz * c) < v.voet[1])
+      if (
+        dx * dx + dz * dz < 9 + v.voet[1] ** 2 &&
+        Math.abs(dx * c - dz * s) < v.voet[0] &&
+        Math.abs(dx * s + dz * c) < v.voet[1]
+      )
         return v;
     }
     return null;

@@ -68,7 +68,7 @@ een geclaimde taak eruit:
   Bestand: `src/speler.js`. Alleen nagebootst getest.
 - `Nieuw` **Geen slow motion op trage apparaten.** Onder 20 beelden per seconde vertraagt het hele spel. Ook duwt een muur de
   helikopter harder weg bij meer beelden per seconde. Bestanden: `src/app.js`, `src/heli.js`, `src/trein.js`.
-- `Afgerond` **Plek voor meer bewegende dingen, met een trekker als eerste.** Er is plek voor 31 nummers, 25 tot en met 31 zijn
+- `Afgerond` **Plek voor meer bewegende dingen, met een trekker als eerste.** Er is plek voor 31 nummers, 26 tot en met 31 zijn
   vrij. Over de Dorpsweg rijdt een trekker met kipper, auto's halen hem in (Claude). Bestanden: `src/beeld.js`,
   `src/trekker.js`, `src/verkeer.js`, `bouw/trekker.py`.
 - `Afgerond` **Motorgeluid voor de trekker.** Een zware diesel, ook van de trekker op de Dorpsweg (Claude). Bestanden:
@@ -94,7 +94,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
 - `Afgerond` **Aan de horizon**: de hoogspanningslijn ten zuiden van het dorp, de Domtoren en twee zendmasten langs de A27
   (Claude). Bestand: `src/bakens.js`.
-- `Nieuw` **F-35.** Idee van Wim: een straaljager om zelf mee over het dorp te vliegen, naast de helikopter en de auto.
+- `Afgerond` **F-35.** Idee van Wim: zelf vliegen met een F-35B. Hij stijgt recht omhoog op, haalt ruim 800 km/u en landt zelf
+  (Claude). Bestanden: `src/f35.js`, `src/heli.js`, `src/voertuig.js`, `src/geluid.js`, `bouw/f35.py`.
 - `Nieuw` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors om zelf mee te vliegen.
 
 ## Leven in het dorp
