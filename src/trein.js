@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { Lijn } from './weg.js';
+import { Vorm, draadMat } from './vorm.js';
 import { Schaduwen } from './verkeer.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -18,89 +19,6 @@ const LAGE = 6.6, // vlakke stuk van de overweg, meters uit het midden
   HALF = 4.55, // van het midden van de weg tot de paal
   WEG = 3.75, // halve breedte van de weg, met de rode stroken
   ROOD = 2.2; // hier begint de rode strook
-
-/** driehoeken verzamelen: plek, normaal en soort materiaal */
-class Vorm {
-  constructor() {
-    this.P = [];
-    this.N = [];
-    this.K = [];
-    this.I = [];
-  }
-  punt(p, n, k) {
-    this.P.push(...p);
-    this.N.push(...n);
-    this.K.push(k);
-    return this.K.length - 1;
-  }
-  vlak(q, n, k) {
-    const [a, b, c, d] = q.map((p) => this.punt(p, n, k));
-    this.I.push(a, b, c, a, c, d);
-  }
-  /** blok met midden c, assen u v w (halve maten zitten in de assen) */
-  blok(c, u, v, w, k) {
-    const op = (a, b, e) => c.map((m, i) => m + u[i] * a + v[i] * b + w[i] * e),
-      een = (a, s) => a.map((q) => (q / Math.hypot(...a)) * s);
-    for (const s of [-1, 1]) {
-      this.vlak([op(s, -1, -1), op(s, 1, -1), op(s, 1, 1), op(s, -1, 1)], een(u, s), k);
-      this.vlak([op(-1, s, -1), op(1, s, -1), op(1, s, 1), op(-1, s, 1)], een(v, s), k);
-      this.vlak([op(-1, -1, s), op(1, -1, s), op(1, 1, s), op(-1, 1, s)], een(w, s), k);
-    }
-  }
-  doos(x0, x1, y0, y1, z0, z1, k) {
-    this.blok(
-      [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2],
-      [(x1 - x0) / 2, 0, 0],
-      [0, (y1 - y0) / 2, 0],
-      [0, 0, (z1 - z0) / 2],
-      k,
-    );
-  }
-  /** ronde schijf of staaf langs as (0 = x, 1 = y, 2 = z) */
-  rol(c, as, r, half, k, n = 14) {
-    const [i, j] = [
-        [1, 2],
-        [2, 0],
-        [0, 1],
-      ][as],
-      op = (a, s) => {
-        const p = [...c];
-        p[i] += Math.cos(a) * r;
-        p[j] += Math.sin(a) * r;
-        p[as] += s * half;
-        return p;
-      },
-      no = (a) => {
-        const p = [0, 0, 0];
-        p[i] = Math.cos(a);
-        p[j] = Math.sin(a);
-        return p;
-      };
-    for (let q = 0; q < n; q++) {
-      const a = (q / n) * 2 * Math.PI,
-        b = ((q + 1) / n) * 2 * Math.PI,
-        m = [op(a, -1), op(b, -1), op(b, 1), op(a, 1)],
-        k0 = this.K.length;
-      m.forEach((p, t) => this.punt(p, no(t === 0 || t === 3 ? a : b), k));
-      this.I.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3);
-      for (const s of [-1, 1]) {
-        const e = [0, 0, 0],
-          h = [...c];
-        e[as] = s;
-        h[as] += s * half;
-        this.I.push(this.punt(h, e, k), this.punt(op(a, s), e, k), this.punt(op(b, s), e, k));
-      }
-    }
-  }
-  klaar(g = new T.BufferGeometry()) {
-    g.setAttribute('position', new T.BufferAttribute(new Float32Array(this.P), 3));
-    g.setAttribute('a_n', new T.BufferAttribute(new Float32Array(this.N), 3));
-    g.setAttribute('a_k', new T.BufferAttribute(new Float32Array(this.K), 1));
-    g.setIndex(this.I);
-    g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5);
-    return g;
-  }
-}
 
 // ---- de bak: doorsnede [opzij, hoogte boven de rails], van onder naar het midden van het dak ----
 const SNEDE = [
@@ -488,7 +406,7 @@ export class Trein {
             for (const z of [-1, 1]) {
               P.push(u.x, y, u.z);
               R.push(u.dx, hel, u.dz);
-              S.push(z);
+              S.push(z * 0.012);
             }
             if (k) I.push(n - 2, n - 1, n, n, n - 1, n + 1);
           }
@@ -533,51 +451,7 @@ export class Trein {
     d.setAttribute('a_r', new T.BufferAttribute(new Float32Array(R), 3));
     d.setAttribute('a_s', new T.BufferAttribute(new Float32Array(S), 1));
     d.setIndex(I);
-    const draad = new T.Mesh(
-      d,
-      new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        uniforms: this.M.U,
-        side: T.DoubleSide,
-        transparent: true,
-        depthWrite: false,
-        // de alfa van het beeld is het nummer voor de bewegingsvector, daar blijft dit van af
-        blending: T.CustomBlending,
-        blendSrc: T.SrcAlphaFactor,
-        blendDst: T.OneMinusSrcAlphaFactor,
-        blendSrcAlpha: T.ZeroFactor,
-        blendDstAlpha: T.OneFactor,
-        vertexShader:
-          KOP +
-          `
-            in vec3 position,a_r;
-            in float a_s;
-            uniform mat4 viewMatrix,projectionMatrix;
-            uniform vec3 uOog;
-            out vec3 vP;
-            out float vD;
-            void main(){
-              vec3 k=position-uOog;
-              float d=length(k),px=d/(projectionMatrix[1][1]*230.),b=max(.012,px*.6);
-              // nooit smaller dan een beeldpunt; wat te breed is, wordt doorzichtig
-              vD=min(1.,.016/b);
-              vP=position+normalize(cross(a_r,k))*a_s*b;
-              gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
-            }
-          `,
-        fragmentShader:
-          KOP +
-          LICHT +
-          `
-            in vec3 vP;
-            in float vD;
-            out vec4 o;
-            void main(){
-              o=vec4(klaar(vec3(.035,.030,.026),vP),vD);
-            }
-          `,
-      }),
-    );
+    const draad = new T.Mesh(d, draadMat(this.M.U));
     draad.frustumCulled = false;
     draad.renderOrder = 8;
     this.g.add(draad);

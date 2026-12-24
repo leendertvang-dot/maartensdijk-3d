@@ -111,7 +111,6 @@ export class Omgeving {
     this.U.tFotoB.value = tex(b);
     this.U.tFotoV.value = tex(v);
     this.grond();
-    this.masten();
     G.omgeving(bo);
     this.U.uFoto.value = 1;
     this.klaar = true;
@@ -159,5 +158,4 @@ export class Omgeving {
     this.sc.add(o);
     this.o = o;
   }
-  masten() {}
 }
