@@ -142,6 +142,8 @@ export class Geluid {
       this.vt = t + (0.6 + Math.random() * 4.5) / (0.35 + o.boom);
     }
     if (o.heli) this.tikHeli(o.heli);
+    // twee grote rotoren: trager en lager
+    if (o.chinook) this.tikHeli(o.chinook, 'N', 0.61);
     if (o.f35) this.tikJet(o.f35);
     if (o.auto) this.tikAuto(o.auto);
     this.tikTrekker(o.trekker);
@@ -150,9 +152,9 @@ export class Geluid {
     this.tikPlekken(o, t);
   }
   // ---- helikopter: bladslag, turbine en staartrotor ----
-  tikHeli({ toeren, kracht, x, z, y, zit, binnen, slag }) {
+  tikHeli({ toeren, kracht, x, z, y, zit, binnen, slag }, naam = 'H', diep = 1) {
     const c = this.c;
-    if (!this.H) {
+    if (!this[naam]) {
       if (toeren < 0.02) return;
       const uit = c.createGain(),
         F = c.createBiquadFilter(),
@@ -171,10 +173,10 @@ export class Geluid {
       vorm.curve = K;
       puls.type = 'sawtooth';
       puls.connect(vorm);
-      const laag = (f, q, diep, vast, doel = uit) => {
+      const laag = (f, q, slag, vast, doel = uit) => {
         const l = this.lus(f, q, 'bandpass', vast, false, doel),
           m = c.createGain();
-        m.gain.value = diep;
+        m.gain.value = slag;
         vorm.connect(m).connect(l.G.gain);
         return { ...l, m };
       };
@@ -216,20 +218,20 @@ export class Geluid {
       H.lucht = this.lus(5200, 0.5, 'highpass', 0.02, false, uit);
       puls.start();
       bas.start();
-      this.H = H;
+      this[naam] = H;
     }
-    const H = this.H,
+    const H = this[naam],
       t = c.currentTime,
       { d, pan } = this.hoor(x, z, y),
       zet = (p, w, k = 0.08) => p.setTargetAtTime(w, t, k),
       ver = zit ? (binnen ? 0.62 : 0.8) : 1.5 / (1 + d / 16),
       T = toeren;
-    zet(H.puls.frequency, Math.max(0.3, T * 18.5));
-    zet(H.bas.frequency, 24 + T * 31);
-    zet(H.fluit.o.frequency, 300 + T * 2320);
-    zet(H.fluit.B.frequency, 400 + T * 2300);
-    zet(H.fluit2.o.frequency, 620 + T * 4700);
-    zet(H.staart.o.frequency, 4 + T * 104);
+    zet(H.puls.frequency, Math.max(0.3, T * 18.5 * diep));
+    zet(H.bas.frequency, 24 + T * 31 * diep);
+    zet(H.fluit.o.frequency, 300 + T * 2320 * diep);
+    zet(H.fluit.B.frequency, 400 + T * 2300 * diep);
+    zet(H.fluit2.o.frequency, 620 + T * 4700 * diep);
+    zet(H.staart.o.frequency, 4 + T * 104 * diep);
     zet(H.fluit.G.gain, 0.034 * Math.min(1, T * 3) * (binnen ? 0.7 : 1));
     zet(H.lucht.G.gain, 0.03 * T);
     // hard trekken en scherpe bochten laten de bladen klappen
