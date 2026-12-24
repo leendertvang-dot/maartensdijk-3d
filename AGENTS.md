@@ -56,6 +56,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                  |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat         |
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen             |
+| `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar        |
+| `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: hek, doelen, bal, dribbelen, schieten   |
+| `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen     |
+| `spelers.js`                | De voetballers in beeld en de camera langs de zijlijn                                   |
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                    |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                   |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                      |
@@ -96,6 +100,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                |
 | `trekker.py`                         | De trekker en de kipper                                                               |
 | `f35.py`                             | De F-35                                                                               |
+| `chinook.py`                         | De Chinook                                                                            |
+| `voetbal.py`                         | Het voetbalveld, de bal en de voetballers                                             |
 | `d1.py`, `deel1/`                    | Het eerste stuk Dorpsweg, omgezet uit de Blender-scene                                |
 | `blender/`                           | Alleen nodig voor nieuwe texturen, planten of auto's                                  |
 
@@ -120,7 +126,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/f35.py`,
-`python bouw/omgeving.py`.
+`python bouw/chinook.py`, `python bouw/voetbal.py`, `python bouw/omgeving.py`.
 
 Gebruik `snel` zolang gebouwen op hun plek blijven. Reken het licht opnieuw uit als gebouwen, bomen of hoge heggen
 erbij komen of verdwijnen.
@@ -141,6 +147,7 @@ Een huis aanpassen gaat zo:
   komt in `src/engels.js`.
 - `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
   beelden in `werk/trein_*.jpg`.
+- `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
 - De vier plekken voor de maatlat:
@@ -219,9 +226,10 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
 - De belichting past zich aan de plek aan. Vergelijk helderheid daarom nooit met een enkel beeld direct na een sprong:
   `test/beeld.mjs` wacht daar zelf op.
 - Alles wat beweegt heeft een nummer dat in de alfa van de kleurbuffer staat (`1 - nummer / 255`), zodat `beeld.js` weet
-  hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 8 verkeer, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
+  hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8 een voetballer, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
-  zijn kipper, 24 je eigen trekker, 25 de F-35. Vrij: 26 tot en met 31 (`DINGEN` in `beeld.js`). Doorzichtige lagen mogen de alfa niet
+  zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
+  27 tot 31 de andere voetballers, 32 de Chinook. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.
