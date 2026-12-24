@@ -24,10 +24,15 @@ een geclaimde taak eruit:
 - `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
   bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
   `bouw/afwerking.py`, `bouw/huis.py`, `bouw/los.py`.
-- `Aan het werk` (Claude, branch `claude/dorp-echter`, sinds 24-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen zijn gedaan, zie hierboven. Open:
-  winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder en realistischer:
-  gevels, daken, ramen, deuren, materialen, kleuren en verhoudingen van woningen, winkels, scholen en boerderijen.
-  Gebruik echte referenties, begin met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
+- `Afgerond` **Daken zoals ze echt zijn.** Van elk huis zijn de soort dakpan en de zonnepanelen uitgelezen uit de open luchtfoto.
+  Zonnepanelen op noordkanten en platte daken worden nog niet herkend (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/huis.py`.
+- `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
+  lange bungalow aan de Tolakkerweg heeft gele steen, dakramen en een laag muurtje (Claude). Bestanden: `bouw/recept.py`,
+  `bouw/tabel_dorpsweg.py`.
+- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen en alle dakkleuren zijn gedaan, zie
+  hierboven. Open: winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp
+  herkenbaarder en realistischer: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties, begin
+  met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
 - `Aan het werk` (Claude, branch `claude/gas-doseren`, sinds 24-12-2026) **Snelheid nauwkeurig regelen (hoge prioriteit).** Spelers melden dat voertuigen te snel te hard gaan. Voeg
   doseerbaar gas en remmen toe, bijvoorbeeld een analoog gaspedaal op mobiel en controller, met geleidelijke acceleratie
   en een bruikbare lage snelheid voor manoeuvreren. Test vooral auto en trekker, ook met kar.
