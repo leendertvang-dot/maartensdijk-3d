@@ -90,4 +90,4 @@ Oude code hoeft niet in één keer om. **Maak het niet erger, en ruim op wat je 
   het terrein, in Basis.
 - Alle 21 nummers voor bewegende dingen zijn bezet. Een nieuw soort verkeer heeft daar eerst een oplossing voor nodig.
 - Onder 20 beelden per seconde gaat het spel in slow motion.
-- De controller werkt niet op het startscherm en op de kaart, en rennen kan niet op de telefoon.
+- De controller werkt niet op het startscherm en op de kaart.

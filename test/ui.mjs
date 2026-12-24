@@ -97,6 +97,36 @@ if (!mob) {
   // Tik met een tweede vinger op de kaartknop terwijl de duim de joystick vasthoudt.
   const cd = await c.newCDPSession(p);
   const raak = (type, ...touchPoints) => cd.send('Input.dispatchTouchEvent', { type, touchPoints });
+  // Rennen: de duim voorbij de rand van de joystick. Snelheid na een seconde, los van de tekenlus.
+  const vaart = () =>
+    p.evaluate(() => {
+      const { S } = __md,
+        van = [S.x, S.z];
+      let v = 0;
+      for (let i = 0; i < 60; i++) {
+        S.tik(1 / 60);
+        v = Math.max(v, S.snelheid);
+        [S.x, S.z] = van;
+      }
+      return v;
+    });
+  const rent = () => p.locator('#joy.ren').count();
+  await raak('touchStart', { id: 0, x: 120, y: 650 });
+  await raak('touchMove', { id: 0, x: 120, y: 580 });
+  assert.ok(Math.abs((await vaart()) - 2.35) < 0.1, 'Binnen de ring hoor je te lopen');
+  assert.equal(await rent(), 0);
+  await raak('touchMove', { id: 0, x: 120, y: 555 });
+  assert.ok((await vaart()) > 5, 'Voorbij de ring hoor je te rennen');
+  assert.equal(await rent(), 1);
+  await foto('rennen');
+  await raak('touchMove', { id: 0, x: 120, y: 575 }); // iets terug: nog steeds rennen
+  assert.equal(await rent(), 1);
+  await raak('touchMove', { id: 0, x: 120, y: 590 });
+  assert.equal(await rent(), 0);
+  await raak('touchMove', { id: 0, x: 120, y: 555 });
+  await raak('touchEnd');
+  assert.deepEqual(await p.evaluate(() => [__md.S.joy, __md.S.ren]), [[0, 0], false]);
+  assert.equal(await rent(), 0);
   const knop = await p.locator('#k_kaart').boundingBox(),
     duim = { id: 0, x: 80, y: 555 },
     vinger = { id: 1, x: knop.x + knop.width / 2, y: knop.y + knop.height / 2 };

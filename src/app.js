@@ -47,7 +47,7 @@ let M,
 bijTaal(() => {
   $('#hulp').innerHTML = t(
     tik
-      ? 'Links slepen om te lopen, rechts slepen om rond te kijken.'
+      ? 'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.'
       : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>H</kbd> helikopter, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
   );
 });
@@ -1107,7 +1107,9 @@ function leef(dt) {
     S.opStap = () => G.stap(V.grond(S.x, S.z));
     S.opHinder = (x, z) => M.hinder(x, z);
     const jo = $('#joy');
-    S.opJoy = (x, y, dx, dy) => {
+    S.opJoy = (x, y, dx, dy, ren) => {
+      // in een voertuig en in de fotostand valt er niets te rennen
+      jo.classList.toggle('ren', !!ren && !R.v && !F.aan);
       if (x === undefined) {
         jo.classList.remove('aan');
         return;

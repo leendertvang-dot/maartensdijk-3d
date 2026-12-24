@@ -1,4 +1,10 @@
 // Lopen, fietsen, botsen. Werkt met toetsen, muis en aanraken.
+
+const JOY = 56, // straal van de joystick in beeldpunten
+  // rennen met de duim: zoveel keer de straal om te beginnen, en iets minder om te stoppen, zodat het niet knippert
+  REN_AAN = 1.45,
+  REN_UIT = 1.2;
+
 export class Speler {
   constructor(bits, h, el) {
     this.bits = bits;
@@ -16,6 +22,7 @@ export class Speler {
     this.oog = 1.68;
     this.aan = false;
     this.joy = [0, 0];
+    this.ren = false; // duim voorbij de rand van de joystick
     this.gelopen = 0;
     this.gevoel = 1;
     this.bob = true;
@@ -143,15 +150,16 @@ export class Speler {
           const v = V.get(t.identifier);
           if (!v) continue;
           if (v.j) {
-            let dx = (t.clientX - v.x) / 56,
-              dy = (t.clientY - v.y) / 56;
+            let dx = (t.clientX - v.x) / JOY,
+              dy = (t.clientY - v.y) / JOY;
             const l = Math.hypot(dx, dy);
+            this.ren = l > (this.ren ? REN_UIT : REN_AAN);
             if (l > 1) {
               dx /= l;
               dy /= l;
             }
             this.joy = [dx, dy];
-            this.opJoy?.(v.x, v.y, dx, dy);
+            this.opJoy?.(v.x, v.y, dx, dy, this.ren);
           } else {
             draai(t.clientX - v.x, t.clientY - v.y, 0.0056);
             v.x = t.clientX;
@@ -166,6 +174,7 @@ export class Speler {
         const v = V.get(t.identifier);
         if (v?.j) {
           this.joy = [0, 0];
+          this.ren = false;
           this.opJoy?.();
         }
         V.delete(t.identifier);
@@ -179,6 +188,7 @@ export class Speler {
     for (const k in this.t) this.t[k] = 0;
     this.vingers.clear();
     this.joy = [0, 0];
+    this.ren = false;
     this.opJoy?.();
     this.sleep = null;
     this.vx = this.vz = this.snelheid = 0;
@@ -202,7 +212,7 @@ export class Speler {
       s /= l;
     }
     if (!this.aan) f = s = 0;
-    const hard = t.snel || p?.snel,
+    const hard = t.snel || p?.snel || this.ren,
       snel = this.fiets ? (hard ? 8.6 : 5.6) : hard ? 5.4 : 2.35,
       sx = -Math.sin(this.kijk),
       sz = -Math.cos(this.kijk),

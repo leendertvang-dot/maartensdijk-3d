@@ -14,8 +14,8 @@ export const EN = {
   Auto: 'Car',
   Rondvlucht: 'Flying tour',
   'Kies een plek': 'Pick a spot',
-  'Links slepen om te lopen, rechts slepen om rond te kijken.':
-    'Drag on the left to walk, on the right to look around.',
+  'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.':
+    'Drag on the left to walk, drag further to run. Drag on the right to look around.',
   '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>H</kbd> helikopter, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
     '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>H</kbd> helicopter, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
   '3D-beeld van Maartensdijk': '3D view of Maartensdijk',

@@ -636,6 +636,15 @@ button {
   border-radius: 50%;
   background: #ffffffd9;
 }
+/* rennen: de knop staat op de rand en de ring wordt vol */
+#joy.ren {
+  border-color: var(--wit);
+  background: #00518f8c;
+  box-shadow: 0 0 0 7px #ffffff59;
+}
+#joy.ren i {
+  background: var(--wit);
+}
 
 dialog {
   border: 0;
