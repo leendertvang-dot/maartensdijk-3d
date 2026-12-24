@@ -1,5 +1,6 @@
 """Muren, daken, goten, dakkapellen en schoorstenen wegschrijven."""
 
+import afwerking
 from bijzonder import *
 
 KEYS = {p.i: BK.key(*p.c) for p in PN}
@@ -45,7 +46,7 @@ for i in np.where(isw)[0]:
             DKP[fa] = p.kap or paneel(p)
         m, t = DKP[fa]
     elif SAME[i] and p.s == "huis" and drop[i] < 0.5:
-        m, t = "stuc", p.st.goot
+        m, t = (p.pan, p.pt) if fa.pitch > 11 else ("stuc", p.st.goot)
     elif p.opb and SAME[i] and z0 > getattr(p, "opbz", 4.6) and drop[i] > 0.5:
         m, t = p.opb
     else:
@@ -164,6 +165,20 @@ for fi, q in enumerate(FA):
     BK.poly(Z, I, q.n, uv, LI[la], t, k=k)
     q.la, q.lt = la, t
     q.e1, q.e2 = e1, e2
+# twee dakvlakken naast elkaar in een vlak: door het afronden op centimeters blijft daar een kier. Leg er een strook onder
+for i in range(len(E)):
+    if NB[i] < 0 or drop[i] > 0.28 or L[i] < 0.5:
+        continue
+    q, buur = FA[int(E[i, 6])], FA[NB[i]]
+    if q.pitch > 11 and hasattr(q, "la") and q.n @ buur.n > 0.97:
+        a, b, no = E[i, :2], E[i, 2:4], NO[i] * 0.14
+        gx, gy = -q.n[0] / q.n[2], -q.n[1] / q.n[2]  # helling van het dak
+        dz = (gx * no[0] + gy * no[1]) * 1.0
+        za, zb = ZT[i] - drop[i] - 0.025
+        V = ((*(a - no), za - dz), (*(b - no), zb - dz), (*(b + no), zb + dz), (*(a + no), za + dz))
+        vlk = [(np.array(v) - q.m) for v in V]
+        U_ = [(v @ q.e1, v @ q.e2) for v in vlk]
+        BK.poly(V, [[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]], q.n, U_, LI[q.la], q.lt, k=KEYS[PN[q.pi].i], fijn=True)
 BD = np.where((drop > 0.28))[0]
 for i in BD:
     q = FA[int(E[i, 6])]
@@ -181,6 +196,9 @@ for i in BD:
     tn = math.tan(math.radians(q.pitch))
     w3 = lambda s, o, z: (a[0] + u[0] * s + no[0] * o, a[1] + u[1] * s + no[1] * o, z)
     gc = S_.goot if p.s not in ("stal", "hal", "schuur") else ZINK
+    # daken in een rij verspringen een klein stukje: daar loopt geen witte lijst maar gewoon pannen door
+    if NB[i] >= 0 and drop[i] < 0.75 and p.s == "huis" and FA[NB[i]].pitch > 11 and abs(zb - za) >= 0.1 * l:
+        gc = tuple(np.clip(np.asarray(q.lt) * TM[q.la] / TM["verf"], 0, 2)) if q.la in TM else gc
     klein = p.s == "schuur" or q.a < 9
     if q.pitch > 11:
         if abs(zb - za) < 0.1 * l:
@@ -525,6 +543,7 @@ for q in FA:
                 nv += 1
 for p in PN:
     gevelvul(p)
+afwerking.maak(PN, KEYS)
 print(
     "schoorstenen",
     ns,
