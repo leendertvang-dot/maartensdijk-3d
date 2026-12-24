@@ -3,6 +3,7 @@ import * as T from 'three';
 import { Lader, pixels } from './laad.js';
 import { Wereld } from './wereld.js';
 import { Groen } from './groen.js';
+import { Bakens } from './bakens.js';
 import { Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
 import { Kubus } from './voertuig.js';
@@ -435,6 +436,7 @@ export class Motor {
       this.laatst[0] = 1e9;
     }
     await this.O.laad(this.L, this.G, { klein: this.klein, an: this.ad });
+    this.bakens = new Bakens(this, await this.L.json('bakens.json'));
     this.laatst[0] = 1e9;
     this.compleet = true;
   }
@@ -817,9 +819,9 @@ export class Motor {
     if (i < 0 || j < 0 || i >= w || j >= h) return true;
     return !!((this.bots[j * Math.ceil(w / 8) + (i >> 3)] >> (i & 7)) & 1);
   }
-  /** daken en boomkronen samen */
+  /** daken, boomkronen en masten samen */
   hoogte(x, z) {
-    return Math.max(this.dakhoogte(x, z), this.G.kroonhoogte(x, z));
+    return Math.max(this.dakhoogte(x, z), this.G.kroonhoogte(x, z), this.bakens?.hoogte(x, z) || 0);
   }
   bodem(x, z) {
     const [x0, y0] = this.I.rand,
