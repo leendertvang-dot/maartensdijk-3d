@@ -17,8 +17,8 @@ export const EN = {
   'Kies een plek': 'Pick a spot',
   'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.':
     'Drag on the left to walk, drag further to run. Drag on the right to look around.',
-  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
-    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
+  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
+    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>K</kbd> Chinook, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
   '3D-beeld van Maartensdijk': '3D view of Maartensdijk',
   'Zet JavaScript aan om door het dorp te lopen.': 'Turn on JavaScript to walk through the village.',
   // knoppen
@@ -196,6 +196,7 @@ export const EN = {
   'Vanaf de grond': 'From the ground',
   'Recht van boven': 'Straight from above',
   'Achter de F-35': 'Behind the F-35',
+  'Achter de Chinook': 'Behind the Chinook',
   'Vanaf de vleugel': 'From the wing',
   'Achter de auto': 'Behind the car',
   'Achter de trekker': 'Behind the tractor',
@@ -210,6 +211,9 @@ export const EN = {
   'De helikopter komt eraan': 'The helicopter is on its way',
   'De auto komt eraan': 'The car is on its way',
   'De F-35 komt eraan': 'The F-35 is on its way',
+  Chinook: 'Chinook',
+  'Chinook (K)': 'Chinook (K)',
+  'De Chinook komt eraan': 'The Chinook is on its way',
   'De motor start. Houd daarna RT vast om op te stijgen, en geef dan gas met de linker stick.':
     'The engine is starting. Then hold RT to take off, and use the left stick for throttle.',
   'De motor start. Houd daarna de pijl omhoog vast, en geef dan gas door links omhoog te slepen.':

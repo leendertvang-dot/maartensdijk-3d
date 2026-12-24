@@ -7,6 +7,7 @@ const naar = (dt, k) => 1 - Math.exp(-dt * k),
 export const STANDEN = {
   heli: ['achter', 'cockpit', 'neus', 'zij', 'rondom', 'grond', 'boven'],
   f35: ['achter', 'cockpit', 'neus', 'vleugel', 'rondom', 'grond', 'boven'],
+  chinook: ['achter', 'cockpit', 'neus', 'rondom', 'grond', 'boven'],
   auto: ['achter', 'stuur', 'kap', 'wiel', 'rondom', 'weg', 'boven'],
   trekker: ['achter', 'stuur', 'kap', 'wiel', 'rondom', 'weg', 'boven'],
 };
@@ -19,7 +20,7 @@ const LOS = new Set(['achter', 'rondom', 'boven']);
 export class Regie {
   constructor(M) {
     this.M = M;
-    this.stand = { heli: 'achter', f35: 'achter', auto: 'achter', trekker: 'achter' };
+    this.stand = { heli: 'achter', f35: 'achter', chinook: 'achter', auto: 'achter', trekker: 'achter' };
     this.dk = this.dh = 0; // eigen kijkrichting, bovenop de stand
     this.rust = 9;
     this.zoom = 1;

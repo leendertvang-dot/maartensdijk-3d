@@ -1194,10 +1194,10 @@ summary {
   .foto #duim {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 138px);
   }
-  /* bord op de tweede rij, naast het vervoer */
+  /* bord op de derde rij, onder het vervoer: daarnaast is geen plek meer */
   .straatbord {
-    top: calc(max(16px, env(safe-area-inset-top)) + 55px);
-    max-width: calc(100vw - 280px);
+    top: calc(max(16px, env(safe-area-inset-top)) + 110px);
+    max-width: calc(100vw - 32px);
   }
   #anders {
     grid-template-columns: repeat(2, 1fr);
@@ -1277,7 +1277,7 @@ summary {
 @media (pointer: coarse) {
   #melding {
     bottom: auto;
-    top: calc(max(16px, env(safe-area-inset-top)) + 118px);
+    top: calc(max(16px, env(safe-area-inset-top)) + 168px);
     max-width: 86vw;
   }
   .rondleiding #melding {
