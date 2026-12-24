@@ -37,7 +37,7 @@ een geclaimde taak eruit:
   Bestand: `src/speler.js`. Alleen nagebootst getest.
 - `Nieuw` **Geen slow motion op trage apparaten.** Onder 20 beelden per seconde vertraagt het hele spel. Ook duwt een muur de
   helikopter harder weg bij meer beelden per seconde. Bestanden: `src/app.js`, `src/heli.js`, `src/trein.js`.
-- `Nieuw` **Plek voor meer bewegende dingen.** Alle 21 nummers zijn bezet. Nodig voor elk nieuw soort verkeer. Bestand:
+- `Aan het werk` (Claude, branch `claude/trekker`, sinds 24-12-2026) **Plek voor meer bewegende dingen, met een trekker als eerste.** Alle 21 nummers zijn bezet. Nodig voor elk nieuw soort verkeer. Bestand:
   `src/beeld.js`.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
