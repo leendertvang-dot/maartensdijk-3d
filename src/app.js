@@ -6,6 +6,7 @@ import { STANDEN } from './camera.js';
 import { Leven } from './leven.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
+import { Trailer } from './trailer.js';
 import { Rondleiding } from './rondleiding.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
@@ -14,6 +15,7 @@ const $ = (s) => document.querySelector(s),
   body = document.body,
   tik = matchMedia('(pointer:coarse)').matches,
   rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const trailer = new Trailer($('#begin'), $('#trailer_stop'));
 const graad = Math.PI / 180,
   bewaar = {
     lees(k, d) {
@@ -35,7 +37,7 @@ let M,
   P,
   G = new Geluid(),
   staat = 'laden',
-  kwal = bewaar.lees('kw', 'auto'),
+  kwal = bewaar.lees('kw', 'ultra'),
   plek = null,
   meldT = 0,
   R, // auto en helikopter
@@ -102,7 +104,7 @@ const meet = {
         t(STAND_NAAM[M.stand]),
         Math.round(M.B.schaal * 100),
       );
-    if (kwal !== 'auto') return;
+    if (kwal !== 'auto' || trailer.aan) return;
     // eerst de berekende resolutie laten meebewegen (onzichtbaar door het optellen), pas daarna de stand
     const r = ['laag', 'midden', 'hoog'],
       i = r.indexOf(M.stand),
@@ -145,7 +147,18 @@ function spring(p, vlot) {
   );
 }
 /** hoe: niets is lopen, anders 'auto', 'heli' of 'rond' (rondvlucht) */
+// Mobiele browsers vereisen een gebruikersactie voor volledig scherm en schermvergrendeling.
+async function liggend() {
+  if (!tik) return;
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+    await screen.orientation?.lock?.('landscape');
+  } catch {
+    // De draaiaanwijzing blijft beschikbaar als de browser dit niet toestaat.
+  }
+}
 function begin(p, metMuis, hoe) {
+  void liggend();
   staat = 'lopen';
   body.classList.remove('start');
   $('#begin').hidden = true;
@@ -680,6 +693,20 @@ $('#f_zoom').oninput = (e) => (F.fov = 12 * (88 / 12) ** (1 - e.target.value / 1
 $('#r_loop').onclick = () => rondleiding('lopend');
 $('#r_vlieg').onclick = $('#b_rond').onclick = () => rondleiding('vlucht');
 $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
+$('#b_trailer').onclick = async () => {
+  if (trailer.aan || trailer.laden) return;
+  void liggend();
+  await trailer.start(R);
+  if (!trailer.aan) return;
+  const vorigeStand = M.stand;
+  const vorigeSchaal = M.B.schaal;
+  stand('ultra');
+  M.B.schaal = STAND.ultra.in;
+  trailer.herstelKwaliteit = () => {
+    stand(vorigeStand);
+    M.B.schaal = vorigeSchaal;
+  };
+};
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 // knoppen die je vasthoudt
 for (const [id, k] of [
@@ -980,6 +1007,10 @@ function lus(nu) {
   vorig = nu;
   if (ruw < 200) meet.voeg(ruw, nu);
   if (staat === 'begin') {
+    if (trailer.aan) {
+      trailer.tik(Math.min(0.25, ruw / 1000), M, V);
+      return;
+    }
     if (!rustig) rs = (rs + dt * 0.9) % 190;
     const [x, y, h] = route(62 + rs),
       [, , h2] = route(74 + rs);
