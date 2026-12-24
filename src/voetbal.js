@@ -88,6 +88,11 @@ export class Voetbal {
   }
   /** S = de speler als die te voet is, anders niets; knop = schietknop ingedrukt */
   tik(dt, S, knop) {
+    this.stap(dt, S, knop);
+    this.zet();
+  }
+  /** wat tik doet zonder te tekenen: een wedstrijd rekent meer stappen in een beeld */
+  stap(dt, S, knop) {
     if (!this.bal) return;
     if (this.terug && (this.terug -= dt) <= 0) this.opnieuw();
     if (S) {
@@ -111,7 +116,6 @@ export class Voetbal {
       this.erop = this.knop = false;
     }
     for (this.rest = Math.min(LANGSTE, (this.rest || 0) + dt); this.rest >= STAP; this.rest -= STAP) this.beweeg(STAP);
-    this.zet();
   }
   schiet(S, k) {
     const hard = 8 + 17 * k,

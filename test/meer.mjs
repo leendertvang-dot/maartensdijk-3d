@@ -16,12 +16,15 @@ await p.addInitScript(() => {
   let rij = [],
     t = 0;
   window.requestAnimationFrame = (f) => rij.push(f);
-  window.__frame = (n = 1) => {
+  let nu = 0;
+  // met ms erbij duurt het beeld voor het spel precies zo lang, voor het nabootsen van een traag apparaat
+  window.__frame = (n = 1, ms) => {
     for (let i = 0; i < n; i++) {
       t += 33;
+      nu = ms ? nu + ms : performance.now() + t;
       const l = rij;
       rij = [];
-      for (const f of l) f(performance.now() + t);
+      for (const f of l) f(nu);
       window.__md?.M.R.getContext().finish();
     }
   };
@@ -272,6 +275,20 @@ await p.click('#vooraf [data-niveau=makkelijk]');
 await stap(4);
 assert.equal(await p.isVisible('#vooraf'), false);
 await foto('wedstrijd');
+// op een traag apparaat rekent de wedstrijd in kleine stappen, niet met een kwart seconde tegelijk
+const stappen = await p.evaluate(() => {
+  const [W] = __md.wedstrijd(),
+    echt = W.stap,
+    uit = [];
+  W.stap = (dt, ...rest) => (uit.push(dt), echt.call(W, dt, ...rest));
+  __frame(1, 250);
+  delete W.stap;
+  return uit;
+});
+assert.ok(
+  stappen.length === 5 && Math.max(...stappen) < 0.0501 && Math.abs(stappen.reduce((a, b) => a + b, 0) - 0.25) < 1e-6,
+  'De wedstrijd rekent op een traag apparaat niet in kleine stappen: ' + stappen,
+);
 // de toetsen: X passen en afpakken, C schieten, Z rennen
 const bal = (wie) =>
   p.evaluate((wie) => {

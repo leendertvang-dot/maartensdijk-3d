@@ -10,7 +10,7 @@ import { Wedstrijd } from './wedstrijd.js';
 import { Spelers } from './spelers.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
-import { LANGSTE } from './stappen.js';
+import { inStappen, LANGSTE } from './stappen.js';
 import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
 import { Meting, STAND_NAAM } from './meting.js';
@@ -1201,25 +1201,26 @@ function speelWedstrijd(dt) {
   // een open venster zet de wedstrijd stil
   if (!$('dialog[open]') && $('#vooraf').hidden) {
     // de camera kijkt naar het oosten: vooruit is x, rechts is z
-    W.tik(
-      dt,
-      {
-        x: op,
-        z: opzij,
-        sprint: in_('KeyZ') || (samen ? in_('ShiftLeft') : T_.snel || S.ren || q?.snel),
-        schiet: in_('KeyC') || T_.op || (!samen && schopPad) || schopDuim,
-        pak: in_('KeyX'),
-        pass: T_.e || (!samen && passPad) || passDuim,
-        hoog: T_.q || (!samen && ook.hoogPad) || ook.hoog,
-        truc: in_('KeyF') || (!samen && ook.trucPad) || ook.truc,
-      },
-      wil2 || undefined,
-    );
+    const wil = {
+      x: op,
+      z: opzij,
+      sprint: in_('KeyZ') || (samen ? in_('ShiftLeft') : T_.snel || S.ren || q?.snel),
+      schiet: in_('KeyC') || T_.op || (!samen && schopPad) || schopDuim,
+      pak: in_('KeyX'),
+      pass: T_.e || (!samen && passPad) || passDuim,
+      hoog: T_.q || (!samen && ook.hoogPad) || ook.hoog,
+      truc: in_('KeyF') || (!samen && ook.trucPad) || ook.truc,
+    };
+    // in deelstappen, net als de voertuigen: keeper en duels kunnen niet met een kwart seconde tegelijk rekenen
+    inStappen(dt, (h) => {
+      W.tik(h, wil, wil2 || undefined);
+      if (W.fase !== 'herhaling') VB.stap(h, null);
+    });
     if (W.fase !== was && (W.fase === 'herhaling' || was === 'herhaling')) {
       waas();
       M.belVers = true;
     }
-    if (W.fase !== 'herhaling') VB.tik(dt, null);
+    if (W.fase !== 'herhaling') VB.zet();
     G.menigte(0.25 + 0.75 * W.spanning);
     SP.tik(dt);
   } else {
