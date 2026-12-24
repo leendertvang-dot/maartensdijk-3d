@@ -2,11 +2,7 @@ import { HALTES } from './rondleiding.js';
 
 // Korte montage: alle voertuigcamera's, afgewisseld met herkenbare dorpsbeelden.
 // Straatpunten uit wegen.json (decimeters); schoolomgeving, geen onbevestigd gebouwpunt.
-const PLEKKEN = [
-  ...HALTES,
-  { lucht: [-910, -732, 45, 24, 4] },
-  { lucht: [-317.1, -319.5, 38, 22, 4] },
-];
+const PLEKKEN = [...HALTES, { lucht: [-910, -732, 45, 24, 4] }, { lucht: [-317.1, -319.5, 38, 22, 4] }];
 const SHOTS = [
   [1.2, 'heli', 'grond', 0],
   [1.2, 'heli', 'zij', 0],
