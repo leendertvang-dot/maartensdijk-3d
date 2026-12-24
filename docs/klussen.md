@@ -24,7 +24,7 @@ een geclaimde taak eruit:
 - `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
   bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
   `bouw/afwerking.py`, `bouw/huis.py`, `bouw/los.py`.
-- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen zijn gedaan, zie hierboven. Open:
+- `Aan het werk` (Claude, branch `claude/dorp-echter`, sinds 24-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen zijn gedaan, zie hierboven. Open:
   winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder en realistischer:
   gevels, daken, ramen, deuren, materialen, kleuren en verhoudingen van woningen, winkels, scholen en boerderijen.
   Gebruik echte referenties, begin met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
