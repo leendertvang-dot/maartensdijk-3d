@@ -37,7 +37,7 @@ let M,
   P,
   G = new Geluid(),
   staat = 'laden',
-  kwal = bewaar.lees('kw', 'auto'),
+  kwal = bewaar.lees('kw', 'ultra'),
   plek = null,
   meldT = 0,
   R, // auto en helikopter
