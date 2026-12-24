@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { Voertuig, laadModel } from './voertuig.js';
 import { KOP } from './glsl.js';
+import { HERHAAL, TRUC } from './wedstrijd.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
@@ -150,6 +151,30 @@ class Pop extends Voertuig {
       romp = 0.1 * z;
       op -= 0.02;
     }
+    if (s.kop) {
+      // springen, achterover en dan met het hoofd naar de bal
+      const t = 1 - s.kop,
+        w = Math.sin(Math.min(1, t * 1.3) * Math.PI);
+      op += 0.42 * w;
+      romp = t < 0.25 ? 0.3 : -0.55 * w;
+      for (const q of been) [q.a, q.b] = [-0.25 * w, -0.35 - 0.75 * w];
+      for (const q of arm) [q.a, q.b, q.c] = [0.5 - 0.9 * w, 1.2, -q.k * 0.75];
+    }
+    let tol = 0;
+    if (s.truc) {
+      // pirouette met de bal aan de voet
+      const t = 1 - s.truc / TRUC;
+      tol = -s.trucKant * Math.PI * 2 * t * t * (3 - 2 * t);
+      op += 0.05 * Math.sin(t * Math.PI);
+      romp = -0.12;
+      for (const q of arm) [q.a, q.b, q.c] = [0.25, 0.55, -q.k * 0.95];
+      [R.a, R.b] = [0.55, -0.85];
+    }
+    if (s.mis) {
+      // op het verkeerde been: wankelen
+      rol += 0.32 * Math.sin(s.mis * 9);
+      for (const q of arm) [q.a, q.b, q.c] = [0.4, 0.5, -q.k * (1.1 + 0.3 * Math.sin(s.mis * 14 + q.k))];
+    }
     if (s.glij) {
       // sliding: op de zij, rechterbeen gestrekt naar de bal, steunen op een arm
       kantel = 1.16;
@@ -220,6 +245,7 @@ class Pop extends Voertuig {
     zacht(this.romp.rotation, 'x', romp, 14);
     zacht(this.romp.rotation, 'y', draai);
     zacht(this.lijf.rotation, 'z', rol, 14);
+    this.lijf.rotation.y = tol;
     this.kantel = zacht(this.lijf.rotation, 'x', kantel, 13);
     this.op = demp(this.op || 0, op, dt, 22);
     this.zet(this.p.set(s.x + X, vloer + this.op, s.z + Z), this.q.setFromEuler(this.e.set(0, s.kijk, 0)));
@@ -255,38 +281,98 @@ const mikVert =
       }
     `;
 
+// pijltje boven wie bestuurd wordt
+const pijlFrag =
+  KOP +
+  `
+    in vec2 vQ;
+    uniform vec3 uKleur;
+    out vec4 o;
+    void main(){
+      vec2 q=vec2(abs(vQ.x),vQ.y+.1);
+      float d=max(q.y-.55,dot(q,normalize(vec2(1.,-.62)))-.36),f=fwidth(d);
+      float b=smoothstep(f,-f,d),w=smoothstep(f,-f,d+.13);
+      if(b<.01)discard;
+      o=vec4(mix(vec3(1.),uKleur,w)*b,b);
+    }
+  `;
+
+const PUBLIEK = 33, // bewegingsnummer
+  GROEPEN = 5;
+/** toeschouwers achter het hek; ze springen op bij een doelpunt */
+class Publiek extends Voertuig {
+  constructor(M, model, veld) {
+    super(M, model, PUBLIEK);
+    this.U.uLak.value.set(...SHIRT[0]);
+    this.U.uLak2.value.set(0.035, 0.055, 0.1); // spijkerbroek
+    this.g.scale.setScalar(model.schaal);
+    this.groepen = Array.from({ length: GROEPEN }, (_, i) => {
+      const g = new T.Group();
+      this.g.add(g);
+      return {
+        g,
+        rust: this.deel('rust' + i, g),
+        juich: this.deel('juich' + i, g, { schaduw: false }),
+        k: 0,
+      };
+    });
+    this.p.set(veld.x, 0, veld.z);
+  }
+  p = new T.Vector3();
+  q = new T.Quaternion();
+  tik(dt, tijd, spanning) {
+    this.groepen.forEach((q, i) => {
+      // elke groep op zijn eigen moment
+      q.k = demp(q.k, spanning, dt, spanning > q.k ? 3 + i * 1.3 : 0.9);
+      const juicht = q.k > 0.55 + 0.05 * i;
+      q.juich.visible = juicht;
+      q.rust.visible = !juicht;
+      q.g.position.y = juicht ? Math.abs(Math.sin(tijd * (6 + i * 0.35) + i * 1.9)) * 0.1 * q.k : 0;
+    });
+    this.zet(this.p, this.q);
+  }
+}
+
 export class Spelers {
   static async laad(M, veld) {
-    return new Spelers(M, veld, await laadModel(M.L, 'speler'));
+    return new Spelers(M, veld, ...(await Promise.all([laadModel(M.L, 'speler'), laadModel(M.L, 'publiek')])));
   }
-  constructor(M, veld, model) {
+  constructor(M, veld, model, publiek) {
     this.M = M;
     this.veld = veld;
     this.model = model;
     this.g = new T.Group();
     M.voertuigen.add(this.g);
+    this.publiek = new Publiek(M, publiek, veld);
+    this.g.add(this.publiek.g);
+    this.film = [];
     this.MU = { uKracht: { value: 0 } };
-    this.mik = new T.Mesh(
-      new T.PlaneGeometry(2, 2),
-      new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        vertexShader: mikVert,
-        fragmentShader: mikFrag,
-        uniforms: this.MU,
-        side: T.DoubleSide,
-        transparent: true,
-        depthWrite: false,
-        depthTest: false,
-        blending: T.CustomBlending,
-        blendSrc: T.OneFactor,
-        blendDst: T.OneMinusSrcAlphaFactor,
-        blendSrcAlpha: T.ZeroFactor,
-        blendDstAlpha: T.OneFactor,
-      }),
-    );
-    this.mik.renderOrder = 14;
-    this.mik.frustumCulled = false;
-    this.g.add(this.mik);
+    const plaatje = (fragmentShader, uniforms) => {
+      const m = new T.Mesh(
+        new T.PlaneGeometry(2, 2),
+        new T.RawShaderMaterial({
+          glslVersion: T.GLSL3,
+          vertexShader: mikVert,
+          fragmentShader,
+          uniforms,
+          side: T.DoubleSide,
+          transparent: true,
+          depthWrite: false,
+          depthTest: false,
+          blending: T.CustomBlending,
+          blendSrc: T.OneFactor,
+          blendDst: T.OneMinusSrcAlphaFactor,
+          blendSrcAlpha: T.ZeroFactor,
+          blendDstAlpha: T.OneFactor,
+        }),
+      );
+      m.renderOrder = 14;
+      m.frustumCulled = false;
+      this.g.add(m);
+      return m;
+    };
+    this.mik = plaatje(mikFrag, this.MU);
+    this.pijlen = SHIRT.map((k) => plaatje(pijlFrag, { uKleur: { value: new T.Vector3(...k.map((v) => v ** 0.45)) } }));
     this.poppen = [];
     this.tijd = 0;
     this.oog = null;
@@ -302,28 +388,117 @@ export class Spelers {
       return p;
     });
     this.oog = null;
+    this.film = [];
+    this.terug = -1;
+    this.publiek.sprong = true;
+    this.schaduw(true);
     this.g.visible = true;
     if (!this.M.leven.includes(this)) this.M.leven.push(this);
   }
+  /** schaduw van het publiek hoort bij de vaste dingen; opnieuw tekenen als het komt of gaat */
+  schaduw(aan) {
+    const { sch } = this.publiek,
+      { x, z, m } = this.veld,
+      [b, l] = m.half;
+    sch.userData.bol = new T.Box3(new T.Vector3(x - b, 0, z - l - 3), new T.Vector3(x + b + 2, 2.5, z + l + 3));
+    if (aan) {
+      this.publiek.zet(this.publiek.p, this.publiek.q);
+      this.M.sch.add(sch);
+    } else this.M.sch.remove(sch);
+    this.M.schp = null;
+  }
   stop() {
+    this.schaduw(false);
     this.g.visible = false;
     this.w = null;
     this.veld.vloer.uSpeler.value.forEach((v) => (v.w = 0));
     this.veld.vloer.uJij.value.w = 0;
   }
   zet() {
-    for (const p of this.poppen) p.vorig.copy(p.nu);
+    for (const p of [...this.poppen, this.publiek]) p.vorig.copy(p.nu);
+  }
+  /** de laatste seconden onthouden voor de herhaling */
+  neemOp(dt) {
+    const { w, film } = this,
+      { p, draai } = this.veld,
+      nu = (film.at(-1)?.t || 0) + dt;
+    film.push({
+      t: nu,
+      bal: [p.x, p.y, p.z, ...draai.toArray()],
+      s: w.spelers.map(({ x, z, kijk, v, loop, schop, duik, glij, val, kop, truc, mis }) => ({
+        x,
+        z,
+        kijk,
+        v,
+        loop,
+        schop,
+        duik,
+        glij,
+        val,
+        kop,
+        truc,
+        mis, // prettier-ignore
+      })),
+      laadt: w.isBaas(w.heeft || {}) ? w.spelers.indexOf(w.heeft) : -1,
+      kracht: w.kracht,
+    });
+    while (film[0].t < nu - HERHAAL.voor - HERHAAL.na) film.shift();
+  }
+  /** de herhaling: het doelpunt nog een keer, langzaam en van dichtbij */
+  herhaal(dt) {
+    const { w, veld, film } = this;
+    if (this.terug < 0) {
+      this.terug = 0;
+      this.hoek = 1 - (this.hoek || 0); // om en om een andere camera
+      this.poppen.forEach((p) => (p.sprong = true));
+      veld.bal.sprong = true;
+    } else this.terug += dt * HERHAAL.traag;
+    const t = film[0].t + this.terug,
+      f = film.find((q) => q.t >= t) || film.at(-1),
+      g = film[Math.max(0, film.indexOf(f) - 1)],
+      k = f === g ? 1 : klem((t - g.t) / (f.t - g.t), 0, 1),
+      tussen = (a, b) => a + (b - a) * k,
+      [x, y, z, ...q] = f.bal.map((v, i) => (i < 3 ? tussen(g.bal[i], v) : v));
+    this.poppen.forEach((p, i) => {
+      const a = g.s[i],
+        b = f.s[i],
+        echt = p.s;
+      p.s = { ...echt, ...b, juich: 0, kijk: a.kijk + hoekje(b.kijk - a.kijk) * k };
+      for (const n of ['x', 'z', 'loop', 'truc', 'schop', 'kop'])
+        if (Math.abs(b[n] - a[n]) < 0.5) p.s[n] = tussen(a[n], b[n]);
+      const { s } = p;
+      p.beweeg(veld.x, veld.z, veld.m.vloer, this.tijd, dt * HERHAAL.traag, { laadt: i === f.laadt ? f.kracht : 0 });
+      veld.vloer.uSpeler.value[i].set(s.x + veld.x, veld.m.vloer, s.z + veld.z, 1);
+      p.s = echt;
+    });
+    this.hp = [x, y, z];
+    veld.toon(x, y, z, q);
+    veld.vloer.uJij.value.w = 0;
+    this.mik.visible = false;
+    for (const p of this.pijlen) p.visible = false;
+    this.publiek.tik(dt, this.tijd, this.terug > HERHAAL.voor ? 1 : 0.3);
+    if (w.fase !== 'herhaling') this.terug = -1;
   }
   tik(dt) {
     const { w, veld } = this,
       U = veld.vloer;
     this.tijd += dt;
+    if (w.fase === 'herhaling' && this.film.length > 1) return this.herhaal(dt);
+    if (this.terug >= 0) {
+      // terug naar de aftrap
+      this.terug = -1;
+      this.film = [];
+      this.oog = null;
+      this.dicht = 0;
+      this.poppen.forEach((p) => (p.sprong = true));
+    }
+    if (w.fase === 'spel' || (w.fase === 'doel' && w.sinds < HERHAAL.na)) this.neemOp(dt);
     const doel = w.fase === 'doel',
       t = doel ? w.sinds : 0;
     this.poppen.forEach((p, i) => {
       const s = w.spelers[i];
       p.beweeg(veld.x, veld.z, veld.m.vloer, this.tijd, Math.min(dt, 0.1), {
-        laadt: s === w.heeft && s === w.jij ? w.kracht : 0,
+        laadt: s === w.heeft && w.isBaas(s) ? w.kracht : 0,
         feest: doel && s.juich > 0 && !s.keeper,
         sip: doel && !s.juich && !s.keeper && t > 0.6,
         t,
@@ -332,15 +507,41 @@ export class Spelers {
     });
     this.mik.visible = w.mikt;
     if (w.mikt) {
-      this.mik.position.set(w.mik.x + veld.x, w.mik.y + veld.m.vloer, veld.m.half[1] + veld.z);
+      this.mik.position.set(w.mik.x + veld.x, w.mik.y + veld.m.vloer, veld.m.half[1] * w.mikKant + veld.z);
       this.mik.scale.setScalar(0.3 - 0.12 * w.kracht);
       this.mik.lookAt(this.M.cam.position);
       this.MU.uKracht.value = w.kracht;
     }
+    this.pijlen.forEach((m, i) => {
+      const s = w.baas[i];
+      m.visible = !!s && !doel;
+      if (!s) return;
+      m.position.set(s.x + veld.x, veld.m.vloer + 2.02 + 0.04 * Math.sin(this.tijd * 4), s.z + veld.z);
+      m.scale.setScalar(0.17);
+      m.quaternion.copy(this.M.cam.quaternion);
+    });
+    this.publiek.tik(dt, this.tijd, w.spanning);
     U.uJij.value.set(w.jij.x, w.jij.z, w.heeft === w.jij ? 1 : 0.55, doel ? 0 : 1);
   }
   /** camera schuin van boven langs de westelijke zijlijn, loopt mee met de bal; geeft wat M.teken nodig heeft */
   camera(dt, staand) {
+    if (this.terug >= 0) {
+      // achter het doel over het hek, of laag naast de paal
+      const [bx, by, bz] = this.hp,
+        kant = Math.sign(this.film.at(-1).bal[2]) || 1,
+        l = this.veld.m.half[1],
+        [x, y, z, fov] = this.hoek ? [bx * 0.2 + 3.4, 5.6, kant * (l + 1.6), 54] : [-4.6, 1.25, kant * (l - 1.2), 58],
+        dx = bx * 0.8 - x,
+        dz = bz - z;
+      return {
+        x: x + this.veld.x,
+        y,
+        z: z + this.veld.z,
+        kijk: Math.atan2(-dx, -dz),
+        hoogte: Math.atan2(Math.max(0.7, by) - y, Math.max(1.5, Math.hypot(dx, dz))),
+        o: { fov: fov + (staand ? 14 : 0) },
+      };
+    }
     const { p } = this.veld,
       { jij, held, fase } = this.w,
       feest = fase === 'doel' && this.w.sinds > 0.9 ? 1 : 0,
@@ -370,6 +571,6 @@ export class Spelers {
   }
   bij() {}
   dingen() {
-    return this.w ? this.poppen.map((p) => [p.nr, p.nu, p.vorig]) : [];
+    return this.w ? [...this.poppen, this.publiek].map((p) => [p.nr, p.nu, p.vorig]) : [];
   }
 }

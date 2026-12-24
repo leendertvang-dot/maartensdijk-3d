@@ -115,7 +115,9 @@ een geclaimde taak eruit:
   en loopt mee met de bal (Claude, branch `claude/voetbalveld`; Wim koos deze versie, `claude/voetbal` is niet meer nodig).
   Bestanden: `src/voetbal.js`, `src/wedstrijd.js`, `src/spelers.js`, `bouw/voetbal.py`.
 - `Afgerond` **Voetbal meer als een echte voetbalgame.** Wens van Wim: zelf mikken met een ring in het doel, krulballen,
-  slidings en overtredingen, juichen met de camera erbij, gezichten, vloeiende bewegingen en drie niveaus (Claude).
+  slidings en overtredingen, juichen met de camera erbij, gezichten, vloeiende bewegingen en drie niveaus. Ook voorzetten,
+  koppen, steekpasses, schijnbewegingen, conditie, publiek, herhaling na een doelpunt, een radar, cijfers na afloop en met
+  z'n tweeën spelen (Claude).
   Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `src/app.js`, `bouw/voetbal.py`.
 
 ## Gebruik

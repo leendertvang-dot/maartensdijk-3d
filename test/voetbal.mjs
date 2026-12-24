@@ -16,10 +16,9 @@ await p.goto(`${s.url}test.html?k=${K}&b=${B}&h=${H}&x=-853&z=262`);
 await p.evaluate(() => window.klaar);
 await p.evaluate(() => potje());
 for (const [i, st] of process.argv.slice(2).entries()) {
-  const [wacht, ...d] = st.startsWith('tot ')
-      ? [st.slice(4).split(':')[0], ...st.split(':').slice(1)]
-      : ['', ...st.split(':')],
-    [t = 0, cam] = d;
+  // in de voorwaarde mag zelf ook een dubbele punt staan
+  const m = st.match(/^tot (.*?):([\d.]+)(?::([-\d.,]+))?$/),
+    [wacht, t = 0, cam] = m ? m.slice(1) : ['', ...st.split(':')];
   if (wacht) console.log(wacht, await p.evaluate((w) => potjetot(w), wacht));
   const r = await p.evaluate(
       ([t, staand, cam, n]) => ({

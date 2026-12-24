@@ -255,24 +255,38 @@ HULP.voetbal = tik
       ['Bal', 'schieten, langer is hoger en harder'],
       ['Bal zonder balbezit', 'sliding'],
       ['Pijl', 'overspelen of van speler wisselen'],
+      ['Boog', 'hoge voorzet, dan met de bal koppen'],
+      ['Draai', 'schijnbeweging'],
     ]
   : [
-      ['W A S D', 'rennen over het veld'],
+      ['W A S D', 'rennen, en mikken tijdens het schieten'],
       ['Spatie', 'schieten, langer is hoger en harder'],
-      ['W S', 'mikken tijdens het schieten'],
-      ['Shift', 'sprinten, en krul in je schot'],
+      ['Spatie bij een hoge bal', 'koppen'],
       ['Spatie zonder bal', 'sliding'],
       ['E', 'overspelen of van speler wisselen'],
+      ['Q', 'hoge voorzet'],
+      ['F', 'schijnbeweging'],
+      ['Shift', 'sprinten, steekpass en krul'],
       ['V', 'wedstrijd stoppen'],
     ];
 HULP.voetbalPad = [
   ['Linker stick', 'rennen over het veld'],
-  ['RT', 'sprinten, en krul in je schot'],
+  ['RT', 'sprinten, steekpass en krul'],
   ['A', 'schieten, langer is hoger en harder'],
+  ['A bij een hoge bal', 'koppen'],
   ['A zonder bal', 'sliding'],
   ['B', 'overspelen of van speler wisselen'],
+  ['X', 'hoge voorzet'],
+  ['Y', 'schijnbeweging'],
   ['Start', 'wedstrijd stoppen'],
 ];
+HULP.samen = [
+  ['Blauw', 'W A S D, linker Shift, Spatie, E, Q, F'],
+  ['Oranje', 'pijlen, rechter Shift, Enter, punt, komma, streep'],
+  ['Of Oranje', 'met een spelcontroller'],
+  ['Volgorde', 'rennen, sprinten, schieten, overspelen, voorzet, schijnbeweging'],
+];
+HULP.samenPad = HULP.samen;
 let hulpT = 0;
 function rijhulp(soort) {
   const h = $('#rijhulp');
@@ -857,7 +871,10 @@ let schopPad = false,
   schopDuim = false,
   passPad = false,
   passDuim = false;
+const ook = { hoog: false, truc: false, hoogPad: false, trucPad: false };
 for (const [id, doe] of [
+  ['#hoog', (a) => (ook.hoog = a)],
+  ['#truc', (a) => (ook.truc = a)],
   ['#schop', (a) => (schopDuim = a)],
   ['#pass', (a) => (passDuim = a)],
 ]) {
@@ -889,6 +906,18 @@ for (const b of document.querySelectorAll('#vooraf [data-niveau]'))
     wedstrijd(b.dataset.niveau);
   };
 $('#st_stop').onclick = $('#v_stop').onclick = $('#e_stop').onclick = () => wedstrijdStop();
+// alle ingedrukte toetsen, want tijdens een wedstrijd doen er meer mee dan bij het lopen
+const toets = new Set(),
+  SPEELT = ['Enter', 'NumpadEnter', 'Period', 'Comma', 'Slash', 'KeyF'];
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  toets.add(e.code);
+  if (W && $('#vooraf').hidden && $('#einde').hidden && SPEELT.includes(e.code) && e.target.tagName !== 'BUTTON')
+    e.preventDefault();
+});
+addEventListener('keyup', (e) => toets.delete(e.code));
+addEventListener('blur', () => toets.clear());
+const in_ = (...c) => (c.some((k) => toets.has(k)) ? 1 : 0);
 let roepT = 0;
 function roep(tekst, ms = 900) {
   const r = $('#roep');
@@ -925,6 +954,8 @@ async function wedstrijd(niveau) {
   $('#einde').hidden = true;
   $('#vooraf').hidden = !!niveau;
   schopPad = schopDuim = passPad = passDuim = false;
+  for (const k in ook) ook[k] = false;
+  toets.clear();
   W = new Wedstrijd(
     VB,
     {
@@ -938,17 +969,38 @@ async function wedstrijd(niveau) {
         G.fluitje(1);
         roep(t('Overtreding!'), 1100);
       },
+      redding: () => G.publiek(0.8, 0.9),
       doel(ploeg) {
         G.doelpunt();
+        G.publiek(1, 4);
         PAD.tril(0.6, 300);
-        roep(t(ploeg ? 'Tegendoelpunt' : 'Doelpunt!'), 2000);
+        roep(t(ploeg && !W.samen ? 'Tegendoelpunt' : 'Doelpunt!'), 2000);
       },
       klaar() {
         const [a, b] = W.stand;
-        $('#einde h2').textContent = t(a > b ? 'Gewonnen!' : a < b ? 'Verloren' : 'Gelijkspel');
+        $('#einde h2').textContent = t(
+          a === b
+            ? 'Gelijkspel'
+            : W.samen
+              ? a > b
+                ? 'Blauw wint!'
+                : 'Oranje wint!'
+              : a > b
+                ? 'Gewonnen!'
+                : 'Verloren',
+        );
+        const { schoten, reddingen, bezit } = W.cijfers,
+          deel = Math.round((100 * bezit[0]) / (bezit[0] + bezit[1] || 1));
+        $('#e_cijfers').innerHTML = [
+          [schoten[0], t('Schoten'), schoten[1]],
+          [reddingen[0], t('Reddingen'), reddingen[1]],
+          [deel + '%', t('Balbezit'), 100 - deel + '%'],
+        ]
+          .map(([x, n, y]) => `<tr><td>${x}</td><th scope="row">${n}</th><td>${y}</td></tr>`)
+          .join('');
         $('#einde p').textContent = `${t('Blauw')} ${a} - ${b} ${t('Oranje')}`;
         $('#einde').hidden = false;
-        $('#schop').hidden = $('#pass').hidden = true;
+        for (const id of ['#schop', '#pass', '#hoog', '#truc', '#veldje']) $(id).hidden = true;
         rijhulp();
         $('#e_weer').focus();
       },
@@ -958,12 +1010,14 @@ async function wedstrijd(niveau) {
   VB.opDoel = (kant) => W?.doelpunt(kant);
   SP.begin(W);
   body.classList.add('wedstrijd');
-  $('#schop').hidden = $('#pass').hidden = !tik || !niveau;
+  for (const id of ['#schop', '#pass', '#hoog', '#truc']) $(id).hidden = !tik || !niveau;
+  $('#veldje').hidden = !niveau;
   $('#stand').hidden = !niveau;
   M.belVers = true;
   toonRit();
   if (niveau) {
-    rijhulp('voetbal');
+    rijhulp(W.samen ? 'samen' : 'voetbal');
+    G.publiek(0.35, 2);
     doek.focus();
   } else {
     rijhulp();
@@ -973,12 +1027,26 @@ async function wedstrijd(niveau) {
 function wedstrijdStop() {
   if (!W) return;
   W = null;
+  G.publiek(0);
   VB.opDoel = null;
   VB.opnieuw();
   VB.erop = true;
   SP.stop();
   body.classList.remove('wedstrijd');
-  for (const id of ['#stand', '#schop', '#pass', '#vooraf', '#einde', '#roep', '#kracht']) $(id).hidden = true;
+  for (const id of [
+    '#stand',
+    '#schop',
+    '#pass',
+    '#hoog',
+    '#truc',
+    '#veldje',
+    '#herhaling',
+    '#vooraf',
+    '#einde',
+    '#roep',
+    '#kracht',
+  ])
+    $(id).hidden = true;
   S.stop();
   S.losseMuis = false;
   S.zet(VB.x, VB.z + 5, 0);
@@ -988,30 +1056,92 @@ function wedstrijdStop() {
   toonRit();
   doek.focus();
 }
+/** het kleine veld van boven, met een balk voor je adem */
+function veldje() {
+  const c = $('#veldje canvas');
+  if ($('#veldje').hidden) return;
+  const x = c.getContext('2d'),
+    { width: b, height: h } = c,
+    [hb, hl] = VB.m.half,
+    // het beeld kijkt naar het oosten: de lengte van het veld ligt opzij
+    X = (z) => b / 2 + (z / hl) * (b / 2 - 8),
+    Y = (v) => h / 2 - (v / hb) * (h / 2 - 8),
+    stip = (p, r, kleur, rand) => {
+      x.beginPath();
+      x.arc(X(p.z), Y(p.x), r, 0, 7);
+      x.fillStyle = kleur;
+      x.fill();
+      if (rand) {
+        x.lineWidth = 3;
+        x.strokeStyle = rand;
+        x.stroke();
+      }
+    };
+  x.clearRect(0, 0, b, h);
+  x.strokeStyle = '#ffffff90';
+  x.lineWidth = 2;
+  x.strokeRect(8, 8, b - 16, h - 16);
+  x.beginPath();
+  x.moveTo(b / 2, 8);
+  x.lineTo(b / 2, h - 8);
+  x.arc(b / 2, h / 2, 22, -Math.PI / 2, Math.PI * 1.5);
+  x.stroke();
+  for (const s of W.spelers) stip(s, 8, s.keeper ? '#9fb0a6' : s.ploeg ? '#f07a26' : '#3f8cf0', W.isBaas(s) && '#fff');
+  stip(VB.p, 5, '#fff');
+  $('#veldje i').style.scale = `${W.jij.adem} 1`;
+}
 /** een beeld van de wedstrijd; geeft de camera */
 function speelWedstrijd(dt) {
   const T_ = S.t,
     q = S.pad,
-    op = (T_.v || 0) - (T_.a || 0) - S.joy[1] - (q?.ly || 0),
-    opzij = (T_.r || T_.dr || 0) - (T_.l || T_.dl || 0) + S.joy[0] + (q?.lx || 0);
+    // met z'n tweeen zijn de pijltjes en de controller van Oranje
+    { samen } = W,
+    q1 = samen ? null : q,
+    op = (samen ? in_('KeyW') - in_('KeyS') : (T_.v || 0) - (T_.a || 0)) - S.joy[1] - (q1?.ly || 0),
+    opzij =
+      (samen ? in_('KeyD') - in_('KeyA') : (T_.r || T_.dr || 0) - (T_.l || T_.dl || 0)) + S.joy[0] + (q1?.lx || 0),
+    was = W.fase,
+    wil2 = samen && {
+      x: in_('ArrowUp') - in_('ArrowDown') - (q?.ly || 0),
+      z: in_('ArrowRight') - in_('ArrowLeft') + (q?.lx || 0),
+      sprint: in_('ShiftRight') || q?.snel,
+      schiet: in_('Enter', 'NumpadEnter') || schopPad,
+      pass: in_('Period') || passPad,
+      hoog: in_('Comma') || ook.hoogPad,
+      truc: in_('Slash') || ook.trucPad,
+    };
   // een open venster zet de wedstrijd stil
   if (!$('dialog[open]') && $('#vooraf').hidden) {
     // de camera kijkt naar het oosten: vooruit is x, rechts is z
-    W.tik(dt, {
-      x: op,
-      z: opzij,
-      sprint: T_.snel || S.ren || q?.snel,
-      schiet: T_.op || schopPad || schopDuim,
-      pass: T_.e || T_.q || passPad || passDuim,
-    });
-    VB.tik(dt, null);
+    W.tik(
+      dt,
+      {
+        x: op,
+        z: opzij,
+        sprint: samen ? in_('ShiftLeft') : T_.snel || S.ren || q?.snel,
+        schiet: T_.op || (!samen && schopPad) || schopDuim,
+        pass: T_.e || (!samen && passPad) || passDuim,
+        hoog: T_.q || (!samen && ook.hoogPad) || ook.hoog,
+        truc: in_('KeyF') || (!samen && ook.trucPad) || ook.truc,
+      },
+      wil2 || undefined,
+    );
+    if (W.fase !== was && (W.fase === 'herhaling' || was === 'herhaling')) {
+      waas();
+      M.belVers = true;
+    }
+    if (W.fase !== 'herhaling') VB.tik(dt, null);
+    G.menigte(0.25 + 0.75 * W.spanning);
     SP.tik(dt);
   } else {
-    VB.zet();
+    if (W.fase !== 'herhaling') VB.zet();
     SP.zet();
   }
+  $('#herhaling').hidden = W.fase !== 'herhaling';
+  veldje();
   const tel = W.aftellen,
-    s = Math.ceil(W.tijd),
+    // de klok loopt net als op tv naar de 90 minuten
+    s = Math.floor(5400 * (1 - W.tijd / W.duur)),
     stand = `${W.stand[0]} - ${W.stand[1]}`,
     tijd = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   if ($('#vooraf').hidden) {
@@ -1066,8 +1196,8 @@ const PAD = new Pad({
     if (d) d.close();
     else if (F?.aan) foto(false);
   },
-  x: (in_) => staat === 'lopen' && !W && toeter(in_),
-  y: (in_) => in_ && staat === 'lopen' && !$('dialog[open]') && camera(),
+  x: (in_) => (W ? (ook.hoogPad = in_) : staat === 'lopen' && toeter(in_)),
+  y: (in_) => (W ? (ook.trucPad = in_) : in_ && staat === 'lopen' && !$('dialog[open]') && camera()),
   start: (in_) => in_ && staat === 'lopen' && (W ? wedstrijdStop() : $('#menu').open ? $('#menu').close() : openMenu()),
   terug: (in_) => in_ && staat === 'lopen' && !W && (kaart.open ? kaart.close() : openKaart()),
   op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && rijd('heli'),
@@ -1120,7 +1250,7 @@ function taal(n) {
   $('#taalknop').lang = n === 'en' ? 'nl' : 'en';
   for (const r of document.querySelectorAll('[name=taal]')) r.checked = r.value === n;
   RL?.toon();
-  rijhulp(W ? 'voetbal' : R?.v?.soort);
+  rijhulp(W ? (W.samen ? 'samen' : 'voetbal') : R?.v?.soort);
 }
 $('#taalknop').onclick = () => taal(document.documentElement.lang === 'en' ? 'nl' : 'en');
 for (const r of document.querySelectorAll('[name=taal]')) r.onchange = () => taal(r.value);
@@ -1137,9 +1267,11 @@ const TOETSEN = [
     'Voetbal',
     ['V', 'wedstrijd beginnen en stoppen'],
     ['W A S D', 'rennen over het veld'],
-    ['Shift', 'sprinten'],
-    ['Spatie', 'schieten, langer is harder'],
+    ['Shift', 'sprinten, steekpass en krul'],
+    ['Spatie', 'schieten, koppen en sliding'],
     ['E', 'overspelen of van speler wisselen'],
+    ['Q', 'hoge voorzet'],
+    ['F', 'schijnbeweging'],
   ],
   [
     'Auto',

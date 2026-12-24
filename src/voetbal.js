@@ -69,6 +69,12 @@ export class Voetbal {
     this.bal.zet((this.w ||= new T.Vector3()).set(p.x + x, p.y, p.z + z), this.draai);
     this.veld.U.uBal.value.set(p.x + x, p.y, p.z + z, this.m.bal);
   }
+  /** alleen het beeld van de bal, voor de herhaling */
+  toon(x, y, z, q) {
+    const w = (this.w ||= new T.Vector3()).set(x + this.x, y, z + this.z);
+    this.bal.zet(w, (this.q ||= new T.Quaternion()).fromArray(q));
+    this.veld.U.uBal.value.set(w.x, w.y, w.z, this.m.bal);
+  }
   /** ligt de bal dichtbij genoeg om te schieten? */
   bij_(S) {
     return Math.hypot(this.p.x + this.x - S.x, this.p.z + this.z - S.z) < BEREIK && this.p.y < 1.2 && !this.terug;

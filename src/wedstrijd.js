@@ -12,6 +12,9 @@ const DUUR = 150, // seconden
   GLIJ = 0.62, // zo lang duurt een sliding
   VAL = 1.1, // en zo lang lig je na een sliding op de grond
   FEEST = 4.2,
+  TRUC = 0.42, // een schijnbeweging
+  HERHAAL = { voor: 2.5, na: 0.8, traag: 0.55 }, // seconden rond het doelpunt, en hoe langzaam je ze terugziet
+  KOPHOOGTE = 1.55,
   klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   START = [
     [
@@ -26,13 +29,17 @@ const DUUR = 150, // seconden
     ],
   ];
 
+export { HERHAAL, TRUC };
 export class Wedstrijd {
-  /** veld = Voetbal; op = { fluit(soort), schop(kracht), glij(), fout(ploeg), doel(ploeg), klaar() }; rnd is te vervangen in een test */
+  /** veld = Voetbal; op = { fluit(soort), schop(kracht), glij(), fout(ploeg), redding(ploeg), doel(ploeg), klaar() }; niveau 'samen': Oranje is de tweede speler; rnd is te vervangen in een test */
   constructor(veld, op = {}, niveau = 'normaal', rnd = Math.random) {
     this.veld = veld;
     this.op = op;
     this.rnd = rnd;
     this.niveau = NIVEAU[niveau] || NIVEAU.normaal;
+    this.samen = niveau === 'samen';
+    this.was = [{}, {}];
+    this.cijfers = { schoten: [0, 0], reddingen: [0, 0], bezit: [0, 0] };
     this.mik = { x: 0, y: 0.4 }; // waar je schot heen gaat, op de doellijn
     [this.b, this.l] = veld.m.half;
     this.spelers = START.flatMap((ploeg, p) =>
@@ -51,12 +58,13 @@ export class Wedstrijd {
         glij: 0,
         val: 0,
         juich: 0,
+        kop: 0,
+        truc: 0,
+        adem: 1,
       })),
     );
     this.stand = [0, 0];
-    this.tijd = DUUR;
-    this.jij = this.spelers[0];
-    this.fase = 'aftrap';
+    this.tijd = this.duur = DUUR;
     this.opstellen(0);
   }
   /** iedereen op zijn plek; ploeg heeft de bal */
@@ -75,10 +83,15 @@ export class Wedstrijd {
         glij: 0,
         val: 0,
         juich: 0,
+        kop: 0,
+        truc: 0,
+        mis: 0,
+        adem: Math.min(1, s.adem + 0.4),
       });
       s.kijk = s.ploeg ? 0 : Math.PI;
     }
-    this.jij = this.spelers[0];
+    this.baas = [this.spelers[0], this.samen ? this.spelers[3] : null]; // wie er bestuurd wordt, per ploeg
+    this.naar = this.landing = null;
     this.fase = 'aftrap';
     this.wacht = 3;
     this.heeft = this.spelers[ploeg * 3];
@@ -86,6 +99,19 @@ export class Wedstrijd {
     this.gered = this.vrij = 0;
     this.held = null;
     this.veld.opnieuw();
+  }
+  get jij() {
+    return this.baas[0];
+  }
+  isBaas(s) {
+    return this.baas[s.ploeg] === s;
+  }
+  /** hoe spannend het is, 0 tot 1, voor het publiek */
+  get spanning() {
+    if (this.fase === 'doel') return 1;
+    if (this.fase !== 'spel') return 0;
+    const { p, v } = this.veld;
+    return klem((Math.abs(p.z) - 6) / 9, 0, 0.6) + (Math.abs(v.z) > 9 && p.z * v.z > 0 ? 0.25 : 0);
   }
   get aftellen() {
     return this.fase === 'aftrap' ? Math.ceil(this.wacht) : 0;
@@ -106,9 +132,14 @@ export class Wedstrijd {
     for (const s of this.spelers) if (s.ploeg === ploeg) s.juich = s === maker ? 1 + Math.floor(this.rnd() * 3) : 4;
     this.op.doel?.(ploeg);
   }
-  /** wil = { x, z, sprint, schiet, pass }: richting op het veld en ingedrukte knoppen */
-  tik(dt, wil) {
-    if (this.fase === 'klaar') wil = {};
+  /** wil = { x, z, sprint, schiet, pass, hoog, truc }: richting op het veld en ingedrukte knoppen; wil2 is van Oranje */
+  tik(dt, wil, wil2 = {}) {
+    const druk = [wil, wil2],
+      over = druk.some((w, i) => w.schiet && !this.was[i].schiet);
+    this.stap(dt, this.fase === 'klaar' || this.fase === 'aftrap' ? [{}, {}] : druk, over);
+    this.was = druk;
+  }
+  stap(dt, wil, over) {
     if (this.fase === 'aftrap') {
       const was = this.aftellen;
       this.wacht -= dt;
@@ -116,12 +147,15 @@ export class Wedstrijd {
         this.fase = 'spel';
         this.op.fluit?.('begin');
       } else if (this.aftellen !== was) this.op.fluit?.('tel');
-      wil = {};
+    } else if (this.fase === 'herhaling') {
+      if ((this.wacht -= dt) <= 0 || over) this.opstellen(this.volgende);
+      return;
     } else if (this.fase === 'doel') {
       // met de schietknop sla je het juichen over
-      if ((this.wacht -= dt) <= 0 || (this.wacht < FEEST - 1 && wil.schiet && !this.was?.schiet)) {
-        this.opstellen(this.volgende);
-        this.was = wil;
+      if ((this.wacht -= dt) <= 0 || (this.wacht < FEEST - 1 && over)) {
+        // daarna de herhaling; het beeld ervan maakt spelers.js
+        this.fase = 'herhaling';
+        this.wacht = this.duurHerhaling;
         return;
       }
     } else if (this.fase === 'spel' && (this.tijd -= dt) <= 0) {
@@ -135,6 +169,10 @@ export class Wedstrijd {
     for (const s of this.spelers) {
       s.rust = Math.max(0, s.rust - dt);
       s.schop = Math.max(0, s.schop - dt * 3);
+      s.kop = Math.max(0, s.kop - dt * 2.2);
+      s.truc = Math.max(0, s.truc - dt);
+      s.mis = Math.max(0, (s.mis || 0) - dt);
+      s.adem = Math.min(1, s.adem + dt * (s.v > 4.6 ? 0.02 : 0.1));
       s.duik *= Math.exp(-dt * 3.2);
       s.val = Math.max(0, s.val - dt);
       let doel = [0, 0];
@@ -144,18 +182,19 @@ export class Wedstrijd {
       }
       if (s.val) doel = [0, 0];
       else if (this.fase === 'doel') doel = this.feest(s);
-      else if (s === this.jij && this.fase !== 'aftrap') doel = this.stuur(s, wil, dt);
+      else if (this.isBaas(s) && this.fase !== 'aftrap') doel = this.stuur(s, wil[s.ploeg], this.was[s.ploeg], dt);
       else if (speelt) doel = s.keeper ? this.keeper(s, dt) : this.denk(s, dt);
       this.ren(s, doel, dt);
     }
     this.uitElkaar();
     if (speelt) this.balbezit(dt);
     if (this.heeft) this.voet(this.heeft, dt);
-    this.was = wil;
+    if (speelt && this.heeft) this.cijfers.bezit[this.heeft.ploeg] += dt;
   }
   // ---- bewegen ----
   ren(s, [vx, vz], dt) {
-    const k = 1 - Math.exp(-dt * 8);
+    const k = 1 - Math.exp(-dt * (s.truc ? 16 : 8));
+    if (s.mis) [vx, vz] = [vx * 0.25, vz * 0.25]; // op het verkeerde been
     s.vx += (vx - s.vx) * k;
     s.vz += (vz - s.vz) * k;
     s.x = klem(s.x + s.vx * dt, -this.b + 0.4, this.b - 0.4);
@@ -163,7 +202,7 @@ export class Wedstrijd {
     const v = Math.hypot(s.vx, s.vz);
     s.v = v;
     s.loop += v * dt;
-    if (s.val) return;
+    if (s.val || (s.truc && s === this.heeft)) return;
     // keepers en wie stilstaat kijken naar de bal
     const p = this.veld.p,
       juicht = this.fase === 'doel' && s.juich && !s.keeper, // die kijken naar de camera aan de westkant
@@ -260,11 +299,16 @@ export class Wedstrijd {
       }
   }
   // ---- jij ----
-  stuur(s, wil, dt) {
+  stuur(s, wil, was, dt) {
     const l = Math.hypot(wil.x || 0, wil.z || 0),
       x = l > 1 ? wil.x / l : wil.x || 0,
       z = l > 1 ? wil.z / l : wil.z || 0,
-      bal = this.heeft === s;
+      bal = this.heeft === s,
+      { p } = this.veld,
+      vooruit = s.ploeg ? -1 : 1,
+      // een hoge bal vlakbij: dan is de schietknop koppen of ineens uithalen
+      hoog = !this.heeft && p.y > 0.75 && af(s, p) < 4.5;
+    s.kopT = Math.max(0, (s.kopT || 0) - dt);
     if (this.fase === 'spel') {
       if (bal && wil.schiet) {
         // tijdens het opladen kies je met sturen de hoek en met de kracht de hoogte
@@ -275,12 +319,31 @@ export class Wedstrijd {
         this.krul = !!wil.sprint;
       } else if (bal && this.kracht) this.schietMens(s, x, z);
       else if (!bal) {
-        this.kracht = 0;
-        if (wil.schiet && !this.was?.schiet) this.glijd(s);
+        // een schot van de andere speler laadt gewoon door
+        if (!this.heeft || !this.isBaas(this.heeft)) this.kracht = 0;
+        if (wil.schiet && !was.schiet) hoog ? ((s.kopT = 0.5), (s.kopX = x)) : this.glijd(s);
       }
-      if (wil.pass && !this.was?.pass) bal ? this.pass(s, x, z) : this.wissel();
+      if (wil.pass && !was.pass) bal ? this.pass(s, x, z, wil.sprint) : this.wissel(s.ploeg);
+      if (wil.hoog && !was.hoog && bal) this.voorzet(s, x, z);
+      if (wil.truc && !was.truc && bal) this.truc(s, x, z);
+      if (this.heeft && this.heeft !== s && bal) return [0, 0];
     }
-    const v = wil.sprint ? (bal ? RUN.sprintBal : RUN.sprint) : bal ? RUN.bal : RUN.jij;
+    if (s.truc && this.heeft === s) return s.trucVaart;
+    // sprinten kost adem; helemaal leeg moet je even bijkomen
+    if (s.adem < 0.02) s.op = true;
+    else if (s.adem > 0.25) s.op = false;
+    const sprint = wil.sprint && !s.op && l > 0.1;
+    if (sprint) s.adem = Math.max(0, s.adem - dt * 0.17);
+    // de bal is naar jou onderweg en je stuurt niet: vanzelf ernaartoe
+    if (l < 0.1 && this.naar === s && !this.heeft) {
+      const { v } = this.veld,
+        q = this.landing || { x: p.x + v.x * 0.3, z: p.z + v.z * 0.3 },
+        dx = q.x - s.x,
+        dz = q.z - s.z,
+        d = Math.hypot(dx, dz);
+      return d < 0.1 ? [0, 0] : [(dx / d) * Math.min(RUN.jij, d * 6), (dz / d) * Math.min(RUN.jij, d * 6)];
+    }
+    const v = sprint ? (bal ? RUN.sprintBal : RUN.sprint) : bal ? RUN.bal : RUN.jij;
     if (this.kracht) return [x * v * 0.35, z * v * 0.75];
     return [x * v, z * v];
   }
@@ -290,23 +353,91 @@ export class Wedstrijd {
   }
   /** ben je aan het mikken op het doel? */
   get mikt() {
-    return this.kracht > 0 && this.heeft === this.jij && this.jij.z > -7;
+    return this.kracht > 0 && !!this.heeft && this.isBaas(this.heeft) && this.heeft.z * this.mikKant > -7;
   }
-  wissel() {
-    this.jij = this.spelers[this.jij === this.spelers[0] ? 1 : 0];
+  /** teken van z van het doel waar op gemikt wordt */
+  get mikKant() {
+    return this.heeft?.ploeg ? -1 : 1;
+  }
+  get duurHerhaling() {
+    return (HERHAAL.voor + HERHAAL.na) / HERHAAL.traag;
+  }
+  wissel(ploeg) {
+    const [a, b] = this.spelers.slice(ploeg * 3);
+    this.baas[ploeg] = this.baas[ploeg] === a ? b : a;
+  }
+  /** schijnbeweging: met de bal opzij draaien, wie dichtbij is staat op het verkeerde been */
+  truc(s, x, z) {
+    if (s.truc || s.adem < 0.12 || this.kracht) return;
+    const anderen = this.spelers.filter((q) => q.ploeg !== s.ploeg && !q.keeper && af(q, s) < 1.9),
+      fx = -Math.sin(s.kijk),
+      fz = -Math.cos(s.kijk);
+    // opzij: de kant van de stick, anders weg van de dichtstbijzijnde
+    let kant = Math.sign(x * -fz + z * fx);
+    if (Math.abs(x * -fz + z * fx) < 0.25) {
+      const q = anderen[0];
+      kant = q ? -Math.sign((q.x - s.x) * -fz + (q.z - s.z) * fx) || 1 : 1;
+    }
+    s.truc = TRUC;
+    s.trucKant = kant;
+    s.trucVaart = [(-fz * kant * 0.75 + fx * 0.66) * 5, (fx * kant * 0.75 + fz * 0.66) * 5];
+    s.adem = Math.max(0, s.adem - 0.14);
+    for (const q of anderen) if (!q.glij && this.rnd() < 0.75) q.mis = q.rust = 0.75;
+    this.op.schop?.(0.25);
+  }
+  /** hoge bal op het hoofd van een ploeggenoot */
+  voorzet(s, x, z) {
+    const { p, m } = this.veld,
+      q = this.maatVoor(s, x, z),
+      t = klem(af(s, q) / 9.5, 0.62, 1.15),
+      vooruit = s.ploeg ? -1 : 1,
+      lx = klem(q.x + q.vx * t * 0.7, -this.b + 1, this.b - 1),
+      lz = klem(q.z + q.vz * t * 0.7 + (q.keeper ? 0 : vooruit * 0.8), -this.l + 1.6, this.l - 1.6),
+      vy = (KOPHOOGTE + m.vloer - p.y) / t + 4.9 * t,
+      vx = (lx - p.x) / t / 0.96,
+      vz = (lz - p.z) / t / 0.96;
+    this.trap(s, vx, vz, Math.hypot(vx, vy, vz), Math.atan2(vy, Math.hypot(vx, vz)));
+    this.naar = q;
+    this.landing = { x: lx, z: lz };
+    if (this.baas[s.ploeg] && !q.keeper) this.baas[s.ploeg] = q;
+  }
+  /** koppen, of ineens uithalen als de bal lager is */
+  kopbal(s, hoog, x) {
+    const vooruit = s.ploeg ? -1 : 1,
+      ver = this.l - s.z * vooruit,
+      kop = hoog > 1.05,
+      kant = x ? Math.sign(x) : this.rnd() < 0.5 ? -1 : 1;
+    if (ver > 10) {
+      // ver weg: gewoon naar voren wegkoppen
+      this.trap(s, (x || 0) + (this.rnd() - 0.5) * 0.6, vooruit, 9, 0.35);
+    } else
+      this.schietOp(
+        s,
+        kant * (0.55 + this.rnd() * 0.75) + (this.rnd() - 0.5) * ver * 0.1,
+        kop ? 0.2 + this.rnd() * 1.4 : 0.3 + this.rnd() * 1.9,
+        this.l * vooruit,
+        kop ? 12 : 16,
+      );
+    if (kop) {
+      s.kop = 1;
+      s.schop = 0;
+    }
+    s.kopT = 0;
   }
   schietMens(s, x, z) {
     const k = this.kracht;
     this.kracht = 0;
-    if (z < -0.4 && s.z < 6) return this.trap(s, x, z, 9 + 10 * k, 0.05 + 0.15 * k);
+    const vooruit = s.ploeg ? -1 : 1,
+      z_ = s.z * vooruit;
+    if (z * vooruit < -0.4 && z_ < 6) return this.trap(s, x, z, 9 + 10 * k, 0.05 + 0.15 * k);
     // naar het mikpunt. Hard, van ver of met een tegenstander op je hielen gaat hij er eerder naast
     const druk = Math.min(...this.spelers.filter((q) => q.ploeg !== s.ploeg && !q.keeper).map((q) => af(q, s))),
-      mis = 0.1 + 0.55 * k ** 3 + Math.max(0, this.l - s.z - 7) * 0.05 + (druk < 1.2 ? 0.2 : 0),
+      mis = 0.1 + 0.55 * k ** 3 + Math.max(0, this.l - z_ - 7) * 0.05 + (druk < 1.2 ? 0.2 : 0),
       nx = this.mik.x + (this.rnd() - 0.5) * 2 * mis,
       ny = Math.max(0.12, this.mik.y + (this.rnd() - 0.4) * 1.3 * mis),
       hard = (12 + 10 * k) * (this.krul ? 0.86 : 1),
       bocht = this.krul ? (Math.sign(this.mik.x - s.x * 0.2) || 1) * 5.5 : 0;
-    this.schietOp(s, nx, ny, this.l, hard, bocht);
+    this.schietOp(s, nx, ny, this.l * vooruit, hard, bocht);
   }
   /** schot dat op (nx, ny) door het vlak z = nz gaat; bocht = zijwaartse versnelling van een krulbal */
   schietOp(s, nx, ny, nz, hard, bocht = 0) {
@@ -318,13 +449,14 @@ export class Wedstrijd {
       vz = (nz - p.z) / t;
     this.trap(s, vx, vz, Math.hypot(vx, vy, vz), Math.atan2(vy, Math.hypot(vx, vz)));
     this.veld.bocht = bocht;
+    this.cijfers.schoten[s.ploeg]++;
   }
   /** x, z = richting (lengte 1) */
   trap(s, x, z, hard, op = 0.03) {
     const l = Math.hypot(x, z) || 1;
     this.veld.v.set((x / l) * Math.cos(op) * hard, Math.sin(op) * hard, (z / l) * Math.cos(op) * hard);
     this.veld.bocht = this.vrij = 0;
-    this.heeft = null;
+    this.heeft = this.naar = this.landing = null;
     this.gered = 0;
     s.rust = 0.45;
     s.schop = 1;
@@ -332,20 +464,29 @@ export class Wedstrijd {
     this.laatste = s;
     this.op.schop?.(klem(hard / 22, 0.3, 1));
   }
-  pass(s, x = 0, z = 0) {
-    const maten = this.spelers.filter((q) => q.ploeg === s.ploeg && q !== s && (!q.keeper || s.keeper));
-    // wie het dichtst bij de gekozen richting staat
-    const m = maten.sort((a, b) => hoek(b) - hoek(a))[0];
-    function hoek(q) {
-      const d = Math.hypot(q.x - s.x, q.z - s.z) || 1;
+  /** ploeggenoot die het dichtst bij de gekozen richting staat */
+  maatVoor(s, x, z) {
+    const hoek = (q) => {
+      const d = af(q, s) || 1;
       return ((q.x - s.x) * x + (q.z - s.z) * z) / d - d * 0.01;
-    }
-    const d = Math.hypot(m.x - s.x, m.z - s.z),
+    };
+    return this.spelers
+      .filter((q) => q.ploeg === s.ploeg && q !== s && (!q.keeper || s.keeper))
+      .sort((a, b) => hoek(b) - hoek(a))[0];
+  }
+  /** diep = steekpass: niet in de voeten maar in de ruimte voor hem */
+  pass(s, x = 0, z = 0, diep) {
+    const m = this.maatVoor(s, x, z),
+      vooruit = s.ploeg ? -1 : 1,
+      mx = m.x - (diep ? m.x * 0.25 : 0),
+      mz = diep ? klem(m.z + vooruit * 4, -this.l + 2, this.l - 2) : m.z,
+      d = Math.hypot(mx - s.x, mz - s.z),
       hard = klem(6 + d * 0.75, 7, 15),
       t = d / hard;
-    this.trap(s, m.x + m.vx * t * 0.8 - s.x, m.z + m.vz * t * 0.8 - s.z, hard, 0.02);
+    this.trap(s, mx + m.vx * t * 0.8 - s.x, mz + m.vz * t * 0.8 - s.z, hard, 0.02);
     this.naar = m;
-    if (s.ploeg === 0 && !m.keeper) this.jij = m;
+    if (diep) this.landing = { x: mx, z: mz };
+    if (this.baas[s.ploeg] && !m.keeper) this.baas[s.ploeg] = m;
   }
   // ---- medespeler en tegenstanders ----
   denk(s, dt) {
@@ -376,9 +517,12 @@ export class Wedstrijd {
       }
       // met druk in de buurt afspelen als de ander vrij staat
       if (dd < 1.5 && Math.min(...ander.map((q) => af(q, maat))) > 1.8 && kans(1.7)) {
-        this.pass(s, maat.x - s.x, maat.z - s.z);
+        if (af(s, maat) > 4 && this.rnd() < 0.4) this.voorzet(s, maat.x - s.x, maat.z - s.z);
+        else this.pass(s, maat.x - s.x, maat.z - s.z, (maat.z - s.z) * vooruit > 1 && this.rnd() < 0.4);
         return [0, 0];
       }
+      if (s.truc) return s.trucVaart;
+      if (dd < 1.3 && kans(s.ploeg ? N.glij : 0.3)) this.truc(s, 0, 0);
       // richting het doel, met een boog om wie in de weg staat
       let x = -s.x * 0.09,
         z = vooruit;
@@ -396,7 +540,8 @@ export class Wedstrijd {
     }
     // de bal is los of van de ander: de dichtstbijzijnde gaat erop af, de tweede dekt
     const bal = { x: p.x + v.x * 0.35, z: p.z + v.z * 0.35 },
-      opJacht = this.naar === s || af(s, bal) <= af(maat, bal) + (maat === this.jij ? 1.2 : 0);
+      opJacht = this.naar === s || af(s, bal) <= af(maat, bal) + (this.isBaas(maat) ? 1.2 : 0);
+    if (!heeft && this.naar === s && this.landing) return naar(this.landing.x, this.landing.z, snel, 0.1);
     if (!heeft && opJacht) return naar(bal.x, bal.z, snel, 0.05);
     if (heeft && opJacht && s.ploeg && !heeft.keeper && !this.vrij) {
       // met een sliding erin als de bal net buiten bereik ligt
@@ -449,7 +594,7 @@ export class Wedstrijd {
     }
     if (this.heeft) {
       const h = this.heeft;
-      if (h.keeper || h.val) return;
+      if (h.keeper || h.val || h.truc) return;
       if (this.vrij && (this.vrij = Math.max(0, this.vrij - dt))) return;
       for (const s of this.spelers) {
         if (s.ploeg === h.ploeg || s.rust || s.val || s.glij) continue;
@@ -458,7 +603,7 @@ export class Wedstrijd {
         if (
           s.keeper
             ? d < 0.8 && this.rnd() < 4 * dt
-            : d < 0.72 && this.rnd() < (s === this.jij ? 4.5 : 2.6 * (s.ploeg ? this.niveau.pak : 1)) * dt
+            : d < 0.72 && this.rnd() < (this.isBaas(s) ? 4.5 : 2.6 * (s.ploeg ? this.niveau.pak : 1)) * dt
         ) {
           h.rust = 0.7;
           this.pak(s);
@@ -488,6 +633,10 @@ export class Wedstrijd {
                   0.96,
                 );
           if (this.rnd() < kans) {
+            if (v.z * eigen > 4) {
+              this.cijfers.reddingen[s.ploeg]++;
+              this.op.redding?.(s.ploeg);
+            }
             if (hard < 17) return this.pak(s);
             // te hard om vast te houden: wegstompen
             v.set((this.rnd() - 0.5) * 9, 2.5, -eigen * (4 + this.rnd() * 4));
@@ -499,7 +648,16 @@ export class Wedstrijd {
         }
         continue;
       }
-      if (d < bd && hoog < 0.75) {
+      // een bal op hoofdhoogte
+      if (hoog > 0.7 && hoog < 1.85 && d < 0.8) {
+        if (this.isBaas(s)) {
+          if (s.kopT) return this.kopbal(s, hoog, s.kopX);
+        } else if (this.naar === s || this.rnd() < 2.5 * dt) {
+          const ver = this.l - s.z * (s.ploeg ? -1 : 1);
+          if (ver < 8 || ver > 20) return this.kopbal(s, hoog);
+        }
+      }
+      if (d < bd && hoog < (this.naar === s ? 1.2 : 0.75)) {
         bd = d;
         beste = s;
       }
@@ -515,11 +673,11 @@ export class Wedstrijd {
   }
   pak(s) {
     this.heeft = s;
-    this.naar = null;
+    this.naar = this.landing = null;
     this.kracht = 0;
     this.vast = 0;
     this.veld.bocht = 0;
-    if (s.ploeg === 0 && !s.keeper) this.jij = s;
+    if (this.baas[s.ploeg] && !s.keeper) this.baas[s.ploeg] = s;
   }
   /** de bal aan de voet houden, of in de handen van de keeper */
   voet(s, dt) {

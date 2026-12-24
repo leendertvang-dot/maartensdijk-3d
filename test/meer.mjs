@@ -243,20 +243,37 @@ await foto('wedstrijd');
 const potje = await p.evaluate(() => {
   const [W, SP] = __md.wedstrijd(),
     { VB, S } = __md,
-    r = { slidings: 0, feest: 0, schoten: 0, oranje: 0, buiten: 0, stil: 0 },
+    r = { herhaling: 0, kop: 0, truc: 0, slidings: 0, feest: 0, schoten: 0, oranje: 0, buiten: 0, stil: 0 },
     schop = W.op.schop;
   W.op.schop = (k) => (r.schoten++, schop(k));
   W.op.glij = () => r.slidings++;
   let vast = 0,
     lx = 0,
     lz = 0;
-  for (let i = 0; i < 60 * 400 && W.fase !== 'klaar'; i++) {
+  for (let i = 0; i < 60 * 600 && W.fase !== 'klaar'; i++) {
     // een eenvoudige speler: naar de bal, dan naar het doel en schieten
     const j = W.jij,
       bal = W.heeft === j,
       x = bal ? -j.x * 0.1 : VB.p.x - j.x,
       z = bal ? 1 : VB.p.z - j.z;
-    W.tik(1 / 60, { x, z, sprint: true, schiet: bal ? j.z > 4 && i % 60 < 30 : i % 400 === 0 });
+    W.tik(1 / 60, {
+      x,
+      z,
+      sprint: true,
+      schiet: bal ? j.z > 4 && i % 60 < 30 : W.naar === j && VB.p.y > 0.8 ? i % 6 < 3 : i % 400 === 0,
+      hoog: bal && i % 170 < 2,
+      truc: bal && i % 110 < 2,
+    });
+    for (const s of W.spelers) {
+      if (s.kop === 1) r.kop++;
+      if (s.truc > 0.41) r.truc++;
+    }
+    if (W.fase === 'herhaling') {
+      r.herhaling++;
+      if (r.herhaling % 20 === 1) SP.tik(1 / 3);
+      continue;
+    }
+    if (i % 6 === 0) SP.tik(0.1);
     if (W.fase === 'doel' && W.held.v > 3) r.feest++;
     VB.tik(1 / 60, null);
     if (W.heeft?.ploeg === 1) r.oranje++;
@@ -272,12 +289,31 @@ console.log('wedstrijd', JSON.stringify(potje));
 assert.equal(potje.fase, 'klaar', 'De wedstrijd stopt niet');
 assert.ok(potje.stand[0] > 0 && potje.schoten > 20 && potje.oranje > 300, 'Er wordt niet echt gespeeld');
 assert.ok(potje.slidings > 3 && potje.feest > 30, 'Geen slidings of niemand juicht');
+assert.ok(potje.kop > 0 && potje.truc > 3, 'Niemand kopt of maakt een schijnbeweging');
+assert.ok(potje.herhaling > 60, 'Geen herhaling na een doelpunt');
 assert.ok(potje.stil < 12 && !potje.buiten, 'De bal blijft ergens hangen of gaat door het hek');
 await stap(2);
 assert.ok(await p.isVisible('#einde'), 'Geen uitslag');
+assert.equal(await p.locator('#e_cijfers tr').count(), 3);
 await p.click('#e_weer');
 await stap(2);
 assert.equal(await p.textContent('#st_punten'), '0 - 0');
+// met z'n tweeen: de pijltjes besturen Oranje en niet Blauw
+await p.keyboard.press('v');
+await stap(2);
+await p.keyboard.press('v');
+await stap(2);
+await p.click('#vooraf [data-niveau=samen]');
+await stap(2);
+await p.evaluate(() => (__md.wedstrijd()[0].wacht = 0.01));
+await stap(3);
+const plekken = () => p.evaluate(() => __md.wedstrijd()[0].baas.map((s) => s.x));
+const van = await plekken();
+await p.keyboard.down('ArrowUp');
+await stap(20);
+await p.keyboard.up('ArrowUp');
+const naar = await plekken();
+assert.ok(naar[1] > van[1] + 0.5 && Math.abs(naar[0] - van[0]) < 0.4, 'De tweede speler doet het niet');
 await p.keyboard.press('v');
 await stap(2);
 assert.equal(await p.evaluate(() => __md.wedstrijd()[0]), null);

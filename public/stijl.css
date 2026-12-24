@@ -488,6 +488,109 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+#hoog {
+  right: calc(max(22px, env(safe-area-inset-right)) + 13px);
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 238px);
+}
+#truc {
+  right: calc(max(22px, env(safe-area-inset-right)) + 98px);
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 178px);
+}
+.wedstrijd #kracht {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 136px);
+}
+#hoog,
+#truc {
+  position: fixed;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #f3f5f6e0;
+  color: var(--bord);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 16px #0c1f2e40;
+  touch-action: none;
+}
+:is(#hoog, #truc).in {
+  background: var(--bord);
+  color: var(--wit);
+}
+:is(#hoog, #truc) svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#veldje {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  translate: -50%;
+  width: 176px;
+  padding: 4px;
+  background: #0c2a3fb8;
+  border-radius: 8px;
+  pointer-events: none;
+}
+#veldje canvas {
+  display: block;
+  width: 100%;
+}
+#veldje p {
+  height: 5px;
+  margin: 3px 4px 4px;
+  background: #ffffff38;
+  border-radius: 3px;
+  overflow: hidden;
+}
+#veldje i {
+  display: block;
+  height: 100%;
+  background: #7fd36b;
+  transform-origin: 0 0;
+}
+#herhaling {
+  position: fixed;
+  left: var(--rand);
+  top: max(16px, env(safe-area-inset-top));
+  background: var(--rood);
+  color: var(--wit);
+  font-weight: 700;
+  padding: 10px 14px 7px;
+  border-radius: 8px;
+}
+#e_cijfers {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#e_cijfers th {
+  font-weight: 400;
+}
+#e_cijfers td {
+  width: 25%;
+  font-weight: 700;
+}
+#e_cijfers :is(td, th) {
+  padding: 6px 0 3px;
+  border-top: 1px solid #d5dde1;
+}
+@media (pointer: coarse) {
+  #veldje {
+    display: none;
+  }
+  /* het toetsenbord ontbreekt */
+  #vooraf [data-niveau='samen'] {
+    display: none;
+  }
+  #herhaling {
+    top: calc(max(16px, env(safe-area-inset-top)) + 58px);
+  }
+}
 /* wedstrijd: stand en tijd bovenaan, de rest van de knoppen gaat weg */
 .wedstrijd :is(#straat, #boven, #mini, #gids, #meter) {
   display: none !important;
@@ -611,8 +714,15 @@ button {
     bottom: max(24px, env(safe-area-inset-bottom));
     right: calc(max(22px, env(safe-area-inset-right)) + 100px);
   }
+  #hoog {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 98px);
+  }
+  #truc {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 88px);
+    right: calc(max(22px, env(safe-area-inset-right)) + 105px);
+  }
 }
-:is(#schop, #pass, #stand, #roep, #vooraf, #einde, #kracht)[hidden] {
+:is(#schop, #pass, #hoog, #truc, #veldje, #herhaling, #stand, #roep, #vooraf, #einde, #kracht)[hidden] {
   display: none;
 }
 /* rondleiding: het informatiebord */
