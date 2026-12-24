@@ -37,13 +37,13 @@ een geclaimde taak eruit:
   en productiebranch; verifieer na een wijziging dat de nieuwe versie daadwerkelijk online staat. Meld eventuele ontbrekende
   Netlify-toegang aan de beheerder. Geen handmatige upload per update.
 
-- `Nieuw` **Dorpskerk: kerktoren verbeteren (hoge prioriteit).** Maak de toren herkenbaar en natuurgetrouw aan de echte
+- `Aan het werk` (Claude, branch `claude/kerktoren`, sinds 24-12-2026) **Dorpskerk: kerktoren verbeteren (hoge prioriteit).** Maak de toren herkenbaar en natuurgetrouw aan de echte
   Dorpskerk van Maartensdijk, met kloppende verhoudingen, spits, ramen en details. Gebruik referentiefoto's.
 - `Aan het werk` (Claude, branch `claude/liggend`, sinds 24-12-2026) **Telefoon standaard horizontaal (hoge prioriteit).** Start het spel bij voorkeur in landscape; probeer de
   schermoriëntatie te vergrendelen waar ondersteund en toon anders een duidelijke draaiaanwijzing. Test iPhone en Android.
 - `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
-- `Nieuw` **Zichtbare balen en balen ophalen bij boerderijen (hoge prioriteit).** De trekker is volgens de speler al
+- `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Zichtbare balen en balen ophalen bij boerderijen (hoge prioriteit).** De trekker is volgens de speler al
   zichtbaar, maar balen en het ophalen nog niet. Plaats herkenbare ronde of rechthoekige hooi- en strobalen op erven en
   weilanden. Koppel een geschikte kar aan de Fendt, laad de zichtbare balen daadwerkelijk op, vervoer en los ze; toon de
   lading op de kar. Maak de hele cyclus speelbaar, ook op de telefoon, en controleer de gepubliceerde Netlify-versie.
@@ -75,7 +75,7 @@ een geclaimde taak eruit:
   `src/geluid.js`, `src/app.js`.
 - `Afgerond` **Zelf rijden met de trekker.** Een knop naast de auto, of toets X, met zeven camera's (Claude). Bestanden:
   `src/boer.js`, `src/auto.js`, `src/rit.js`, `src/camera.js`, `src/app.js`.
-- `Nieuw` **Kipper achter je eigen trekker.** Aankoppelen, meesturen en ermee achteruit rijden. Bestand: `src/boer.js`.
+- `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Kipper achter je eigen trekker.** Aankoppelen, meesturen en ermee achteruit rijden. Bestand: `src/boer.js`.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
@@ -108,7 +108,7 @@ een geclaimde taak eruit:
 - `Afgerond` **Treinen** op het spoor naast de A27, met bovenleiding en een werkende overweg in de Dorpsweg (Claude). Bestand:
   `src/trein.js`.
 
-- `Nieuw` **Voetballen op het King-schoolplein.** Idee van Wim: een voetbalveld op het plein van de Kingschool waar je echt een
+- `Aan het werk` (Claude, branch `claude/voetbal`, sinds 24-12-2026) **Voetballen op het King-schoolplein.** Idee van Wim: een voetbalveld op het plein van de Kingschool waar je echt een
   wedstrijdje kunt spelen, met het camerabeeld van een voetbalgame: schuin van boven langs de zijlijn, meebewegend met de bal.
 
 ## Gebruik
