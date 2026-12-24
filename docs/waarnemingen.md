@@ -81,6 +81,15 @@ Alleen in woorden: geen foto's en geen huisnummers. Maten in meters, geschat t.o
 - Z 262 (1974): rij: groot bont bruinrood dak tot begane grond, zwarte doorlopende raamstrook boven, witte ramen beneden.
 - Z 290 (1897): boerderij rode steen, riet met wolfseind, klein wit raam. Z 300 (1919): bakstenen topgevel met schoorsteen, klein gebouwtje met dubbele zwarte deuren, donker dak.
 
+## Tolakkerweg (24 dec 2026, vanuit de open luchtfoto en de monumentenlijst, niet vanaf de straat gezien)
+
+- **Weg**: twee rijstroken met een dubbele onderbroken streep, op stukken een klinkerstrook ertussen. Rood fietspad en stoep aan de oostkant, sloot en weiland aan de westkant.
+- **Rotonde**: straal 16, overrijdbare lichte ring, in het midden een hoge witte wegwijzer. Zebra's met haaientanden op alle drie de armen.
+- **Oude raadhuis (rond 1600)**: baksteen met natuurstenen banden, natuurstenen blokken boven de ramen, zadeldak met trapgevels, oranjerode pannen.
+- **1954-1956**: twee onder een kap, donkere pannen, schoorsteen op de nok. Steenkleur en kozijnen zijn een aanname.
+- **1933-1938**: grote huizen onder een schilddak met donkere pannen. Ook hier is de gevel een aanname.
+- **2013**: twee woongebouwen van twee en drie lagen met plat dak, een ervan gebogen. De gevels zijn een aanname.
+
 ## Molenweg, Tuinlaan, bijzondere gebouwen
 
 - **Molenweg 1931 (rij van 4-6, oostzijde/westzijde)**: onder bruine steen; doorlopende oranjerode pannen-luifel (lessenaarsdakje) op 2,8 hoog over de volle breedte; verdieping witte liggende planken (deels donkergroen) met brede ramen; oranje/bruinrood dak; erker met glas in lood boven; donkergroene goot.

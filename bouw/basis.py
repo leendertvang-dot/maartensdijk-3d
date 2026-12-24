@@ -11,7 +11,8 @@ D = json.load(gzip.open(BRON + "/open_data.json.gz", "rt"))
 LAG = json.load(open(BRON + "/lagen.json"))
 LI = {l["naam"]: i for i, l in enumerate(LAG)}
 RAAM = {n: (LI["raam%d" % (k // 4)], k % 4) for k, n in enumerate([n for l in LAG if "raam" in l for n in l["raam"]])}
-X0, Y0, X1, Y1 = -1220.0, -920.0, 670.0, 360.0
+# 2048 m breed: de lichtkaart is dan precies 4096 punten, meer kan niet op elke telefoon
+X0, Y0, X1, Y1 = -1378.0, -920.0, 670.0, 360.0
 
 
 def pg(c):
@@ -74,8 +75,10 @@ def dist(m, res=RES):
     return cv2.distanceTransform((m == 0).astype(np.uint8), cv2.DIST_L2, 5) * res
 
 
-# luchtfoto: 9 uitsneden van 660x495 m
+# luchtfoto: uitsneden van 660x495 m, de westelijke rij (w) komt van uitbreiden.py
 _L = {}
+for j, y in enumerate((462440, 462870, 463300)):
+    _L[("w", j)] = (139280 - 141150.0, y - 463360.0, cv2.imread(BRON + "/lucht" + f"/w_{j}.jpg")[..., ::-1])
 for i, x in enumerate((139930, 140560, 141190)):
     for j, y in enumerate((462440, 462870, 463300)):
         _L[(i, j)] = (x - 141150.0, y - 463360.0, cv2.imread(BRON + "/lucht" + f"/{i}_{j}.jpg")[..., ::-1])

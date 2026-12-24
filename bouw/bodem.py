@@ -338,7 +338,7 @@ SN = unie(SNEL)
 V_ = unie(VIA)
 vy0, vy1 = V_.bounds[1], V_.bounds[3]
 ax = []
-for y in np.arange(-300, 560, 8.0):
+for y in np.arange(-640, 560, 8.0):
     l = SN.intersection(LineString([(-1500, y), (-900, y)]))
     if l.is_empty:
         continue
@@ -416,7 +416,7 @@ def strook(y0, y1):
 
 
 v0, v1 = vy0 + 1, vy1 - 1
-strook(-300, v0)
+strook(-640, v0)
 strook(v1, 540)
 la, ra = np.interp(22, ax[:, 0], ax[:, 1]) - 1.5, np.interp(22, ax[:, 0], ax[:, 2]) + 1.5
 sl = (np.interp(v1, ax[:, 0], ax[:, 2]) - np.interp(v0, ax[:, 0], ax[:, 2])) / (v1 - v0)
@@ -488,6 +488,10 @@ for y in ((v0 * 2 + v1) / 3, (v0 + 2 * v1) / 3):
             ao=0.75,
         )
         PIJL.append((xx, y))
+# ---- Tolakkerweg ----
+import tolweg
+
+PIJL += tolweg.maak(globals())
 # ---- spoor ----
 for (f, *_), t, c in bgt["spoor"]:
     for ln in ([c] if t == "LineString" else c):

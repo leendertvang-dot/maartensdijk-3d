@@ -45,6 +45,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | --------------------------- | --------------------------------------------------------------------------------------- |
 | `app.js`                    | Startscherm, kaart, menu, toetsen, straatnamen, link naar een plek                      |
 | `speler.js`                 | Lopen, fietsen, botsen, toetsen, muis en aanraken                                       |
+| `eigenfiets.js`             | Je eigen fiets: stuur, trappende benen, armen aan het stuur en de camera erachter       |
 | `motor.js`                  | Laadt alles, kiest detail per afstand, schaduw, belichting, kwaliteitsstanden (`STAND`) |
 | `beeld.js`                  | Nabewerking: contactschaduw, opschalen over de tijd, gloed, eindkleur                   |
 | `glsl.js`                   | Gedeelde shadercode voor licht, schaduw en nevel                                        |
@@ -56,10 +57,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                  |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat         |
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen             |
+| `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                              |
+| `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                         |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar        |
 | `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: hek, doelen, bal, dribbelen, schieten   |
 | `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen     |
-| `spelers.js`                | De voetballers in beeld en de camera langs de zijlijn                                   |
+| `spelers.js`                | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling      |
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                    |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                   |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                      |
@@ -88,7 +91,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `tabel_dorpsweg.py`                  | Een regel per los huis, vooral langs de Dorpsweg. De opties staan bovenin het bestand |
 | `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                           |
 | `huis.py`                            | Schrijft muren, daken, goten, dakkapellen en schoorstenen weg                         |
+| `afwerking.py`                       | Metselwerk boven ramen, regenpijpen, luifels en lampen bij gewone huizen              |
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
+| `tolweg.py`                          | De Tolakkerweg: strepen, zebra's, haaientanden en de wegwijzer op de rotonde          |
+| `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                          |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
 | `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                      |
 | `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer               |
@@ -99,9 +105,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)     |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                |
 | `trekker.py`                         | De trekker en de kipper                                                               |
+| `fiets.py`                           | Je eigen fiets en de berijder met losse armen                                         |
 | `f35.py`                             | De F-35                                                                               |
 | `chinook.py`                         | De Chinook                                                                            |
-| `voetbal.py`                         | Het voetbalveld, de bal en de voetballers                                             |
+| `voetbal.py`                         | Het voetbalveld, de bal, de voetballers en het publiek                                |
 | `d1.py`, `deel1/`                    | Het eerste stuk Dorpsweg, omgezet uit de Blender-scene                                |
 | `blender/`                           | Alleen nodig voor nieuwe texturen, planten of auto's                                  |
 
@@ -109,7 +116,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 
 - Python: meters, `x` = oost, `y` = noord. Het nulpunt is RD 141150, 463360 en ligt op de Dorpsweg.
 - three.js: `X` = oost, `Y` = omhoog, `Z` = min noord.
-- Het dorp loopt van x -1220 tot 670 en van y -920 tot 360.
+- Het dorp loopt van x -1378 tot 670 en van y -920 tot 360.
 - Kijkrichting in de hulpmiddelen: graden, 0 = noord, 90 = oost.
 - De zon staat vast op azimut 246 en hoogte 22,5 graden. Licht en schaduw zijn daarvoor vooraf berekend.
 
@@ -126,7 +133,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/f35.py`,
-`python bouw/chinook.py`, `python bouw/voetbal.py`, `python bouw/omgeving.py`.
+`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/omgeving.py`.
 
 Gebruik `snel` zolang gebouwen op hun plek blijven. Reken het licht opnieuw uit als gebouwen, bomen of hoge heggen
 erbij komen of verdwijnen.
@@ -147,6 +154,8 @@ Een huis aanpassen gaat zo:
   komt in `src/engels.js`.
 - `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
   beelden in `werk/trein_*.jpg`.
+- `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
+  `werk/fiets_*.jpg`.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
@@ -229,7 +238,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8 een voetballer, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  27 tot 31 de andere voetballers, 32 de Chinook. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
+  27 tot 31 de andere voetballers, 32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.
