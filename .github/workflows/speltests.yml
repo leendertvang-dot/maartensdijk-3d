@@ -1,0 +1,64 @@
+name: Speltests
+
+# Speelt de site na in een browser zonder venster. Dat kost minuten, dus alleen als de site of de tests veranderen.
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'test/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/speltests.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speltests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  spel:
+    name: ${{ matrix.naam }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - naam: Lopen, kaart, telefoon en treinen
+            bestand: lopen
+            tests: node test/taal.mjs && node test/trein.mjs && node test/ui.mjs && MOB=1 node test/ui.mjs
+          - naam: Vliegen, rijden, foto en rondvlucht
+            bestand: rijden
+            tests: node test/meer.mjs
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js instellen
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Browser installeren
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Spel nalopen
+        run: ${{ matrix.tests }}
+
+      - name: Beelden bewaren als het misgaat
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: beelden-${{ matrix.bestand }}
+          path: werk/
+          if-no-files-found: ignore
+          retention-days: 7
