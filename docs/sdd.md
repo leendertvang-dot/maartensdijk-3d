@@ -89,4 +89,3 @@ Oude code hoeft niet in één keer om. **Maak het niet erger, en ruim op wat je 
 - `motor.js` tekent, maar beantwoordt ook vragen over botsen, hoogte en straatnamen. Die horen in een eigen onderdeel,
   het terrein, in Basis.
 - De nummers voor bewegende dingen (tot en met 32) zijn op. Voor iets nieuws moet `DINGEN` in `src/beeld.js` omhoog.
-- De controller werkt niet op het startscherm en op de kaart.

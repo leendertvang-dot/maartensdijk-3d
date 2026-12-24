@@ -15,6 +15,7 @@ import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
+import { zetLiggend } from './liggend.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -36,12 +37,15 @@ const graad = Math.PI / 180,
       } catch {}
     },
   };
+const gekozen = bewaar.lees('kw', null); // wat de speler zelf koos, anders niets
 let M,
   S,
   P,
   G = new Geluid(),
   staat = 'laden',
-  kwal = bewaar.lees('kw', 'auto'),
+  kwal = gekozen ?? 'auto',
+  // op de computer begint wie nog niets koos op de hoogste stand
+  hoogste = gekozen === null && !tik,
   plek = null,
   meldT = 0,
   R, // auto, trekker, helikopter, F-35 en Chinook
@@ -83,6 +87,8 @@ function stand(n) {
   maat();
   meet.reset();
 }
+/** de stand waarmee je begint bij deze keuze */
+const beginStand = () => (kwal !== 'auto' ? kwal : hoogste ? 'ultra' : tik ? 'laag' : 'midden');
 // ---- automatische kwaliteit ----
 const meet = {
   t: [],
@@ -113,11 +119,16 @@ const meet = {
       );
     if (kwal !== 'auto') return;
     // eerst de berekende resolutie laten meebewegen (onzichtbaar door het optellen), pas daarna de stand
-    const r = ['laag', 'midden', 'hoog'],
+    const r = ['laag', 'midden', 'hoog', 'ultra'],
       i = r.indexOf(M.stand),
       B = M.B,
       top = M.s.in;
-    if (m > 24) {
+    if (M.stand === 'ultra' && m > 24) {
+      // zeer hoog is vooral zwaar in driehoeken, daar helpt een lagere resolutie niet: meteen terug
+      this.hoger = false;
+      this.slot = 0;
+      stand(m > 34 ? 'midden' : 'hoog');
+    } else if (m > 24) {
       const bodem = m > 34 ? 0.46 : 0.56;
       if (B.schaal > bodem) B.schaal = Math.max(bodem, B.schaal * (m > 34 ? 0.86 : 0.93));
       else if (i > 0 && m > 42) {
@@ -155,6 +166,7 @@ function spring(p, vlot) {
 }
 /** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
+  zetLiggend();
   staat = 'lopen';
   body.classList.remove('start');
   $('#begin').hidden = true;
@@ -1251,11 +1263,12 @@ const ALS = {
   loop(stap) {
     const d = $('dialog[open]') || (staat === 'begin' ? $('#begin') : W && !$('#vooraf').hidden ? $('#vooraf') : null);
     if (!d) return false;
+    // alles wat te zien is; offsetParent is leeg bij een vaste knop zoals de taalknop
     const l = [...d.querySelectorAll('button,input,a,summary')].filter(
-        (e) => !e.disabled && e.offsetParent && e.tabIndex >= 0,
+        (e) => !e.disabled && e.getClientRects().length && e.tabIndex >= 0,
       ),
       i = l.indexOf(document.activeElement);
-    l[(i + stap + l.length) % l.length]?.focus({ focusVisible: true });
+    l[(Math.max(i, stap < 0 ? 0 : -1) + stap + l.length) % l.length]?.focus({ focusVisible: true });
     return true;
   },
 };
@@ -1290,7 +1303,7 @@ const PAD = new Pad({
   x: (in_) => (W ? (ook.hoogPad = in_) : staat === 'lopen' && ((in_ && !$('dialog[open]') && flares()) || toeter(in_))),
   y: (in_) => (W ? (ook.trucPad = in_) : in_ && staat === 'lopen' && !$('dialog[open]') && camera()),
   start: (in_) => in_ && staat === 'lopen' && (W ? wedstrijdStop() : $('#menu').open ? $('#menu').close() : openMenu()),
-  terug: (in_) => in_ && staat === 'lopen' && !W && (kaart.open ? kaart.close() : openKaart()),
+  terug: (in_) => in_ && staat === 'lopen' && !W && (kaart.open ? kaart.close() : !$('dialog[open]') && openKaart()),
   op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && rijd('heli'),
   neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && foto(!F.aan),
   links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && rijd('auto'),
@@ -1300,9 +1313,10 @@ document.querySelectorAll('[name=kw]').forEach((r) => {
   r.checked = r.value === kwal;
   r.onchange = () => {
     kwal = r.value;
+    hoogste = false;
     bewaar.zet('kw', kwal);
     meet.hoger = true;
-    stand(kwal === 'auto' ? (tik ? 'laag' : 'midden') : kwal);
+    stand(beginStand());
   };
 });
 $('#gevoel').value = bewaar.lees('gevoel', 1);
@@ -1506,6 +1520,8 @@ const route = (s) => {
 function lus(nu) {
   requestAnimationFrame(lus);
   if (document.hidden || kaart.open) {
+    // ook op de kaart de controller uitlezen, anders kan B hem niet sluiten
+    if (!document.hidden) PAD.lees();
     vorig = nu;
     return;
   }
@@ -1514,8 +1530,10 @@ function lus(nu) {
   const ruw = nu - vorig,
     dt = ruw > 1000 ? 0.05 : Math.max(0, Math.min(LANGSTE, ruw / 1000));
   vorig = nu;
-  if (ruw < 200) meet.voeg(ruw, nu);
+  // op zeer hoog tellen ook hele trage beelden mee, anders komt een zwakke computer daar niet meer vanaf
+  if (ruw < (M.stand === 'ultra' ? 1000 : 200)) meet.voeg(ruw, nu);
   if (staat === 'begin') {
+    PAD.lees();
     if (!rustig) rs = (rs + dt * 0.9) % 190;
     const [x, y, h] = route(62 + rs),
       [, , h2] = route(74 + rs);
@@ -1737,7 +1755,7 @@ function leef(dt) {
       else melding(t('Geland'), 1500);
     };
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
-    stand(kwal === 'auto' ? (tik ? 'laag' : 'midden') : kwal);
+    stand(beginStand());
     addEventListener('resize', maat);
     S.zet(plek.x, -plek.y, -plek.k * graad);
     staat = 'begin';

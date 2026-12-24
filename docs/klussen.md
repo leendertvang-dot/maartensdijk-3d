@@ -17,9 +17,17 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Aan het werk` (Claude, branch `claude/desktop-kwaliteit`, sinds 24-12-2026) **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Start de desktopversie standaard met de
-  hoogste beschikbare grafische kwaliteitsstand, zonder dat de speler die handmatig hoeft te kiezen. Respecteer een
-  expliciet opgeslagen gebruikerskeuze, behoud de mogelijkheid om kwaliteit te verlagen en wijzig de mobiele standaard niet.
+- `Aan het werk` (Claude, branch `claude/overweg-open`, sinds 25-12-2026) **Spoorwegovergang daadwerkelijk passeerbaar (hoge prioriteit).** Zorg dat de speler bij de overweg aan de
+  Dorpsweg het spoor in beide richtingen kan oversteken wanneer geen trein nadert en de slagbomen open zijn. Verwijder
+  onterechte botsingsblokkades, behoud de beveiliging bij naderende treinen en test te voet, op de fiets en met voertuigen.
+
+- `Aan het werk` (Claude, branch `claude/bovenleiding`, sinds 25-12-2026) **Iconische spoorbovenleiding van Maartensdijk (hoge prioriteit).** Verbeter de bestaande bovenleiding langs het
+  spoor bij Maartensdijk naar de echte situatie: herkenbare masten, portalen, draagarmen, isolatoren en rijdraden, met
+  kloppende afmetingen en plaatsing op basis van referentiefoto's. Zorg dat het geheel ook vanaf de overweg herkenbaar is.
+
+- `Afgerond` **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Wie nog niets koos, begint op de computer
+  op Zeer hoog. Houdt de computer dat niet bij, dan gaat hij zelf terug naar Hoog of Normaal. Een eigen keuze en de
+  telefoon zijn niet veranderd (Claude). Bestand: `src/app.js`.
 
 - `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
   bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
@@ -29,13 +37,17 @@ een geclaimde taak eruit:
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
   lange bungalow aan de Tolakkerweg heeft gele steen, dakramen en een laag muurtje (Claude). Bestanden: `bouw/recept.py`,
   `bouw/tabel_dorpsweg.py`.
+- `Aan het werk` (Claude, branch `claude/straten-netter`, sinds 25-12-2026) **Ruimte en kwaliteit in alle straten.** Geparkeerde
+  en rijdende auto's iets kleiner en dichter langs de stoeprand, zodat je elkaar kunt passeren. Straten en gewone huizen
+  van dichtbij netter. Bestanden: `bouw/ding.py`, `bouw/bodem.py`, `bouw/afwerking.py`, `src/dingen.js`, `src/verkeer.js`,
+  `src/wereld.js`.
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen en alle dakkleuren zijn gedaan, zie
   hierboven. Open: winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp
   herkenbaarder en realistischer: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties, begin
   met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
-- `Aan het werk` (Claude, branch `claude/gas-doseren`, sinds 24-12-2026) **Snelheid nauwkeurig regelen (hoge prioriteit).** Spelers melden dat voertuigen te snel te hard gaan. Voeg
-  doseerbaar gas en remmen toe, bijvoorbeeld een analoog gaspedaal op mobiel en controller, met geleidelijke acceleratie
-  en een bruikbare lage snelheid voor manoeuvreren. Test vooral auto en trekker, ook met kar.
+- `Afgerond` **Snelheid nauwkeurig regelen.** De auto en de trekker trekken geleidelijk op, en hoe ver je het gas intrapt
+  bepaalt ook hoe hard je gaat: met weinig gas rij je stapvoets. De joystick remt nu ook geleidelijk (Claude). Bestanden:
+  `src/auto.js`, `src/boer.js`, `src/rit.js`, `test/rijden.mjs`. Alleen nagebootst getest; de trekker heeft nog geen kar.
 
 - `Afgerond` **Je eigen fiets in beeld.** Een zwarte Hollandse stadsfiets, zonder merknaam: je ziet je handen op het stuur, het stuur
   draait en de fiets helt mee in de bocht, je benen trappen. Met C kijk je van achteren. Na het afstappen blijft hij op zijn
@@ -49,8 +61,10 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Claude, branch `claude/kerktoren`, sinds 24-12-2026) **Dorpskerk: kerktoren verbeteren (hoge prioriteit).** Maak de toren herkenbaar en natuurgetrouw aan de echte
   Dorpskerk van Maartensdijk, met kloppende verhoudingen, spits, ramen en details. Gebruik referentiefoto's.
-- `Aan het werk` (Claude, branch `claude/liggend`, sinds 24-12-2026) **Telefoon standaard horizontaal (hoge prioriteit).** Start het spel bij voorkeur in landscape; probeer de
-  schermoriëntatie te vergrendelen waar ondersteund en toon anders een duidelijke draaiaanwijzing. Test iPhone en Android.
+- `Afgerond` **Telefoon standaard horizontaal.** Bij het begin gaat de telefoon op volledig scherm en liggend waar de
+  browser dat toelaat. Staat hij daarna nog rechtop, dan vraagt een blokje om hem te draaien, dat je kunt wegtikken
+  (Claude). Bestanden: `src/liggend.js`, `public/index.html`, `public/stijl.css`. Alleen nagebootst getest, nog niet op
+  een echte iPhone of Android.
 - `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
 - `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Zichtbare balen en balen ophalen bij boerderijen (hoge prioriteit).** De trekker is volgens de speler al
@@ -72,8 +86,8 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Aan het werk` (Claude, branch `claude/controller-schermen`, sinds 24-12-2026) **Controller in elk scherm.** Hij werkt niet op het startscherm en kan de kaart niet sluiten. Bestand:
-  `src/app.js`.
+- `Afgerond` **Controller in elk scherm.** Hij werkt nu ook op het startscherm en op de kaart: met het kruisje en A kies
+  je een knop of een plek, B sluit de kaart (Claude). Bestand: `src/app.js`. Alleen nagebootst getest.
 - `Afgerond` **Rennen op de telefoon.** Sleep de duim voorbij de rand van de joystick; op de fiets trap je dan door (Claude).
   Bestand: `src/speler.js`. Alleen nagebootst getest.
 - `Afgerond` **Geen slow motion op trage apparaten.** Het spel loopt nu tot 4 beelden per seconde op echte tijd; auto,

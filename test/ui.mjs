@@ -26,6 +26,10 @@ await p.addInitScript(() => {
   window.__frame = (n = 1) => {
     for (let i = 0; i < n; i++) window.__f?.(performance.now() + i * 16);
   };
+  // volledig scherm en draaien nabootsen: alleen bijhouden dat de site erom vraagt
+  window.__liggend = [];
+  Element.prototype.requestFullscreen = async () => window.__liggend.push('vol');
+  if (window.ScreenOrientation) ScreenOrientation.prototype.lock = async (s) => window.__liggend.push(s);
   try {
     localStorage.setItem('md_kw', '"laag"');
     localStorage.setItem('md_geluid', 'false');
@@ -72,6 +76,19 @@ await p.waitForTimeout(700);
 await stap(2);
 await p.waitForTimeout(500);
 await foto(2);
+// op de telefoon: vragen om liggend, en anders om te draaien
+const draai = () => p.isVisible('#draai');
+assert.deepEqual(await p.evaluate(() => window.__liggend), mob ? ['vol', 'landscape'] : []);
+assert.equal(await draai(), mob, 'De draaiaanwijzing hoort alleen op een staande telefoon');
+if (mob) {
+  await foto('draaien');
+  await p.setViewportSize({ width: 844, height: 390 });
+  assert.equal(await draai(), false, 'Liggend hoort er geen draaiaanwijzing te zijn');
+  await p.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await draai(), true);
+  await p.tap('#draai button');
+  assert.equal(await draai(), false, 'De draaiaanwijzing gaat niet weg');
+}
 assert.equal(await p.getAttribute('#k_geluid', 'aria-pressed'), 'false');
 if (mob) await p.tap('#k_geluid');
 else await druk('g');
@@ -231,6 +248,54 @@ if (mob) {
   await focus('#k_menu');
 }
 assert.equal(await p.locator('dialog[open]').count(), 0);
+await c.close();
+
+// ---- beeldkwaliteit: wie nog niets koos begint op de computer op de hoogste stand, de telefoon niet ----
+{
+  const c2 = await b.newContext(
+    mob
+      ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+      : { viewport: { width: 1200, height: 675 } },
+  );
+  let q;
+  const begin = async (keuze) => {
+    // steeds een verse pagina: weggaan terwijl het dorp nog binnenkomt duurt op de testmachine soms te lang
+    await q?.close();
+    q = await c2.newPage();
+    q.on('pageerror', () => fouten++);
+    await q.addInitScript((k) => {
+      window.requestAnimationFrame = () => 1; // alleen de start, niet tekenen
+      if (k) localStorage.setItem('md_kw', JSON.stringify(k));
+      else localStorage.clear();
+    }, keuze);
+    await q.goto(s.url);
+    await q.waitForFunction(() => window.__md, null, { timeout: 120000, polling: 200 });
+    return q.evaluate(() => __md.M.stand);
+  };
+  // zeventig beelden van zoveel milliseconden aan de meter voeren
+  const traag = (ms) =>
+    q.evaluate((ms) => {
+      const { meet, M } = __md,
+        nu = performance.now() + 60000;
+      meet.t.length = 0;
+      for (let i = 0; i < 70; i++) meet.voeg(ms, nu);
+      return M.stand;
+    }, ms);
+  if (mob) assert.equal(await begin(), 'laag', 'De telefoon hoort op licht te beginnen');
+  else {
+    assert.equal(await begin(), 'ultra', 'Een nieuwe speler op de computer hoort op zeer hoog te beginnen');
+    assert.equal(await q.isChecked('#kwal input[value=auto]'), true);
+    assert.equal(await traag(16), 'ultra', 'Een snelle computer blijft op zeer hoog');
+    assert.equal(await traag(28), 'hoog', 'Een iets te trage computer gaat een stap terug');
+    assert.equal(await begin(), 'ultra');
+    assert.equal(await traag(60), 'midden', 'Een trage computer gaat terug naar normaal');
+    assert.equal(await begin('midden'), 'midden', 'Een eigen keuze blijft staan');
+    assert.equal(await begin('auto'), 'midden', 'Wie zelf Automatisch koos begint als vanouds');
+    assert.equal(await begin('ultra'), 'ultra');
+    assert.equal(await traag(60), 'ultra', 'Een vaste keuze verandert niet vanzelf');
+  }
+  await c2.close();
+}
 await b.close();
 s.stop();
 console.log(fouten ? `MISLUKT: ${fouten} fout(en)` : 'goed');
