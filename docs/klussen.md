@@ -174,7 +174,7 @@ een geclaimde taak eruit:
 - `Afgerond` **Tolakkerweg netjes.** Het dorp loopt nu 158 meter verder naar het westen, met open data van PDOK en 3D BAG: de hele weg
   met rotonde, zebra's, fietspad, bushaltes, het oude raadhuis, twee woongebouwen en ruim zestig huizen en schuren (Claude).
   Bestanden: `bouw/uitbreiden.py`, `bouw/tolweg.py`, `bouw/basis.py`, `bouw/bijzonder.py`, `bouw/tabel_straten.py`.
-- `Nieuw` **Verkeer op de Tolakkerweg.** De weg is nog leeg. Laat er auto's rijden die de rotonde nemen. Bestand: `src/verkeer.js`.
+- `Aan het werk` (Claude, branch `claude/tolakker-verkeer`, sinds 25-12-2026) **Verkeer op de Tolakkerweg.** De weg is nog leeg. Laat er auto's rijden die de rotonde nemen. Bestand: `src/verkeer.js`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
