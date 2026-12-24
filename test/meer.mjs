@@ -266,6 +266,61 @@ await p.click('#vooraf [data-niveau=makkelijk]');
 await stap(4);
 assert.equal(await p.isVisible('#vooraf'), false);
 await foto('wedstrijd');
+// de toetsen: X passen en afpakken, C schieten, Z rennen
+const bal = (wie) =>
+  p.evaluate((wie) => {
+    const [W] = __md.wedstrijd();
+    W.opstellen(0);
+    W.fase = 'spel';
+    W.rnd = () => 0.3;
+    const h = W.spelers[wie];
+    W.pak(h);
+    if (wie > 2) {
+      const j = W.jij;
+      j.x = h.x;
+      j.z = h.z - 3; // voor hem, aan de kant van je eigen doel
+      j.rust = 0;
+    }
+  }, wie);
+await bal(0);
+await p.keyboard.down('KeyX');
+await stap(2);
+await p.keyboard.up('KeyX');
+assert.ok(await p.evaluate(() => !__md.wedstrijd()[0].heeft), 'X geeft geen pass');
+await bal(0);
+await p.keyboard.down('KeyC');
+await stap(8);
+const kracht = await p.evaluate(() => __md.wedstrijd()[0].kracht);
+await p.keyboard.up('KeyC');
+await stap(2);
+assert.ok(kracht > 0.2 && (await p.evaluate(() => !__md.wedstrijd()[0].heeft)), 'C schiet niet: ' + kracht);
+await bal(0);
+const vaart = async (...k) => {
+  await bal(0);
+  for (const t of k) await p.keyboard.down(t);
+  await stap(12);
+  const v = await p.evaluate(() => __md.wedstrijd()[0].jij.v);
+  for (const t of k) await p.keyboard.up(t);
+  return v;
+};
+const gewoon = await vaart('KeyD'),
+  hard = await vaart('KeyD', 'KeyZ');
+assert.ok(hard > gewoon + 0.5, `Z rent niet harder: ${gewoon} en ${hard}`);
+await bal(3);
+await p.keyboard.down('KeyX');
+let blauw = false;
+for (let i = 0; i < 15 && !blauw; i++) {
+  await stap(4);
+  blauw = await p.evaluate(() => __md.wedstrijd()[0].heeft?.ploeg === 0);
+}
+await p.keyboard.up('KeyX');
+assert.ok(blauw, 'X pakt de bal niet af');
+console.log('voetbaltoetsen: rennen', gewoon.toFixed(1), 'en', hard.toFixed(1), 'm/s');
+await p.evaluate(() => {
+  const [W] = __md.wedstrijd();
+  W.rnd = Math.random;
+  W.opstellen(0);
+});
 const potje = await p.evaluate(() => {
   const [W, SP] = __md.wedstrijd(),
     { VB, S } = __md,
