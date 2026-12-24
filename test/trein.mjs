@@ -79,6 +79,16 @@ if (beelden) {
       }
     }
     u.gewacht = wacht.size;
+    // de betonnen bogen: over het hele spoor, geen voet op de weg, een voet houdt je tegen en ertussendoor kan
+    const { P } = T.leiding,
+      lijn = V.verkeer.lijn;
+    u.bogen = {
+      aantal: P.length,
+      gat: Math.round(Math.max(...P.slice(1).map((p, i) => p.s - P[i].s))),
+      opWeg: P.filter((p) => [-4.9, 4.9].some((k) => lijn.bij(p.x + p.kx * k, p.z + p.kz * k)[2] < 5)).length,
+      voet: P.every((p) => T.leiding.raak(p.x + p.kx * 4.9, p.z + p.kz * 4.9)),
+      midden: P.some((p) => T.leiding.raak(p.x, p.z)),
+    };
     // iemand op het spoor: vroeg gezien en pas laat
     u.stop = [600, 120, 25].map((ver) => {
       const q = T.stellen[0],
@@ -98,6 +108,9 @@ if (beelden) {
   assert.ok(r.langs >= 4, 'Er komen te weinig treinen langs');
   assert.equal(r.raak, 0, 'Er staat verkeer op de overweg als de trein komt');
   assert.equal(r.open, 0, 'De slagbomen zijn niet dicht als de trein komt');
+  assert.ok(r.bogen.aantal > 100 && r.bogen.gat <= 72, 'Er ontbreken portalen van de bovenleiding');
+  assert.equal(r.bogen.opWeg, 0, 'Een portaal staat op de weg');
+  assert.ok(r.bogen.voet && !r.bogen.midden, 'De voeten van de portalen kloppen niet');
   assert.ok(r.gewacht > 0, 'Niemand wacht voor de overweg');
   assert.ok(Math.max(...r.duur) < 120, 'De overweg blijft te lang dicht');
   for (const [d, v, weer] of r.stop) {

@@ -69,7 +69,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen              |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp         |
 | `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                         |
-| `trein.js`                  | Treinen, bovenleiding en de overweg met slagbomen in de Dorpsweg                        |
+| `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                      |
+| `bovenleiding.js`           | De betonnen spitsbogen over het spoor, met draagkabel, rijdraad en hangers              |
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                      |
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is      |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                       |
@@ -100,7 +101,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
 | `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                      |
 | `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer               |
-| `spoor.py`                           | Rijlijnen voor de treinen, en de bomen van het spoor halen                            |
+| `spoor.py`                           | Rijlijnen voor de treinen, de echte plek van elk portaal, bomen van het spoor halen   |
 | `bakens.py`                          | Plek van hoogspanningsmasten, zendmasten en de Domtoren                               |
 | `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                            |
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                 |
