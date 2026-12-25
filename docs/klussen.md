@@ -17,19 +17,28 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Aan het werk` (Claude, branch `claude/samen-spelen`, sinds 25-12-2026) **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. De een maakt een kamer, de ander komt erin
-  met een code of link. Je ziet elkaar lopen, fietsen, rijden en vliegen. Alleen met mensen die de code kregen: geen lijst van
-  kamers, geen echte namen, geen chat. Zonder verbinding speel je gewoon alleen verder. Er is nog geen server, dus dit
-  verandert de architectuur: pas `docs/sdd.md` mee aan.
+- `Afgerond` **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. Knop Samen, toets U: maak een kamer en
+  geef de code of de link door. Tot zes spelers zien elkaar lopen, fietsen, rijden, vliegen en springen, elk in een eigen kleur
+  met een bordje erboven, en op het kaartje. Verkeer en dieren zijn bij ieder anders, en je kunt door elkaar heen (Claude).
+  Bestanden: `src/samenspel.js`, `src/samen.js`, `src/verbinding.js`, `src/gasten.js`, `src/samenscherm.js`. Getest met twee
+  browsers op een computer, nog niet tussen twee huizen.
+- `Nieuw` **Samen spelen proberen tussen twee huizen.** Een op wifi en een op mobiel internet. Sommige netwerken laten geen
+  rechtstreekse verbinding toe. Gebeurt dat vaak, dan is een eigen doorgeefserver nodig, en die kost geld.
 - `Nieuw` **Samen spelen via internet 2: samen iets doen.** Wens van Wim. Tegen elkaar racen, en daarna voetballen en het
   ringenspel. Na Samen spelen 1 en Race 1.
-- `Aan het werk` (Claude, branch `claude/race`, sinds 25-12-2026) **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim: een snelle arcaderace, met turbo, driften, springen over
-  schansen, tegenstanders, een aftelling, plaats en rondetijd. Parcoursen door het dorp en over de A27. Geen namen of
-  merken uit andere spellen.
+- `Afgerond` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim. Knop Race, toets Z in de auto of vanaf het
+  startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
+  driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
+  `src/racebaan.js`, `src/racebeeld.js`, `src/racescherm.js`, `src/auto.js`.
+- `Nieuw` **Race over de A27.** Hoort bij Race 1. Kan pas als je zelf over de snelweg kunt rijden, zie De A27 groot.
 - `Nieuw` **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
   een eigen parcours. Na Race 1.
-- `Aan het werk` (Claude, branch `claude/auto-echter`, sinds 25-12-2026) **De auto nog echter (hoge prioriteit).** Wens van Wim. Vorm, lak, lampen, banden en interieur, en hoe hij veert, stuurt en
-  klinkt. Bestanden: `bouw/sportwagen.py`, `src/voertuig.js`, `src/auto.js`.
+- `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
+  flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
+  lak en een rustiger spiegeling. Hij veert nu door bij gas, remmen en bochten (Claude). Bestanden: `bouw/sportwagen.py`,
+  `src/voertuig.js`, `src/auto.js`.
+- `Nieuw` **Geluid en interieur van de auto echter.** Hoort bij De auto nog echter. De motor klinkt nog vlak, en het dashboard is
+  kaal: knoppen, roosters en pedalen. Bestanden: `src/geluid.js`, `bouw/sportwagen.py`.
 - `Aan het werk` (Claude, branch `claude/a27-groot`, sinds 25-12-2026) **De A27 groot (hoge prioriteit).** Wens van Wim. Zelf over de snelweg rijden, met op- en afritten en kilometers weg naar
   het noorden en het zuiden. Heeft open data nodig van een grotere strook, zie `bouw/uitbreiden.py`.
 - `Afgerond` **Het land rond Maartensdijk.** Wens van Wim. In een vierkant van vier kilometer staan nu ruim 1500 echte huizen en
