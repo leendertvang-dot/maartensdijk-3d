@@ -310,7 +310,7 @@ een geclaimde taak eruit:
   `src/geluid.js`, `src/app.js`.
 - `Afgerond` **Zelf rijden met de trekker.** Een knop naast de auto, of toets X, met zeven camera's (Claude). Bestanden:
   `src/boer.js`, `src/auto.js`, `src/rit.js`, `src/camera.js`, `src/app.js`.
-- `Nieuw` **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
+- `Aan het werk` (Claude, branch `claude/kipper`, sinds 25-12-2026) **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
   balenwagen (`src/kar.js`, `src/boer.js`). Open: de kipper van de trekker op de Dorpsweg er ook achter kunnen hangen, en
   kiezen welke van de twee je wilt.
 - `Aan het werk` (Claude, branch `claude/eerst-hier`, sinds 25-12-2026) **Even water na een verre sprong.** De rest van het dorp laadt pas na de start (`laadRest` in `src/motor.js`). Wie in de
