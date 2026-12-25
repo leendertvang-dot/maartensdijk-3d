@@ -54,7 +54,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js` |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                           |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                      |
-| `dunner.js`                 | Maakt een model bij het laden lichter; `groen.js` doet dat met het hout van bomen verderop |
+| `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                            |
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                                |
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                             |
 | `samenspel.js`              | Samen spelen via internet: jouw plek de lijn op, de anderen in beeld                               |
