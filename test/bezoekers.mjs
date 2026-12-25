@@ -34,7 +34,12 @@ export async function bezoeker(naam, telefoon) {
         const l = rij;
         rij = [];
         for (const f of l) f(performance.now());
-        window.__md?.M.R.getContext().finish();
+        const R = window.__md?.M.R;
+        if (!R) continue;
+        // Wachten tot het beeld klaar is. In Chrome doet finish() dat niet: zonder videokaart hopen de beelden zich dan op, en
+        // staat de computer zo lang vast dat de spelers elkaar kwijtraken.
+        R.setRenderTarget(null);
+        R.getContext().readPixels(0, 0, 1, 1, 0x1908, 0x1401, new Uint8Array(4));
       }
     };
     localStorage.setItem('md_kw', '"laag"');

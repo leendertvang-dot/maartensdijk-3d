@@ -126,8 +126,19 @@ for (const [soort, n, naam] of [
   ['Fiets', 0, 'fiets'],
 ]) {
   if (DEEL && DEEL !== 'grond') break;
+  if (soort === 'Trekker') {
+    // met de balenwagen er nog achter: die hoort niet mee te racen
+    await wacht(() => __md.BK.klaar);
+    const hing = await p.evaluate(async () => {
+      if (__md.R.v) __md.R.klaar();
+      await __md.R.neem('trekker');
+      return __md.BK.wagen() && __md.BK.hangt;
+    });
+    assert.ok(hing, 'de balenwagen wil niet aan de trekker');
+  }
   await kies(soort, n);
   await stap(2);
+  if (soort === 'Trekker') assert.equal(await p.evaluate(() => __md.BK.hangt), false, 'de balenwagen racet mee');
   await foto(naam);
   assert.ok(await p.isVisible('#racestand'));
   // tijdens het aftellen sta je stil, ook met de toets ingedrukt; daarna rijd je weg
