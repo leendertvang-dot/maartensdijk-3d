@@ -120,6 +120,9 @@ een geclaimde taak eruit:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
 - `Afgerond` **Rondlopen in het land rond Maartensdijk.** Lopen, fietsen, rijden, landen en springen kan nu in het hele vierkant van
   vier kilometer, met gras, asfalt en de minikaart erbij (Claude). `M.land` zegt tot waar, `M.vast` en `M.bodem` werken overal.
+- `Aan het werk` (Claude, branch `claude/mensen`, sinds 25-12-2026) **Mensen op straat.** Er rijden auto's en fietsers, maar er
+  loopt niemand. Laat wandelaars over de stoepen en het plein lopen, met verschillende kleren, en iemand die de hond uitlaat.
+  Ze lopen om je heen, en steken over als het kan. Bestanden: een nieuw bestand in `src/`, `src/spelers.js`.
 - `Afgerond` **Leven in het land rond Maartensdijk.** Buiten het dorp rijden auto's en fietsers op het echte wegennet, je ziet de
   straatnamen, er liggen strepen op de weg en de smalle landwegen zijn getekend (Claude). Bestanden: `src/wegennet.js`,
   `src/buitenverkeer.js`, `src/strepen.js`, `bouw/buiten.py`.
