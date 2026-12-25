@@ -235,7 +235,7 @@ een geclaimde taak eruit:
   de zwembaden die het echt zijn, op platte daken liggen zonnepanelen en lichtkoepels, en brede erven zijn grind of beton
   (Claude). Bestanden: `bouw/anders.py`, `bouw/platdak.py`, `bouw/dakfoto.py`, `bouw/tuin.py`, `bouw/huis.py`,
   `bouw/gebouw.py`, `bouw/grond.py`, `bouw/bodem.py`.
-- `Nieuw` **Rotondetest valt soms om.** `test/rotonde.mjs` zet een stilstaande auto op de rotonde, ook als daar net een auto
+- `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Rotondetest valt soms om.** `test/rotonde.mjs` zet een stilstaande auto op de rotonde, ook als daar net een auto
   rijdt. Die zit er dan in vast en de test keurt af. Kies eerst een moment waarop de plek vrij is.
 - `Aan het werk` (Claude, branch `claude/steenkleur`, sinds 25-12-2026) **Geen blauwe of groene stenen.** Op sommige opritten
   ligt blauwgroene bestrating, doordat de luchtfoto daar schaduw of een trampoline meet. Bestanden: `bouw/bodem.py`,
