@@ -1480,7 +1480,7 @@ addEventListener('keydown', (e) => {
   }
   if (!$('#uitnodiging').hidden && (e.code === 'KeyN' || (e.code === 'Enter' && e.target.tagName !== 'BUTTON')))
     return uitnodiging(e.code === 'Enter');
-  if (BK?.toets(e.code)) return;
+  if (!RC.aan && BK?.toets(e.code)) return;
   if (e.code === 'KeyE' && orgelBegin()) return;
   if (RG.aan) {
     if (e.code === 'KeyI' || e.code === 'Escape') return ringStop();
