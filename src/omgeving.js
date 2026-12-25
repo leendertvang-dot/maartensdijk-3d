@@ -33,6 +33,8 @@ const frag =
   `
     in vec3 vP;
     uniform sampler2DArray tLaag;
+    uniform sampler2D tVlak,tZonB; // van buiten.js: hoe ver de kant van een weg of sloot is, en zon op de grond
+    uniform float uBuiten;
     out vec4 o;
     void main(){
       vec2 x=vP.xz,b=fotob(x),v=vec2(x.x-FV.x,FV.y+x.y)*FV.z;
@@ -49,27 +51,42 @@ const frag =
         vec3 g=texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/vec3(.100,.150,.025),s=texture(tLaag,vec3(x*vec2(.4,-.4),24.),LB).rgb/vec3(.099,.075,.048);
         a*=mix(vec3(1.),mix(s,g,groen),dicht);
       }
+      // zelfde groen als in het dorp, anders zie je de dorpsrand als een naad
+      a=mix(a,echtgroen(a)*.95,groen);
+      float vl=texture(tVlak,b).r,sl=max(fwidth(vl),.004),bz=1.,sloot=0.;
+      if(uBuiten>.5&&k>0.){
+        float weg=smoothstep(.75-sl,.75+sl,vl)*k;
+        sloot=smoothstep(.25+sl,.25-sl,vl)*k;
+        bz=mix(1.,texture(tZonB,b).r,k);
+        // de foto heeft eigen schaduwen, die een andere kant op vallen: haal de donkerste op
+        a=mix(a,vec3(.040,.052,.020),.75*k*smoothstep(.040,.016,dot(a,vec3(.3,.6,.1))));
+        // natte, donkere kant langs het water en een slijtrand langs het asfalt
+        a*=1.-.45*k*smoothstep(.47,.30,vl);
+        a=mix(a,mix(a,vec3(.128,.122,.116),.72)*(.82+.36*n3),weg);
+        groen*=1.-weg;
+      }
       a*=.86+.28*(n1*.6+n2*.4);
       a*=mix(1.,.80+.40*n3,smoothstep(700.,60.,ds)*.6);
       vec3 up=vec3(0.,1.,0.);
       // bos op de foto is van boven gezien donker, van opzij vang je de verlichte kronen
       float l=dot(a,vec3(.3,.6,.1)),bos=smoothstep(.085,.045,l)*groen*smoothstep(500.,1500.,ds);
       a*=1.+1.1*bos;
-      float zon=voerschaduw(vP,0.);
+      float zon=voerschaduw(vP,0.)*bz;
       // gras houdt licht vast tussen de sprieten en laat het door als je tegen de zon in kijkt, net als in het dorp
       vec3 K=(vP-uOog)/ds;
       float te=max(dot(K,uZon),0.);
-      vec3 c=a*(EZ*zon*mix(uZon.y,.235,groen)+omgeving(up)*mix(.92,.60,groen)*voerao(vP));
+      vec3 c=a*(EZ*zon*mix(uZon.y,.235,groen)+omgeving(up)*mix(.92,.60,groen)*voerao(vP)*(.62+.38*bz));
       c+=a*vec3(2.5,2.3,1.)*EZ*zon*(.03+te*te*.20)*.7*groen;
       c*=PI1;
       // open water spiegelt de lucht
-      float wat=smoothstep(.7,.3,w.a)*(1.-k);
+      float wat=max(smoothstep(.7,.3,w.a)*(1.-k),sloot);
       if(wat>0.){
         vec3 V=normalize(uOog-vP),N=normalize(vec3((n3-.5)*.05,1.,(n2-.5)*.05)),R=reflect(-V,N);
         R.y=max(abs(R.y),.01);
         float f=.022+.978*pow(1.-max(V.y,0.),5.);
         vec3 h=lin(lucht(normalize(R),2.));
-        h+=vec3(1.,.72,.42)*pow(max(dot(normalize(vec3(R.x,max(R.y,.36),R.z)),uZon),0.),900.)*(.5+n3)*9.;
+        h*=.45+.55*bz;
+        h+=bz*vec3(1.,.72,.42)*pow(max(dot(normalize(vec3(R.x,max(R.y,.36),R.z)),uZon),0.),900.)*(.5+n3)*9.;
         c=mix(c,mix(vec3(.010,.014,.012),h,clamp(f*1.05,0.,1.)),wat);
       }
       o=vec4(horizon(afwerking(nevel(c,vP)),vP),1.);
@@ -86,6 +103,9 @@ export class Omgeving {
     U.tFotoB = { value: leeg };
     U.tFotoV = { value: leeg };
     U.uFoto = { value: 0 };
+    U.tVlak = { value: leeg };
+    U.tZonB = { value: leeg };
+    U.uBuiten = { value: 0 };
     this.klaar = false;
   }
   // Pas ophalen als het dorp er staat: op straat zie je er weinig van.
