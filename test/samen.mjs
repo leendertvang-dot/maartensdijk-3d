@@ -274,8 +274,16 @@ await samen(700);
 await B.foto('fiets');
 
 // ---- erheen, en de lijst ----
-await A.p.evaluate(() => __md.S.zet(__md.S.x + 300, __md.S.z));
-await samen(600);
+const daar = await A.p.evaluate(() => {
+  __md.S.zet(__md.S.x + 300, __md.S.z);
+  return { x: __md.S.x, z: __md.S.z };
+});
+// klik pas als B de sprong gezien heeft, anders ga je naar de oude plek
+for (let i = 0; i < 40; i++) {
+  await samen(600);
+  const g = await ziet(B, 0);
+  if (g && Math.hypot(g.x - daar.x, g.z - daar.z) < 5) break;
+}
 await B.p.evaluate(() => document.querySelector('#k_samen').click());
 await samen(1300);
 assert.equal(await B.p.locator('#sm_wie li').count(), 2);
