@@ -48,6 +48,9 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
   };
   if (f === 'app.js') {
     lijst('const HULP = {', '\n};');
+    lijst('HULP.chinook = tik', '];\n');
+    lijst('HULP.parachute = tik', '\n    ];');
+    lijst('HULP.parachutePad = [', '\n];');
     lijst('HULP.f35 = tik', '\n    ];');
     lijst('HULP.f35Pad = [', '\n];');
     lijst('HULP.voetbal = tik', '\n    ];');
