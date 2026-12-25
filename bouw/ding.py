@@ -111,7 +111,7 @@ def bosboom(x, y, q):
             y,
             r.uniform(0, 6.28),
             r.normal(12.5, 2.2),
-            int(r.choice([1, 10, 2, 3, 4, 7], p=[0.24, 0.24, 0.2, 0.14, 0.12, 0.06])),
+            int(r.choice([1, 10, 2, 3, 4, 7], p=[0.26, 0.26, 0.2, 0.14, 0.12, 0.02])),
             int(r.integers(60, 190)),
         )
 
@@ -185,7 +185,8 @@ def naast_pad(x, y, ruim):
 
 nt = 0
 RIJBAAN = unie(SNEL).buffer(12).buffer(-10)
-for x, y, h, straal in ECHT["los"]:
+NAALD = set(json.load(open(BRON + "/naaldbomen.json")))  # altijd groene bomen, zie boomfoto.py
+for nummer, (x, y, h, straal) in enumerate(ECHT["los"]):
     if RIJBAAN.contains(Point(x, y)):  # lichtmasten en het portaal, die maakt snelweg.py
         continue
     x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
@@ -197,12 +198,12 @@ for x, y, h, straal in ECHT["los"]:
     if h < 3.1:
         zet("struik", x, y, r.uniform(0, 6.28), h, int(r.choice([0, 1, 2])), t)
         continue
-    if straal / h < 0.24 and h > 4 and r.random() < 0.55:
-        v = 7  # smal en hoog: meestal een conifeer
+    if nummer in NAALD:
+        v = 7
     elif h < 6.5:
         v = int(r.choice([9, 5, 6, 3], p=[0.42, 0.16, 0.24, 0.18]))
     elif h < 12:
-        v = int(r.choice([3, 2, 4], p=[0.5, 0.3, 0.2]))
+        v = int(r.choice([3, 2, 4], p=[0.3, 0.2, 0.5] if straal / h < 0.24 else [0.5, 0.3, 0.2]))
     else:
         v = int(r.choice([10, 2], p=[0.5, 0.5]))
     zet("boom", x, y, r.uniform(0, 6.28), min(h, 21), v, t)

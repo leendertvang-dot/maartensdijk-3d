@@ -10,33 +10,13 @@ Hoort niet bij wereld.py: alleen opnieuw draaien als de luchtfoto of de panden v
 
 import json
 import math
-import os
-import urllib.parse
-import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 
 import cv2
+import luchtfoto
 from los import *
+from luchtfoto import NJ, PM, TEGEL, WX, WY
 
-LAAG = "https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?"
-MAP = os.path.join(BOUW, "..", "werk", "lucht_hr")
-WX, WY, PM, TEGEL = -1380, -920, 10, 205  # west, zuid, punten per meter, meter per uitsnede
-NI, NJ = 10, 7
 PB, PH = 1.0, 1.68  # maat van een zonnepaneel
-
-
-def tegel(a):
-    i, j = a
-    f = os.path.join(MAP, f"{i}_{j}.jpg")
-    if not os.path.exists(f):
-        x, y = 141150 + WX + i * TEGEL, 463360 + WY + j * TEGEL
-        q = dict(service="WMS", request="GetMap", version="1.3.0", layers="Actueel_orthoHR", styles="")
-        q.update(crs="EPSG:28992", bbox=f"{x},{y},{x + TEGEL},{y + TEGEL}", width=2050, height=2050)
-        b = urllib.request.urlopen(LAAG + urllib.parse.urlencode(dict(q, format="image/jpeg")), timeout=60).read()
-        assert b[:2] == b"\xff\xd8", b[:200]
-        with open(f, "wb") as u:
-            u.write(b)
-    return cv2.imread(f)[..., ::-1]
 
 
 def vlakfoto(q):
@@ -146,12 +126,7 @@ def platdak(im, m, wx, wy):
     return velden(b, 0.5, 9, 0.78, 0.6, 2.6)
 
 
-os.makedirs(MAP, exist_ok=True)
-FOTO = np.zeros((NJ * TEGEL * PM, NI * TEGEL * PM, 3), np.uint8)
-with ThreadPoolExecutor(4) as pool:
-    lijst = [(i, j) for i in range(NI) for j in range(NJ)]
-    for (i, j), t in zip(lijst, pool.map(tegel, lijst)):
-        FOTO[(NJ - 1 - j) * 2050 : (NJ - j) * 2050, i * 2050 : (i + 1) * 2050] = t
+FOTO = luchtfoto.haal()
 uit = {}
 for p in PN:
     if p.s == "schuur" and p.opp < 12:
