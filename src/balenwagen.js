@@ -283,7 +283,7 @@ export class Balenwagen {
   // ---- wat de motor van alles wat beweegt wil weten ----
   bij(oog, f) {
     const d = Math.hypot(oog.x - this.x, oog.z - this.z, oog.y);
-    for (const s of this.stukken) s.g.visible = this.zichtbaar && d < 900 * f;
+    for (const s of this.stukken) s.g.visible = this.zichtbaar && d < (this.ver || 900) * f;
   }
   dingen() {
     return this.zichtbaar ? this.stukken.map((s) => [s.nr, s.nu, s.vorig]) : [];

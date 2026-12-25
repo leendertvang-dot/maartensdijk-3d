@@ -429,6 +429,115 @@ button {
     max-width: calc(100vw - 208px);
   }
 }
+/* op het erf: een knop per machine, midden boven */
+#erfvak {
+  position: fixed;
+  left: 50%;
+  top: calc(max(16px, env(safe-area-inset-top)) + 128px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1px;
+  background: var(--lijn);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 5px 16px #0c1f2e40;
+  max-width: calc(100vw - 20px);
+}
+#erfvak[hidden] {
+  display: none;
+}
+#erfvak button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 104px;
+  min-width: 0;
+  padding: 9px 4px 7px;
+  background: var(--plaat);
+  color: var(--bord);
+  font-size: 14px;
+  line-height: 1.25;
+  touch-action: manipulation;
+}
+#erfvak svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 26px;
+  height: 26px;
+}
+#erfvak small {
+  color: var(--inkt);
+  font-size: 13px;
+}
+#erfvak kbd {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--inkt);
+}
+#erfvak button:hover {
+  background: var(--wit);
+}
+#erfvak button:focus-visible {
+  outline-offset: -3px;
+}
+#erfvak button[aria-pressed='true'],
+#erfvak button[aria-pressed='true'] :is(small, kbd) {
+  background: var(--bord);
+  color: var(--wit);
+}
+@media (pointer: coarse) {
+  #erfvak kbd {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  #erfvak button {
+    width: 20vw;
+    font-size: 12px;
+  }
+  #erfvak small {
+    font-size: 12px;
+  }
+}
+/* liggend op de telefoon: links, naast de balk met voertuigen */
+@media (max-height: 560px) and (pointer: coarse) {
+  #erfvak {
+    top: calc(max(16px, env(safe-area-inset-top)) + 54px);
+    left: var(--rand);
+    transform: none;
+  }
+  #erfvak button {
+    width: clamp(56px, (100vw - 370px) / 5, 88px);
+    padding: 5px 2px 4px;
+    font-size: 12px;
+  }
+  #erfvak small {
+    font-size: 11.5px;
+  }
+}
+/* de melding komt onder de knoppen van het erf, en staand schuiven die onder het straatnaambord */
+@media (pointer: coarse) {
+  body:has(#erfvak:not([hidden])) #melding {
+    top: calc(max(16px, env(safe-area-inset-top)) + 232px);
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  #erfvak {
+    top: calc(max(16px, env(safe-area-inset-top)) + 152px);
+  }
+}
+@media (pointer: coarse) and (max-height: 560px) {
+  body:has(#erfvak:not([hidden])) #melding {
+    top: calc(max(16px, env(safe-area-inset-top)) + 138px);
+  }
+}
 /* trekker met balenwagen: laden zit het dichtst bij je duim */
 .boert #duim {
   grid-template-columns: 68px 68px;

@@ -64,7 +64,7 @@ een geclaimde taak eruit:
   eerste die ja zegt speelt tegen je, de rest kijkt toe. Stopt je tegenstander, dan speelt de computer verder (Claude).
   Bestanden: `src/samenbal.js`, `src/wedstrijd.js`, `src/verbinding.js`, `test/samenbal.mjs`. Getest met twee browsers op een
   computer, nog niet door mensen gespeeld.
-- `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
+- `Aan het werk` (Claude, branch `claude/samen-balen`, sinds 25-12-2026) **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
   balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
   `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
 - `Afgerond` **De auto stuurt goed door de bocht (hoge prioriteit).** Wens van Wim. Meer grip, het stuur reageert vlotter en te
@@ -120,6 +120,9 @@ een geclaimde taak eruit:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
 - `Afgerond` **Rondlopen in het land rond Maartensdijk.** Lopen, fietsen, rijden, landen en springen kan nu in het hele vierkant van
   vier kilometer, met gras, asfalt en de minikaart erbij (Claude). `M.land` zegt tot waar, `M.vast` en `M.bodem` werken overal.
+- `Aan het werk` (Claude, branch `claude/mensen`, sinds 25-12-2026) **Mensen op straat.** Er rijden auto's en fietsers, maar er
+  loopt niemand. Laat wandelaars over de stoepen en het plein lopen, met verschillende kleren, en iemand die de hond uitlaat.
+  Ze lopen om je heen, en steken over als het kan. Bestanden: een nieuw bestand in `src/`, `src/spelers.js`.
 - `Afgerond` **Leven in het land rond Maartensdijk.** Buiten het dorp rijden auto's en fietsers op het echte wegennet, je ziet de
   straatnamen, er liggen strepen op de weg en de smalle landwegen zijn getekend (Claude). Bestanden: `src/wegennet.js`,
   `src/buitenverkeer.js`, `src/strepen.js`, `bouw/buiten.py`.
@@ -134,8 +137,12 @@ een geclaimde taak eruit:
   nu tot de rand van Hilversum en in Lage Vuursche, met straatnamen, verkeer, strepen en kaart. Het land komt pas binnen als je
   die kant op gaat of de grote kaart opent. Bestanden: `bouw/noord.py`, `src/noord.js`, `src/buiten.js`, `src/wegennet.js`,
   `src/kaartland.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/wegwijzers`, sinds 25-12-2026) **Wegwijzers in het land rond Maartensdijk.** De plekken
-  staan in de BGT (laag `bord`, soort `wegwijzer`), de tekst niet.
+- `Afgerond` **Wegwijzers in het land rond Maartensdijk.** (Claude). De plekken komen uit de BGT. Wat erop staat is uitgerekend:
+  elke arm wijst de kant op waar je het snelst bent, met de afstand over de echte wegen. Langs fietspaden zijn ze wit met rood.
+  In het noorden staan nu ook straatnaamborden en komborden. Bestanden: `bouw/wegwijzers.py`, `bouw/model.py`, `src/motor.js`.
+- `Aan het werk` (Claude, branch `claude/rode-fietspaden`, sinds 25-12-2026) **Rode fietspaden en kantstrepen in het land.** Alle wegen en
+  paden buiten het dorp zijn nu even grijs. Op de luchtfoto zijn de fietspaden langs de doorgaande wegen rood met witte
+  streepjes, en hebben die wegen kantstrepen. Bestanden: `bouw/omgeving.py`, `bouw/noord.py`, `src/omgeving.js`, `src/strepen.js`.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -186,10 +193,9 @@ een geclaimde taak eruit:
   eigen gevel, op maat van oude en nieuwe foto's: elk raam met zijn ruitjes, luiken, muurankers, strekken en staldeuren. Een
   ervan, met het hoogste voorhuis van het dorp, stond er als kale stal. Ook negen kleinere rieten huizen gingen mee (Claude).
   Bestanden: `bouw/riet.py`, `bouw/boerderij.py`, `src/wereld.js`, `test/boerderij.mjs`. De achterkanten zijn een aanname.
-- `Aan het werk` (Claude, branch `claude/witte-gevel`, sinds 25-12-2026) **De voorgevel van de witte boerderij in het eerste stuk van de Dorpsweg.** In het echt zit de voordeur links en staan er
-  vijf ramen van 3x4 ruiten, met drie zwarte blokken boven elk raam en zwarte blokken op de hoeken. Nu zit de deur in het midden,
-  tussen zes ramen. Dit stuk komt uit de eerste scene (`bouw/d1.py`) en staat in de maatlat, dus alleen als het er minstens zo
-  goed uitziet.
+- `Afgerond` (Claude) **De voorgevel van de witte boerderij in het eerste stuk van de Dorpsweg.** De voordeur zit links, met vijf
+  ramen van 3x4 ruiten ernaast en drie zwarte blokken boven elk raam. De precieze plek van de deur en de ramen langs de gevel is
+  geschat. Bestand: `bouw/wittegevel.py`.
 - `Afgerond` **Stuwtjes en leilinden langs de Dorpsweg.** In de sloot staan twee kleine stuwen uit de 19e eeuw, met een houten
   schot tussen ijzeren stijlen, een rol met kettingen, een wiel en een dakje. Bij de kerk staan vier leilinden en voor de rieten
   boerderij twee geknotte (Claude). De plekken komen uit de basiskaart en de luchtfoto, de maten zijn geschat. Bestanden:
@@ -310,13 +316,12 @@ een geclaimde taak eruit:
   `src/geluid.js`, `src/app.js`.
 - `Afgerond` **Zelf rijden met de trekker.** Een knop naast de auto, of toets X, met zeven camera's (Claude). Bestanden:
   `src/boer.js`, `src/auto.js`, `src/rit.js`, `src/camera.js`, `src/app.js`.
-- `Aan het werk` (Claude, branch `claude/kipper`, sinds 25-12-2026) **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
-  balenwagen (`src/kar.js`, `src/boer.js`). Open: de kipper van de trekker op de Dorpsweg er ook achter kunnen hangen, en
-  kiezen welke van de twee je wilt.
-- `Aan het werk` (Claude, branch `claude/eerst-hier`, sinds 25-12-2026) **Even water na een verre sprong.** De rest van het dorp laadt pas na de start (`laadRest` in `src/motor.js`). Wie in de
-  eerste tellen via de kaart ver weg springt, ziet daar water met losse struiken tot dat stuk er is. Laad het stuk waar je heen
-  gaat eerst, en laat de waas van `spring` in `src/app.js` staan tot het er is. Hetzelfde zie je in `npm run beeld` bij de tweede
-  plek; met `ALLES=1` niet.
+- `Afgerond` **Kipper achter je eigen trekker.** Koppel met B de balenwagen af en druk nog een keer: dan komt de kipper erachter,
+  vol gras. In een weiland gaat de bak omhoog, de klep open en komt er een hoop op de grond (Claude). Bestanden:
+  `src/kipper.js`, `src/kipklus.js`, `bouw/trekker.py`, `test/kiepen.mjs`. Nog niet door mensen gespeeld.
+- `Afgerond` **Even water na een verre sprong.** Wie vlak na de start via de kaart ver weg sprong, zag daar water met losse
+  struiken. Dat stuk laadt nu eerst, en de waas blijft staan tot het er is, hooguit negen tellen (Claude). In `npm run beeld`
+  zie je het nog wel bij de tweede plek; gebruik daar `ALLES=1`. Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
@@ -398,8 +403,10 @@ een geclaimde taak eruit:
   baal klaar, dan stopt de trekker vanzelf, gaat de klep open en rolt hij eruit. Daarna haal je hem op met de balenwagen (Claude).
   Bestanden: `src/pers.js`, `src/persklus.js`, `src/balen.js`, `src/balenklus.js`, `bouw/pers.py`, `test/persen.mjs`. Nog niet
   geprobeerd op een echte telefoon of met een echte controller, en het geluid is nog niet beluisterd.
-- `Aan het werk` (Claude, branch `claude/erf`, sinds 25-12-2026) **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
-  uitleg en een teller voor het werk. Stem af met de taak voor de kipper. Na Boerderij 2.
+- `Afgerond` **Boerderij 5: het erf.** Achter de grote schuren ligt nu een betonnen erf, zoals op de luchtfoto. Daar staan de
+  balenwagen, kipper, maaier, hark en balenpers op een rij. Rijd erheen met de trekker, of kies Het erf op de kaart, en kies met
+  een knop of met 1 tot 5 welke erachter komt. Bij elke machine staat hoeveel werk je ermee deed, en dat blijft bewaard (Claude).
+  Bestanden: `src/erf.js`, `src/erfklus.js`, `src/erfvloer.js`, `src/balenklus.js`, `test/erf.mjs`. Nog niet door mensen gespeeld.
 - `Afgerond` (Claude) **Orgel spelen in de dorpskerk.** Idee van Wim: loop door de groene deur in de toren naar binnen en speel op het
   orgel, met vijf registers en vier wijsjes om te horen of mee te spelen. De buitenkant en de toren zijn niet veranderd.
   Bestanden: `src/kerk.js`, `src/kerkbeeld.js`, `src/orgel.js`, `src/orgelscherm.js`.

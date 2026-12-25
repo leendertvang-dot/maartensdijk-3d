@@ -126,6 +126,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `maaiklus.js`               | Maaien op het scherm: knop, uitleg, teller en kaart; `balenklus.js` verdeelt de toetsen                            |
 | `hark.js`, `harkklus.js`    | De dubbele cirkelhark, op dezelfde manier: veegt gemaaid gras op een rij                                           |
 | `pers.js`, `persklus.js`    | De balenpers, op dezelfde manier: raapt de rij op en laat er ronde balen uit rollen, die balen.js overneemt        |
+| `kipper.js`, `kipklus.js`   | De kipper, op dezelfde manier: bak omhoog, klep open en een hoop gras op de grond                                  |
+| `erf.js`, `erfklus.js`      | Het erf: de vaste plek van elke machine, kiezen welke erachter komt, en de tellers                                 |
+| `erfvloer.js`               | De betonplaten van het erf; er groeien daar geen gras en struiken                                                  |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
 | `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen                                      |
 | `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                                 |
@@ -202,6 +205,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`              |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN              |
 | `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`         |
+| `wegwijzers.py`                      | Wegwijzers met richting en afstand: na `buiten.py` en `noord.py`, voor `model.py`             |
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                  |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)             |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                        |
@@ -216,6 +220,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `chinook.py`                         | De Chinook                                                                                    |
 | `voetbal.py`                         | Het voetbalveld, de bal, de voetballers en het publiek                                        |
 | `d1.py`, `deel1/`                    | Het eerste stuk Dorpsweg, omgezet uit de Blender-scene                                        |
+| `wittegevel.py`                      | De voorgevel van de witte boerderij daarin: deur links en vijf ramen                          |
 | `blender/`                           | Alleen nodig voor nieuwe texturen, planten of auto's                                          |
 
 ## Coördinaten
@@ -272,6 +277,9 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/maaien_*.jpg`.
 - `node test/harken.mjs` harkt een baan en het hele weiland, en kijkt of er geen gras kwijtraakt. Met `beeld` erachter komen er
   beelden in `werk/harken_*.jpg`.
+- `node test/erf.mjs` kiest op het erf elke machine, ook staand op een telefoon, en rijdt ermee weg. Met `beeld` erachter
+  komen er plaatjes in `werk/`.
+- `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/persen.mjs` perst een rij tot balen, en kijkt of er niets blijft liggen en de balen goed terechtkomen. Met `beeld`
   erachter komen er beelden in `werk/persen_*.jpg`.
 - `node test/land.mjs` maait, harkt en raapt op het weiland van de boerderij. Met `beeld` erachter komen er beelden in
@@ -303,6 +311,7 @@ Een huis aanpassen gaat zo:
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/samenbal.mjs` speelt een hele voetbalwedstrijd na over een slechte lijn, en dan een stukje met twee bezoekers.
   `BEELD=0` rekent alleen.
+- `node test/sprong.mjs` springt met een trage verbinding meteen na de start ver weg en kijkt of dat stuk er eerst staat.
 - `node test/soepelrace.mjs` telt hoe vaak de raceauto hapert, met en zonder rijhulp, en kijkt of je niet wint zonder te sturen.
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
@@ -393,7 +402,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer (tijdens een race de tegenstanders), 8, 27 tot 31 en 35 tot 38 de voetballers (buiten een wedstrijd zijn 8 en 27 tot 31 de andere spelers bij samen spelen), 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`, tot hooguit 53. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark, 51 de balenpers, 52 de kipper achter je eigen trekker. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij en `DINGEN` in `beeld.js` zit aan de grens van 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.

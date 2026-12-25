@@ -235,6 +235,8 @@ assert.ok(buiten.dichtbij < buiten.alles / 2, 'Verre huizen worden altijd geteke
 const langs = await p.evaluate(async () => {
   const { M } = __md,
     d = await M.L.json('buiten_ding.json'),
+    wijs = await M.L.json('wijzers.json'),
+    boven = await M.L.json('noord_ding.json'),
     vast = (l, n, plek) => {
       let q = 0;
       for (let i = 0; i < l.length; i += n) {
@@ -261,12 +263,14 @@ const langs = await p.evaluate(async () => {
     kom: d.kombord.length / 4,
     straat: d.naambord.length / 4,
     // midden op de weg of in de sloot; de kaart is per meter, dus de rand telt niet mee
-    fout: [...d.kombord, ...d.naambord].filter((_, i, l) => {
+    fout: [...d.kombord, ...d.naambord, ...wijs.wijzer].filter((_, i, l) => {
       const [x, z] = [l[i] / 10, -l[i + 1] / 10],
         rond = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => M.buiten.soort(x + a, z + b)));
       return i % 4 === 0 && M.buitenRand(x, z) && (rond.every((s) => s === 1) || rond[4] === 2);
     }).length,
-    tekst: M.D.mat.uniforms.uNaam.value.x * M.D.mat.uniforms.uNaam.value.y - M.I.namen.length - d.namen.length,
+    tekst:
+      M.D.mat.uniforms.uNaam.value.x * M.D.mat.uniforms.uNaam.value.y -
+      [M.I, d, boven, wijs].reduce((n, q) => n + q.namen.length, 0),
     blad: [...M.G.hg.values()].flat().filter((h) => M.buitenRand(h[0], h[1])).length,
   };
 });
@@ -279,7 +283,7 @@ assert.ok(
   langs.kom > 9 && langs.straat > 50 && langs.fout === 0,
   'Naamborden ontbreken of staan op de weg of in de sloot: ' + JSON.stringify(langs),
 );
-assert.ok(langs.tekst >= 0 && langs.tekst < 4, 'De borden en de tekening met namen horen niet bij elkaar');
+assert.ok(langs.tekst >= 0 && langs.tekst < 8, 'De borden en de tekening met namen horen niet bij elkaar');
 assert.ok(langs.lamp > 0.98 && langs.heg > 0.98, 'Je loopt dwars door een lantaarn of heg: ' + JSON.stringify(langs));
 // en je kunt erin: lopend de grens over, met de auto weg en landen in een wei
 const erin = await p.evaluate(async () => {

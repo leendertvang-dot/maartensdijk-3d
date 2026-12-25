@@ -373,6 +373,7 @@ export const EN = {
   'Boven het dorp': 'Above the village',
   Weilanden: 'Meadows',
   Hooiland: 'Hay field',
+  'Het erf': 'The farmyard',
   Voetbalveld: 'Football pitch',
   // toetsen
   'Lopen en fietsen': 'Walking and cycling',
@@ -611,8 +612,8 @@ export const EN = {
   'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op RB.':
     'The bales are the yellow dots on the map. Stop the trailer next to a bale and press RB.',
   'De balenwagen staat los.': 'The bale trailer is unhitched.',
-  'De balenwagen staat los. Nog een keer koppelt de maaier aan.':
-    'The bale trailer is unhitched. Once more hitches the mower.',
+  'De balenwagen staat los. Nog een keer koppelt de kipper aan.':
+    'The bale trailer is unhitched. Once more hitches the tipper.',
   'Hier is geen plek voor de wagen. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the trailer here. Drive to a straight piece of road or into the field.',
   'Koppel eerst de balenwagen aan.': 'Hitch the bale trailer first.',
@@ -711,6 +712,42 @@ export const EN = {
     'Drive over the yellow part of the map and press RB. The row ends up behind you.',
   'Rijd over het gele stuk op de kaart en druk op E. De rij komt achter je te liggen.':
     'Drive over the yellow part of the map and press E. The row ends up behind you.',
+  // het erf
+  'Kies een machine': 'Choose a machine',
+  Balenwagen: 'Bale trailer',
+  Kipper: 'Tipper',
+  Maaier: 'Mower',
+  Balenpers: 'Baler',
+  '1 baal': '1 bale',
+  '{0} balen': '{0} bales',
+  '1 vracht': '1 load',
+  '{0} vrachten': '{0} loads',
+  '{0} ha': '{0} ha',
+  'Terug op zijn plek.': 'Back in its place.',
+  'Dit is het erf. Kies bovenaan welke machine je achter de trekker wilt.':
+    'This is the farmyard. Choose at the top which machine you want behind the tractor.',
+  'Hier staan de machines van de boerderij. Pak de trekker om er een aan te koppelen.':
+    'This is where the farm machines are kept. Take the tractor to hitch one.',
+  // kiepen
+  Bak: 'Bed',
+  '% vol': '% full',
+  'Kiepen of laten zakken': 'Tip or lower',
+  'kiepen of laten zakken': 'tip or lower',
+  'kipper afkoppelen': 'unhitch the tipper',
+  'De kipper staat los. Nog een keer koppelt de maaier aan.': 'The tipper is unhitched. Once more hitches the mower.',
+  'Kiep de lading in een weiland, niet hier.': 'Tip the load in a field, not here.',
+  'Achter de kipper is geen plek. Rijd een stukje naar voren.':
+    'There is no room behind the tipper. Drive forward a little.',
+  'De bak zakt nog. Druk daarna nog een keer.': 'The bed is still coming down. Press again after that.',
+  'De bak is leeg. Hang hem opnieuw aan voor een nieuwe lading.': 'The bed is empty. Hitch it again for a new load.',
+  'Hier is geen plek voor de kipper. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the tipper here. Drive to a straight piece of road or into the field.',
+  'Breng het gras naar een weiland. Sta stil en tik op de bak om te kiepen.':
+    'Take the grass to a field. Stop and tap the bed to tip.',
+  'Breng het gras naar een weiland. Sta stil en druk op RB om te kiepen.':
+    'Take the grass to a field. Stop and press RB to tip.',
+  'Breng het gras naar een weiland. Sta stil en druk op E om te kiepen.':
+    'Take the grass to a field. Stop and press E to tip.',
   // balen persen
   Baal: 'Bale',
   '% van de baal': '% of the bale',

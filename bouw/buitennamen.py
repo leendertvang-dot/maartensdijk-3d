@@ -35,9 +35,10 @@ def haal(vakken, rand):
 class Namen:
     """dingen = de Dingen uit buitendingen.py; rand = het dorp zelf, daar staan de straatnaamborden al"""
 
-    def __init__(self, D, dingen, rand, fout):
+    def __init__(self, D, dingen, rand, fout, bekend=()):
+        """bekend = teksten die al op een ander bord staan, na die van het dorp"""
         self.d, self.rand, self.fout = dingen, box(*rand), fout
-        self.dorp = json.load(open(SITE + "/dorp.json"))["namen"]
+        self.dorp = json.load(open(SITE + "/dorp.json"))["namen"] + list(bekend)
         self.erbij = []  # wat er in de tekening bij moet, zie de straatnaamborden in model.py
         self.naam, self.kom = [], []
         self.echt = {s: [np.array(q[1:]) / 100 for q in D["ding"] if q[0] == s] for s in ("plaats", "straat")}
