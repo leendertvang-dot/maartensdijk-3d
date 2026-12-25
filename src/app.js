@@ -33,6 +33,7 @@ import { Landbeeld } from './landbeeld.js';
 import { Trailer } from './trailer.js';
 import { Kerk } from './kerk.js';
 import { KerkBeeld } from './kerkbeeld.js';
+import { Koffiehuis } from './koffiehuis.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
@@ -837,7 +838,7 @@ function werkGeluidBij() {
   const c = M.cam.position,
     v = R?.v,
     { heli: h, f35: j, chinook: n, auto: a, trekker: b } = R?.vloot || {},
-    binnen = KB.binnen || (v?.U.uBinnen.value && !F.aan) ? 1 : 0,
+    binnen = KB.binnen || KH?.binnen || (v?.U.uBinnen.value && !F.aan) ? 1 : 0,
     leeft = V?.klaar && V.aan,
     q = leeft && V.dichtbij(c.x, c.z);
   G.tik({
@@ -925,11 +926,13 @@ function autoKleur() {
 // ---- de Dorpskerk en het orgel ----
 const KB = new Kerk();
 let kerkBeeld = null, // de binnenkant, gemaakt als je voor het eerst naar binnen gaat
-  kerkGezien = false;
+  kerkGezien = false,
+  KH = null; // het koffiehuisje buiten het dorp
 /** binnen in de kerk kan dit niet; geeft of dat zo is */
 function kerkEerst() {
   if (KB.binnen) melding(t('Loop eerst de kerk uit.'), 1800);
-  return KB.binnen;
+  if (KH?.binnen) melding(t('Loop eerst weer naar buiten.'), 1800);
+  return KB.binnen || !!KH?.binnen;
 }
 function kerkIn() {
   try {
@@ -948,6 +951,7 @@ function kerkIn() {
   melding(t('De Dorpskerk van binnen. Voorin staat het orgel.'), 3600);
 }
 function kerkUit() {
+  huisUit();
   if (!KB.binnen) return;
   orgelStop();
   KB.binnen = false;
@@ -999,6 +1003,30 @@ function orgelStop() {
   doek.focus();
 }
 $('#k_orgel').onclick = orgelBegin;
+// ---- op de koffie ----
+function koffieAan() {
+  KH = new Koffiehuis(M, S, G, {
+    knop: $('#k_koffie'),
+    melding,
+    vrij: () => staat === 'lopen' && !R.v && !R.wacht && !F.aan && !RL.aan && !W && !KB.binnen,
+    fietsWeg: () => fiets(false),
+    deur(p, binnen) {
+      waas();
+      M.B.leeg = true;
+      S.zet(p.x, p.z, p.kijk);
+      body.classList.toggle('kerk', binnen);
+    },
+  });
+  $('#k_koffie').onclick = () => {
+    KH.doe();
+    doek.focus();
+  };
+}
+function huisUit() {
+  if (!KH?.binnen) return;
+  KH.uit();
+  body.classList.remove('kerk');
+}
 // ---- ringenspel ----
 /** kies een level; dat kan overal, de F-35 komt vanzelf */
 function ringspel() {
@@ -1469,6 +1497,8 @@ document.querySelectorAll('dialog').forEach((d) =>
     if (e.target === d) d.close();
   }),
 );
+// De uitleg over de toetsen verdwijnt zodra de stip geen focus meer heeft. Bij een muisklik schoof de lijst dan onder je klik vandaan.
+$('#plekken').onmousedown = (e) => e.preventDefault();
 $('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = openKaart;
 $('#k_menu').onclick = openMenu;
 $('#k_fiets').onclick = () => fiets(!S.fiets);
@@ -1579,7 +1609,7 @@ addEventListener('keydown', (e) => {
   if (!$('#uitnodiging').hidden && (e.code === 'KeyN' || (e.code === 'Enter' && e.target.tagName !== 'BUTTON')))
     return uitnodiging(e.code === 'Enter');
   if (!RC.aan && BK?.toets(e.code)) return;
-  if (e.code === 'KeyE' && orgelBegin()) return;
+  if (e.code === 'KeyE' && (orgelBegin() || KH?.doe())) return;
   if (TS?.toets(e.code)) return;
   if (RG.aan) {
     if (e.code === 'KeyI' || e.code === 'Escape') return ringStop();
@@ -2030,11 +2060,13 @@ const PAD = new Pad({
       schopPad = in_;
       return;
     }
-    schopPad = in_ && staat === 'lopen' && !F?.aan && !R?.v && !RL?.aan && !$('dialog[open]') && !KB.binnen;
+    schopPad =
+      in_ && staat === 'lopen' && !F?.aan && !R?.v && !RL?.aan && !$('dialog[open]') && !KB.binnen && !KH?.binnen;
     if (!in_) return;
     const e = document.activeElement;
     if ($('dialog[open]') || OS?.open || staat === 'film') e?.click?.();
     else if (KB.binnen && orgelBegin()) return;
+    else if (staat === 'lopen' && KH?.doe()) return;
     else if (staat === 'begin') (e?.tagName === 'BUTTON' ? e : $('#loop')).click();
     else if (F?.aan) maakFoto();
     else if (RL?.aan) RL.ga(RL.i + 1);
@@ -2259,6 +2291,8 @@ $('#meetknop').onclick = () => {
     kerkUit();
     kerkDeur(false);
   }
+  KH?.naarBuiten();
+  body.classList.remove('kerk');
   S.stop();
   staat = 'meten';
   body.classList.add('meten');
@@ -2467,7 +2501,8 @@ function lus(nu) {
   R.stil(dt);
   if (!S.fiets) EF?.tik(dt);
   leef(dt);
-  if (!W && !KB.binnen) voetbal(dt);
+  if (!W && !KB.binnen && !KH?.binnen) voetbal(dt);
+  KH?.tik(dt);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   keerOm();
   ringBij(dt);
@@ -2480,6 +2515,9 @@ function lus(nu) {
     kerkBij(dt);
     const q = KB.opBank();
     M.teken(q.x, q.y, q.z, q.kijk, q.hoogte, dt);
+  } else if (KH?.zit) {
+    const q = KH.K.opStoel();
+    M.teken(q.x, q.y, q.z, S.kijk, S.hoogte, dt);
   } else {
     S.tik(dt);
     S.h = M.ophoging?.(S.x, S.z, S.h) || 0;
@@ -2580,7 +2618,7 @@ function leef(dt) {
     S = new Speler((x, z, h) => M.vast(x, z, h), doek);
     S.gevoel = +$('#gevoel').value;
     S.bob = $('#bob').checked;
-    S.opStap = () => G.stap(KB.binnen ? 2 : V.grond(S.x, S.z, S.h));
+    S.opStap = () => G.stap(KB.binnen || KH?.binnen ? 2 : V.grond(S.x, S.z, S.h));
     S.opHinder = (x, z) => M.hinder(x, z, S);
     const jo = $('#joy');
     S.opJoy = (x, y, dx, dy, ren) => {
@@ -2746,7 +2784,13 @@ function leef(dt) {
     SM = new Samenspel(
       M,
       $('#bordjes'),
-      () => ({ M, S, R, weg: !!W || KB.binnen || staat !== 'lopen', toet: performance.now() < toetTot }),
+      () => ({
+        M,
+        S,
+        R,
+        weg: !!W || KB.binnen || !!KH?.binnen || staat !== 'lopen',
+        toet: performance.now() < toetTot,
+      }),
       {
         erbij(id) {
           melding(t('{0} doet mee', t(KLEUREN[id][0])), 2600);
@@ -2875,6 +2919,7 @@ function leef(dt) {
           await BK.laad().catch((e) => console.warn('balen niet geladen', e));
           await VB.laad();
           landAan();
+          koffieAan();
           await R.haal('auto');
           await R.haal('heli');
           await R.haal('trekker');
@@ -2892,6 +2937,9 @@ function leef(dt) {
       S,
       meet,
       R,
+      get KH() {
+        return KH;
+      },
       get RC() {
         return RC;
       },

@@ -93,6 +93,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `kerkbeeld.js`              | Muren, gewelf, banken en orgel in beeld, met eigen licht (`Motor.zaal`)                                            |
 | `orgel.js`                  | Toetsen, registers en wijsjes van het orgel; weet niets van beeld of geluid                                        |
 | `orgelscherm.js`            | Het klavier in beeld, met registers, voorspelen en meespelen                                                       |
+| `koffie.js`                 | Op de koffie: het verloop, de gastheer en de meubels; weet niets van beeld of geluid                               |
+| `koffieplek.js`             | Plek van het verzonnen koffiehuisje en de muren eromheen                                                           |
+| `koffiekamer.js`            | De kamer, de meubels, het servies en het gebak als vormen                                                          |
+| `koffiebeeld.js`            | De kamer in beeld met eigen licht, de gastheer en je eigen hand (`Motor.zaal`)                                     |
+| `koffiebuiten.js`           | Het koffiehuisje van buiten                                                                                        |
+| `koffiehuis.js`             | Knoopt verhaal, beeld, geluid en knop aan elkaar                                                                   |
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                                               |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                                              |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                                 |
@@ -255,6 +261,7 @@ Een huis aanpassen gaat zo:
   `werk/fiets_*.jpg`.
 - `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.
 - `node test/orgel.mjs` loopt de Dorpskerk in, speelt op het orgel en loopt weer naar buiten. Beelden in `werk/orgel_*.jpg`.
+- `node test/koffie.mjs` belt aan bij het koffiehuisje, drinkt koffie, eet gebak en loopt weer naar buiten. Beelden in `werk/koffie_*.jpg`.
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
