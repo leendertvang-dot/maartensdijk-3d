@@ -172,3 +172,14 @@ export const VLAKTE = `
 float zonvrij(vec3 p,vec3 n){float a=gebouwschaduw(p,n);float b=boomschaduw(p);vec2 g=p.xz-uZon.xz/uZon.y*max(p.y,0.);float r=texture(tRuis,g*.115).g*.65+texture(tRuis,g*.31).g*.35;b=clamp(b+(r-.42)*1.5*b*(1.-b)*2.2,0.,1.);b=smoothstep(.02,.85,b);return nabijschaduw(p,n,a*b);}
 float zonlicht(vec3 p,vec3 n){return zonvrij(p,n)*voerschaduw(p,0.);}
 `;
+// het land van de boerderij: r = gras dat staat, g = gras dat ligt; uLand = midden en richting, uLandM = 1 / breedte (0 = uit),
+// 1 / lengte, meter per eenheid liggend gras en vanaf hoeveel het een rij is
+export const LAND = `
+  uniform sampler2D tLand;
+  uniform vec4 uLand;
+  uniform vec4 uLandM;
+  vec2 landuv(vec2 p){
+    vec2 d=p-uLand.xy;
+    return vec2(d.x*uLand.z+d.y*uLand.w,d.x*uLand.w-d.y*uLand.z)*uLandM.xy+.5;
+  }
+`;

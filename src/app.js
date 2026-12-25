@@ -13,6 +13,8 @@ import { Pad } from './pad.js';
 import { inStappen, LANGSTE } from './stappen.js';
 import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
+import { Land } from './land.js';
+import { Landbeeld } from './landbeeld.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
@@ -55,6 +57,7 @@ let M,
   W = null, // de wedstrijd die bezig is
   F, // fotostand
   RL, // rondleiding
+  LB, // het land van de boerderij
   MT, // snelheid meten
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
@@ -1609,7 +1612,14 @@ function lus(nu) {
   }
 }
 /** verkeer en dieren weten waar jij bent, en wat er geparkeerd staat */
+/** het weiland van de boerderij; lukt het beeld niet, dan blijft het gewoon gras */
+function landAan() {
+  const land = new Land();
+  land.halverwege();
+  LB = new Landbeeld(M, land);
+}
 function leef(dt) {
+  LB?.tik();
   if (!V.klaar) return;
   const v = R.v,
     vliegt = v?.lucht && !v.staat,
@@ -1777,6 +1787,7 @@ function leef(dt) {
           V.trein.opFluit = (x, z) => G.fluit(x, z);
           V.eenden.opKwaak = (x, z) => G.kwaak(x, z);
           await VB.laad();
+          landAan();
           await R.haal('auto');
           await R.haal('heli');
           await R.haal('trekker');
@@ -1788,7 +1799,23 @@ function leef(dt) {
       },
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
-    window.__md = { M, S, meet, R, V, VB, wedstrijd: () => [W, SP], F, RL, MT, G, fiets: () => EF };
+    window.__md = {
+      M,
+      S,
+      meet,
+      R,
+      V,
+      VB,
+      wedstrijd: () => [W, SP],
+      F,
+      RL,
+      MT,
+      G,
+      get LB() {
+        return LB;
+      },
+      fiets: () => EF,
+    };
   } catch (e) {
     console.error(e);
     fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'));
