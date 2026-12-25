@@ -219,6 +219,9 @@ een geclaimde taak eruit:
   `src/verkeer.js`.
 - `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Fietsers en de trekker verdwijnen vlak voor de rotonde.** Aan de westkant van de Dorpsweg springen ze naar de andere
   kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
+- `Aan het werk` (Claude, branch `claude/bosgrond`, sinds 25-12-2026) **Bosgrond onder de bomen en parkeren achter het
+  winkelcentrum.** In het bos in het oosten liggen klinkers, omdat bruin blad op de luchtfoto daarop lijkt. En achter het
+  winkelcentrum hoort een grindveld met auto's. Bestanden: `bouw/tuin.py`, `bouw/grond.py`, `bouw/ding.py`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
