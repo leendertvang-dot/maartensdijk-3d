@@ -4,7 +4,7 @@ import * as T from 'three';
 import { linde } from './dorpswegje.js';
 import { beton } from './erfvloer.js';
 import { KOP, LAND, LICHT, VLAKTE } from './glsl.js';
-import { FOTO, FOTON } from './omgeving.js';
+import { FOTO, FOTON, STOF } from './omgeving.js';
 const RUW = (v, f, U, x = {}) =>
   new T.RawShaderMaterial({
     glslVersion: T.GLSL3,
@@ -305,6 +305,7 @@ const grasVert =
   LAND +
   FOTO +
   FOTON +
+  STOF +
   `
     in vec3 position;
     in vec4 i_g;
@@ -328,6 +329,11 @@ const grasVert =
         vec4 n=textureLod(tFotoN,foton(x),0.);
         v=n.a;
         a=n.rgb;
+      }
+      if(uStof>.5&&v<.74&&v>.26){
+        float s=stof(noord(x)>.5?foton(x):u,noord(x)>.5,true);
+        // gazon, losse planten in een border of onder struiken, en niets op steen
+        if(s>0.)return s==22.?3.:s==23.?8.:s==24.?6.:1.;
       }
       return v>.74?1.:v<.26?9.:a.g>max(a.r,a.b)*1.04?(v>.52?2.:4.):1.;
     }

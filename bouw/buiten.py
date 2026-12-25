@@ -14,6 +14,7 @@ buiten_grond: eerst per halve meter of er iets vast staat (een bit), dan per met
 Er gaat niets over bewoners mee, ook geen huisnummers.
 """
 
+import functools
 import gzip
 import json
 import struct
@@ -24,6 +25,7 @@ import buitendingen
 import cv2
 import numpy as np
 import shapely
+import wegsoort
 from omgeving import BIN, RAND, lin
 from paden import *
 from shapely.geometry import LineString, Polygon, box
@@ -377,6 +379,9 @@ def net(D, weg, fijn, namen, punten, vrij=vak_binnen, sla=()):
         if dorp.contains(lijn) or not vak_binnen(P).any() or json.dumps(c) in sla:
             continue
         soort = {"RB": 0, "HR": 0, "NRB": 0, "FP": 1, "snelweg": 2}.get(bst, 3)
+        if soort < 2:
+            P = recht(P)[0]
+            lijn = LineString(P)
         q = np.array([lijn.interpolate(s).coords[0] for s in np.arange(0, lijn.length + 0.1, 4)])
         i = np.clip(((q[:, 0] - WEST) * fijn).astype(int), 0, MAAT * fijn - 1)
         j = np.clip(((NOORD - q[:, 1]) * fijn).astype(int), 0, MAAT * fijn - 1)
@@ -429,18 +434,61 @@ def schrijf(naam, vakken, hoog=b""):
     print(naam, "driehoeken", len(pi) // 6, "punten", len(pv) // 24)
 
 
+@functools.cache
+def baan(naam):
+    """hoe breed de echte weg is per halve meter, en waar het midden van de dichtstbijzijnde weg ligt"""
+    west, noord, _ = wegsoort.VLAK[naam]
+    breed = cv2.distanceTransform((wegsoort.teken(west, noord, 2) > 0).astype(np.uint8), cv2.DIST_L2, 5) / 2
+    leeg = (breed < 1).astype(np.uint8)
+    ver, nr = cv2.distanceTransformWithLabels(leeg, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    j, i = np.nonzero(leeg == 0)
+    # het nummer van een beeldpunt is niet zijn plek: zoek die op
+    plek = np.zeros((nr.max() + 1, 2), np.float32)
+    plek[nr[j, i]] = np.stack([west + (i + 0.5) / 2, noord - (j + 0.5) / 2], 1)
+    return west, noord, breed, ver / 2, nr, plek
+
+
+def recht(P):
+    """legt een lijn uit het wegenbestand op de echte weg, want in het bos ligt hij er soms een paar meter naast
+
+    geeft de punten, en per punt of er wel een echte weg is"""
+    lijn = LineString(P)
+    n = max(int(np.ceil(lijn.length / 4)), 1)
+    s = np.unique(
+        np.concatenate([np.linspace(0, lijn.length, n + 1), shapely.line_locate_point(lijn, shapely.points(P))])
+    )
+    Q = shapely.get_coordinates(shapely.line_interpolate_point(lijn, s))
+    R, is_ = Q.copy(), np.zeros(len(Q), bool)
+    west, zuid, oost, noord = RAND
+    dorp = (Q[:, 0] > west) & (Q[:, 0] < oost) & (Q[:, 1] > zuid) & (Q[:, 1] < noord)
+    for naam in wegsoort.VLAK:
+        w, n, breed, ver, nr, plek = baan(naam)
+        i, j = np.floor((Q - (w, n)) * (2, -2)).astype(int).T
+        k = np.flatnonzero((i >= 0) & (j >= 0) & (i < len(breed)) & (j < len(breed)) & ~is_)
+        j, i = j[k], i[k]
+        is_[k] = (ver[j, i] < 6) | (breed[j, i] > 0.4)
+        # het dorp heeft zijn eigen lijnen, zie wegen.py
+        k_ = (breed[j, i] < 0.8) & (ver[j, i] < 6) & ~dorp[k]
+        R[k[k_]] = plek[nr[j[k_], i[k_]]]
+    return R, is_
+
+
 def vlakken(D, fijn):
     """waar weg en water ligt"""
     kaart = {}
-    for n in ("weg", "water"):
-        m = np.zeros((MAAT * fijn, MAAT * fijn), np.uint8)
-        for q in D[n]:
-            teken(m, q[0], q[1], fijn, q[2] if len(q) > 2 else 0)
-        kaart[n] = m
-    # smalle landwegen en fietspaden hebben in TOP10NL geen vlak: teken die langs de lijn uit het wegenbestand
+    m = np.zeros((MAAT * fijn, MAAT * fijn), np.uint8)
+    for q in D["water"]:
+        teken(m, q[0], q[1], fijn, q[2] if len(q) > 2 else 0)
+    kaart["water"] = m
+    kaart["weg"] = (wegsoort.teken(WEST, NOORD, fijn) > 0).astype(np.uint8)
+    # een weg die in de BGT ontbreekt komt van de lijn uit het wegenbestand
+    m = np.zeros_like(kaart["weg"])
     for _, bst, _, _, _, c in D["net"]:
         if bst in ("RB", "HR", "FP") and not box(*RAND).contains(LineString(np.array(c) / 100)):
-            teken(kaart["weg"], "LineString", c, fijn, 2.0 if bst == "FP" else 3.4)
+            P, is_ = recht(np.array(c, float) / 100)
+            for i in np.flatnonzero(~is_[1:] | ~is_[:-1]):
+                teken(m, "LineString", (P[i : i + 2] * 100).tolist(), fijn, 2.0 if bst == "FP" else 3.4)
+    kaart["weg"] |= m
     kaart["water"][kaart["weg"] > 0] = 0  # een sloot gaat onder de weg door
     return kaart
 

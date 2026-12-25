@@ -29,6 +29,33 @@ export const FOTON = `
     return uNoord*smoothstep(1700.,1730.,-xz.y)*smoothstep(0.,.02,min(min(n.x,1.-n.x),n.y));
   }
 `;
+/** welke textuur bij WEG en TERREIN uit bouw/wegsoort.py hoort; 0 = daar blijft de foto liggen */
+export const WEGLAAG = [16, 17, 18, 19, 20, 24, 25, 10],
+  TERREINLAAG = [0, 22, 23, 24, 20, 18, 19, 25, 16, 10, 24];
+const tabel = (naam, L) => `const float ${naam}[${L.length}]=float[](${L.map((v) => v + '.').join()});`;
+/** waar de weg van gemaakt is en wat er in een tuin ligt, zie bouw/wegsoort.py: per meter een nummer van een textuur */
+export const STOF = `
+  uniform sampler2D tStof,tStofN;
+  uniform float uStof;
+  ${tabel('WEGL', WEGLAAG)}
+  ${tabel('TERL', TERREINLAAG)}
+  // de vier vakjes om je heen stemmen naar hoe dichtbij ze zijn: zo wordt een schuine rand geen trap
+  float stof(vec2 b,bool n,bool tuin){
+    ivec2 maat=textureSize(tStof,0);
+    vec2 q=b*float(maat.x)-.5,f=fract(q);
+    ivec2 p=ivec2(floor(q));
+    vec4 s,g=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
+    for(int i=0;i<4;i++){
+      ivec2 j=clamp(p+ivec2(i&1,i>>1),ivec2(0),maat-1);
+      int w=int((n?texelFetch(tStofN,j,0).r:texelFetch(tStof,j,0).r)*255.+.5);
+      s[i]=tuin?TERL[min(w>>4,10)]:WEGL[w&7];
+    }
+    vec4 w=vec4(0.);
+    for(int i=0;i<4;i++)w[i]=dot(g,vec4(equal(s,vec4(s[i]))));
+    float m=max(max(w.x,w.y),max(w.z,w.w));
+    return w.x==m?s.x:w.y==m?s.y:w.z==m?s.z:s.w;
+  }
+`;
 const vert =
   KOP +
   `
@@ -46,12 +73,17 @@ const frag =
   VLAKTE +
   FOTO +
   FOTON +
+  STOF +
   `
     in vec3 vP;
     uniform sampler2DArray tLaag;
     uniform sampler2D tVlak,tZonB; // van buiten.js: hoe ver de kant van een weg of sloot is, en zon op de grond
     uniform float uBuiten;
     out vec4 o;
+    // de stenen, tegels, het grind of het zand van het dorp
+    vec3 steen(vec2 x,float s){
+      return texture(tLaag,vec3(x*vec2(.45,-.45),s),LB).rgb*(s==24.?vec3(2.1,2.3,2.3):s==25.?vec3(1.,.96,.88):s==17.?vec3(1.15):vec3(.8));
+    }
     void main(){
       vec2 x=vP.xz,b=fotob(x),v=vec2(x.x-FV.x,FV.y+x.y)*FV.z;
       float ds=distance(vP,uOog);
@@ -69,7 +101,15 @@ const frag =
       if(kn>0.)a=mix(a,fn.rgb,kn);
       float n1=texture(tRuis,x*.0131).r,n2=texture(tRuis,x*.057).r,n3=texture(tRuis,x*.41).b;
       // dichtbij heeft de foto te weinig scherpte: gras en aarde van het dorp eroverheen
-      float dicht=smoothstep(260.,20.,ds),groen=smoothstep(.0,.25,(a.g-max(a.r,a.b))/a.g);
+      float dicht=smoothstep(260.,20.,ds),tuin=0.,ts=0.;
+      vec3 foto=a;
+      if(uStof>.5&&ds<700.&&max(k,kn)>.5){
+        ts=stof(kn>.5?foton(x):b,kn>.5,true);
+        if(ts>0.)tuin=smoothstep(700.,350.,ds);
+        // een gazon is egaal, met een vleug van de kleur op de foto
+        if(ts==22.)a=mix(a,mix(vec3(.066,.104,.021),a,.22),tuin);
+      }
+      float groen=smoothstep(.0,.25,(a.g-max(a.r,a.b))/a.g);
       if(dicht>0.){
         vec3 g=texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/vec3(.100,.150,.025),s=texture(tLaag,vec3(x*vec2(.4,-.4),24.),LB).rgb/vec3(.099,.075,.048);
         a*=mix(vec3(1.),mix(s,g,groen),dicht);
@@ -90,7 +130,22 @@ const frag =
         // natte, donkere kant langs het water en een slijtrand langs het asfalt
         a*=1.-.45*k*smoothstep(.47,.30,vl);
         vec3 as=texture(tLaag,vec3(x*vec2(.4,-.4),16.),LB).rgb/max(textureLod(tLaag,vec3(x,16.),12.).rgb,vec3(.004));
-        a=mix(a,vec3(1.03,1.,.96)*mix(clamp(dot(kaal,vec3(.3,.6,.1)),.06,.2),.115,.6)*mix(vec3(1.),as,smoothstep(120.,15.,ds))*(.88+.24*n3),weg);
+        float licht=mix(clamp(dot(kaal,vec3(.3,.6,.1)),.06,.2),.115,.6);
+        vec3 wg=vec3(1.03,1.,.96)*licht*mix(vec3(1.),as,smoothstep(120.,15.,ds))*(.88+.24*n3);
+        if(uStof>.5&&weg>0.){
+          bool nn=kn>.5;
+          float s=stof(nn?foton(x):b,nn,false);
+          // gewoon asfalt blijft zoals het was; de rest krijgt de stenen, tegels of het zand van het dorp
+          if(s!=16.){
+            wg=steen(x,s)*mix(1.,licht/.115,.55)*(.92+.16*n3);
+          }
+        }
+        if(tuin>0.&&ts!=22.){
+          vec3 t=ts==23.?texture(tLaag,vec3(x*vec2(.4,-.4),23.),LB).rgb*(.17+.2*n2)*vec3(1.3,1.,1.7):ts==24.?texture(tLaag,vec3(x*vec2(.45,-.45),24.),LB).rgb*(.42+.36*n2)*vec3(.92,1.,1.05):steen(x,ts)*mix(1.,clamp(dot(foto,vec3(.3,.6,.1)),.06,.2)/.115,.4);
+          a=mix(a,t,tuin);
+          groen=mix(groen,ts==23.?.3:0.,tuin);
+        }
+        a=mix(a,wg,weg);
         groen*=1.-weg;
       }
       a*=.86+.28*(n1*.6+n2*.4);
@@ -135,6 +190,9 @@ export class Omgeving {
     U.tZonB = { value: leeg };
     U.uBuiten = { value: 0 };
     U.tFotoN = { value: leeg };
+    U.tStof = { value: leeg };
+    U.tStofN = { value: leeg };
+    U.uStof = { value: 0 };
     U.uNoord = { value: 0 };
     this.klaar = false;
   }
