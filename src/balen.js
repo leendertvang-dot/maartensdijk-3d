@@ -80,6 +80,7 @@ export class Balen {
     this.op = op;
     this.L = [];
     this.wagen = null;
+    this.werktuigen = []; // maaier en hark, hangen soms in plaats van de wagen achter de trekker, zie maaiklus.js
     this.laadt = false; // de kraan gaat door tot er niets meer ligt of de kar vol is
     this.bezig = null; // baal die de kraan nu pakt of vasthoudt
     this.rest = 0;
@@ -542,6 +543,7 @@ export class Balen {
     const { wagen: w } = this,
       ding = [[t.x, t.z, t.kijk, t.voet[0] + 0.05, t.voet[1], t]];
     if (w.trekker === t) ding.push([...w.uit(0.68, 0), w.kijk, 1.15, 3.05, w]);
+    for (const m of this.werktuigen) if (m.trekker === t) ding.push([...m.uit(...m.midden), m.kijk, ...m.half, m]);
     for (const b of this.L) {
       if ((b.waar !== 'ligt' && b.waar !== 'rolt') || b.draagt || b.laag) continue;
       for (const [x, z, kijk, hb, hl, wie] of ding) {
@@ -599,6 +601,7 @@ export class Balen {
     const vlekken = w.zichtbaar
       ? [[w.x, this.M.ophoging?.(w.x, w.z, w.h) || 0, w.z, w.kijk, 0.95, 1.9, 0.75, 0.62]]
       : [];
+    for (const m of this.werktuigen) if (m.zichtbaar) vlekken.push(m.vlek);
     this.beeld.bij(this.L, vlekken, oog, f);
   }
   dingen() {
@@ -634,7 +637,7 @@ export class Balen {
   }
   /** wat het verkeer in de weg kan staan: de wagen, en balen op straat */
   hindernis() {
-    const uit = [],
+    const uit = this.werktuigen.flatMap((m) => m.hindernis()),
       { wagen: w } = this;
     if (w?.zichtbaar) {
       const [x, z] = w.uit(0.7, 0);

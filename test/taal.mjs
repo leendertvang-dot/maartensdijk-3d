@@ -62,9 +62,10 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     lijst('HULP.samen = [', '\n];');
     lijst('const TOETSEN = [', '\n];');
   }
-  if (f === 'balenklus.js') {
-    lijst('export const HULP = {', '\n};');
+  if (f === 'balenklus.js' || f === 'maaiklus.js' || f === 'harkklus.js') {
+    lijst('const HULP = {', '\n};');
     lijst('const ZIN = {', '\n};');
+    for (const m of s.matchAll(/(?:knop|eenheid): '([^']+)'/g)) bij(m[1], f);
   }
   if (f === 'temposcherm.js') {
     lijst('STAND = {', '\n  },');

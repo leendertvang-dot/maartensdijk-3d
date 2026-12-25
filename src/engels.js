@@ -551,6 +551,8 @@ export const EN = {
   'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op RB.':
     'The bales are the yellow dots on the map. Stop the trailer next to a bale and press RB.',
   'De balenwagen staat los.': 'The bale trailer is unhitched.',
+  'De balenwagen staat los. Nog een keer koppelt de maaier aan.':
+    'The bale trailer is unhitched. Once more hitches the mower.',
   'Hier is geen plek voor de wagen. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the trailer here. Drive to a straight piece of road or into the field.',
   'Koppel eerst de balenwagen aan.': 'Hitch the bale trailer first.',
@@ -606,6 +608,50 @@ export const EN = {
   'stapvoets, dorp of vrij': 'walking pace, village or free',
   'W of S kort': 'Tap W or S',
   'een halve meter vooruit of achteruit': 'half a metre forwards or backwards',
+  // maaien
+  Schijven: 'Discs',
+  '% gemaaid': '% mown',
+  'Maaien of optillen': 'Mow or lift',
+  'maaien of optillen': 'mow or lift',
+  'maaier afkoppelen': 'unhitch the mower',
+  'De maaier staat los. Nog een keer koppelt de hark aan.': 'The mower is unhitched. Once more hitches the rake.',
+  'Hier is geen plek voor de maaier. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the mower here. Drive to a straight piece of road or into the field.',
+  'Rijd naar het groene weiland op de kaart en tik op de schijven. De maaier werkt rechts naast je.':
+    'Drive to the green meadow on the map and tap the discs. The mower works on your right.',
+  'Rijd naar het groene weiland op de kaart en druk op RB. De maaier werkt rechts naast je.':
+    'Drive to the green meadow on the map and press RB. The mower works on your right.',
+  'Rijd naar het groene weiland op de kaart en druk op E. De maaier werkt rechts naast je.':
+    'Drive to the green meadow on the map and press E. The mower works on your right.',
+  'De maaier kan hier niet opzij. Rijd een stukje verder het land in.':
+    'The mower cannot swing out here. Drive a little further into the field.',
+  'De maaier klapt in. Druk daarna nog een keer.': 'The mower is folding in. Press again after that.',
+  'Hier valt niets te maaien. Het weiland staat groen op de kaart.':
+    'There is nothing to mow here. The meadow is green on the map.',
+  'Het hele weiland is gemaaid. Goed gewerkt! Het gras groeit vanzelf weer.':
+    'The whole meadow is mown. Good work! The grass grows back by itself.',
+  // harken
+  Hark: 'Rake',
+  '% op rijen': '% in rows',
+  'Harken of optillen': 'Rake or lift',
+  'harken of optillen': 'rake or lift',
+  'hark afkoppelen': 'unhitch the rake',
+  'De hark staat los. Nog een keer koppelt de balenwagen aan.':
+    'The rake is unhitched. Once more hitches the bale trailer.',
+  'De hark kan hier niet uitklappen. Rijd een stukje verder het land in.':
+    'The rake cannot unfold here. Drive a little further into the field.',
+  'De hark klapt op. Druk daarna nog een keer.': 'The rake is folding up. Press again after that.',
+  'Hier valt niets te harken. Het losse gras staat geel op de kaart.':
+    'There is nothing to rake here. The loose grass is yellow on the map.',
+  'Al het gemaaide gras ligt op rijen. Goed gewerkt!': 'All the mown grass lies in rows. Good work!',
+  'Hier is geen plek voor de hark. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the rake here. Drive to a straight piece of road or into the field.',
+  'Rijd over het gele stuk op de kaart en tik op de hark. De rij komt achter je te liggen.':
+    'Drive over the yellow part of the map and tap the rake. The row ends up behind you.',
+  'Rijd over het gele stuk op de kaart en druk op RB. De rij komt achter je te liggen.':
+    'Drive over the yellow part of the map and press RB. The row ends up behind you.',
+  'Rijd over het gele stuk op de kaart en druk op E. De rij komt achter je te liggen.':
+    'Drive over the yellow part of the map and press E. The row ends up behind you.',
   // fotostand
   'Bewaar foto': 'Save photo',
   Bezig: 'Working',
