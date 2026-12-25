@@ -9,7 +9,7 @@
     "build": "esbuild src/app.js --bundle --minify --format=iife --target=es2022 --legal-comments=none --outfile=public/app.js",
     "beeld": "node test/beeld.mjs",
     "rit": "node test/rit.mjs",
-    "test": "node test/taal.mjs && node test/ui.mjs && node test/meer.mjs && node test/fiets.mjs && node test/trein.mjs && node test/rijden.mjs && node test/rotonde.mjs && node test/land.mjs"
+    "test": "node test/taal.mjs && node test/ui.mjs && node test/meer.mjs && node test/fiets.mjs && node test/trein.mjs && node test/rijden.mjs && node test/rotonde.mjs && node test/land.mjs && node test/trailer.mjs && node test/orgel.mjs && node test/ringen.mjs && node test/parachute.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

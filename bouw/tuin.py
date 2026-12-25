@@ -1,5 +1,8 @@
 """Kavels, tuinen, heggen, schuttingen, opritten; verzamelt ook struiken, tuinbomen en auto's op de oprit."""
 
+import sportpark
+import volkstuin
+import werf
 from bodem import *
 
 GAZON = []
@@ -328,8 +331,29 @@ def bestrating(g):
     laag = (
         "klinkers_rood" if k[0] > 1.32 * k[2] else "grind" if m > 0.20 else "tegels" if m > 0.10 else "klinkers_grijs"
     )
+    if laag != "klinkers_rood" and g.area > 260 and g.buffer(-4.5).area > 50:  # breed erf: grind of betonplaten
+        laag = "grind" if m > 0.135 else "beton"
     k = k * np.clip(m, 0.115, 0.24) / max(m, 1e-3)
-    return laag, tuple(np.clip(k / np.array(TM[laag]), 0.55, 1.7)), m < 0.062
+    return laag, steentint(k, laag), m < 0.062
+
+
+KROON = [
+    Point(x, y).buffer(max(2.6, 1.25 * r_), 3) for x, y, h, r_ in json.load(open(BRON + "/bomen.json"))["los"] if h > 5
+]
+KRT = STRtree(KROON)
+
+
+def bosgrond(g):
+    """het deel onder aaneengesloten hoge bomen; bruin blad lijkt op de foto anders op klinkers"""
+    k = KRT.query(g, predicate="intersects")
+    if len(k) < 4:
+        return Polygon()
+    v = unary_union([KROON[j] for j in k]).buffer(2.2, 2).buffer(-3.4, 2).buffer(1.2, 2)  # gaten dicht, losse bomen weg
+    v = parts(v.simplify(0.4).intersection(g), 90)
+    return unary_union(v) if v else Polygon()
+
+
+rb = np.random.default_rng(31)
 
 
 def leg_tuin(g, rot):
@@ -338,6 +362,18 @@ def leg_tuin(g, rot):
     rest = g.difference(G_) if not G_.is_empty else g
     if not G_.is_empty:
         leg(G_, ERFZ, "gras", (1, 1, 0.95))
+    B_ = bosgrond(rest) if rest.area > 90 else Polygon()
+    if not B_.is_empty:
+        over = parts(rest.difference(B_))  # smalle stukken tussen de bomen horen er ook bij
+        B_ = unary_union([B_] + [q for q in over if q.area < 70 or q.buffer(-1.6).is_empty])
+        leg(B_, ERFZ, "aarde", (0.62, 0.60, 0.47), rot)
+        rast(parts(B_), CODE["bos"], SO)
+        BOS.extend(parts(B_, 30))
+        a, b, c, d_ = B_.bounds
+        P_ = rb.uniform((a, b), (c, d_), (int((c - a) * (d_ - b) / 13), 2))
+        for x, y in P_[shapely.contains_xy(B_.buffer(-0.6), P_[:, 0], P_[:, 1])]:  # varens en jonge struiken
+            STRUIK.append((x, y, rb.uniform(0.35, 1.3), int(rb.choice([0, 1, 2]))))
+        rest = rest.difference(B_)
     if rest.area > 0.5:
         laag, tint, _ = bestrating(rest)
         leg(rest, ERFZ, laag, tint, rot)
@@ -381,9 +417,10 @@ for i, (g, p) in enumerate(KAV):
     groot = g.area > 1500
     pad = opr = None
     if p is None:
-        if e.area > 400:
-            pass
-        leg_tuin(e, hoek(e))
+        if e.intersects(volkstuin.OMTREK):  # om de volkstuinen heen loopt een breed graspad
+            leg(e.difference(volkstuin.OMTREK), ERFZ, "gras", (1, 1, 0.95))
+        else:
+            leg_tuin(e, hoek(e))
     else:
         f = p.front
         u = np.array([-f[1], f[0]])
@@ -660,5 +697,8 @@ for (tp, pl), t, c in bgt["scheiding_lijn"]:
                         faces="tnesw",
                     )
                 lijn(COL, a, b, 0.25)
+sportpark.leg(globals())
+volkstuin.leg(globals())
+werf.leg(globals())
 if __name__ == "__main__":
     BK.schrijf(B + "dorp")

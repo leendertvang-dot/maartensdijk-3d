@@ -47,7 +47,8 @@ een geclaimde taak eruit:
   dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
   hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
   `bouw/tabel_groot.py`, `bouw/gevel.py`, `bouw/huis.py`.
-- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
+- `Aan het werk` (Claude Opus 5.6, branch `claude/boerderijen-winkels`, sinds 25-12-2026: eerst de oude boerderijen, dan de
+  winkels) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
   `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en
   verhoudingen. Gebruik echte referenties en bewaak prestaties op telefoons.
 - `Aan het werk` (Claude, branch `claude/blinde-muren`, sinds 25-12-2026) **Hoge muren zonder raam boven.** Smalle muurdelen aan de voorkant hebben boven geen raam, onder meer in de
@@ -146,12 +147,15 @@ een geclaimde taak eruit:
 - `Afgerond` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors die door elkaar draaien. Zwaarder en
   trager dan de helikopter, met een knop, toets K, zes camera's en eigen geluid (Claude). Bestanden: `src/chinook.js`,
   `src/geluid.js`, `bouw/chinook.py`.
-- `Aan het werk` (Claude, branch `claude/ringenspel`, sinds 25-12-2026) **Ringenspel met de F-35.** Idee van Wim: vlieg door ringen boven het dorp en haal punten, in tien levels.
-  Bouwt voort op `src/f35.js`.
-- `Aan het werk` (Claude, branch `claude/parachute`, sinds 25-12-2026) **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
-  Bouwt voort op `src/chinook.js`.
-- `Aan het werk` (Claude, branch `claude/laadklep`, sinds 25-12-2026) **Laadklep van de Chinook.** Laat de klep opengaan als je met de parachute springt. Het model heeft nog geen losse
-  klep. Bestanden: `bouw/chinook.py`, `src/chinook.js`.
+- `Afgerond` **Ringenspel met de F-35.** Idee van Wim: vlieg door ringen boven het dorp en haal punten, in tien levels die steeds
+  lastiger worden. Met sterren, een beste score per level en een wijzer in de helm (Claude). Knop Ringen, toets O. Bestanden:
+  `src/ringen.js`, `src/ringbeeld.js`, `src/ringscherm.js`, `src/helm.js`. Met een automatische piloot en een nagebootste
+  telefoon getest, nog niet door iemand gespeeld.
+- `Afgerond` **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit met toets O, open de parachute
+  met spatie, stuur en rem vlak voor de grond. De Chinook landt daarna zelf bij je in de buurt (Claude). Bestanden:
+  `src/parachute.js`, `src/valscherm.js`, `src/rit.js`, `src/camera.js`, `src/app.js`, `test/parachute.mjs`.
+- `Afgerond` **Laadklep van de Chinook.** De klep zakt open voordat je springt en is een oprit als hij geparkeerd staat. Daarachter
+  zit een laadruim met klapbanken (Claude). Bestanden: `bouw/chinook.py`, `src/chinook.js`, `src/rit.js`.
 
 ## Leven in het dorp
 
@@ -190,16 +194,20 @@ een geclaimde taak eruit:
   (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
 - `Nieuw` **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
   uitleg en een teller voor het werk. Stem af met de taak voor de kipper. Na Boerderij 2.
-- `Aan het werk` (Claude, branch `claude/orgel`, sinds 25-12-2026) **Orgel spelen in de dorpskerk.** Idee van Wim: loop de kerk in naar het orgel en bespeel het zelf. Daarvoor moet de
-  kerk ook een binnenkant krijgen. Stem af met de lopende taak voor de kerktoren (`claude/kerktoren`).
+- `Afgerond` (Claude) **Orgel spelen in de dorpskerk.** Idee van Wim: loop door de groene deur in de toren naar binnen en speel op het
+  orgel, met vijf registers en vier wijsjes om te horen of mee te spelen. De buitenkant en de toren zijn niet veranderd.
+  Bestanden: `src/kerk.js`, `src/kerkbeeld.js`, `src/orgel.js`, `src/orgelscherm.js`.
+- `Nieuw` **De Dorpskerk van binnen nakijken.** De preekstoel, het koorhek en de dwarsarmen staan in een oude monumentenlijst.
+  De rest is een aanname: banken, gewelf, ramen, en waar het orgel staat en hoe het eruitziet. Wie de kerk van binnen kent, kan
+  zeggen wat er niet klopt. Bestand: `src/kerkbeeld.js`.
 
 ## Gebruik
 
 - `Nieuw` **Online via GitHub.** Het spel ook zonder Netlify online, op GitHub Pages. Uitgezocht: alles staat er al, alleen
   `public/app.js` ontbreekt omdat GitHub niet zelf bouwt. Voorlopig niet nodig (Wim). Bestanden: `.gitignore`, `README.md`.
-- `Aan het werk` (Claude, branch `claude/trailer`, sinds 25-12-2026) **Gametrailer.** Claim van ChatGPT vrijgegeven; concept-PR #15 bevat een eerste versie, nog niet afgerond of in de browser getest. Andere agents mogen de betrokken bestanden weer gebruiken. Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
-  Verberg de bediening tijdens de film, bied stoppen en terugkeer naar het startscherm, en onderzoek video-opname.
-  Bestanden: `src/trailer.js`, `src/app.js`, `public/index.html`, `public/stijl.css`, `src/engels.js`.
+- `Afgerond` **Gametrailer.** Met de knop Film op het startscherm speelt een film van een minuut: de laan, helikopter en cockpit, de
+  Dorpskerk, de auto, koeien, de F-35, de Chinook, het voetbalveld en het hele dorp. Stoppen kan altijd, en aan het eind kun je hem
+  bewaren als video, zonder de titels (Claude, na een eerste versie van ChatGPT in PR #15). Bestand: `src/trailer.js`.
 
 - `Afgerond` **Rondleiding** langs acht plekken met bron, te voet of als rondvlucht (Claude). Bestand: `src/rondleiding.js`.
 - `Afgerond` **Fotostand** met vrije camera en zoom, bewaart in hoge resolutie (Claude). Bestand: `src/foto.js`.
@@ -220,6 +228,30 @@ een geclaimde taak eruit:
   `src/verkeer.js`.
 - `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Fietsers en de trekker verdwijnen vlak voor de rotonde.** Aan de westkant van de Dorpsweg springen ze naar de andere
   kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
+- `Afgerond` **De A27 zoals hij is.** Geen bomen meer op de rijbaan. Wel dubbele lichtmasten, vangrails, het portaal met
+  matrixborden en het lage groene scherm, op de gemeten plek en hoogte (Claude). Bestanden: `bouw/snelweg.py`,
+  `bouw/bodem.py`, `bouw/ding.py`, `bouw/wegen.py`, `src/snelweg.js`.
+- `Afgerond` **Bosgrond onder de bomen en parkeren achter het winkelcentrum.** Onder aaneengesloten bomen ligt nu aarde met
+  struiken in plaats van klinkers, bijna drie hectare. Achter het winkelcentrum ligt een grindveld met auto's (Claude). Bestanden:
+  `bouw/tuin.py`, `bouw/grond.py`, `bouw/ding.py`.
+- `Afgerond` **Naaldbomen waar ze echt staan.** Gemeten op de luchtfoto van het vroege voorjaar: 538 in plaats van ongeveer
+  1900 geraden. Daardoor kijk je weer onder de bomen door en hangen er geen takken meer op de paden (Claude). Bestanden:
+  `bouw/boomfoto.py`, `bouw/luchtfoto.py`, `bouw/ding.py`, `bouw/dakfoto.py`.
+- `Afgerond` **Bedrijfserven, verdwenen gebouwen en platte daken.** Drie gesloopte gebouwen zijn weg, negen schuren zijn nu
+  de zwembaden die het echt zijn, op platte daken liggen zonnepanelen en lichtkoepels, en brede erven zijn grind of beton
+  (Claude). Bestanden: `bouw/anders.py`, `bouw/platdak.py`, `bouw/dakfoto.py`, `bouw/tuin.py`, `bouw/huis.py`,
+  `bouw/gebouw.py`, `bouw/grond.py`, `bouw/bodem.py`.
+- `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Rotondetest valt soms om.** `test/rotonde.mjs` zet een stilstaande auto op de rotonde, ook als daar net een auto
+  rijdt. Die zit er dan in vast en de test keurt af. Kies eerst een moment waarop de plek vrij is.
+- `Afgerond` **Geen blauwe of groene stenen.** Bestrating kan alleen nog grijs, bruin of rood zijn, en bomen met rood blad
+  zijn van bovenaf niet meer paars (Claude). Bestanden: `bouw/bodem.py`, `bouw/tuin.py`, `src/groen.js`.
+- `Afgerond` **Bloesembomen waar ze echt staan.** Wit, magnolia, roze en donkerrood blad, met de hand afgelezen van de
+  luchtfoto; de geraden bloesem is weg (Claude). Bestanden: `bouw/bloesem.py`, `bouw/ding.py`, `src/groen.js`.
+- `Afgerond` **De werf langs het spoor.** Hopen zand, grond en puin, betonnen vakken, afvalbakken en stapels, gemeten op de
+  luchtfoto. Het land ernaast is weer gras met een zandplek, en het boerenpad in het zuidoosten ligt van betonplaten
+  (Claude). Bestanden: `bouw/werf.py`, `bouw/bodem.py`, `bouw/tuin.py`.
+- `Nieuw` **Zuidpunt van de werf.** De smalle strook langs het spoor, ten zuiden van de groene loods, ligt vol stapels
+  steen en hout. Die staan er nog niet. Bestand: `bouw/werf.py`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
@@ -228,10 +260,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Oude boerderijen en bomen op het tuinpad.** Zeven grote oude huizen en boerderijen hadden een moderne flatgevel en
   hebben nu een eigen gevel, met de soort en het dak van de luchtfoto. Bomen staan niet meer op een looppad (Claude). Ramen en
   luiken zijn een aanname. Bestanden: `bouw/tabel_dorpsweg.py`, `bouw/tabel_groot.py`, `bouw/tuin.py`, `bouw/ding.py`.
-- `Aan het werk` (Claude, branch `claude/volkstuinen`, sinds 25-12-2026) **Volkstuinen en begraafplaats.** Langs het Oostveensepad
-  ligt nu een kaal wit vlak. In het echt zijn dat moestuinen met schuurtjes en kasjes, met de begraafplaats ernaast. Bestanden:
-  `bouw/volkstuin.py` (nieuw), `bouw/tuin.py`, `bouw/wereld.py`. Ook de tennisbanen ernaast: oranje gravel met lijnen, netten en
-  hekken. Bestanden: `bouw/tennis.py` (nieuw), `bouw/bodem.py`.
+- `Afgerond` **Sportpark, volkstuinen en begraafplaats.** Waar kale vlakken lagen, liggen nu tennis op gravel, padel, korfbal en
+  voetbal met lijnen, doelen, hekken en lichtmasten, de moestuinen met kasjes, en de begraafplaats zonder namen. Alles op maat
+  van de luchtfoto (Claude). Bestanden: `bouw/sportpark.py`, `bouw/volkstuin.py`, `bouw/stelsel.py`. Wat er in de bedden groeit
+  is verzonnen.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
 - `Afgerond` **Geparkeerde auto's en strepen netter.** Gewone Nederlandse autokleuren, donkere naden in plaats van lichte, en de
   witte strepen op de Dorpsweg lopen door bij de kerk. Gras achter je rug of op straat wordt niet meer getekend: 11% minder

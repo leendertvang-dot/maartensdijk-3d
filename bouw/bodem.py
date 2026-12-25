@@ -1,8 +1,13 @@
 """Straten, stoepen, groen, water, oevers, bruggen, snelweg en spoor."""
 
 import schoolplein
+import snelweg
+import sportpark
+import volkstuin
 import straatwerk
+import werf
 from huis import *
+from snelweg import BERM, TALUD, zA
 
 RH = 0.25
 HX = int((X1 - X0 + 300) / RH)
@@ -122,7 +127,7 @@ for e in T:
         T2 += [(e[0], e[1].intersection(ROOD), "asfalt_rood", e[3], e[4]), (e[0], e[1].difference(ROOD), *e[2:])]
     else:
         T2.append(e)
-T = schoolplein.graaf(T2)
+T = werf.verf(volkstuin.verf(sportpark.verf(schoolplein.graaf(T2), TM)))
 BT_ = dict(
     klinkers_rood=(1.0, 1.0, 1.0),
     klinkers_grijs=(0.92, 0.91, 0.89),
@@ -178,6 +183,19 @@ WK = np.array(json.load(open(BRON + "/wegkleur.json")))
 WKB = STRtree([Point(x, y) for x, y in WK[:, :2]])
 
 
+def steenkleur(k):
+    """echte stenen zijn grijs, bruin of rood: blauw en groen op de foto komt van schaduw, een auto of een trampoline"""
+    m = k.mean()
+    v = np.clip(k / max(m, 1e-3), (0.97, 0.90, 0.55), (1.45, 1.04, 1.02))
+    return v * m / v.mean()
+
+
+def steentint(k, l):
+    """tint die van de laag de gewenste kleur maakt; te licht of te donker verandert alleen de helderheid"""
+    t = steenkleur(k) / np.array(TM[l])
+    return tuple(np.clip(t * np.clip(t.mean(), 0.6, 1.7) / t.mean(), 0.3, 1.95))
+
+
 def wegkleur(g, l, r):
     """tint waarmee materiaal l de kleur van de luchtfoto krijgt, of None als dit vlak niet gemeten is"""
     ix = WKB.query(g.buffer(0.1), predicate="contains")
@@ -186,7 +204,7 @@ def wegkleur(g, l, r):
     k = WK[ix[np.argmin([shapely.distance(WKB.geometries[i], g.centroid) for i in ix])], 2:]
     # helderheid mag niet te ver van de rest af liggen, een enkel nat of overbelicht stuk valt anders op
     k = k * np.clip(k.mean(), 0.095, 0.185) / k.mean()
-    return tuple(np.clip(k / np.array(TM[l]), 0.6, 1.95))
+    return steentint(k, l)
 
 
 SW = straatwerk.Straatwerk(BK, LI)
@@ -372,7 +390,7 @@ for g in DK1:
 for f, g, pl in B1:
     g.intersects(DEEL1.D1) or leg(g, 0.075, "klinkers_rood" if f == "inrit" else "tegels", (1, 1, 1), hoek(g))
 print("brugleuningen", NBR)
-# ---- snelweg op dijklichaam met viaduct ----
+# ---- snelweg op dijklichaam met viaduct, hoogte en aankleding in snelweg.py ----
 SN = unie(SNEL)
 V_ = unie(VIA)
 vy0, vy1 = V_.bounds[1], V_.bounds[3]
@@ -385,7 +403,6 @@ for y in np.arange(-640, 560, 8.0):
     ax.append((y, a, b))
 ax = np.array(ax)
 print("snelweg", ax[:3].round(), ax[-3:].round(), "viaduct y", vy0, vy1)
-zA = lambda y: 1.2 + 4.6 * np.clip(1 - (np.abs(np.asarray(y, float) - 22) - 26) / 300, 0, 1) ** 1.4
 
 
 def strook(y0, y1):
@@ -409,54 +426,22 @@ def strook(y0, y1):
                 l,
                 t,
             )
-        Q(
-            ((ra + za * 2.1, a, 0.0), (rb + zb * 2.1, b, 0.0), (rb, b, zb), (ra, a, za)),
-            ((a, 0), (b, 0), (b, zb * 2.3), (a, za * 2.3)),
-            "gras",
-            (0.95, 1, 0.85),
-        )
-        Q(
-            ((lb - zb * 2.1, b, 0), (la - za * 2.1, a, 0), (la, a, za), (lb, b, zb)),
-            ((b, 0), (a, 0), (a, za * 2.3), (b, zb * 2.3)),
-            "gras",
-            (0.95, 1, 0.85),
-        )
-        for x0, x1, o in ((ra - 0.6, rb - 0.6, 1), (la + 0.6, lb + 0.6, -1)):
-            Q(
-                (
-                    ((x0, a, za + 0.45), (x1, b, zb + 0.45), (x1, b, zb + 0.78), (x0, a, za + 0.78))
-                    if o > 0
-                    else ((x1, b, zb + 0.45), (x0, a, za + 0.45), (x0, a, za + 0.78), (x1, b, zb + 0.78))
-                ),
-                ((a, 0), (b, 0), (b, 0.3), (a, 0.3)),
-                "golfplaat",
-                (1.3, 1.3, 1.3),
-            )
-        # geluidsscherm aan de dorpszijde
-        if a < vy1 + 240:
-            Q(
-                ((ra + 0.4, a, za - 0.2), (rb + 0.4, b, zb - 0.2), (rb + 0.4, b, zb + 2.9), (ra + 0.4, a, za + 2.9)),
-                ((a, 0), (b, 0), (b, 3.1), (a, 3.1)),
-                "hout_schutting",
-                (0.62, 0.52, 0.44),
-            )
-            Q(
-                ((rb + 0.2, b, zb - 0.2), (ra + 0.2, a, za - 0.2), (ra + 0.2, a, za + 2.9), (rb + 0.2, b, zb + 2.9)),
-                ((a, 0), (b, 0), (b, 3.1), (a, 3.1)),
-                "hout_schutting",
-                (0.62, 0.52, 0.44),
-            )
-            Q(
-                ((ra + 0.2, a, za + 2.9), (ra + 0.4, a, za + 2.9), (rb + 0.4, b, zb + 2.9), (rb + 0.2, b, zb + 2.9)),
-                ((0, 0), (0.2, 0), (0.2, 8), (0, 8)),
-                "beton",
-                (1, 1, 1),
-            )
+        for kant, xa, xb in ((1, ra, rb), (-1, la, lb)):  # vlakke berm en dan het talud
+            ta, tb = xa + kant * (BERM + za * TALUD), xb + kant * (BERM + zb * TALUD)
+            ba, bb, ha, hb = xa + kant * BERM, xb + kant * BERM, za - 0.5, zb - 0.5
+            for P, h in (
+                (((ta, a, 0), (tb, b, 0), (bb, b, hb), (ba, a, ha)), 2.0),
+                (((ba, a, ha), (bb, b, hb), (xb, b, zb), (xa, a, za)), 1.0),
+            ):
+                uv = ((a, 0), (b, 0), (b, h * 2), (a, h * 2))
+                P, uv = (P, uv) if kant > 0 else ((P[1], P[0], P[3], P[2]), (uv[1], uv[0], uv[3], uv[2]))
+                Q(P, uv, "gras", (0.95, 1, 0.85))
 
 
 v0, v1 = vy0 + 1, vy1 - 1
 strook(-640, v0)
 strook(v1, 540)
+snelweg.bouw(BK, LI, ax)
 la, ra = np.interp(22, ax[:, 0], ax[:, 1]) - 1.5, np.interp(22, ax[:, 0], ax[:, 2]) + 1.5
 sl = (np.interp(v1, ax[:, 0], ax[:, 2]) - np.interp(v0, ax[:, 0], ax[:, 2])) / (v1 - v0)
 zt = 5.8
@@ -553,8 +538,25 @@ for (f, *_), t, c in bgt["spoor"]:
             u = (b - a) / max(np.hypot(*(b - a)), 1e-6)
             n = np.array([u[1], -u[0]])
             BK.doos((*(a - n * 1.25), 0.1), n * 2.5, u * 0.25, 0.1, LI["beton"], (0.9, 0.9, 0.88), faces="tns")
+# ---- zwembaden in tuinen ----
+for g, kl in BAD:
+    k = BK.key(*g.centroid.coords[0])
+    leg(g, 0.05, "tegels", (1.25, 1.22, 1.15), hoek(g))
+    b = g.buffer(-0.35).buffer(-0.9).buffer(0.9)
+    leg(b, 0.085, "stuc", tuple(c / 0.8 for c in kl), hoek(g))
 # ---- buitengebied uit TOP10NL ----
-BIN = unie([g for s, g, l, t, z in T] + ERF + W + OEV + SNEL + [p.fp.buffer(0.3) for p in PN] + DK1 + VIA, 0.02)
+BIN = unie(
+    [g for s, g, l, t, z in T]
+    + ERF
+    + W
+    + OEV
+    + SNEL
+    + [p.fp.buffer(0.3) for p in PN]
+    + DK1
+    + VIA
+    + [g for g, _ in BAD],
+    0.02,
+)
 BU = box(BX, BY, BX + NBX * S, BY + NBY * S)
 LT = {
     "grasland": ("weide", (1, 1, 1)),
