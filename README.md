@@ -50,7 +50,7 @@ Liever met de hand: `npm run build` en sleep daarna de map `public` naar Netlify
 
 ## Bronnen
 
-De plattegrond, hoogtes en dakvormen komen uit open data: 3D BAG, BAG, BGT, BRK, TOP10NL, NWB en de luchtfoto van PDOK.
+De plattegrond, hoogtes en dakvormen komen uit open data: 3D BAG, BAG, BGT, BRK, TOP10NL, NWB, AHN en de luchtfoto van PDOK.
 Gevels, tuinen, bomen, voertuigen, lucht en geluid zijn zelf gemaakt en kunnen afwijken van de werkelijkheid. De feiten
 in de rondleiding komen van het Online Museum De Bilt en het Rijksmonumentenregister. Street View is
 alleen gebruikt om te kijken hoe een gevel eruitziet. Er zit geen beeld van Google in de site of in deze repo. Alle

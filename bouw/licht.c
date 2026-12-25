@@ -7,7 +7,7 @@
 #include <omp.h>
 #define R .5f
 static int NX,NY;static float *H,*HG,*LO,*HI,*S,*T,*AO;static unsigned char *G;static float SKY[32][64][3];
-static const float EZ[3]={10.5f,7.45f,4.5f},ZON[3]={-.8440f,-.3758f,.3827f},EU[3]={2.05f,2.12f,2.20f};   // x oost, y noord, z omhoog
+static const float EZ[3]={9.3f,7.7f,5.9f},ZON[3]={-.8440f,-.3758f,.3827f},EU[3]={2.05f,2.12f,2.20f};   // x oost, y noord, z omhoog
 static const float GA[4][3]={{.150f,.130f,.112f},{.095f,.150f,.024f},{.020f,.024f,.014f},{.24f,.165f,.125f}};
 static const float WA[3]={.27f,.185f,.145f},DA[3]={.11f,.078f,.060f},HA[3]={.10f,.18f,.024f},LB[3]={.25f,.37f,.045f};
 static inline float zonvrij(float x,float y,float z){int i=(int)x,j=(int)y;if(i<0||j<0||i>=NX||j>=NY)return 1.f;if(z<S[j*NX+i])return 0.f;float t=z/ZON[2]/R;int a=(int)(x-ZON[0]*t),b=(int)(y-ZON[1]*t);return a<0||b<0||a>=NX||b>=NY?1.f:T[b*NX+a];}

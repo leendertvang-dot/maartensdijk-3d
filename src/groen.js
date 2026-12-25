@@ -74,7 +74,8 @@ export const BLADLICHT = `
     if(dot(N,V)<0.)N=-N;
     float d=dot(N,uZon);
     // doorlaat van het blad uit deel 1, wit en roze (bloesem) laten minder kleur door
-    vec3 door=min(alb*vec3(4.3,3.5,2.1),vec3(.50,.64,.26))*uDoor;
+    alb=echtgroen(alb);
+    vec3 door=min(alb*vec3(3.8,3.3,2.0),vec3(.46,.56,.24))*uDoor;
     float wt=smoothstep(.22,.45,min(alb.r,alb.b));
     door=mix(door,alb*.95,wt);
     vec3 rho=.5*(alb+door);
@@ -428,7 +429,7 @@ const grasFrag =
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
       te*=te;
-      vec3 a=t.rgb*vK;
+      vec3 a=echtgroen(t.rgb)*vK;
       vec3 c=a*(vZ*(.07+vh*.20)+vA_*(.24+.82*vh));
       c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
       c+=(vZ*.006+vA_*.024)*vh;
@@ -1062,7 +1063,7 @@ export class Groen {
         a[i * 4 + 2] = r() * 3.14159;
         a[i * 4 + 3] = r();
       }
-      g.setAttribute('i_g', new T.InstancedBufferAttribute(a, 4));
+      g.setAttribute('i_g', new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage));
       g.instanceCount = n;
       g.boundingSphere = new T.Sphere(new T.Vector3(), 1e4);
       const o = new T.Mesh(
@@ -1074,24 +1075,58 @@ export class Groen {
       o.frustumCulled = false;
       o.matrixAutoUpdate = false;
       o.renderOrder = 4;
-      o.userData.n = n;
+      Object.assign(o.userData, { n, alle: a, aan: n, L });
       this.g.add(o);
       this.gr.push(o);
     }
   }
   dichtheid(f) {
     for (const o of this.gr) {
-      o.geometry.instanceCount = Math.round(o.userData.n * f);
+      o.userData.aan = Math.round(o.userData.n * f);
       o.visible = f > 0;
     }
     this.gras = f > 0;
     this.R.o.visible = f > 0.3;
     this.rand = f > 0.3;
   }
+  /** Alleen de pollen gras die in beeld kunnen komen; de shader zet ze zelf op hun plek rond de kijker. */
+  kiesGras(cx, cz, kx, kz, hoek, alles) {
+    const RUIM = 3; // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
+    for (const o of this.gr) {
+      if (!o.visible) continue;
+      const { alle, aan, L } = o.userData,
+        at = o.geometry.attributes.i_g,
+        uit = at.array,
+        ver = (L * 0.49 + RUIM) ** 2,
+        half = L / 2 + RUIM;
+      const kan = (x, z) => {
+        const q = x * x + z * z;
+        if (q >= ver || !(alles || q < RUIM * RUIM || x * kx + z * kz > Math.sqrt(q) * hoek - RUIM)) return false;
+        const g = this.soortGrond ? this.soortGrond(x + cx, z + cz) : 2;
+        return g > 1 && g !== 7 && g !== 9; // op straat, tegels en water groeit niets, zie grasVert
+      };
+      let n = 0;
+      for (let i = 0; i < aan * 4; i += 4) {
+        const x = alle[i] - cx - L * Math.floor((alle[i] - cx) / L + 0.5),
+          z = alle[i + 1] - cz - L * Math.floor((alle[i + 1] - cz) / L + 0.5),
+          // vlak bij de rand kan een pol na een paar stappen aan de overkant staan
+          x2 = L - Math.abs(x) < half ? x - Math.sign(x) * L : x,
+          z2 = L - Math.abs(z) < half ? z - Math.sign(z) * L : z;
+        if (!(kan(x, z) || (x2 !== x && kan(x2, z)) || (z2 !== z && kan(x, z2)))) continue;
+        for (let k = 0; k < 4; k++) uit[n * 4 + k] = alle[i + k];
+        n++;
+      }
+      o.geometry.instanceCount = n;
+      at.clearUpdateRanges();
+      at.addUpdateRange(0, n * 4);
+      at.needsUpdate = true;
+    }
+  }
   bij(cx, cz, kx, kz, hoek, alles, hh = 0) {
     // lijsten opnieuw vullen; kx,kz = kijkrichting, hoek = cos halve openingshoek, hh = hoogte boven de kronen
     const { V } = this;
     for (const o of this.gr) o.visible = this.gras && hh < 18;
+    this.kiesGras(cx, cz, kx, kz, hoek, alles);
     for (const k of this.soorten)
       V[k].l.forEach((l) => {
         l.blad.begin();

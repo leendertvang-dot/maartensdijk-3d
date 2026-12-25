@@ -1,5 +1,7 @@
 """Kavels, tuinen, heggen, schuttingen, opritten; verzamelt ook struiken, tuinbomen en auto's op de oprit."""
 
+import sportpark
+import volkstuin
 from bodem import *
 
 GAZON = []
@@ -287,7 +289,91 @@ def hekje(a, b, h, c):
     lijn(COL, a, b, 0.25)
 
 
+# ---- wat er op de luchtfoto in de tuin ligt, zie wegfoto.py ----
+FG = cv2.imread(BRON + "/tuingroen.png", 0)
+FK = lin(cv2.imread(BRON + "/tuinkleur.png")[..., ::-1] / 255.0)
+FK_VOL = cv2.imread(BRON + "/tuinkleur.png").max(2) > 0
+
+
+def gazon(g):
+    """het groene deel van een tuin, als vlak"""
+    if g.is_empty or g.area < 3:
+        return Polygon()
+    a, b, c, d_ = g.bounds
+    i0, j0 = max(0, int((a - X0) / RES) - 1), max(0, int((b - Y0) / RES) - 1)
+    m = FG[j0 : int((d_ - Y0) / RES) + 3, i0 : int((c - X0) / RES) + 3]
+    if not m.size or not m.any():
+        return Polygon()
+    R_, _ = cv2.findContours((m > 0).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    P_ = [
+        Polygon(q[:, 0] * RES + (X0 + (i0 + 0.5) * RES, Y0 + (j0 + 0.5) * RES)).buffer(0.25) for q in R_ if len(q) > 5
+    ]
+    v = unary_union(P_).simplify(0.35).intersection(g) if P_ else Polygon()
+    return unary_union(parts(v, 2.5)) if parts(v, 2.5) else Polygon()
+
+
+def bestrating(g):
+    """(materiaal, tint, kaal) van het deel zonder groen; kaal = donkere aarde of struiken zonder blad"""
+    a, b, c, d_ = g.bounds
+    xx, yy = np.meshgrid(np.arange(a + 0.5, c, 1.5), np.arange(b + 0.5, d_, 1.5))
+    k = shapely.contains_xy(g, xx, yy)
+    i, j = ((xx[k] - X0) / 2).astype(int), ((yy[k] - Y0) / 2).astype(int)
+    q = (i >= 0) & (j >= 0) & (i < FK.shape[1]) & (j < FK.shape[0])
+    i, j = i[q], j[q]
+    P_ = FK[j, i][FK_VOL[j, i]] if len(i) else np.zeros((0, 3))
+    if len(P_) < 2:
+        return "tegels", (1, 1, 1), False
+    l = P_.mean(1)
+    k = P_[l >= np.quantile(l, 0.5)].mean(0)
+    k = (k - (0, 0, 0.03)) * (0.42, 0.435, 0.50)  # zelfde ijking als de straten
+    m = k.mean()
+    laag = (
+        "klinkers_rood" if k[0] > 1.32 * k[2] else "grind" if m > 0.20 else "tegels" if m > 0.10 else "klinkers_grijs"
+    )
+    k = k * np.clip(m, 0.115, 0.24) / max(m, 1e-3)
+    return laag, tuple(np.clip(k / np.array(TM[laag]), 0.55, 1.7)), m < 0.062
+
+
+def leg_tuin(g, rot):
+    """gras waar het op de foto groen is, bestrating in de echte kleur waar niet"""
+    G_ = gazon(g)
+    rest = g.difference(G_) if not G_.is_empty else g
+    if not G_.is_empty:
+        leg(G_, ERFZ, "gras", (1, 1, 0.95))
+    if rest.area > 0.5:
+        laag, tint, _ = bestrating(rest)
+        leg(rest, ERFZ, laag, tint, rot)
+    return G_
+
+
+# ---- wat er langs een erfgrens staat, zie hoogte.py ----
+EH = cv2.imread(BRON + "/erfhoogte.png", 0)
+
+
+def afscheiding(S_, n):
+    """per punt van een erfgrens (soort, hoogte, breedte); soort 0 = open, 1 = laag, 2 = hoog, 3 = niet te zien"""
+    k = lambda P_: EH[
+        np.clip(((P_[:, 1] - Y0) / RES).astype(int), 0, EH.shape[0] - 1),
+        np.clip(((P_[:, 0] - X0) / RES).astype(int), 0, EH.shape[1] - 1),
+    ]
+    Z = np.stack([k(S_ + n * o) for o in np.arange(-1.25, 1.3, 0.25)]).astype(float) / 10
+    dicht = (Z[4:7] > 25).any(0)
+    h = np.where(Z > 25, 0, Z)[3:8].max(0)
+    m = len(h)
+    glad = np.array([np.median(h[max(0, i - 2) : i + 3]) for i in range(m)])
+    br = (np.where(Z > 25, 0, Z) > glad * 0.5).sum(0) * 0.25
+    br = np.array([np.median(br[max(0, i - 2) : i + 3]) for i in range(m)])
+    # onder een boom of naast een schuurtje is de afscheiding zelf niet te zien
+    s = np.select([dicht | (glad > 2.7), glad < 0.4, glad < 1.4], [3, 0, 1], 2)
+    # per stuk van een meter of drie wat er het meest staat, anders worden het losse plukjes
+    d_ = max(1, round(m / 6))
+    for q in np.array_split(np.arange(m), d_):
+        s[q] = np.bincount(s[q], minlength=4).argmax()
+    return s, glad, br
+
+
 # ---- per kavel ----
+PADEN = []  # looppad en oprit per huis; ding.py houdt de bomen er vanaf
 nd = dict(haag=0.0, schutting=0.0, muur=0.0, hek=0.0)
 for i, (g, p) in enumerate(KAV):
     r, laag, hoog, hh, sk, hk = GS[i]
@@ -295,18 +381,12 @@ for i, (g, p) in enumerate(KAV):
     if e.is_empty or e.area < 1.5:
         continue
     groot = g.area > 1500
-    gz = groen(e)
     pad = opr = None
     if p is None:
-        if e.area > 400:
-            pass
-        leg(
-            e,
-            ERFZ,
-            "gras" if gz > 0.09 else "klinkers_grijs" if r.random() < 0.5 else "tegels",
-            (1, 1, 1) if gz > 0.09 else (0.95, 0.95, 0.93),
-            hoek(e),
-        )
+        if e.intersects(volkstuin.OMTREK):  # om de volkstuinen heen loopt een breed graspad
+            leg(e.difference(volkstuin.OMTREK), ERFZ, "gras", (1, 1, 0.95))
+        else:
+            leg_tuin(e, hoek(e))
     else:
         f = p.front
         u = np.array([-f[1], f[0]])
@@ -361,29 +441,27 @@ for i, (g, p) in enumerate(KAV):
                     if opr.buffer(-0.7).contains(Point(q)):
                         AUTO.append((*q, math.atan2(f[1], f[0]) + (math.pi if r.random() < 0.6 else 0), 1))
         hard = [x for x in (pad, opr) if x is not None and not x.is_empty]
+        PADEN += hard
         HU = unary_union(hard) if hard else Polygon()
-        km = ("klinkers_rood", "klinkers_grijs", "tegels", "grind")[int(r.random() * 4)]
+        r.random()  # houdt de loting hierna gelijk
+        km, kt, _ = bestrating(opr if opr is not None else vo if not vo.is_empty else e)
         if opr is not None:
-            leg(opr, ERFZ + 0.004, km, (1, 1, 1), math.atan2(f[1], f[0]))
+            leg(opr, ERFZ + 0.004, km, kt, math.atan2(f[1], f[0]))
         if pad is not None:
             leg(
                 pad.difference(opr) if opr is not None else pad,
                 ERFZ + 0.004,
-                ("tegels", "klinkers_rood", "klinkers_grijs")[int(r.random() * 3)] if km == "grind" else km,
-                (1, 1, 1),
+                "tegels" if km == "grind" else km,
+                (1, 1, 1) if km == "grind" else kt,
                 math.atan2(f[1], f[0]),
             )
         vr = vo.difference(HU) if hard else vo
         if vr.area > 1:
-            gv = groen(vo)
             q = r.random()
-            st = (
-                ("gras" if q < 0.62 else "tuin")
-                if gv > 0.075
-                else (("tegels" if q < 0.32 else "klinkers_grijs" if q < 0.48 else "grind" if q < 0.72 else "tuin"))
-            )
-            if groot and gv > 0.05:
-                st = "gras"
+            gz_ = gazon(vr)
+            sl, stint, kaal = bestrating(vr)
+            # veel groen is gazon, donker en kaal is een border, de rest is betegeld
+            st = "gras" if gz_.area > 0.35 * vr.area or groot else "tuin" if kaal or (gz_.area > 0.1 * vr.area) else sl
             ring = (
                 vr.difference(unary_union([vo, p.fp.buffer(1.2)]).buffer(-0.75))
                 if st != "tuin" and vr.area > 9
@@ -392,7 +470,7 @@ for i, (g, p) in enumerate(KAV):
             bin_ = vr.difference(ring)
             if not ring.is_empty:
                 leg(ring, ERFZ + 0.02, "tuin", (1, 1, 1))
-            leg(bin_, ERFZ, st, (1, 1, 1) if st != "grind" else (1.1, 1.08, 1.02), hoek(vo))
+            leg(bin_, ERFZ, st, stint if st == sl else (1, 1, 1), hoek(vo))
             # struiken in de borders
             sm = vo.buffer(-0.48)
             for w in parts(sm, 2):
@@ -427,26 +505,7 @@ for i, (g, p) in enumerate(KAV):
         if ac.area > 1:
             acr = ac.difference(opr) if opr is not None else ac
             if acr.area > 500:
-                a, b, c_, d_ = acr.bounds
-                xx, yy = np.meshgrid(np.arange(a, c_ + 3, 3.0), np.arange(b, d_ + 3, 3.0))
-                k = lucht(xx.ravel(), yy.ravel())
-                gg = (
-                    cv2.GaussianBlur(
-                        (2 * k[:, 1] - k[:, 0] - k[:, 2]).reshape(xx.shape).astype(np.float32), (0, 0), 1.0
-                    )
-                    > 0.085
-                )
-                ce = [box(x - 1.5, y - 1.5, x + 1.51, y + 1.51) for x, y in zip(xx[gg], yy[gg])]
-                G_ = unary_union(ce).buffer(2.2).buffer(-2.6) if ce else Polygon()
-                gp_ = acr.intersection(G_)
-                leg(gp_, ERFZ, "gras", (1, 1, 0.95))
-                leg(
-                    acr.difference(G_),
-                    ERFZ,
-                    "klinkers_grijs" if r.random() < 0.5 else "beton" if r.random() < 0.5 else "grind",
-                    (0.92, 0.92, 0.9),
-                    hoek(acr),
-                )
+                leg_tuin(acr, hoek(acr))
             else:
                 b_ = np.array(p.fp.exterior.coords)[:, :2] @ f
                 tr = acr.intersection(
@@ -460,8 +519,9 @@ for i, (g, p) in enumerate(KAV):
                     )
                 )
                 re = acr.difference(tr)
-                leg(tr, ERFZ, ("tegels", "klinkers_grijs", "klinkers_rood")[int(r.random() * 3)], (1, 1, 1), hoek(tr))
-                leg(re, ERFZ, "gras" if groen(re) > 0.05 else "tegels", (1, 1, 0.96), hoek(re))
+                sl, stint, _ = bestrating(tr if not tr.is_empty else acr)
+                leg(tr, ERFZ, sl, stint, hoek(tr))
+                leg_tuin(re, hoek(re))
                 for _ in range(int(re.area / 22)):
                     a, b, c2, d2 = re.bounds
                     q = Point(r.uniform(a, c2), r.uniform(b, d2))
@@ -497,15 +557,17 @@ for i, (g, p) in enumerate(KAV):
                 ty = np.where(ty == 2, 0, ty)
             for h_ in hard if p is not None else ():
                 ty = np.where((ty == 1) & (shapely.distance(h_, shapely.points(S_)) < 0.35), 0, ty)
+            es, eh, eb = afscheiding(S_, n)
             j = 0
             while j < m:
                 k = j
-                while k + 1 < m and ty[k + 1] == ty[j]:
+                while k + 1 < m and ty[k + 1] == ty[j] and es[k + 1] == es[j]:
                     k += 1
                 t = ty[j]
                 A = a + u_ * (l * j / m)
                 B_ = a + u_ * (l * (k + 1) / m)
                 le = l * (k + 1 - j) / m
+                wat, hm, bm = es[j], float(np.median(eh[j : k + 1])), float(np.median(eb[j : k + 1]))
                 j = k + 1
                 if t == 0 or le < 0.8:
                     continue
@@ -519,14 +581,25 @@ for i, (g, p) in enumerate(KAV):
                     w = hoog if not groot or r.random() < 0.45 else ("haag" if r.random() < 0.5 else "geen")
                 elif t == 5:
                     w = "haag" if r.random() < 0.3 else "geen"
+                if not eigen and wat == 0:
+                    if t in (1, 3) or groot:
+                        continue  # gemeten: hier staat niets
+                    w = "schutting" if hoog == "haag" else hoog  # een dunne schutting mist de laser vaak, een heg niet
+                if not eigen and wat == 1:  # iets laags: breed is een heg, smal een hekje of muurtje
+                    w = "haag" if bm > 0.9 or laag == "geen" else laag
+                elif not eigen and wat == 2:
+                    w = "haag" if bm > 1.4 else "schutting" if bm < 0.8 and hm < 2.2 else hoog
                 if w == "geen":
                     continue
-                hoogte = hh if t in (1, 3) else 1.8
+                laag_ = t in (1, 3) if wat == 3 or eigen else wat == 1
+                hoogte = hh if wat == 3 or eigen else hm
                 if w == "haag":
-                    d_ = 0.42 if t in (1, 3) else 0.6
+                    d_ = 0.42 if laag_ else 0.6
                     sh = n * (d_ / 2 + 0.03) if t != 3 and t != 4 else 0
                     hg = r.uniform(0.8, 1.2) if p is not None and p.s in OPENBAAR else r.uniform(1.6, 2.05)
-                    haag(A - sh, B_ - sh, hoogte if t in (1, 3) else hg, d_, hk)
+                    if wat == 2 and not eigen:
+                        hg = min(max(hm, 1.5), 2.4)
+                    haag(A - sh, B_ - sh, max(hoogte, 0.45) if laag_ else hg, d_, hk)
                 elif w == "schutting":
                     schutting(A - n * 0.05, B_ - n * 0.05, 1.78, sk, t == 2)
                 elif w == "muur":
@@ -590,5 +663,7 @@ for (tp, pl), t, c in bgt["scheiding_lijn"]:
                         faces="tnesw",
                     )
                 lijn(COL, a, b, 0.25)
+sportpark.leg(globals())
+volkstuin.leg(globals())
 if __name__ == "__main__":
     BK.schrijf(B + "dorp")
