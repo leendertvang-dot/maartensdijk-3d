@@ -66,6 +66,7 @@ else {
     '#b_chinook',
     '#b_voetbal',
     '#b_rond',
+    '#b_film',
     '#plekstart',
   ]) {
     await druk('Tab');
@@ -75,7 +76,7 @@ else {
   await focus('#kies');
   await druk('Escape');
   await focus('#plekstart');
-  for (let i = 0; i < 9; i++) await druk('Shift+Tab');
+  for (let i = 0; i < 10; i++) await druk('Shift+Tab');
   await focus('#loop');
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);

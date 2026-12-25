@@ -86,6 +86,12 @@ export const EN = {
   'Altijd is Kortjakje ziek': 'Twinkle, twinkle, little star',
   'Ode aan de vreugde': 'Ode to Joy',
   'Stille nacht': 'Silent night',
+  // film
+  Film: 'Film',
+  'Even laden': 'Loading',
+  'Terug naar het begin': 'Back to the start',
+  'Bewaar als video': 'Save as video',
+  'Loop er zelf rond': 'Walk around it yourself',
   // knoppen
   Bediening: 'Controls',
   Vervoer: 'Transport',

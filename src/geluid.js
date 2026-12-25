@@ -91,6 +91,12 @@ export class Geluid {
     this.aan = aan;
     if (this.c) this.uit.gain.setTargetAtTime(aan ? (this.pauze ? 0.12 : 0.8) : 0, this.c.currentTime, 0.25);
   }
+  /** alles wat je hoort, als geluidsspoor voor een opname */
+  stroom() {
+    if (!this.c?.createMediaStreamDestination) return null;
+    if (!this.spoor) this.uit.connect((this.spoor = this.c.createMediaStreamDestination()));
+    return this.spoor.stream;
+  }
   /** op de kaart staat de wereld stil: dan blijft er alleen iets op de achtergrond over */
   zacht(a) {
     this.pauze = a;
