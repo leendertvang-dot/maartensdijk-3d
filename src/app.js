@@ -1414,7 +1414,7 @@ addEventListener('keydown', (e) => {
     else if (e.code === 'KeyG') geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
     return;
   }
-  if (BK?.toets(e.code)) return;
+  if (!RC.aan && BK?.toets(e.code)) return;
   if (e.code === 'KeyE' && orgelBegin()) return;
   if (RG.aan) {
     if (e.code === 'KeyI' || e.code === 'Escape') return ringStop();
