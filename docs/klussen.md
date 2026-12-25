@@ -135,9 +135,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Overal onder de grens voor driehoeken.** Op stand Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420
   gemeten blikken waren het er meer. Bomen die niet in beeld vallen worden niet meer getekend, het beeld is gelijk (Claude).
   Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
-- `Aan het werk` (Claude, branch `claude/autolak`, sinds 25-12-2026) **Spiegeling op geparkeerde auto's.** Op de motorkap en de
-  ruiten zit een gerafelde lichte rand, alsof er sneeuw op ligt. Maak de weerspiegeling van huizen, bomen en lucht rustig en
-  geloofwaardig. Het geldt ook voor het verkeer. Bestand: `src/dingen.js`.
+- `Afgerond` **Spiegeling op geparkeerde auto's.** Op de motorkap en de ruiten zat een gerafelde lichte rand, alsof er sneeuw op
+  lag. De lak is nu glad en de horizon erin loopt vloeiend door, ook bij het verkeer (Claude). Bestanden: `src/dingen.js`,
+  `test/lak.mjs`.
 - `Aan het werk` (Claude, branch `claude/koeien`, sinds 25-12-2026) **Koeien die op koeien lijken.** Van dichtbij is het lijf een ton
   en hebben de vlekken gerafelde punten. Geef ze een echte vorm, met kop, oren, schoft, uier en hoeven, en vloeiende vlekken.
   Bestanden: `bouw/model.py`, `bouw/koe.py`, `src/dingen.js`.

@@ -222,6 +222,7 @@ Een huis aanpassen gaat zo:
   Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
 - `node test/driehoeken.mjs` kijkt of er op stand Normaal nergens te veel driehoeken in beeld zijn, en of het beeld gelijk is
   aan dat met alle bomen. Met `ALLES=1` telt hij bij alle kijkpunten, vier kanten op.
+- `node test/lak.mjs` kijkt of de lak van de geparkeerde auto's glad is, zonder dat randen vervagen.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
 - De vier plekken voor de maatlat:
