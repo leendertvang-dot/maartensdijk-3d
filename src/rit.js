@@ -101,7 +101,9 @@ export class Rit {
   }
   /** dichtstbijzijnde plek op de rechterweghelft waar dit voertuig past */
   wegplek(x, z, kijk, a = this.vloot.auto) {
-    const K = [];
+    const K = [],
+      // met een kar erachter kom je een doodlopend stukje niet zomaar weer uit
+      voor = a.aan ? [3.5, 7, 10.5] : [3.5];
     let krap = null;
     for (const w of this.wegen) {
       if (w.s === 1 || w.s === 2 || w.h < 1.4) continue;
@@ -133,7 +135,7 @@ export class Rit {
             Z = pz + dx * o;
           if (!a.past(X, Z, k)) continue;
           // hij moet er ook weg kunnen rijden
-          if (a.past(X + dx * 3.5, Z + dz * 3.5, k)) return [X, Z, k];
+          if (voor.every((m) => a.past(X + dx * m, Z + dz * m, k))) return [X, Z, k];
           krap ||= [X, Z, k];
         }
       }

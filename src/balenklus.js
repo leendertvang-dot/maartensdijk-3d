@@ -1,0 +1,261 @@
+// Balen halen op het scherm: knoppen, toetsen, uitleg, de teller en de stippen op de kaart. Het werk zelf doet balen.js.
+import { Balen } from './balen.js';
+import { t } from './taal.js';
+
+const $ = (s) => document.querySelector(s);
+
+/** uitleg onderin, zelfde vorm als HULP in app.js */
+export const HULP = {
+  toetsen: [
+    ['E', 'baal laden met de kraan'],
+    ['Q', 'kiepen en lossen'],
+    ['W S', 'gas en rem'],
+    ['A D', 'sturen, ook achteruit'],
+    ['C', 'andere camera'],
+    ['B', 'wagen afkoppelen'],
+    ['X', 'uitstappen'],
+  ],
+  tik: [
+    ['Kraan', 'baal laden'],
+    ['Schuine vloer', 'kiepen en lossen'],
+    ['Wagen', 'afkoppelen'],
+    ['Links slepen', 'gas, rem en sturen'],
+  ],
+  pad: [
+    ['RB', 'baal laden met de kraan'],
+    ['LB', 'kiepen en lossen'],
+    ['RT LT', 'gas en rem'],
+    ['Linker stick', 'sturen, ook achteruit'],
+    ['Kruisje rechts', 'wagen afkoppelen'],
+  ],
+};
+// wat balen.js te melden heeft; de tweede is hoe lang het blijft staan
+const ZIN = {
+  geenkar: ['Koppel eerst de balenwagen aan.', 2600],
+  stilstaan: ['Zet de trekker eerst stil.', 2000],
+  ver: ['Hier ligt geen baal binnen bereik. Zet de kraan er vlakbij, links of rechts.', 4200],
+  op: ['Verder ligt hier niets. Rijd naar de volgende baal.', 3200],
+  vol: ['De wagen is vol. Breng de balen naar de groene schuur en kiep ze daar.', 5200],
+  stopt: ['De kraan stopt na deze baal.', 2000],
+  weggereden: ['Blijf staan tot de kraan de baal vastheeft.', 3000],
+  kraan: ['De kraan is nog bezig.', 2000],
+  kiept: ['Wacht tot de vloer weer plat ligt.', 2000],
+  leeg: ['Er liggen geen balen op de wagen.', 2200],
+  geenplek: ['Achter de wagen is geen plek. Rijd een stukje naar voren.', 3600],
+  vastgelopen: ['Niet alles paste erachter. Rijd een stukje naar voren en kiep nog een keer.', 4200],
+};
+
+export class Balenklus {
+  /**
+   * app = { M, R, G, tik, melding(tekst, ms), hulp(soort), pad() }: het dorp, de voertuigen, het geluid, of je een
+   * aanraakscherm hebt, en hoe je iets op het scherm zet
+   */
+  constructor(app) {
+    Object.assign(this, app);
+    this.B = new Balen(this.M, {
+      zeg: (...a) => this.zeg(...a),
+      geluid: (wat, k, x, z) => this.G[wat](k, x, z),
+    });
+    this.klaar = false;
+    this.verteld = false; // de uitleg bij de eerste keer
+    for (const [id, doe] of [
+      ['#d_kar', () => this.wagen()],
+      ['#d_laad', () => this.laden()],
+      ['#d_los', () => this.lossen()],
+    ]) {
+      $(id).addEventListener('pointerdown', doe);
+      $(id).addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+  }
+  async laad() {
+    await this.B.laad();
+    this.klaar = true;
+    this.toon();
+  }
+  /** de trekker waar je in zit, of niets */
+  get trekker() {
+    const v = this.R.v;
+    return this.klaar && v?.soort === 'trekker' ? v : null;
+  }
+  get hangt() {
+    const v = this.trekker;
+    return !!v && this.B.trekker === v;
+  }
+  // ---- wat de knoppen doen; ze geven terug of ze iets te doen hadden ----
+  /** aankoppelen of afkoppelen */
+  wagen() {
+    const v = this.trekker,
+      { B, R } = this;
+    if (!v) return false;
+    const w = B.wagen;
+    if (this.hangt) {
+      if (!w.rustig || B.bezig) this.zeg(w.kiep || w.wilKiep ? 'kiept' : 'kraan');
+      else if (v.snelheid > 0.6) this.zeg('stilstaan');
+      else {
+        B.koppel(null);
+        v.zetKar(null);
+        this.melding(t('De balenwagen staat los.'), 1800);
+        this.toon();
+        this.hulp('trekker');
+      }
+      return true;
+    }
+    if (v.snelheid > 1.5) return this.zeg('stilstaan') || true;
+    const staat = w.zichtbaar;
+    B.koppel(v);
+    if (!v.hang(w, staat)) {
+      // hier past hij er niet achter: samen naar het dichtstbijzijnde rechte stuk weg
+      const p = R.wegplek(v.x, v.z, v.kijk, v);
+      if (!p) {
+        B.koppel(null);
+        v.zetKar(null);
+        w.toon(staat);
+        this.melding(t('Hier is geen plek voor de wagen. Rijd naar een recht stuk weg of het land in.'), 4200);
+        return true;
+      }
+      v.neerzetten(...p);
+    }
+    R.R.begin(v);
+    this.M.belVers = true;
+    this.toon();
+    this.hulp('balen');
+    this.melding(
+      t(
+        this.tik
+          ? 'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en tik op de kraan.'
+          : this.pad()
+            ? 'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op RB.'
+            : 'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op E.',
+      ),
+      6500,
+    );
+    return true;
+  }
+  laden() {
+    if (!this.trekker) return false;
+    this.B.laden();
+    return true;
+  }
+  lossen() {
+    if (!this.trekker) return false;
+    this.B.lossen();
+    return true;
+  }
+  /** toets ingedrukt; geeft of die hier iets betekent */
+  toets(code) {
+    if (code === 'KeyB') return this.wagen();
+    if (!this.hangt) return false;
+    if (code === 'KeyE') return this.laden();
+    if (code === 'KeyQ') return this.lossen();
+    return false;
+  }
+  zeg(wat, n, over) {
+    if (wat === 'geladen' || wat === 'kiepen') return;
+    if (wat === 'gelost') return this.melding(n === 1 ? t('Eén baal gelost') : t('{0} balen gelost', n), 2400);
+    if (wat === 'binnen') {
+      if (over) return this.melding(t('Bij de schuur: {0} erbij, nog {1} in het land.', n, over), 4200);
+      const { x, z } = this.B.wagen;
+      if (this.G.c && this.G.aan) this.G.koe(x, z);
+      return this.melding(t('Alle balen zijn binnen. Goed gewerkt!'), 6000);
+    }
+    const [zin, ms] = ZIN[wat];
+    this.melding(t(zin), ms);
+  }
+  /** je bent net in de trekker gestapt */
+  ingestapt() {
+    this.toon();
+    if (!this.trekker) return;
+    if (this.hangt) return this.hulp('balen');
+    if (this.verteld) return;
+    this.verteld = true;
+    this.melding(
+      t(
+        this.tik
+          ? 'Balen halen? Tik op de wagen om de balenwagen aan te koppelen.'
+          : this.pad()
+            ? 'Balen halen? Koppel met kruisje rechts de balenwagen aan.'
+            : 'Balen halen? Druk op B om de balenwagen aan te koppelen.',
+      ),
+      5200,
+    );
+  }
+  /** knoppen en teller laten zien of weghalen */
+  toon() {
+    const v = this.trekker,
+      { hangt } = this;
+    $('#d_kar').hidden = !v;
+    $('#d_kar').setAttribute('aria-pressed', hangt);
+    $('#d_laad').hidden = $('#d_los').hidden = $('#m_baalvak').hidden = !hangt;
+    document.body.classList.toggle('boert', !!v);
+    document.body.classList.toggle('balen', hangt);
+    this.stand = '';
+  }
+  /** elk beeld, nadat de trekker heeft gereden */
+  beweeg(dt) {
+    if (!this.klaar) return;
+    const { B } = this;
+    B.tik(dt);
+    if (!this.hangt) return;
+    const kan = B.bereik && !B.laadt && !B.wagen.wilKiep ? 1 : 0,
+      nu = `${B.aantal} ${kan} ${B.laadt} ${B.wagen.wilKiep}`;
+    if (nu === this.stand) return;
+    this.stand = nu;
+    $('#m_baal').textContent = B.aantal;
+    $('#d_laad').classList.toggle('kan', !!kan);
+    $('#d_laad').classList.toggle('in', B.laadt);
+    $('#d_los').classList.toggle('in', B.wagen.wilKiep);
+    $('#m_kan').hidden = !kan || this.tik;
+    $('#m_kan kbd').textContent = this.pad() ? 'RB' : 'E';
+  }
+  /** voor geluid.js: hoe hard werkt de hydrauliek, en waar */
+  get klank() {
+    const w = this.klaar && this.B.wagen;
+    return w && w.werkt ? { x: w.x, z: w.z, k: w.werkt } : null;
+  }
+  // ---- kaart ----
+  /** stippen op de minikaart; x = canvas, punt(x, z) geeft waar dat is, maat = breedte van het vlak */
+  mini(x, punt, maat) {
+    if (!this.trekker) return;
+    const { B } = this,
+      stip = (p, r, kleur) => {
+        x.beginPath();
+        x.arc(...p, r, 0, 7);
+        x.fillStyle = kleur;
+        x.fill();
+        x.lineWidth = 2.5;
+        x.strokeStyle = '#5b4300';
+        x.stroke();
+      };
+    for (const b of B.L) {
+      if (b.waar !== 'ligt' || b.laag) continue;
+      const p = punt(b.p.x, b.p.z);
+      if (p[0] > -8 && p[1] > -8 && p[0] < maat + 8 && p[1] < maat + 8) stip(p, 6, '#ffc93c');
+    }
+    // de schuur, met een lading ook aan de rand van het kaartje als hij verder weg is
+    const [sx, sy] = B.m.schuur,
+      p = punt(sx, -sy),
+      m = maat / 2,
+      ver = Math.max(Math.abs(p[0] - m), Math.abs(p[1] - m)) / (m - 20);
+    if (ver > 1 && !B.aantal) return;
+    const [a, b] = ver > 1 ? [m + (p[0] - m) / ver, m + (p[1] - m) / ver] : p;
+    x.save();
+    x.translate(a, b);
+    x.beginPath();
+    x.moveTo(-13, 12);
+    x.lineTo(-13, -3);
+    x.lineTo(0, -14);
+    x.lineTo(13, -3);
+    x.lineTo(13, 12);
+    x.closePath();
+    x.fillStyle = '#1f7a3f';
+    x.strokeStyle = '#fff';
+    x.lineWidth = 4;
+    x.stroke();
+    x.fill();
+    x.restore();
+  }
+  /** plekken voor de grote kaart: [x, noord] van alle balen op de grond */
+  stippen() {
+    return this.klaar ? this.B.L.filter((b) => b.waar === 'ligt' && !b.laag).map((b) => [b.p.x, -b.p.z]) : [];
+  }
+}
