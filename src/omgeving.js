@@ -53,6 +53,8 @@ const frag =
       }
       // zelfde groen als in het dorp, anders zie je de dorpsrand als een naad
       a=mix(a,echtgroen(a)*.95,groen);
+      vec3 kaal=w.rgb;
+      if(k>0.)kaal=mix(kaal,texture(tFotoB,b).rgb,k);
       float vl=texture(tVlak,b).r,sl=max(fwidth(vl),.004),bz=1.,sloot=0.;
       if(uBuiten>.5&&k>0.){
         float weg=smoothstep(.75-sl,.75+sl,vl)*k;
@@ -62,7 +64,8 @@ const frag =
         a=mix(a,vec3(.040,.052,.020),.75*k*smoothstep(.040,.016,dot(a,vec3(.3,.6,.1))));
         // natte, donkere kant langs het water en een slijtrand langs het asfalt
         a*=1.-.45*k*smoothstep(.47,.30,vl);
-        a=mix(a,mix(a,vec3(.128,.122,.116),.72)*(.82+.36*n3),weg);
+        vec3 as=texture(tLaag,vec3(x*vec2(.4,-.4),16.),LB).rgb/max(textureLod(tLaag,vec3(x,16.),12.).rgb,vec3(.004));
+        a=mix(a,vec3(1.03,1.,.96)*mix(clamp(dot(kaal,vec3(.3,.6,.1)),.06,.2),.115,.6)*mix(vec3(1.),as,smoothstep(120.,15.,ds))*(.88+.24*n3),weg);
         groen*=1.-weg;
       }
       a*=.86+.28*(n1*.6+n2*.4);
@@ -110,10 +113,11 @@ export class Omgeving {
   }
   // Pas ophalen als het dorp er staat: op straat zie je er weinig van.
   async laad(L, G, opt) {
-    const [b, v, bo] = await Promise.all([
+    const [b, v, bo, a27] = await Promise.all([
       L.beeld('omg_binnen.webp', opt.klein),
       L.beeld('omg_ver.webp', opt.klein),
       L.bin('omg_bomen.bin'),
+      L.bin('a27_bomen.bin'),
     ]);
     const tex = (q) => {
       const t = new T.Texture(q);
@@ -131,7 +135,7 @@ export class Omgeving {
     this.U.tFotoB.value = tex(b);
     this.U.tFotoV.value = tex(v);
     this.grond();
-    G.omgeving(bo);
+    G.omgeving([bo, 8], [a27, 4]);
     this.U.uFoto.value = 1;
     this.klaar = true;
   }

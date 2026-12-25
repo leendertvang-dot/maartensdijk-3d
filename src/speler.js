@@ -7,10 +7,8 @@ const JOY = 56, // straal van de joystick in beeldpunten
   OOG_FIETS = 1.64;
 
 export class Speler {
-  constructor(bits, h, el) {
-    this.bits = bits;
-    [this.x0, this.y0, this.w, this.hh, this.r] = h;
-    this.rij = Math.ceil(this.w / 8);
+  constructor(muur, el) {
+    this.muur = muur; // (x, z) => staat hier iets vast
     this.x = 0;
     this.z = 0;
     this.kijk = 0;
@@ -19,6 +17,7 @@ export class Speler {
     this.vz = 0;
     this.fiets = false;
     this.koers = 0; // waar de fiets heen wijst; je blik mag daar los van zijn
+    this.h = 0; // hoogte van de weg waar je op staat
     this.vaart = 0; // snelheid van de fiets, achteruit is negatief
     this.trapt = false;
     this.t = {};
@@ -35,10 +34,7 @@ export class Speler {
   }
   vast(x, z) {
     if (this.zaal) return this.zaal(x, z); // binnen in een gebouw gelden andere muren
-    const i = Math.floor((x - this.x0) / this.r),
-      j = Math.floor((-z - this.y0) / this.r);
-    if (i < 0 || j < 0 || i >= this.w || j >= this.hh) return true;
-    return !!((this.bits[j * this.rij + (i >> 3)] >> (i & 7)) & 1);
+    return this.muur(x, z, this.h);
   }
   raak(x, z, s = 0.27) {
     for (let k = 0; k < 8; k++) {
@@ -72,7 +68,8 @@ export class Speler {
       }
     return [x, z];
   }
-  zet(x, z, kijk) {
+  zet(x, z, kijk, h = 0) {
+    this.h = h;
     [this.x, this.z] = this.vrij(x, z);
     if (kijk !== undefined) this.kijk = kijk;
     this.koers = this.kijk;

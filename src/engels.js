@@ -14,9 +14,43 @@ export const EN = {
   Auto: 'Car',
   Trekker: 'Tractor',
   Rondvlucht: 'Flying tour',
+  // race
+  'Race (Z)': 'Race (Z)',
+  'Race door het dorp': 'Race through the village',
+  'Jij begint achteraan. Driften met de handrem en springen over een schans vullen je turbo. Alle straten zijn afgezet.':
+    'You start at the back. Drifting with the handbrake and jumping off a ramp fill up your turbo. All streets are closed to traffic.',
+  'Volgend parcours': 'Next track',
+  'Alle parcoursen': 'All tracks',
+  'Vrij rijden': 'Free driving',
+  'handrem en driften': 'handbrake and drifting',
+  Bliksem: 'Lightning bolt',
+  'race beginnen en stoppen': 'start and stop a race',
+  'Rondje dorpshart': 'Village centre loop',
+  'Sprint over de Dorpsweg': 'Dorpsweg sprint',
+  'Het zuiden rond': 'Around the south',
+  'De grote ronde': 'The grand tour',
+  'Word eerst derde op parcours {0}': 'First finish third on track {0}',
+  'Word minstens derde om verder te gaan.': 'Finish at least third to go on.',
+  'Beste tijd: {0}': 'Best time: {0}',
+  '{0} ronden': '{0} laps',
+  'Van begin tot eind': 'From start to finish',
+  'Ronde {0} van {1}': 'Lap {0} of {1}',
+  'Ronde {0}': 'Lap {0}',
+  'Laatste ronde': 'Final lap',
+  'Rondetijd {0}': 'Lap time {0}',
+  'Snelste ronde: {0}.': 'Fastest lap: {0}.',
+  'Start!': 'Go!',
+  'Verkeerde kant op!': 'Wrong way!',
+  '{0} geworden': 'You finished {0}',
+  Eerste: 'First',
+  Tweede: 'Second',
+  Derde: 'Third',
+  Vierde: 'Fourth',
+  Vijfde: 'Fifth',
+  Zesde: 'Sixth',
   // ringenspel
   Ringenspel: 'Ring game',
-  'Ringenspel (O)': 'Ring game (O)',
+  'Ringenspel (I)': 'Ring game (I)',
   ringenspel: 'ring game',
   Ringen: 'Rings',
   'ringenspel beginnen en stoppen': 'start and stop the ring game',
@@ -64,6 +98,38 @@ export const EN = {
   'Bewaar als video': 'Save as video',
   'De video opslaan is mislukt.': 'Saving the video failed.',
   'Loop er zelf rond': 'Walk around it yourself',
+  // samen spelen
+  'Samen spelen': 'Play together',
+  'samen spelen': 'play together',
+  Samen: 'Together',
+  'Samen spelen (U)': 'Play together (U)',
+  'Maak een kamer en geef de code door. Of vul de code in die je kreeg. Daarna zie je elkaar in het dorp.':
+    'Make a room and pass on the code. Or enter the code you were given. You will then see each other in the village.',
+  'Kamer maken': 'Make a room',
+  'Code van een ander': "Someone else's code",
+  Meedoen: 'Join',
+  'Bezig met verbinden': 'Connecting',
+  'Kopieer link': 'Copy link',
+  'Kamer verlaten': 'Leave room',
+  'Wie de code heeft, kan erin. Geef hem dus alleen aan mensen die je kent. Jullie apparaten praten rechtstreeks met elkaar en zien daarbij elkaars internetadres.':
+    "Anyone with the code can get in, so only give it to people you know. Your devices talk to each other directly and can see each other's internet address.",
+  'Deze kamer bestaat niet. Klopt de code?': 'This room does not exist. Is the code right?',
+  'Deze kamer is vol.': 'This room is full.',
+  'De kamer is gesloten of de verbinding is weg.': 'The room was closed or the connection was lost.',
+  'Verbinden lukt niet. Probeer het opnieuw, of gebruik een ander netwerk.':
+    'Cannot connect. Try again, or use a different network.',
+  'Een code heeft zes letters en cijfers.': 'A code has six letters and digits.',
+  'Nog niemand. Geef de code of de link door.': 'Nobody yet. Pass on the code or the link.',
+  '{0} van {1} spelers': '{0} of {1} players',
+  '{0} (jij)': '{0} (you)',
+  'Even binnen': 'Inside for a moment',
+  'Ga erheen': 'Go there',
+  '{0} doet mee': '{0} joined',
+  '{0} is weg': '{0} left',
+  Geel: 'Yellow',
+  Groen: 'Green',
+  Paars: 'Purple',
+  Oranje: 'Orange',
   // de Dorpskerk en het orgel
   'Speel orgel': 'Play the organ',
   Voorspelen: 'Listen',
@@ -148,7 +214,8 @@ export const EN = {
   'Zelf een plek kiezen': 'Pick your own spot',
   'Waar wil je heen?': 'Where to?',
   'Rondleiding te voet': 'Walking tour',
-  'Kies een bord of tik op de kaart.': 'Pick a sign or tap the map.',
+  'Kies een bord of tik op de kaart. Zoom uit voor het land eromheen.':
+    'Pick a sign or tap the map. Zoom out to see the land around the village.',
   'Verplaats de stip met de pijltjes. Houd Shift vast voor stappen van één meter. Zoom met + en −. Kies met Enter of ga met Tab naar de borden.':
     'Move the dot with the arrow keys. Hold Shift for steps of one metre. Zoom with + and −. Choose with Enter, or press Tab to reach the signs.',
   'Geen straatnaam': 'No street name',
@@ -200,6 +267,8 @@ export const EN = {
   'Boven de laan': 'Above the avenue',
   'Boven het dorp': 'Above the village',
   Weilanden: 'Meadows',
+  Hooiland: 'Hay field',
+  Voetbalveld: 'Football pitch',
   // toetsen
   'Lopen en fietsen': 'Walking and cycling',
   lopen: 'walk',
@@ -289,7 +358,6 @@ export const EN = {
   'Loop tegen de bal om te dribbelen. Houd spatie vast en laat los om te schieten. Met V begin je een wedstrijd.':
     'Walk into the ball to dribble. Hold space and let go to shoot. Press V to start a match.',
   'Spatie, Shift': 'Space, Shift',
-  handrem: 'handbrake',
   toeteren: 'horn',
   'toeteren, op de fiets bellen': 'horn, or the bell on a bike',
   'instappen, landen en uitstappen': 'get in, land and get out',
@@ -359,7 +427,9 @@ export const EN = {
   'Naar achteren slepen': 'Drag backwards',
   'Stijg eerst op tot {0} meter boven de grond, dan kun je springen.':
     'Climb to {0} metres above the ground first, then you can jump.',
-  'Vlieg eerst boven het dorp, dan kun je springen.': 'Fly over the village first, then you can jump.',
+  'Hier houdt de A27 op. Je rijdt nu terug.': 'The A27 ends here. You are now heading back.',
+  'Hier houdt het land op. Vlieg eerst terug, dan kun je springen.':
+    'The land ends here. Fly back first, then you can jump.',
   'Springen kan uit een vliegende Chinook. Stap in met K.': 'You can jump from a flying Chinook. Get in with K.',
   'Je springt! Met B gaat je parachute open.': 'You jump! Press B to open your parachute.',
   'Je springt! Tik op de parachute om hem te openen.': 'You jump! Tap the parachute to open it.',
@@ -383,10 +453,9 @@ export const EN = {
     'The rotor is spinning up. Then hold RT to take off.',
   'Hij landt zelf. Nog een keer drukken: meteen op de grond.':
     'It lands by itself. Press again to be on the ground at once.',
-  'Hij vliegt terug naar het dorp en landt daar. Nog een keer drukken: meteen daarheen.':
-    'It flies back to the village and lands there. Press again to go there at once.',
-  'Hier kun je niet uitstappen. Vlieg eerst terug naar het dorp.':
-    'You cannot get out here. Fly back to the village first.',
+  'Hier houdt het land op. Hij vliegt terug en landt. Nog een keer drukken: meteen daarheen.':
+    'The land ends here. It flies back and lands. Press again to go there at once.',
+  'Hier kun je niet uitstappen. Vlieg eerst terug.': 'You cannot get out here. Fly back first.',
   'Hier is geen plek. Loop een stukje verder en probeer het opnieuw.':
     'There is no room here. Walk a little further and try again.',
   Geland: 'Landed',
@@ -401,6 +470,56 @@ export const EN = {
     'The graphics card stopped drawing. Reload the page, or choose a lower image quality afterwards.',
   'Je browser kan geen WebGL 2 tonen. Probeer een recente versie van Chrome, Edge, Firefox of Safari.':
     'Your browser cannot show WebGL 2. Try a recent version of Chrome, Edge, Firefox or Safari.',
+  // balen halen
+  Wagen: 'Trailer',
+  Kraan: 'Crane',
+  'Schuine vloer': 'Tilted bed',
+  'van 8 balen': 'of 8 bales',
+  laden: 'load',
+  'Baal laden': 'Load a bale',
+  'Kiepen en lossen': 'Tip and unload',
+  'Balenwagen aan- en afkoppelen': 'Hitch or unhitch the bale trailer',
+  'balenwagen aan- en afkoppelen': 'hitch or unhitch the bale trailer',
+  'balenwagen aankoppelen': 'hitch the bale trailer',
+  'wagen afkoppelen': 'unhitch the trailer',
+  afkoppelen: 'unhitch',
+  'baal laden': 'load a bale',
+  'baal laden met de kraan': 'load a bale with the crane',
+  'kiepen en lossen': 'tip and unload',
+  'sturen, ook achteruit': 'steer, also in reverse',
+  'Balen halen? Druk op B om de balenwagen aan te koppelen.': 'Want to fetch bales? Press B to hitch the bale trailer.',
+  'Balen halen? Tik op de wagen om de balenwagen aan te koppelen.':
+    'Want to fetch bales? Tap the trailer button to hitch the bale trailer.',
+  'Balen halen? Koppel met kruisje rechts de balenwagen aan.':
+    'Want to fetch bales? Hitch the bale trailer with D-pad right.',
+  'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op E.':
+    'The bales are the yellow dots on the map. Stop the trailer next to a bale and press E.',
+  'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en tik op de kraan.':
+    'The bales are the yellow dots on the map. Stop the trailer next to a bale and tap the crane.',
+  'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op RB.':
+    'The bales are the yellow dots on the map. Stop the trailer next to a bale and press RB.',
+  'De balenwagen staat los.': 'The bale trailer is unhitched.',
+  'Hier is geen plek voor de wagen. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the trailer here. Drive to a straight piece of road or into the field.',
+  'Koppel eerst de balenwagen aan.': 'Hitch the bale trailer first.',
+  'Zet de trekker eerst stil.': 'Stop the tractor first.',
+  'Hier ligt geen baal binnen bereik. Zet de kraan er vlakbij, links of rechts.':
+    'No bale within reach here. Stop with the crane close to one, on the left or right.',
+  'Verder ligt hier niets. Rijd naar de volgende baal.': 'Nothing else here. Drive on to the next bale.',
+  'De wagen is vol. Breng de balen naar de groene schuur en kiep ze daar.':
+    'The trailer is full. Take the bales to the green barn and tip them out there.',
+  'De kraan stopt na deze baal.': 'The crane stops after this bale.',
+  'Blijf staan tot de kraan de baal vastheeft.': 'Stay put until the crane has hold of the bale.',
+  'De kraan is nog bezig.': 'The crane is still busy.',
+  'Wacht tot de vloer weer plat ligt.': 'Wait until the bed is level again.',
+  'Er liggen geen balen op de wagen.': 'There are no bales on the trailer.',
+  'Achter de wagen is geen plek. Rijd een stukje naar voren.': 'No room behind the trailer. Drive forward a little.',
+  'Niet alles paste erachter. Rijd een stukje naar voren en kiep nog een keer.':
+    'Not everything fitted behind it. Drive forward a little and tip again.',
+  'Eén baal gelost': 'One bale unloaded',
+  '{0} balen gelost': '{0} bales unloaded',
+  'Bij de schuur: {0} erbij, nog {1} in het land.': 'At the barn: {0} more, still {1} in the field.',
+  'Alle balen zijn binnen. Goed gewerkt!': 'All the bales are in. Good work!',
   // fotostand
   'Bewaar foto': 'Save photo',
   Bezig: 'Working',

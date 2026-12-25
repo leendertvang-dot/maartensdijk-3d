@@ -62,11 +62,13 @@ else {
     '#b_trekker',
     '#b_heli',
     '#b_f35',
+    '#b_race',
     '#b_ringen',
     '#b_chinook',
     '#b_voetbal',
     '#b_rond',
     '#b_film',
+    '#b_samen',
     '#plekstart',
   ]) {
     await druk('Tab');
@@ -76,7 +78,7 @@ else {
   await focus('#kies');
   await druk('Escape');
   await focus('#plekstart');
-  for (let i = 0; i < 10; i++) await druk('Shift+Tab');
+  for (let i = 0; i < 12; i++) await druk('Shift+Tab');
   await focus('#loop');
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);
@@ -217,6 +219,8 @@ if (mob) {
   await stap(1);
   assert.equal(await p.evaluate(() => __md.S.snelheid), 0);
   await druk('Tab');
+  await focus('#k_samen');
+  await druk('Tab');
   await focus('#k_kaart');
   await druk('Enter');
   await druk('Shift+ArrowLeft');
@@ -254,6 +258,37 @@ if (mob) {
   await p.setViewportSize({ width: 390, height: 844 });
   await foto('staand');
   await p.tap('#menu .dicht');
+  // de balenwagen met je duim: aankoppelen, en dan komen de knoppen om te laden en te kiepen erbij
+  await p.waitForFunction(() => __md.BK.klaar, null, { timeout: 120000, polling: 200 });
+  await p.tap('#k_trekker');
+  await p.waitForFunction(() => __md.R.v, null, { timeout: 60000, polling: 100 });
+  await stap(2);
+  assert.equal(await p.isVisible('#d_laad'), false);
+  await p.tap('#d_kar');
+  await stap(3);
+  for (const [maat, breedte, hoogte] of [
+    ['staand', 390, 844],
+    ['liggend', 667, 375],
+  ]) {
+    await p.setViewportSize({ width: breedte, height: hoogte });
+    await stap(2);
+    // niets valt over iets anders heen
+    const vak = {};
+    for (const k of ['#d_kar', '#d_hand', '#d_los', '#d_laad', '#meter', '#rijhulp']) {
+      const v = await p.locator(k).boundingBox();
+      if (!v) assert.equal(k, '#rijhulp', k + ' is niet te zien');
+      else {
+        assert.ok(v.x >= 0 && v.x + v.width <= breedte && v.y + v.height <= hoogte, `${k} valt buiten beeld (${maat})`);
+        for (const [l, w] of Object.entries(vak))
+          assert.ok(
+            v.x >= w.x + w.width || w.x >= v.x + v.width || v.y >= w.y + w.height || w.y >= v.y + v.height,
+            `${k} valt over ${l} heen (${maat})`,
+          );
+        vak[k] = v;
+      }
+    }
+    await foto('balen_' + maat);
+  }
 } else {
   await druk('Escape');
   await focus('#k_menu');

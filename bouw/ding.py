@@ -102,10 +102,12 @@ print("bomen gemeente", dict(tel))
 
 
 def strooi(g, d_, f):
+    global r
     for q in parts(g, 3):
         a, b, c, d2 = q.bounds
         if c < X0 - 150 or a > X1 + 150 or d2 < Y0 - 150 or b > Y1 + 150:
             continue
+        r = reeks(a, b)
         X_ = np.arange(a, c + d_, d_)
         Y_ = np.arange(b, d2 + d_, d_)
         xx, yy = np.meshgrid(X_, Y_)

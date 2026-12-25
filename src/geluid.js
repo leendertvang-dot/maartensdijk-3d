@@ -153,6 +153,7 @@ export class Geluid {
     if (o.f35) this.tikJet(o.f35);
     if (o.auto) this.tikAuto(o.auto);
     this.tikTrekker(o.trekker);
+    this.tikKraan(o.kraan);
     this.tikVerkeer(o.verkeer);
     this.tikTrein(o.trein, o.bel, t);
     this.tikPlekken(o, t);
@@ -410,6 +411,58 @@ export class Geluid {
     zet(B.rol.G.gain, ver * Math.min(0.12, v * 0.011));
     if (B.P.pan) zet(B.P.pan, o?.zit ? 0 : pan);
   }
+  // ---- balenwagen: zoemende pomp en ruisende olie zolang de kraan of de vloer beweegt ----
+  tikKraan(o) {
+    if (!o && !this.kraanG) return;
+    const c = this.c,
+      t = c.currentTime;
+    if (!this.kraanG) {
+      const uit = c.createGain(),
+        F = c.createBiquadFilter(),
+        P = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
+      uit.gain.value = 0;
+      F.type = 'bandpass';
+      F.frequency.value = 620;
+      F.Q.value = 0.9;
+      uit.connect(F).connect(P).connect(this.buiten);
+      const q = [1, 2.01, 7.02].map((r, i) => {
+        const k = c.createOscillator(),
+          g = c.createGain();
+        k.type = i ? 'triangle' : 'sawtooth';
+        g.gain.value = [0.5, 0.35, 0.12][i];
+        k.connect(g).connect(uit);
+        k.start();
+        return [k, r];
+      });
+      this.kraanG = { uit, P, q, sis: this.lus(2600, 0.9, 'bandpass', 0, false, P) };
+    }
+    const K = this.kraanG,
+      { d, pan } = o ? this.hoor(o.x, o.z, 2) : { d: 1e3, pan: 0 },
+      k = o ? o.k / (1 + (d / 16) ** 1.4) : 0;
+    K.uit.gain.setTargetAtTime(k * 0.11, t, 0.08);
+    K.sis.G.gain.setTargetAtTime(k * 0.03, t, 0.06);
+    if (o) for (const [q, r] of K.q) q.frequency.setTargetAtTime((96 + 46 * o.k) * r, t, 0.12);
+    if (K.P.pan && o) K.P.pan.setTargetAtTime(pan, t, 0.1);
+  }
+  /** klauw die dichtslaat om een baal */
+  greep(k, x, z) {
+    if (!this.c || !this.aan) return;
+    const G = this.plek(x, z, 1.5, k / (1 + this.hoor(x, z).d / 14));
+    this.tikje(1900, 0.5, 0.05, 2.2, G);
+    this.toon(330, 0.16, 0.16, 'triangle', G, 0.01, 300);
+    for (let i = 0; i < 4; i++) this.tikje(2600 + i * 700, 0.16, 0.16, 0.8, G, 0.03 + i * 0.05);
+    setTimeout(() => G.disconnect(), 900);
+  }
+  /** een baal die neerkomt: doffe dreun en ritselend hooi */
+  plof(k, x, z) {
+    if (!this.c || !this.aan) return;
+    const G = this.plek(x, z, 0.6, (0.4 + k) / (1 + this.hoor(x, z).d / 14));
+    this.toon(82, 0.7, 0.2, 'sine', G, 0, 44);
+    this.tikje(210, 0.9, 0.16, 0.7, G, 0, 'lowpass');
+    this.tikje(3100, 0.2, 0.34, 0.6, G, 0.02);
+    this.tikje(4600, 0.1, 0.5, 0.7, G, 0.08);
+    setTimeout(() => G.disconnect(), 1200);
+  }
   // ---- auto: motor met acht cilinders, banden en gierende bocht ----
   tikAuto({ toeren, gas, v, slip, x, z, zit, binnen, los }) {
     const c = this.c;
@@ -584,6 +637,18 @@ export class Geluid {
     const f = 620 * 2 ** (Math.min(12, reeks) / 12);
     this.toon(f, 0.12, 0.16, 'triangle');
     this.toon(f * 1.5, 0.12, 0.34, 'triangle', this.uit, 0.09);
+  }
+  /** aftellen van de race: drie keer kort, en dan een lange hoge toon */
+  raceTel(n) {
+    if (!this.c || !this.aan) return;
+    this.toon(n ? 440 : 880, 0.13, n ? 0.18 : 0.6, 'square');
+  }
+  /** sissend gas als de turbo opengaat */
+  turbo() {
+    if (!this.c || !this.aan) return;
+    this.tikje(900, 0.32, 1.1, 0.7);
+    this.tikje(3200, 0.14, 0.7, 1.2);
+    this.toon(120, 0.16, 0.8, 'sawtooth', this.uit, 0, 420);
   }
   ringMis() {
     if (!this.c || !this.aan) return;
