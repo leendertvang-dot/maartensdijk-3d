@@ -674,8 +674,7 @@ export const EN = {
   'Harken of optillen': 'Rake or lift',
   'harken of optillen': 'rake or lift',
   'hark afkoppelen': 'unhitch the rake',
-  'De hark staat los. Nog een keer koppelt de balenwagen aan.':
-    'The rake is unhitched. Once more hitches the bale trailer.',
+  'De hark staat los. Nog een keer koppelt de balenpers aan.': 'The rake is unhitched. Once more hitches the baler.',
   'De hark kan hier niet uitklappen. Rijd een stukje verder het land in.':
     'The rake cannot unfold here. Drive a little further into the field.',
   'De hark klapt op. Druk daarna nog een keer.': 'The rake is folding up. Press again after that.',
@@ -690,6 +689,31 @@ export const EN = {
     'Drive over the yellow part of the map and press RB. The row ends up behind you.',
   'Rijd over het gele stuk op de kaart en druk op E. De rij komt achter je te liggen.':
     'Drive over the yellow part of the map and press E. The row ends up behind you.',
+  // balen persen
+  Baal: 'Bale',
+  '% van de baal': '% of the bale',
+  'Persen of optillen': 'Bale or lift',
+  'persen of optillen': 'bale or lift',
+  'balenpers afkoppelen': 'unhitch the baler',
+  'De balenpers staat los. Nog een keer koppelt de balenwagen aan.':
+    'The baler is unhitched. Once more hitches the bale trailer.',
+  'Achter de pers is geen plek voor de baal. Til de pers op en rijd een stukje verder.':
+    'There is no room for the bale behind the baler. Lift the baler and drive on a little.',
+  'De pers is nog bezig. Druk daarna nog een keer.': 'The baler is still busy. Press again after that.',
+  'De baal is klaar. De trekker stopt even, dan rolt hij eruit.':
+    'The bale is ready. The tractor stops for a moment, then it rolls out.',
+  'Hier liggen geen rijen. Ze staan geel op de kaart. Geen geel? Hark dan eerst.':
+    'There are no rows here. They are yellow on the map. No yellow? Then rake first.',
+  'Alle rijen zijn op. Koppel de balenwagen aan en breng de balen naar de schuur.':
+    'All the rows are gone. Hitch the bale trailer and take the bales to the barn.',
+  'Hier is geen plek voor de pers. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the baler here. Drive to a straight piece of road or into the field.',
+  'Rijd recht over een gele rij op de kaart en tik op de baal. Is hij vol, dan rolt er een baal uit.':
+    'Drive straight over a yellow row on the map and tap the bale. Once it is full, a bale rolls out.',
+  'Rijd recht over een gele rij op de kaart en druk op RB. Is hij vol, dan rolt er een baal uit.':
+    'Drive straight over a yellow row on the map and press RB. Once it is full, a bale rolls out.',
+  'Rijd recht over een gele rij op de kaart en druk op E. Is hij vol, dan rolt er een baal uit.':
+    'Drive straight over a yellow row on the map and press E. Once it is full, a bale rolls out.',
   // fotostand
   'Bewaar foto': 'Save photo',
   Bezig: 'Working',
