@@ -79,6 +79,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `ringbeeld.js`              | De ringen in beeld                                                                                                 |
 | `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                                          |
 | `race.js`                   | De race: tegenstanders, ronden, plaats, tijd en schansen; weet niets van beeld                                     |
+| `raceauto.js`               | Soepel rijden in een race: sturen, driften, zachte rail langs de baan en langs een muur glijden                    |
 | `luchtrace.js`              | Race door ringen met de helikopter, Chinook en F-35: parcoursen, tegenstanders en straftijd                        |
 | `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                                   |
 | `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                                       |
@@ -281,6 +282,7 @@ Een huis aanpassen gaat zo:
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/samenbal.mjs` speelt een hele voetbalwedstrijd na over een slechte lijn, en dan een stukje met twee bezoekers.
   `BEELD=0` rekent alleen.
+- `node test/soepelrace.mjs` telt hoe vaak de raceauto hapert, met en zonder rijhulp, en kijkt of je niet wint zonder te sturen.
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
   `MOB=1` als telefoon. Beelden in `werk/race_*.png`.

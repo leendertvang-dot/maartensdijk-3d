@@ -1208,6 +1208,7 @@ async function raceNaar(n, samen = null) {
     if (v) {
       v.turbo = 0.5;
       v.hulp = $('#ck_hulp input').checked ? (a) => RC.hulp(a) : null;
+      v.leid = () => RC.leid();
       v.neerzetten(p.x, p.z, p.kijk, p.y);
     } else S.zet(p.x, p.z, p.kijk, p.y);
     R.wachten = S.wachten = true;
@@ -1229,8 +1230,9 @@ function raceOp() {
   S.zuig = 1;
   RZ.eind();
   M.schans = null;
+  M.B.vaart(0);
   TS.zet(true);
-  if (R.vloot.auto) Object.assign(R.vloot.auto, { wat: SPORT, hulp: null });
+  if (R.vloot.auto) Object.assign(R.vloot.auto, { wat: SPORT, hulp: null, leid: null });
   if (R.vloot.trekker) Object.assign(R.vloot.trekker, { wat: R.vloot.trekker.eigen, hulp: null });
   if (V.klaar) V.verkeer.toon(V.aan);
 }
@@ -1261,6 +1263,9 @@ function raceBij(dt) {
   // in de lucht hang je tot de start aan een draadje, op de weg sta je stil
   if (telt && RC.aan && RC.lucht) v.volg(RC.startplek());
   R.wachten = S.wachten = RC.fase === 'aftellen' && !RC.lucht;
+  // je voelt de vaart aan de randen van het beeld, en met turbo nog meer
+  if (v?.wat?.soepel && RC.aan && !rustig)
+    M.B.vaart(Math.min(0.55, Math.max(0, (v.snelheid - 22) / 60)) + v.druk * 0.45);
   if (RC.aan && RC.samen) SM.race.ver(RC.ver);
   if (RC.aan) RZ.toon(RC);
 }
@@ -2718,8 +2723,14 @@ function leef(dt) {
           S.kijk -= opzij * 0.04;
           return;
         }
-        R.v.v += v;
-        R.v.vz += opzij;
+        // de raceauto veert mee, zie raceauto.js
+        if (R.v.wat?.soepel) {
+          R.v.duwV += v;
+          R.v.opzij += opzij;
+        } else {
+          R.v.v += v;
+          R.v.vz += opzij;
+        }
         if (klap) R.opStoot(klap * 0.6, R.v);
       },
       ring(goed, straf) {

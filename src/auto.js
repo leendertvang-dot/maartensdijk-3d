@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { Voertuig } from './voertuig.js';
 import { inStappen } from './stappen.js';
+import { afketsen, soepelStap } from './raceauto.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k);
@@ -117,6 +118,7 @@ export class Auto extends Voertuig {
     this.h = this.M.ophoging?.(x, z, h) || 0;
     Object.assign(this, { x, z, kijk, v: 0, vz: 0, draai: 0, stuur: 0, slip: 0, pedaal: 0, terug: 0, vlot: 0 });
     Object.assign(this, { hop: 0, op: 0, zweeft: false, turboAan: false, druk: 0, sprong: true });
+    Object.assign(this, { drift: 0, glij: 0, glijV: 0, bocht: 0, stuurt: 0, trekt: 0, duwV: 0, opzij: 0 }); // zie raceauto.js
     this.plaats(0);
   }
   get snelheid() {
@@ -157,6 +159,14 @@ export class Auto extends Voertuig {
     this.plaats(dt);
   }
   stap(dt) {
+    if (this.wat.soepel) {
+      const { o, lang, uit } = soepelStap(this, dt);
+      this.rijden(dt);
+      this.veer(dt);
+      this.schakelen(dt, null);
+      this.wiegen(dt, lang, uit, o);
+      return;
+    }
     const i = this.in,
       { wat } = this,
       { versn } = wat;
@@ -239,6 +249,14 @@ export class Auto extends Voertuig {
       klem((Math.abs(this.vz) - 0.9) / 3.2 + (rem_ > 9 && av > 6 ? 0.25 : 0), 0, 1) * (o === 'weg' ? 1 : 0.35);
     this.rijden(dt);
     this.veer(dt);
+    this.schakelen(dt, tempo);
+    this.wiegen(dt, lang, uit, o);
+  }
+  /** versnelling en toerental bij deze vaart */
+  schakelen(dt, tempo) {
+    const { wat, in: i } = this,
+      { versn } = wat,
+      av = Math.abs(this.v);
     // versnellingen en toeren
     this.schakel -= dt;
     // wie rustig rijdt, schakelt vroeg op
@@ -263,6 +281,10 @@ export class Auto extends Voertuig {
             (i.gas && av < 6 ? wat.toeren.weg * (tempo ? this.pedaal : 1) : 0),
         );
     this.toeren += (t - this.toeren) * naar(dt, this.schakel > 0 ? 14 : 9);
+  }
+  /** de carrosserie op zijn veren; lang en uit = hoe hard hij optrekt en opzij wil, o = de ondergrond */
+  wiegen(dt, lang, uit, o) {
+    const av = Math.abs(this.v);
     // veren: neus omhoog bij gas, omlaag bij remmen, overhellen in de bocht
     // als een echte veer, dus hij schiet een beetje door en zakt dan terug
     const veer = (n, doel) => {
@@ -338,12 +360,14 @@ export class Auto extends Voertuig {
         Math.ceil(((Math.abs(this.v) + Math.abs(this.vz) + Math.abs(this.draai) * this.voet[1]) * dt) / 0.12),
       ),
       d = dt / stap;
+    let geraakt = 0;
     for (let k = 0; k < stap; k++) {
       const kijk = this.kijk + this.draai * d,
         s = Math.sin(kijk),
         c = Math.cos(kijk),
-        x = this.x + (-s * this.v + c * this.vz) * d,
-        z = this.z + (-c * this.v - s * this.vz) * d,
+        zij = this.vz + (this.opzij || 0), // opzij: een zet van een ander, zie raceauto.js
+        x = this.x + (-s * this.v + c * zij) * d,
+        z = this.z + (-c * this.v - s * zij) * d,
         raak = this.vast(x, z, kijk);
       if (!raak.length) {
         this.verzet(x, z, kijk);
@@ -361,6 +385,10 @@ export class Auto extends Voertuig {
       const l = Math.hypot(nx, nz) || 1;
       nx /= l;
       nz /= l;
+      if (this.wat.soepel) {
+        if (!this.glijLangs(nx, nz, s, c) || ++geraakt > 3) return;
+        continue;
+      }
       const wx = -s * this.v + c * this.vz,
         wz = -c * this.v - s * this.vz,
         in_ = wx * nx + wz * nz;
@@ -392,6 +420,47 @@ export class Auto extends Voertuig {
       this.vz = 0;
       return;
     }
+  }
+  /** in een race: langs het obstakel verder met bijna dezelfde vaart. Geeft of hij verder kan */
+  glijLangs(nx, nz, s, c) {
+    const leid = this.leid?.(),
+      { ga, klap } = afketsen([nx, nz], [-s * this.v + c * this.vz, -c * this.v - s * this.vz], leid),
+      nieuw = this.tijd - (this.raakte ?? -9) > 0.35;
+    this.raakte = this.tijd;
+    // alleen de eerste tik kost vaart, daarna schuur je er gewoon langs
+    const f = nieuw ? 1 - klap * 0.22 : 1,
+      [x, z] = ga.map((q) => q * f),
+      hard = Math.hypot(x, z);
+    if (hard > 2) {
+      // de neus draait mee met waar je heen gaat
+      const scheef = Math.atan2(-x, -z) - this.kijk,
+        e = Math.atan2(Math.sin(scheef), Math.cos(scheef));
+      this.draai = klem(e * 5, -2.4, 2.4);
+      this.bocht = this.glijV = 0;
+      this.v = -s * x - c * z;
+      this.vz = c * x - s * z;
+    } else {
+      this.v *= 0.5;
+      this.vz = this.trekt = 0;
+    }
+    if (nieuw && klap > 0.06) {
+      this.schok = Math.max(this.schok, klap * 0.7);
+      this.opStoot?.(klap);
+    }
+    const [ix, iz] = leid ? leid.in : [0, 0];
+    for (const [a, b] of [
+      [nx * 0.04, nz * 0.04],
+      [ix * 0.06, iz * 0.06],
+      [nx * 0.12, nz * 0.12],
+      [ix * 0.16, iz * 0.16],
+      [(nx + ix) * 0.2, (nz + iz) * 0.2],
+    ])
+      if ((a || b) && !this.vast(this.x + a, this.z + b, this.kijk).length) {
+        this.verzet(this.x + a, this.z + b, this.kijk);
+        return true;
+      }
+    this.v *= 0.7;
+    return false;
   }
   /** klem tussen twee dingen: stapvoets verder door de neus iets te draaien. Geeft of dat lukte. */
   wring(dt) {

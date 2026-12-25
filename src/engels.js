@@ -56,8 +56,8 @@ export const EN = {
   'Sprint naar de Dorpsweg': 'Sprint to Dorpsweg',
   'Wielerronde van het zuiden': 'Cycling tour of the south',
   'Ringen gemist: {0}.': 'Rings missed: {0}.',
-  'Jij begint achteraan. Driften met de handrem en springen over een schans vullen je turbo. Alle straten zijn afgezet, maar op de A27 rijdt gewoon verkeer.':
-    'You start at the back. Drifting with the handbrake and jumping off a ramp fill your turbo. All streets are closed off, but the A27 has normal traffic.',
+  'Jij begint achteraan. Stuur mee in de bocht, dan ga je harder. Driften en springen over een schans vullen je turbo: tik op de rem of de handrem terwijl je stuurt, en blijf sturen. Alle straten zijn afgezet, maar op de A27 rijdt gewoon verkeer.':
+    'You start at the back. Steer into the corner to go faster. Drifting and jumping off a ramp fill your turbo: tap the brake or handbrake while steering, and keep steering. All streets are closed off, but the A27 has normal traffic.',
   'Jij begint achteraan. Deze trekkers zijn opgevoerd. Rem op tijd, want ze zijn zwaar.':
     'You start at the back. These tractors are tuned up. Brake in time, because they are heavy.',
   'Jij begint achteraan. Trap hard door met Shift. Vlak achter een ander heb je minder wind en ga je sneller.':
