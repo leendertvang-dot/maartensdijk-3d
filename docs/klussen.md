@@ -21,8 +21,12 @@ een geclaimde taak eruit:
   Gebouwd in een verzonnen huisje in het open land ten noorden van het dorp. De gastheer heeft geen naam en het huis
   bestaat niet echt. Bel aan met E, de knop in beeld of A op de controller.
 
-- `Aan het werk` (Claude, branch `claude/betreden`, sinds 25-12-2026: eerst een boerenschuur) **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies.
-
+- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje en de groene schuur zijn klaar.
+  Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
+  `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
+- `Afgerond` **De groene schuur in.** Deel van gebouwen betreden. Loop door de grote deuren naar binnen. Zes koeien aan het
+  voerhek die je kunt voeren en aaien, een poes op een baal, een radio, en vooraan liggen de balen die je zelf uit het land
+  hebt gehaald. De inrichting is verzonnen, de maten zijn van de schuur in het dorp.
 - `Aan het werk` (Claude, branch `claude/missies`, sinds 25-12-2026: eerst missie 1, daarna missie 2) **Boerderijmissies met vrij te spelen trekkers (hoge prioriteit).** Bouw voort op de bestaande balen- en kipperklus. Missie 1: haal zichtbare hooi- of strobalen op, vervoer ze naar de boerderij en los ze daadwerkelijk binnen in een toegankelijke schuur; de balen blijven zichtbaar op hun losplek. Na succesvolle aflevering ontgrendel je een mooie, gedetailleerde bestuurbare CLAAS-trekker. Missie 2: koppel een VGM-kipper aan de CLAAS, rijd naast een werkende maïshakselaar/kneuzer op het land en vang zichtbaar maïshaksel uit de uitwerppijp op; toon de oplopende vulling van de kipper. Vervoer het haksel naar een kuilplaat en kiep het daar daadwerkelijk uit, met zichtbare groei van de maïskuil. Na succesvolle afronding ontgrendel je een exclusieve ultra-trekker als cadeau (exact model nog te bepalen). Voeg duidelijke missiedoelen, voortgang, beloningsschermen en opgeslagen unlocks toe. Test de volledige keten op desktop en mobiel en stem af met de bestaande landbouwtaken.
 
 - `Afgerond` **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto begint nu in de stand
@@ -70,6 +74,11 @@ een geclaimde taak eruit:
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
   `src/racebaan.js`, `src/racebeeld.js`, `src/racescherm.js`, `src/auto.js`.
+- `Afgerond` **Race 4: soepel racen als een arcadespel (hoge prioriteit).** Wens van Wim. Met rijhulp volgt de raceauto de weg en
+  ga je met het stuur vloeiend naar links of rechts. Driften met een tik op de rem of de handrem, langs een muur glijden in plaats
+  van stilvallen, een rustige camera, en bij hoge vaart trekt het beeld aan de randen uit. De tegenstanders zijn sneller
+  (Claude). Zonder rijhulp schokt het nog als je iets raakt. Bestanden: `src/raceauto.js`, `src/auto.js`, `src/race.js`,
+  `src/camera.js`, `src/beeld.js`, `test/soepelrace.mjs`. Nog niet door mensen gespeeld.
 - `Afgerond` **Race over de A27.** Hoort bij Race 1. Vanaf de oprit bij Maartensdijk zeven kilometer over de snelweg naar
   Hilversum, tussen het gewone verkeer door (Claude). Bestanden: `src/racebaan.js`, `src/race.js`.
 - `Afgerond` **Race 2: racen met alle voertuigen.** Wens van Wim. Je kiest eerst een voertuig: auto, trekker, fiets, helikopter,
