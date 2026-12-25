@@ -252,7 +252,7 @@ class Dingen:
             for x, y, *_ in self.lamp + self.bord + self.paaltje + self.namen.naam + self.namen.kom:
                 m[int((self.noord - y) * f), int((x - self.west) * f)] = 1
 
-    def schrijf(self):
+    def schrijf(self, bestand="buiten_ding.json"):
         """lamp, bord en paaltje: [x, y in dm, draaiing in 256sten, soort, ...]; heg: [x, y, x, y in dm, hoog, dik in cm, ...]
 
         naambord en kombord: hetzelfde met het nummer van de tekst; namen = de teksten na die van het dorp, / is een rode streep
@@ -267,7 +267,7 @@ class Dingen:
         N = self.namen
         d.update(naambord=rij(N.naam), kombord=rij(N.kom), namen=N.erbij)
         t = json.dumps(d, separators=(",", ":"), ensure_ascii=False)
-        open(SITE + "/buiten_ding.json", "w").write(t)
+        open(f"{SITE}/{bestand}", "w").write(t)
         meters = sum(math.hypot(h[2] - h[0], h[3] - h[1]) for h in self.heg)
         soorten = [sum(h[5] == s for h in self.hek) for s in (RASTER, GAAS, LANDHEK)]
         print("raster, gaas, landhek", *soorten, end=" ")

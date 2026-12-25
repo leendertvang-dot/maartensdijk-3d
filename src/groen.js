@@ -817,8 +817,8 @@ export class Groen {
     q.push(b);
   }
   // bosjes, houtwallen en bossen buiten het dorp, herkend op de luchtfoto
-  /** L = lijsten met bomen: [gegevens, vakjes per meter] */
-  omgeving(...L) {
+  /** per = vakjes per meter; een tweede keer komen ze erbij */
+  omgeving(buf, per) {
     const // per soort op de foto: struikje, loofboom, donker bos
       keus = [
         [9, 3, 9, 4],
@@ -826,29 +826,34 @@ export class Groen {
         [10, 2],
       ],
       bij = [];
-    for (const [buf, per] of L)
-      for (let i = 0, d = new DataView(buf); i < d.byteLength / 8; i++) {
-        const o = i * 8,
-          s = d.getUint8(o + 5),
-          t = d.getUint8(o + 7),
-          k = keus[s][t % keus[s].length],
-          B = this.info.boom[k],
-          b = {
-            x: d.getInt16(o, true) / per,
-            z: -d.getInt16(o + 2, true) / per,
-            r: t * 0.0246,
-            s: (d.getUint8(o + 4) / 10 / B.H + d.getUint8(o + 6) / 20 / B.R) / 2,
-            k,
-            t: (t * 37) % 250,
-            t2: (t * 91) & 255,
-            f: (t * 13) & 255,
-            donker: s === 2 ? 170 + (t % 85) : d.getUint8(o + 6) > 84 ? 105 + (t % 95) : 30 + (t % 80),
-          };
-        b.h = b.s * B.H;
-        this.plant(b);
-        bij.push(b);
-      }
-    this.buitenbomen = bij;
+    for (let i = 0, d = new DataView(buf); i < d.byteLength / 8; i++) {
+      const o = i * 8,
+        s = d.getUint8(o + 5),
+        t = d.getUint8(o + 7),
+        k = keus[s][t % keus[s].length],
+        B = this.info.boom[k],
+        b = {
+          x: d.getInt16(o, true) / per,
+          z: -d.getInt16(o + 2, true) / per,
+          r: t * 0.0246,
+          s: (d.getUint8(o + 4) / 10 / B.H + d.getUint8(o + 6) / 20 / B.R) / 2,
+          k,
+          t: (t * 37) % 250,
+          t2: (t * 91) & 255,
+          f: (t * 13) & 255,
+          donker: s === 2 ? 170 + (t % 85) : d.getUint8(o + 6) > 84 ? 105 + (t % 95) : 30 + (t % 80),
+        };
+      b.h = b.s * B.H;
+      this.plant(b);
+      bij.push(b);
+    }
+    // door elkaar: een lichte stand tekent alleen het eerste deel van de lijst
+    const al = this.buitenbomen || [],
+      n = al.length + bij.length,
+      alles = [];
+    for (let a = 0, b = 0; a + b < n;)
+      alles.push(b >= bij.length || (a < al.length && a * bij.length <= b * al.length) ? al[a++] : bij[b++]);
+    this.buitenbomen = alles;
     this.vulPlaatjes();
   }
   // alle bomen als plaatje: een vaste lijst per soort, de videokaart laat weg wat dichtbij staat

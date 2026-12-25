@@ -52,6 +52,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                                                    |
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                                          |
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js`                 |
+| `noord.js`                  | Het land tot aan Hilversum, dat pas geladen wordt als je die kant op gaat of de grote kaart opent                  |
 | `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                                          |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                                           |
 | `torenklok.js`              | De wijzers op de Dorpskerk, op de echte tijd                                                                       |
@@ -197,7 +198,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG                     |
 | `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`              |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN              |
-| `noord.py`                           | Scherpe grond, bos, plassen en huizen langs de A27: na `a27.py` en `spoor.py`                 |
+| `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`         |
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                  |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)             |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                        |

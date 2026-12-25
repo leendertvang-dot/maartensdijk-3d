@@ -27,12 +27,22 @@ function bocht([ax, az, adx, adz], [bx, bz, bdx, bdz], stap) {
 export class Wegennet {
   /** w = buiten_wegen.json, zie bouw/buiten.py; rand = grenzen van het dorp */
   constructor(w, rand) {
-    this.namen = w.namen;
+    this.namen = [];
     this.rand = rand;
-    this.wegen = leesWegen(w).map((q, i) => ({ ...q, i, richting: w.wegen[i][6], straat: !!w.wegen[i][7] }));
+    this.wegen = [];
     this.knoop = new Map();
     this.vakken = new Map();
-    for (const q of this.wegen) {
+    this.erbij(w);
+  }
+  /** nog een stuk land erbij, zie bouw/noord.py; w.open = wegen die eerst doodliepen aan de rand: [nummer, richting] */
+  erbij(w) {
+    for (const [i, richting] of w.open || []) this.wegen[i].richting = richting;
+    for (const q of this.wegen) q.samenA = q.samenF = undefined;
+    const n = this.wegen.length,
+      nieuw = leesWegen(w).map((q, i) => ({ ...q, i: n + i, richting: w.wegen[i][6], straat: !!w.wegen[i][7] }));
+    this.namen.push(...w.namen);
+    this.wegen.push(...nieuw);
+    for (const q of nieuw) {
       q.L = [0];
       for (let i = 1; i < q.P.length; i++)
         q.L.push(q.L[i - 1] + Math.hypot(q.P[i][0] - q.P[i - 1][0], q.P[i][1] - q.P[i - 1][1]));

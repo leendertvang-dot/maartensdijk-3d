@@ -56,7 +56,7 @@ export class Leven {
     if (net) {
       M.wegennet = new Wegennet(net, M.I.rand);
       this.buiten = new BuitenVerkeer(M, M.wegennet, model, klein ? [4, 1] : [8, 3], this.verkeer);
-      this.strepen = new Strepen(M, M.wegennet);
+      this.strepen = M.strepen = new Strepen(M, M.wegennet);
       M.leven.push(this.buiten, this.strepen);
     }
     this.klaar = true;

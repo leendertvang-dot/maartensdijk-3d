@@ -194,9 +194,9 @@ export class Springer extends Voertuig {
   }
   /** aan de rand van het land waait de wind je terug, want daarbuiten kun je niet lopen */
   wind() {
-    const [x0, y0, x1, y1] = this.M.land,
-      duw = (p, a, b) => klem((a + 70 - p) * 0.3, 0, 18) - klem((p - b + 70) * 0.3, 0, 18);
-    return [duw(this.pos.x, x0, x1), duw(this.pos.z, -y1, -y0)];
+    const { x, z } = this.pos,
+      [X, Z] = this.M.naarLand(x, z, 70);
+    return [klem((X - x) * 0.3, -18, 18), klem((Z - z) * 0.3, -18, 18)];
   }
   stap(dt) {
     const { v, pos, in: i } = this;

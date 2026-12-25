@@ -863,9 +863,21 @@ export class Motor {
     const [x0, y0, x1, y1] = this.I.rand;
     return !(x >= x0 + ruim && x < x1 - ruim && -z >= y0 + ruim && -z < y1 - ruim);
   }
-  /** waar je kunt lopen, rijden en landen: west, zuid, oost, noord */
+  /** het vierkant om alles waar je kunt komen: west, zuid, oost, noord; in de hoeken is niet altijd land, zie opLand */
   get land() {
-    return this.buiten?.rand || this.I.rand;
+    const L = this.buiten?.vlakten.map((v) => v.rand);
+    if (!L) return this.I.rand;
+    return [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...L.map((r) => r[i])));
+  }
+  /** kun je hier lopen, rijden en landen, met zoveel meter ruimte tot de rand */
+  opLand(x, z, ruim = 0) {
+    return this.buiten ? this.buiten.heeft(x, z, ruim) : !this.buitenRand(x, z, ruim);
+  }
+  /** de dichtstbijzijnde plek op het land, ruim binnen de rand */
+  naarLand(x, z, ruim) {
+    if (this.buiten) return this.buiten.klem(x, z, ruim);
+    const [x0, y0, x1, y1] = this.I.rand;
+    return [Math.max(x0 + ruim, Math.min(x1 - ruim, x)), Math.max(ruim - y1, Math.min(-ruim - y0, z))];
   }
   /** hoogste muur, dak of heg op een plek (dak.webp, per vierkante meter) */
   dakhoogte(x, z) {
