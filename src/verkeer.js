@@ -1,6 +1,7 @@
 // Auto's, fietsers en een trekker op de Dorpsweg: rechts rijden, afstand houden, inhalen als het kan en stoppen voor jou.
 import * as T from 'three';
 import { Voertuig } from './voertuig.js';
+import { AUTO_MAAT } from './dingen.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { Lijn, doorgaand } from './weg.js';
 import { Trekker } from './trekker.js';
@@ -15,7 +16,7 @@ const MAAT = [
   [4.65, 1.82, 1.45],
   [4.5, 1.86, 1.66],
   [4.9, 1.95, 1.95],
-];
+].map((m) => m.map((v) => v * AUTO_MAAT));
 const JAS = [
     [0.035, 0.075, 0.2],
     [0.32, 0.04, 0.03],

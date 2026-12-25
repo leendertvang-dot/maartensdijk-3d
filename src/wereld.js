@@ -90,6 +90,16 @@ export const wereldFrag =
         else alb*=.88+.24*g2;
         // weilanden krijgen per perceel de kleur van de luchtfoto, zodat ze doorlopen in het land buiten het dorp
         vec3 perceel=li==22&&uFoto>.5&&N.y>.9?texture(tFotoB,fotob(vP.xz)).rgb*vec3(8.2,5.5,30.):vec3(0.);
+        if(li<7&&N.y<.5){
+          // muren: donkerder bij de grond, strepen van de regen en vlekken in de steen
+          float streep=texture(tRuis,vec2(vU.x*.31,vP.y*.045)).r,vlek=texture(tRuis,vec2(vU.x*.09+.4,vP.y*.13)).r;
+          alb*=mix(.74,1.,smoothstep(-.1,1.1,vP.y+(g2-.5)*1.4))*(.86+.16*streep+.14*vlek);
+        } else if(li>15&&li<21&&N.y>.9&&vP.y<1.){
+          // straat: vlekken, en mos in de voegen waar weinig gereden wordt
+          float vlek=texture(tRuis,vP.xz*.19+.3).r,mos=smoothstep(.45,.75,g1)*(li>17?1.:0.);
+          alb*=1.-.26*smoothstep(.58,.82,vlek);
+          alb=mix(alb,alb*vec3(.70,.86,.46),mos*(1.-smoothstep(.45,.85,hol))*.8);
+        }
         alb*=perceel.g>0.?mix(vK,perceel,.8):vK;
       } else{
         float cel=vL-64.,lg=32.+cel;
