@@ -52,7 +52,7 @@ await p.addInitScript(() => {
   // alles vrijgespeeld
   localStorage.setItem('md_race', JSON.stringify(Array(15).fill({ plaats: 1, tijd: 999 })));
 });
-const foto = (n) => p.screenshot({ path: path.join(WERK, `race2_${n}.png`) }),
+const foto = (n) => p.screenshot({ path: path.join(WERK, `race2_${n}.png`), timeout: 120000 }),
   stap = async (n) => {
     for (let i = 0; i < n; i++) await p.evaluate(() => __frame());
   },
