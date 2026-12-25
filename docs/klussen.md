@@ -195,6 +195,8 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
+- `Nieuw` **Verborgen grapjes en Easter eggs.** Verstop enkele originele, vriendelijke verrassingen in Maartensdijk die spelers zelf kunnen ontdekken, bijvoorbeeld een geheime interactie met een koe, een grappig bord op een afgelegen erf of een verborgen mini-uitdaging met een onverwachte beloning. Houd de locaties en triggers geheim voor spelers, behoud de realistische sfeer en zorg dat de verrassingen ook op mobiel werken.
+
 - `Afgerond` **Controller in elk scherm.** Hij werkt nu ook op het startscherm en op de kaart: met het kruisje en A kies
   je een knop of een plek, B sluit de kaart (Claude). Bestand: `src/app.js`. Alleen nagebootst getest.
 - `Afgerond` **Rennen op de telefoon.** Sleep de duim voorbij de rand van de joystick; op de fiets trap je dan door (Claude).
