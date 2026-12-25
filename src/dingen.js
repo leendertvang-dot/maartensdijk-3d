@@ -189,6 +189,8 @@ export const LAK = [
   [0.24, 0.27, 0.26],
   [0.5, 0.5, 0.49],
 ];
+// hier is het vierde getal het nummer van een tekst, niet een uitvoering
+const TEKST = /^(naambord|kombord|arm\d)$/;
 const VER = {
   auto: [24, 70, 150, 700],
   lamp: [24, 320],
@@ -203,6 +205,11 @@ const VER = {
   koe: [30, 110, 420],
   naambord: [110, 110],
   kombord: [160, 160],
+  wijzer: [170, 170],
+  arm0: [170, 170],
+  arm1: [170, 170],
+  arm2: [170, 170],
+  arm3: [170, 170],
 };
 // Lak spiegelt, dus elke oneffenheid in de richting van het oppervlak zie je als een zaagtand in de weerkaatsing. Hier krijgt
 // elk punt het gemiddelde van de punten eromheen die bijna dezelfde kant op wijzen; naden en randen blijven scherp.
@@ -372,7 +379,7 @@ export class Dingen {
     const { geo } = this;
     const soort = new Map();
     for (const i of it) {
-      const k = n === 'naambord' || n === 'kombord' ? 0 : i[4];
+      const k = TEKST.test(n) ? 0 : i[4];
       if (!soort.has(k)) soort.set(k, []);
       soort.get(k).push(i);
     }

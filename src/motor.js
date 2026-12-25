@@ -463,6 +463,7 @@ export class Motor {
     this.buiten = await new Buiten(this.sc, this.U).laad(this.L, this.klein, this.ad).catch(() => null);
     this.noord = new Noord(this);
     if (this.buiten) this.zetBuiten(await this.L.json('buiten_ding.json').catch(() => null));
+    if (this.buiten) this.zetBuiten(await this.L.json('wijzers.json').catch(() => null));
     this.bakens = new Bakens(this, await this.L.json('bakens.json'));
     // zonder wijzers blijft de toren gewoon staan
     this.torenklok = await this.L.json('klank.json').then(
@@ -476,12 +477,12 @@ export class Motor {
   zetBuiten(d) {
     if (!d) return;
     const per = (l, n) => Array.from({ length: l.length / n }, (_, i) => l.slice(i * n, i * n + n));
-    for (const n of ['lamp', 'bord', 'paaltje', 'naambord', 'kombord'])
+    for (const n of ['lamp', 'bord', 'paaltje', 'naambord', 'kombord', 'wijzer', 'arm0', 'arm1', 'arm2', 'arm3'])
       this.D.erbij(
         n,
-        per(d[n], 4).map(([x, y, r, k]) => [x / 10, -y / 10, (r / 256) * 2 * Math.PI, 1, k, 0]),
+        per(d[n] || [], 4).map(([x, y, r, k]) => [x / 10, -y / 10, (r / 256) * 2 * Math.PI, 1, k, 0]),
       );
-    for (const h of per(d.heg, 6)) this.G.heg(...h.map((v, i) => v / (i < 4 ? 10 : 100)), [0.95, 1, 0.9]);
+    for (const h of per(d.heg || [], 6)) this.G.heg(...h.map((v, i) => v / (i < 4 ? 10 : 100)), [0.95, 1, 0.9]);
   }
   schaduwLijst() {
     const zet = (g, m) => {

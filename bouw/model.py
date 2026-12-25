@@ -453,6 +453,24 @@ for y in (-0.62, 0.62):
 m.quad((-0.02, 0.84, 2.08), (-0.02, -0.84, 2.08), (-0.02, -0.84, 2.5), (-0.02, 0.84, 2.5), (1, 1, 1), 7)
 m.doos((0, 0, 2.29), (0.03, 1.7, 0.44), (0.55, 0.56, 0.57))
 m.klaar("kombord0_0")
+# wegwijzer: een paal met armen, zie wegwijzers.py; elke hoogte is een eigen model met een eigen tekst
+m = M()
+m.buis((0, 0, 0), (0, 0, 3.15), 0.045, 0.045, (0.80, 0.80, 0.78), 0, 8)
+m.buis((0, 0, 3.15), (0, 0, 3.2), 0.045, 0.01, (0.80, 0.80, 0.78), 0, 8)
+m.klaar("wijzer0_0")
+for k in range(4):
+    m = M()
+    o, b = 2.80 - k * 0.29, 3.06 - k * 0.29
+    x, X, d = 0.06, 1.10, 0.022
+    m.quad((x, -d, o), (X, -d, o), (X, -d, b), (x, -d, b), (1, 1, 1), 7)
+    m.quad((X, d, o), (x, d, o), (x, d, b), (X, d, b), (1, 1, 1), 7)
+    m.doos(((x + X) / 2, 0, (o + b) / 2), (X - x, 0.034, b - o), WI)
+    # de punt; hij neemt de kleur van het bord over uit een hoek van de tekst
+    P = [(X, o), (X + 0.15, (o + b) / 2), (X, b)]
+    hoek = ((0.045, 0.5),) * 3
+    m.tri(*[(p, -d, q) for p, q in P], (1, 1, 1), 7, hoek)
+    m.tri(*[(p, d, q) for p, q in P[::-1]], (1, 1, 1), 7, hoek)
+    m.klaar(f"arm{k}0_0")
 # koeien
 from koe import koeien
 
@@ -583,8 +601,10 @@ vlk([(50, 17), (83, 50), (50, 83), (17, 50)], (0.95, 0.66, 0.02))
 sf.write_to_png(WERK + "/bord.png")
 # straatnaamborden
 D = json.load(open(OUT + "dorp.json"))
-nm = D["namen"] + json.load(open(SITE + "/buiten_ding.json"))["namen"]  # eerst bouw/buiten.py, zie bouw/buitennamen.py
-K = 4
+nm = D["namen"][:]
+for f in ("buiten_ding", "noord_ding", "wijzers"):  # eerst buiten.py, noord.py en wegwijzers.py
+    nm += json.load(open(f"{SITE}/{f}.json"))["namen"]
+K = 8
 RI = math.ceil(len(nm) / K)
 W_, H_ = 512, 128
 sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W_ * K, H_ * RI)
@@ -592,10 +612,16 @@ c = cairo.Context(sf)
 c.set_source_rgb(0.02, 0.16, 0.50)
 c.paint()
 for i, tk in enumerate(nm):
-    n = tk.lstrip("/")
+    n = tk.lstrip("/~")
     c.identity_matrix()
     c.translate((i % K) * W_, (i // K) * H_)
-    c.set_source_rgb(1, 1, 1)
+    if tk[0] == "~":  # voor fietsers
+        c.set_source_rgb(0.86, 0.86, 0.84)
+        c.rectangle(0, 0, W_, H_)
+        c.fill()
+        c.set_source_rgb(0.66, 0.03, 0.04)
+    else:
+        c.set_source_rgb(1, 1, 1)
     c.set_line_width(5)
     c.rectangle(8, 8, W_ - 16, H_ - 16)
     c.stroke()
@@ -609,7 +635,7 @@ for i, tk in enumerate(nm):
         s -= 2
     c.move_to((W_ - e[2]) / 2 - e[0], H_ / 2 - e[3] / 2 - e[1])
     c.show_text(n)
-    if tk != n:  # einde van de bebouwde kom
+    if tk[0] == "/":  # einde van de bebouwde kom
         c.set_source_rgb(0.80, 0.05, 0.06)
         c.set_line_width(13)
         c.move_to(14, H_ - 14)

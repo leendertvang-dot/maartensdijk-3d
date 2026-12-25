@@ -189,15 +189,14 @@ def maak():
     zand = cv2.resize(zand.astype(np.uint8), (MAAT * fijn,) * 2, interpolation=cv2.INTER_NEAREST)
     breed = cv2.morphologyEx(kaart["water"], cv2.MORPH_OPEN, np.ones((25, 25), np.uint8))
     kaart["water"][(zand > 0) & (breed > 0)] = 0
+    bekend = json.load(open(SITE + "/buiten_ding.json"))["namen"]
     dingen = buitendingen.Dingen(
-        D, kaart["weg"], kaart["huis"], fijn, WEST, NOORD, buiten.RAND, buiten.FOUT, kaart["water"]
+        D, kaart["weg"], kaart["huis"], fijn, WEST, NOORD, buiten.RAND, buiten.FOUT, kaart["water"], bekend
     )
     dingen.teken(los)
     A = kronen(zomer, lente, *(k.reshape(MAAT, 2, MAAT, 2).max((1, 3)) for k in (los, kaart["weg"])))
     open(SITE + "/noord_bomen.bin", "wb").write(gzip.compress(A.tobytes(), 9, mtime=0))
 
-    # straatnaamborden zitten in een tekening die model.py maakt; die staan er hier nog niet
-    dingen.namen.naam, dingen.namen.kom, dingen.namen.erbij = [], [], []
     dingen.schrijf("noord_ding.json")
     buiten.grond(kaart, kaart["huis"], dingen, A, fijn, 4, "noord_grond.bin")
     buiten.plattegrond(D, kaart, fijn, A, 4, "noord_kaart.webp")
