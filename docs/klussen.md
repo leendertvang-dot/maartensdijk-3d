@@ -50,8 +50,12 @@ een geclaimde taak eruit:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
 - `Afgerond` **Rondlopen in het land rond Maartensdijk.** Lopen, fietsen, rijden, landen en springen kan nu in het hele vierkant van
   vier kilometer, met gras, asfalt en de minikaart erbij (Claude). `M.land` zegt tot waar, `M.vast` en `M.bodem` werken overal.
-- `Aan het werk` (Claude, branch `claude/buiten-leven`, sinds 25-12-2026) **Leven in het land rond Maartensdijk.** Er zijn nog geen auto's, straatnamen, lantaarns, heggen of strepen op de weg, en
-  de grote kaart toont alleen het dorp.
+- `Afgerond` **Leven in het land rond Maartensdijk.** Buiten het dorp rijden auto's en fietsers op het echte wegennet, je ziet de
+  straatnamen, er liggen strepen op de weg en de smalle landwegen zijn getekend (Claude). Bestanden: `src/wegennet.js`,
+  `src/buitenverkeer.js`, `src/strepen.js`, `bouw/buiten.py`.
+- `Aan het werk` (Claude, branch `claude/grote-kaart`, sinds 25-12-2026) **De grote kaart laat ook het land rond het dorp zien.** De minikaart doet dat al.
+- `Aan het werk` (Claude, branch `claude/buiten-dingen`, sinds 25-12-2026) **Lantaarns, heggen en verkeersborden in het land rond
+  Maartensdijk.** Daar staan nu alleen huizen en bomen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
