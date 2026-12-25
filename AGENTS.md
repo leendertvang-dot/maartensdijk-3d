@@ -95,6 +95,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`       |
 | `afwerking.py`                       | Metselwerk boven ramen, regenpijpen, luifels en lampen bij gewone huizen              |
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
+| `straatwerk.py`                      | Goten, straatkolken en putdeksels, alleen dichtbij te zien                            |
 | `schoolplein.py`                     | Het verdiepte plein van de Kingschool: traptreden en drie groene schuurtjes           |
 | `tolweg.py`                          | De Tolakkerweg: strepen, zebra's, haaientanden en de wegwijzer op de rotonde          |
 | `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                          |

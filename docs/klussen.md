@@ -37,10 +37,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
   lange bungalow aan de Tolakkerweg heeft gele steen, dakramen en een laag muurtje (Claude). Bestanden: `bouw/recept.py`,
   `bouw/tabel_dorpsweg.py`.
-- `Aan het werk` (Claude, branch `claude/straten-netter`, sinds 25-12-2026) **Ruimte en kwaliteit in alle straten.** Geparkeerde
-  en rijdende auto's iets kleiner en dichter langs de stoeprand, zodat je elkaar kunt passeren. Straten en gewone huizen
-  van dichtbij netter. Bestanden: `bouw/ding.py`, `bouw/bodem.py`, `bouw/afwerking.py`, `src/dingen.js`, `src/verkeer.js`,
-  `src/wereld.js`.
+- `Afgerond` **Ruimte en kwaliteit in alle straten.** De auto's van anderen zijn 10% kleiner, staan dichter langs de stoeprand en
+  laten bijna overal 4,2 meter weg vrij. Goten, straatkolken, putdeksels en slijtage in de straat, en verkleuring in de
+  gevels (Claude). Je eigen auto is even groot gebleven. Bestanden: `bouw/straatwerk.py`, `bouw/ding.py`, `bouw/bodem.py`,
+  `src/dingen.js`, `src/verkeer.js`, `src/wereld.js`.
 - `Aan het werk` (Claude, branch `claude/echte-kleuren`, sinds 25-12-2026) **Licht en kleur zoals het dorp echt is.** De zon is
   te oranje, het groen te fel en de straten te rood. Meet de kleuren op de open luchtfoto en stel licht, groen en straten
   daarop af. Bestanden: `src/glsl.js`, `src/groen.js`, `src/wereld.js`, `bouw/bodem.py`.
