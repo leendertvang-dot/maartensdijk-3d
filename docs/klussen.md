@@ -51,7 +51,8 @@ een geclaimde taak eruit:
   `src/buitenverkeer.js`, `src/strepen.js`, `bouw/buiten.py`.
 - `Afgerond` **De grote kaart laat ook het land rond het dorp zien.** Zoom uit en tik waar je heen wilt, met straatnamen erop
   (Claude). Bestanden: `src/kaartland.js`, `bouw/buiten.py`.
-- `Nieuw` **Lantaarns, heggen en verkeersborden in het land rond Maartensdijk.** Daar staan nu alleen huizen en bomen.
+- `Aan het werk` (Claude, branch `claude/buiten-dingen`, sinds 25-12-2026) **Lantaarns, heggen en verkeersborden in het land rond
+  Maartensdijk.** Daar staan nu alleen huizen en bomen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
