@@ -134,6 +134,9 @@ export class Motor {
       uVoetR: { value: new T.Vector4(1, 0, 1, 1) },
       tKubus: { value: null },
       uKubus: { value: 0 },
+      tLand: { value: null },
+      uLand: { value: new T.Vector4() },
+      uLandM: { value: new T.Vector4() },
     };
   }
   tex(b, o = {}) {

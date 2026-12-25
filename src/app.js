@@ -17,6 +17,8 @@ import { Pad } from './pad.js';
 import { inStappen, LANGSTE } from './stappen.js';
 import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
+import { Land } from './land.js';
+import { Landbeeld } from './landbeeld.js';
 import { Trailer } from './trailer.js';
 import { Kerk } from './kerk.js';
 import { KerkBeeld } from './kerkbeeld.js';
@@ -66,6 +68,7 @@ let M,
   RS, // en zijn vensters
   F, // fotostand
   RL, // rondleiding
+  LB, // het land van de boerderij
   TR, // de film
   rest = null, // belofte dat de rest van het dorp er staat
   OS, // het klavier van het orgel
@@ -1927,7 +1930,14 @@ function lus(nu) {
   }
 }
 /** verkeer en dieren weten waar jij bent, en wat er geparkeerd staat */
+/** het weiland van de boerderij; lukt het beeld niet, dan blijft het gewoon gras */
+function landAan() {
+  const land = new Land();
+  land.halverwege();
+  LB = new Landbeeld(M, land);
+}
 function leef(dt) {
+  LB?.tik();
   if (!V.klaar) return;
   const v = R.v,
     vliegt = v?.lucht && !v.staat,
@@ -2141,6 +2151,7 @@ function leef(dt) {
           V.trein.opFluit = (x, z) => G.fluit(x, z);
           V.eenden.opKwaak = (x, z) => G.kwaak(x, z);
           await VB.laad();
+          landAan();
           await R.haal('auto');
           await R.haal('heli');
           await R.haal('trekker');
@@ -2153,7 +2164,28 @@ function leef(dt) {
       },
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
-    window.__md = { M, S, meet, R, V, VB, wedstrijd: () => [W, SP], F, RL, TR, MT, G, fiets: () => EF, KB, OS, RG, RS };
+    window.__md = {
+      M,
+      S,
+      meet,
+      R,
+      V,
+      VB,
+      wedstrijd: () => [W, SP],
+      F,
+      RL,
+      TR,
+      MT,
+      G,
+      fiets: () => EF,
+      KB,
+      OS,
+      RG,
+      RS,
+      get LB() {
+        return LB;
+      },
+    };
   } catch (e) {
     console.error(e);
     fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'));

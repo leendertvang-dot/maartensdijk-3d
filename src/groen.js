@@ -1,6 +1,6 @@
 // Bomen (3 niveaus), struiken, heggenrand en gras
 import * as T from 'three';
-import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { KOP, LAND, LICHT, VLAKTE } from './glsl.js';
 const RUW = (v, f, U, x = {}) =>
   new T.RawShaderMaterial({
     glslVersion: T.GLSL3,
@@ -298,6 +298,7 @@ const grasVert =
   KOP +
   LICHT +
   VLAKTE +
+  LAND +
   `
     in vec3 position;
     in vec4 i_g;
@@ -353,6 +354,30 @@ const grasVert =
         w0=.5*step(.7,r2);
         h0=.5*mix(.35,.7,r)*step(.7,r2);
       }
+      // op het land van de boerderij: hoog, gemaaid, of een rij die ligt te drogen
+      float op=0.,plat=0.;
+      vec3 tint=vec3(1.);
+      if(uLandM.x>0.&&g==4.){
+        vec2 u=landuv(b),e=min(u,1.-u);
+        if(min(e.x,e.y)>0.){
+          vec2 v=textureLod(tLand,u,0.).rg*255.;
+          op=.05;
+          float st=v.x/255.,rij=smoothstep(uLandM.w,uLandM.w+50.,v.y);
+          cel=st<.5?0.:r2>.93?2.:r2>.25?4.:0.;
+          w0=mix(.8,mix(.9,1.15,r),st);
+          h0=mix(.07,.5*mix(.80,1.15,r),st);
+          tint=mix(vec3(1.75,1.42,1.05),vec3(1.05,1.,.85),st);
+          if(v.y>8.&&st<.5){
+            // losse halmen, en boven op de rij wat er uitsteekt
+            tint=mix(tint,vec3(2.9,2.0,1.5),max(rij,step(r3,.45)));
+            op+=rij*max(v.y-uLandM.w,0.)*uLandM.z*.75;
+            h0+=rij*mix(.10,.24,r);
+            w0=mix(w0,.75,rij);
+            dicht=max(dicht,rij);
+            plat=rij;
+          }
+        }
+      }
       if(cel>3.5&&cel<9.5){
         w0*=1.5;
         h0*=1.55;
@@ -375,12 +400,12 @@ const grasVert =
           h*=.80;
         }
       }
-      float y0=g==5.?-.28:-.01,k3=fract(r3*7.+position.z*.37);
+      float y0=g==5.?-.28:op-.01,k3=fract(r3*7.+position.z*.37);
       float uitw=mix(.5*(k3-.5),.07,hoog);
       vec2 ho=b+ri*position.x*br+nu*((k3-.5)*.30*br*(1.-hoog)+.018*hoog+position.y*h*uitw);
       vec3 p=vec3(ho.x,y0+position.y*h,ho.y);
       float he=i_g.w*6.283;
-      p.xz+=vec2(cos(he),sin(he))*position.y*h*mix(.02,.20,r3*r3);
+      p.xz+=vec2(cos(he),sin(he))*position.y*h*mix(mix(.02,.20,r3*r3),1.3,plat);
       float w=sin(uTijd*1.5+b.x*.6+b.y*.4)*.5+sin(uTijd*2.7+b.x*1.7)*.25;
       p.xz+=vec2(.8,.5)*w*position.y*position.y*h*.07;
       if(uWas.z>0.){
@@ -405,7 +430,7 @@ const grasVert =
       zl=nabijschaduw(o0,vec3(0.,.4,0.),zl);
       float ao=textureLod(tAO,kuv(b),0.).r*1.25;
       float g1=texture(tRuis,b*.0131).r,g2=texture(tRuis,b*.057).r;
-      vK=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35)*mix(.82,1.18,r3);
+      vK=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35)*mix(.82,1.18,r3)*tint;
       vZ=EZ*zl;
       vA_=omgeving(vec3(0.,1.,0.))*ao;
       vH=min(1.,position.y*mix(1.55,1.,hoog));
