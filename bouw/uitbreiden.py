@@ -133,6 +133,8 @@ def daken(vak, bekend):
     u = BAG3D + "?bbox=" + ",".join(map(str, vak)) + "&limit=50"
     while u:
         d = json.loads(haal(u))
+        if not d.get("features"):
+            break
         s, m = d["metadata"]["transform"]["scale"], d["metadata"]["transform"]["translate"]
         for f in d["features"]:
             nr = f["id"].split(".")[-1]
