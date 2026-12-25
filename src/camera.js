@@ -189,7 +189,9 @@ export class Regie {
     }
     // bij hard optrekken blijft de camera even achter
     this.sleep = (this.sleep || 0) + ((v.naduw || 0) * 5 - (this.sleep || 0)) * naar(dt, 1.6);
-    const basis = heli ? plek.ver + this.sleep + Math.min(4, snel * 0.07) : plek.ver + Math.min(1.5, snel * 0.03),
+    const basis = heli
+        ? plek.ver + this.sleep + Math.min(4, snel * 0.07)
+        : plek.ver + Math.min(1.5, snel * 0.03) + (v.druk || 0) * 0.9,
       ver = basis * this.zoom * (s === 'rondom' ? 1.1 : 1),
       hk = klem((plek.neer ?? (heli ? -0.3 : -0.17)) + this.dh, -1.35, 0.5),
       k = this.volg + this.dk,
@@ -212,7 +214,7 @@ export class Regie {
       p.x - Math.sin(k) * vk,
       p.y + (heli ? 0.3 + vk * 0.16 : plek.kijk),
       p.z - Math.cos(k) * vk,
-      (heli ? 54 : 52) + breed + Math.min(13, snel * (heli ? 0.16 : 0.3)),
+      (heli ? 54 : 52) + breed + Math.min(13, snel * (heli ? 0.16 : 0.3)) + (v.druk || 0) * 9,
       heli ? undefined : 0.12,
     );
     if (heli && vk) this.uit.o.rol = v.rol * 0.1;

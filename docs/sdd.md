@@ -9,7 +9,12 @@ De vaste regels en de uitleg over bouwen en testen staan in [AGENTS.md](../AGENT
 ## 1. De architectuur
 
 De bouwer (`bouw/`) maakt het dorp vooraf. De site (`src/`) toont het en laat het leven. Ze delen alleen de bestanden in
-`public/data`. Er is geen server, database of account.
+`public/data`. Er is geen eigen server, database of account.
+
+Bij samen spelen praten de browsers rechtstreeks met elkaar (WebRTC). Wie de kamer maakt, geeft de berichten door. Alleen om
+elkaar te vinden is er een openbare server nodig, die van PeerJS. Die krijgt de kamercode en het internetadres te zien, niets
+van het spel. Er gaat niets over de lijn zolang je geen kamer maakt of er een binnengaat. Berichten van een ander worden altijd
+eerst nagekeken.
 
 De site heeft zes lagen. **Elk onderdeel hoort in één laag en heeft één taak.**
 
