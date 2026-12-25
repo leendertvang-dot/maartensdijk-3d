@@ -371,6 +371,7 @@ def afscheiding(S_, n):
 
 
 # ---- per kavel ----
+PADEN = []  # looppad en oprit per huis; ding.py houdt de bomen er vanaf
 nd = dict(haag=0.0, schutting=0.0, muur=0.0, hek=0.0)
 for i, (g, p) in enumerate(KAV):
     r, laag, hoog, hh, sk, hk = GS[i]
@@ -437,6 +438,7 @@ for i, (g, p) in enumerate(KAV):
                     if opr.buffer(-0.7).contains(Point(q)):
                         AUTO.append((*q, math.atan2(f[1], f[0]) + (math.pi if r.random() < 0.6 else 0), 1))
         hard = [x for x in (pad, opr) if x is not None and not x.is_empty]
+        PADEN += hard
         HU = unary_union(hard) if hard else Polygon()
         r.random()  # houdt de loting hierna gelijk
         km, kt, _ = bestrating(opr if opr is not None else vo if not vo.is_empty else e)
