@@ -41,7 +41,10 @@ een geclaimde taak eruit:
   uitnodiging. Wie meedoet start tegelijk op hetzelfde parcours, met elk voertuig, en daarna zie je samen een uitslag
   (Claude). Bestanden: `src/samenrace.js`, `src/race.js`, `src/luchtrace.js`, `src/racescherm.js`, `test/samenrace.mjs`.
   Getest met twee browsers op een computer, nog niet door mensen gespeeld.
-- `Nieuw` **Samen spelen via internet 3: voetballen en het ringenspel.** Wens van Wim. Na Samen spelen 2.
+- `Aan het werk` (Claude, branch `claude/samen-ringen`, sinds 25-12-2026) **Samen spelen via internet 3: het ringenspel.** Wens
+  van Wim. Met iedereen in de kamer hetzelfde level, tegelijk beginnen, en samen een uitslag met punten.
+- `Nieuw` **Samen spelen via internet 4: voetballen.** Wens van Wim. Een wedstrijd op het schoolplein tegen elkaar. Na Samen
+  spelen 3.
 - `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
   balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
   `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
