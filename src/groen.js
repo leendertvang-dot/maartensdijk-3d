@@ -858,24 +858,33 @@ export class Groen {
   }
   /**
    * Alleen de bomen van dichtbij die in dit beeld vallen. De lijst van bij() is ruimer, want die blijft een paar stappen
-   * staan. Hier komt wat in beeld is vooraan en wordt de rest niet getekend.
+   * staan. Hier komt wat in beeld is vooraan en wordt de rest niet getekend. Rond de grens tussen twee niveaus staat een
+   * boom in beide lijsten; het model dat overgang() toch helemaal wegpoetst, valt hier ook af.
    */
   snij(cam) {
     if (cam.parent) return; // de spiegeling op een auto tekent alleen plaatjes
     const F = (this.F ||= new T.Frustum()).setFromProjectionMatrix(
         (this.FM ||= new T.Matrix4()).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
       ),
-      bol = (this.Fb ||= new T.Sphere());
+      bol = (this.Fb ||= new T.Sphere()),
+      oog = this.U.uOog.value,
+      hoog = this.U.uVlieg.value.z;
     for (const k of this.soorten) {
       const { R, H } = this.info.boom[k],
         r = Math.hypot(R * 1.3, H * 0.55);
-      for (const l of this.V[k].l)
+      for (const l of this.V[k].l) {
+        const { x: van, y: tot, w: rand } = l.UL.uLod.value,
+          d0 = van > 0 ? van - rand - 0.01 : -1,
+          d1 = tot + rand + 0.01;
         for (const q of [l.blad, l.hout])
           q.snij((x, z, s) => {
+            const d = Math.hypot(x - oog.x, z - oog.z, hoog);
+            if (d < d0 || d > d1) return false;
             bol.center.set(x, H * 0.5 * s, z);
             bol.radius = r * s + 0.5;
             return F.intersectsSphere(bol);
           });
+      }
     }
   }
   /**
