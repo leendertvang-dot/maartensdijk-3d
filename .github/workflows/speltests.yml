@@ -29,10 +29,13 @@ jobs:
         include:
           - naam: Lopen, kaart, telefoon en treinen
             bestand: lopen
-            tests: node test/taal.mjs && node test/trein.mjs && node test/ui.mjs && MOB=1 node test/ui.mjs && node test/trailer.mjs && node test/land.mjs && BEELD=0 node test/samen.mjs
+            tests: node test/taal.mjs && node test/trein.mjs && node test/ui.mjs && MOB=1 node test/ui.mjs && node test/trailer.mjs && node test/land.mjs
           - naam: Vliegen, rijden, foto en rondvlucht
             bestand: rijden
             tests: node test/meer.mjs && node test/orgel.mjs && MOB=1 node test/orgel.mjs && node test/ringen.mjs && MOB=1 node test/ringen.mjs && BEELD=0 node test/parachute.mjs && MOB=1 BEELD=0 node test/parachute.mjs
+          - naam: Race en samen spelen
+            bestand: samen
+            tests: node test/race.mjs && MOB=1 node test/race.mjs && BEELD=0 node test/samen.mjs
     steps:
       - name: Code ophalen
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

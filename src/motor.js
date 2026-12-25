@@ -668,7 +668,7 @@ export class Motor {
     R.render(this.schV, scv);
     R.setRenderTarget(null);
     if (this.s.kub && v.spiegelt !== false) {
-      this.kubus ||= new Kubus(this);
+      this.kubus ||= new Kubus(this, this.s.kub > 1 ? 256 : 128);
       U.tKubus.value = null;
       this.kubus.teken(p, this.s.kub);
       U.tKubus.value = this.kubus.rt.texture;

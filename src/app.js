@@ -12,6 +12,11 @@ import { Spelers } from './spelers.js';
 import { Ringen, LEVELS } from './ringen.js';
 import { RingBeeld } from './ringbeeld.js';
 import { RingScherm } from './ringscherm.js';
+import { Race, RACEAUTO } from './race.js';
+import { BANEN } from './racebaan.js';
+import { RaceBeeld, Vlam } from './racebeeld.js';
+import { RaceScherm, plaatsNaam, tijd as raceTijd } from './racescherm.js';
+import { SPORT } from './auto.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
 import { inStappen, LANGSTE } from './stappen.js';
@@ -69,6 +74,9 @@ let M,
   W = null, // de wedstrijd die bezig is
   RG, // ringenspel met de F-35
   RS, // en zijn vensters
+  RC, // de race
+  RZ, // en zijn vensters
+  VL, // vlammen van de turbo
   F, // fotostand
   RL, // rondleiding
   LB, // het land van de boerderij
@@ -175,6 +183,7 @@ function spring(p, vlot) {
   w.classList.add('snel');
   w.classList.remove('weg');
   ringStop();
+  raceStop();
   setTimeout(
     () => {
       kerkUit();
@@ -199,7 +208,7 @@ function begin(p, metMuis, hoe) {
   geluid(bewaar.lees('geluid', true));
   spring(p);
   doek.focus();
-  if (!tik && metMuis && !['rond', 'voetbal', 'ringen'].includes(hoe)) {
+  if (!tik && metMuis && !['rond', 'voetbal', 'ringen', 'race'].includes(hoe)) {
     try {
       doek.requestPointerLock()?.catch?.(() => {});
     } catch {}
@@ -217,7 +226,9 @@ function begin(p, metMuis, hoe) {
               ? wedstrijd()
               : hoe === 'ringen'
                 ? ringspel()
-                : rijd(hoe),
+                : hoe === 'race'
+                  ? racen()
+                  : rijd(hoe),
       220,
     );
 }
@@ -227,23 +238,28 @@ const HULP = {
     ? [
         ['Links slepen', 'gas, rem en sturen'],
         ['Rechts slepen', 'rondkijken'],
+        ['Bliksem', 'turbo'],
         ['Camera', 'andere stand'],
       ]
     : [
         ['W S', 'gas en rem'],
         ['A D', 'sturen'],
-        ['Spatie', 'handrem'],
+        ['Spatie', 'handrem en driften'],
+        ['Shift', 'turbo'],
         ['C', 'andere camera'],
         ['Muis', 'rondkijken, wiel zoomt'],
+        ['Z', 'race'],
         ['T', 'toeteren'],
         ['R', 'uitstappen'],
       ],
   autoPad: [
     ['RT LT', 'gas en rem'],
     ['Linker stick', 'sturen'],
-    ['B', 'handrem'],
+    ['B', 'handrem en driften'],
+    ['A', 'turbo'],
     ['X', 'toeteren'],
     ['Y', 'andere camera'],
+    ['Kruisje rechts', 'race'],
     ['Kruisje links', 'uitstappen'],
   ],
   heliPad: [
@@ -270,8 +286,11 @@ const HULP = {
         ['H', 'landen en uitstappen'],
       ],
 };
-HULP.trekker = tik ? HULP.auto : [...HULP.auto.slice(0, -1), ['X', 'uitstappen']];
-HULP.trekkerPad = HULP.autoPad;
+const alleenAuto = ['turbo', 'race'];
+HULP.trekker = [...(tik ? HULP.auto : HULP.auto.slice(0, -1)), ...(tik ? [] : [['X', 'uitstappen']])].filter(
+  ([, w]) => !alleenAuto.includes(w),
+);
+HULP.trekkerPad = HULP.autoPad.filter(([, w]) => !alleenAuto.includes(w));
 HULP.chinook = tik
   ? [...HULP.heli.slice(0, -1), ['Parachute', 'eruit springen']]
   : [...HULP.heli.slice(0, -1), ['O', 'eruit springen'], ['K', 'landen en uitstappen']];
@@ -393,6 +412,7 @@ function toonRit() {
   $('#k_chinook').setAttribute('aria-pressed', s === 'chinook');
   $('#k_camera').hidden = !s && !S?.fiets;
   $('#k_ringen').hidden = s !== 'f35';
+  $('#k_race').hidden = $('#d_turbo').hidden = $('#m_turbovak').hidden = s !== 'auto';
   // de F-35 heeft zijn eigen meters, in de helm
   $('#meter').hidden = !s || s === 'f35';
   $('#d_flare').hidden = $('#d_laag').hidden = s !== 'f35';
@@ -460,6 +480,7 @@ async function springUit() {
 async function rijd(soort) {
   if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
   ringStop();
+  raceStop();
   if (R.v) {
     const zelfde = R.v.soort === soort,
       r = R.stapUit();
@@ -560,6 +581,7 @@ async function vlieg(h, eerste) {
 function rondleiding(soort) {
   if (kaart.open) kaart.close();
   ringStop();
+  raceStop();
   $('#melding').classList.remove('aan');
   if (staat === 'begin') return begin(P.plekken[0], false, soort === 'vlucht' ? 'rond' : 'gids');
   RL.stop();
@@ -874,6 +896,7 @@ $('#k_orgel').onclick = orgelBegin;
 // ---- ringenspel ----
 /** kies een level; dat kan overal, de F-35 komt vanzelf */
 function ringspel() {
+  raceStop();
   if (staat !== 'lopen' || F.aan || R.wacht || W || R.v?.soort === 'parachute' || $('dialog[open]') || kerkEerst())
     return;
   ringStop();
@@ -909,6 +932,64 @@ function ringBij(dt) {
   if (v?.soort !== 'f35' || v.landt) return ringStop();
   RG.tik(dt, v.midden);
   if (RG.aan) RS.toon(RG);
+}
+// ---- race ----
+/** kies een parcours; dat kan overal, de auto komt vanzelf */
+function racen() {
+  if (staat !== 'lopen' || F.aan || R.wacht || W || R.v?.soort === 'parachute' || $('dialog[open]') || kerkEerst())
+    return;
+  ringStop();
+  raceStop();
+  RZ.kiezen();
+}
+async function raceBegin(n) {
+  RL.stop();
+  if (R.v?.soort !== 'auto') {
+    if (R.v) R.klaar();
+    const p = P.plekken[0];
+    S.zet(p.x, -p.y, 0);
+    if (!(await stapIn('auto'))) return;
+  }
+  const a = R.v,
+    p = RC.begin(n, R.wegen, 5);
+  R.uit = false;
+  a.wat = { ...SPORT, ...RACEAUTO };
+  a.turbo = 0.5;
+  a.neerzetten(p.x, p.z, p.kijk);
+  R.R.begin(a);
+  if (V.klaar) V.verkeer.toon(false);
+  R.wachten = true;
+  M.schans = (x, z) => RC.schans(x, z);
+  S.stop();
+  waas();
+  M.belVers = true;
+  $('#rijhulp').hidden = true;
+  RZ.begin();
+  RZ.toon(RC);
+  doek.focus();
+}
+/** ruimt het parcours op en geeft de straten terug aan het verkeer */
+function raceOp() {
+  R.wachten = false;
+  RZ.eind();
+  M.schans = null;
+  if (R.vloot.auto) R.vloot.auto.wat = SPORT;
+  if (V.klaar) V.verkeer.toon(V.aan);
+}
+function raceStop() {
+  if (!RC?.aan) return;
+  RC.stop();
+  raceOp();
+}
+/** een beeld van de race, nadat de auto bewogen is */
+function raceBij(dt) {
+  VL?.tik(dt);
+  if (!RC.aan) return;
+  const { v } = R;
+  if (v?.soort !== 'auto') return raceStop();
+  RC.tik(dt, { x: v.x, z: v.z, kijk: v.kijk, v: v.v, gas: v.in.gas, hoog: v.hop });
+  R.wachten = RC.fase === 'aftellen';
+  if (RC.aan) RZ.toon(RC);
 }
 // ---- kaart ----
 const kaart = $('#kaart'),
@@ -1134,6 +1215,7 @@ $('#k_chinook').onclick = () => rijd('chinook');
 $('#k_ringen').onclick = ringspel;
 $('#k_samen').onclick = samen;
 $('#b_samen').onclick = () => SV?.toon();
+$('#k_race').onclick = racen;
 $('#d_spring').onclick = () => {
   parachute();
   doek.focus();
@@ -1153,6 +1235,7 @@ $('#b_trekker').onclick = (e) => begin(plek, e.detail > 0, 'trekker');
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 $('#b_f35').onclick = (e) => begin(plek, e.detail > 0, 'f35');
 $('#b_ringen').onclick = (e) => begin(plek, e.detail > 0, 'ringen');
+$('#b_race').onclick = (e) => begin(plek, e.detail > 0, 'race');
 $('#b_chinook').onclick = (e) => begin(plek, e.detail > 0, 'chinook');
 $('#b_voetbal').onclick = () =>
   begin(
@@ -1165,6 +1248,7 @@ for (const [id, k] of [
   ['#d_op', 'op'],
   ['#d_neer', 'neer'],
   ['#d_hand', 'hand'],
+  ['#d_turbo', 'turbo'],
   ['#d_toet', 'toet'],
 ]) {
   const b = $(id),
@@ -1233,6 +1317,11 @@ addEventListener('keydown', (e) => {
     // een toets ernaast mag je niet uit het spel halen
     if (/^Key[MFRXHKVNBO]$/.test(e.code)) return;
   }
+  if (RC.aan) {
+    if (e.code === 'KeyZ' || e.code === 'Escape') return raceStop();
+    if (/^Key[MFRXHKVNBOIJPUE]$/.test(e.code)) return;
+  }
+  if (e.code === 'KeyZ') return racen();
   if (e.code === 'KeyI') return ringspel();
   if (e.code === 'KeyV') return wedstrijd();
   if (e.code === 'KeyU') samen();
@@ -1611,14 +1700,33 @@ const PAD = new Pad({
   start: (in_) =>
     in_ &&
     staat === 'lopen' &&
-    (RG.aan ? ringStop() : W ? wedstrijdStop() : $('#menu').open ? $('#menu').close() : openMenu()),
+    (RG.aan
+      ? ringStop()
+      : RC.aan
+        ? raceStop()
+        : W
+          ? wedstrijdStop()
+          : $('#menu').open
+            ? $('#menu').close()
+            : openMenu()),
   terug: (in_) =>
-    in_ && staat === 'lopen' && !W && !RG.aan && (kaart.open ? kaart.close() : !$('dialog[open]') && openKaart()),
-  op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && rijd('heli'),
-  neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && foto(!F.aan),
-  links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && rijd('auto'),
+    in_ &&
+    staat === 'lopen' &&
+    !W &&
+    !RG.aan &&
+    !RC.aan &&
+    (kaart.open ? kaart.close() : !$('dialog[open]') && openKaart()),
+  op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd('heli'),
+  neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && !RC.aan && foto(!F.aan),
+  links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd('auto'),
   rechts: (in_) =>
-    in_ && !ALS.loop(1) && staat === 'lopen' && !W && !RG.aan && (R.v?.soort === 'f35' ? ringspel() : fiets(!S.fiets)),
+    in_ &&
+    !ALS.loop(1) &&
+    staat === 'lopen' &&
+    !W &&
+    !RG.aan &&
+    !RC.aan &&
+    (R.v?.soort === 'f35' ? ringspel() : R.v?.soort === 'auto' ? racen() : fiets(!S.fiets)),
 });
 document.querySelectorAll('[name=kw]').forEach((r) => {
   r.checked = r.value === kwal;
@@ -1695,7 +1803,9 @@ const TOETSEN = [
     'Auto',
     ['R', 'instappen en uitstappen'],
     ['W S, A D', 'gas en rem, sturen'],
-    ['Spatie', 'handrem'],
+    ['Spatie', 'handrem en driften'],
+    ['Shift', 'turbo'],
+    ['Z', 'race beginnen en stoppen'],
     ['T', 'toeteren, op de fiets bellen'],
   ],
   [
@@ -1759,6 +1869,7 @@ bijTaal(() => {
 $('#meetknop').onclick = () => {
   $('#menu').close();
   ringStop();
+  raceStop();
   if (R.v) R.klaar();
   RL.stop();
   if (KB.binnen) {
@@ -1809,6 +1920,29 @@ function mini() {
       mk.fill();
       mk.stroke();
     }
+  if (RC?.aan) {
+    // het parcours en de tegenstanders
+    const p = (q) => {
+      const [a, b] = K.punt(q.x, -q.z);
+      return [168 + (a - x) * s, 168 + (b - y) * s];
+    };
+    mk.beginPath();
+    for (const q of RC.B.Q) mk.lineTo(...p(q));
+    if (RC.B.rond) mk.closePath();
+    mk.strokeStyle = '#e58a00';
+    mk.lineWidth = 9;
+    mk.lineJoin = 'round';
+    mk.stroke();
+    mk.fillStyle = '#c1121f';
+    mk.strokeStyle = '#fff';
+    mk.lineWidth = 4;
+    for (const a of RC.L) {
+      mk.beginPath();
+      mk.arc(...p(a), 10, 0, 7);
+      mk.stroke();
+      mk.fill();
+    }
+  }
   mk.save();
   mk.translate(168, 168);
   mk.rotate(-S.kijk);
@@ -1942,6 +2076,7 @@ function lus(nu) {
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   ringBij(dt);
   SM?.tik(dt);
+  raceBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
   else if (OS.open) {
@@ -1968,6 +2103,10 @@ function lus(nu) {
     mt = nu + 90;
     if (R.v) {
       $('#m_snel').textContent = Math.round(R.v.snelheid * 3.6);
+      if (R.v.soort === 'auto') {
+        $('#m_turbo').style.setProperty('--turbo', R.v.turbo.toFixed(3));
+        $('#m_turbo').classList.toggle('aan', R.v.turboAan);
+      }
       if (R.v.lucht) $('#m_hoog').textContent = Math.max(0, Math.round(R.v.pos.y));
       if (R.v.soort === 'parachute') springKnop();
     }
@@ -2100,6 +2239,42 @@ function leef(dt) {
       new RingBeeld(M),
     );
     RS = new RingScherm({ levels: LEVELS, bewaar, open: openVenster, kies: ringBegin, stop: ringStop });
+    RC = new Race(
+      {
+        tel(n) {
+          roep(n || t('Start!'), 800);
+          G.raceTel(n);
+        },
+        ronde(n, s) {
+          roep(n === RC.ronden ? t('Laatste ronde') : t('Ronde {0}', n), 1400);
+          melding(t('Rondetijd {0}', raceTijd(s)), 2600);
+          G.ring(4);
+        },
+        plaats(n, oud) {
+          if (n < oud) roep(plaatsNaam(n), 900);
+        },
+        verkeerd: () => roep(t('Verkeerde kant op!'), 1600),
+        terug(p) {
+          waas();
+          R.v.neerzetten(p.x, p.z, p.kijk);
+          R.R.begin(R.v);
+          M.belVers = true;
+        },
+        duw(v, opzij, klap) {
+          R.v.v += v;
+          R.v.vz += opzij;
+          if (klap) R.opStoot(klap * 0.6, R.v);
+        },
+        klaar(uitslag) {
+          raceOp();
+          RZ.uitslag(uitslag);
+          if (uitslag.plaats <= 3) G.doelpunt();
+        },
+      },
+      (x, z) => M.vast(x, z),
+      new RaceBeeld(M),
+    );
+    RZ = new RaceScherm({ banen: BANEN, bewaar, open: openVenster, kies: raceBegin, stop: raceStop });
     F = new Foto({ M, S });
     OS = new OrgelScherm(
       $('#orgel'),
@@ -2192,6 +2367,10 @@ function leef(dt) {
       PAD.tril(k);
     };
     R.opSchakel = () => G.schakel();
+    R.opAuto = (a) => {
+      VL = new Vlam(a);
+      a.opTurbo = () => G.turbo();
+    };
     R.opEffect = (wat, v) => {
       G[wat](Math.hypot(v.x - M.cam.position.x, v.z - M.cam.position.z, v.pos.y - M.cam.position.y));
       if (v === R.v) PAD.tril(wat === 'flare' ? 0.3 : 0.9, wat === 'flare' ? 90 : 420);
@@ -2254,6 +2433,11 @@ function leef(dt) {
       S,
       meet,
       R,
+      RC,
+      RZ,
+      get VL() {
+        return VL;
+      },
       V,
       VB,
       wedstrijd: () => [W, SP],

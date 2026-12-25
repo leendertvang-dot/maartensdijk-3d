@@ -88,7 +88,7 @@ export class Rit {
     this.R = new Regie(M);
     this.wegen = null;
     this.pad = null; // spelcontroller
-    this.duim = { op: 0, neer: 0, hand: 0 }; // knoppen op het scherm
+    this.duim = { op: 0, neer: 0, hand: 0, turbo: 0 }; // knoppen op het scherm
   }
   /** modellen alvast ophalen, zodat instappen meteen gaat */
   async haal(soort) {
@@ -102,6 +102,7 @@ export class Rit {
       if (lucht || soort === 'auto') {
         v.k = new Klokken(lucht ? 1024 : 512, lucht ? 320 : 256, this.kaart, M.I.rand);
         v.U.tScherm.value = v.k.t;
+        if (soort === 'auto') this.opAuto?.(v);
       }
       v.opStoot = (k) => this.opStoot?.(k, v);
       v.opGeland = () => this.v === v && this.opGeland?.();
@@ -335,6 +336,9 @@ export class Rit {
       i.gas = this.uit ? 0 : g;
       i.rem = this.uit ? 1 : r;
       i.hand = t.op || d.hand || p?.b ? 1 : 0;
+      i.turbo = t.snel || d.turbo || p?.a ? 1 : 0;
+      // bij het aftellen van een race sta je nog op de rem
+      if (this.wachten) Object.assign(i, { gas: 0, turbo: 0, hand: 1 });
     }
     if (p && (p.rx || p.ry)) this.R.draai(-p.rx * dt * 2.4, -p.ry * dt * 1.7);
   }

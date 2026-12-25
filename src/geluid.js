@@ -585,6 +585,18 @@ export class Geluid {
     this.toon(f, 0.12, 0.16, 'triangle');
     this.toon(f * 1.5, 0.12, 0.34, 'triangle', this.uit, 0.09);
   }
+  /** aftellen van de race: drie keer kort, en dan een lange hoge toon */
+  raceTel(n) {
+    if (!this.c || !this.aan) return;
+    this.toon(n ? 440 : 880, 0.13, n ? 0.18 : 0.6, 'square');
+  }
+  /** sissend gas als de turbo opengaat */
+  turbo() {
+    if (!this.c || !this.aan) return;
+    this.tikje(900, 0.32, 1.1, 0.7);
+    this.tikje(3200, 0.14, 0.7, 1.2);
+    this.toon(120, 0.16, 0.8, 'sawtooth', this.uit, 0, 420);
+  }
   ringMis() {
     if (!this.c || !this.aan) return;
     this.toon(230, 0.12, 0.35, 'triangle', this.uit, 0, 150);
