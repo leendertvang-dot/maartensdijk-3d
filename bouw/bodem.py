@@ -1,6 +1,8 @@
 """Straten, stoepen, groen, water, oevers, bruggen, snelweg en spoor."""
 
 import schoolplein
+import sportpark
+import volkstuin
 import straatwerk
 from huis import *
 
@@ -122,7 +124,7 @@ for e in T:
         T2 += [(e[0], e[1].intersection(ROOD), "asfalt_rood", e[3], e[4]), (e[0], e[1].difference(ROOD), *e[2:])]
     else:
         T2.append(e)
-T = schoolplein.graaf(T2)
+T = volkstuin.verf(sportpark.verf(schoolplein.graaf(T2), TM))
 BT_ = dict(
     klinkers_rood=(1.0, 1.0, 1.0),
     klinkers_grijs=(0.92, 0.91, 0.89),

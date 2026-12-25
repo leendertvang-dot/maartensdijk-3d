@@ -1,5 +1,7 @@
 """Kavels, tuinen, heggen, schuttingen, opritten; verzamelt ook struiken, tuinbomen en auto's op de oprit."""
 
+import sportpark
+import volkstuin
 from bodem import *
 
 GAZON = []
@@ -381,9 +383,10 @@ for i, (g, p) in enumerate(KAV):
     groot = g.area > 1500
     pad = opr = None
     if p is None:
-        if e.area > 400:
-            pass
-        leg_tuin(e, hoek(e))
+        if e.intersects(volkstuin.OMTREK):  # om de volkstuinen heen loopt een breed graspad
+            leg(e.difference(volkstuin.OMTREK), ERFZ, "gras", (1, 1, 0.95))
+        else:
+            leg_tuin(e, hoek(e))
     else:
         f = p.front
         u = np.array([-f[1], f[0]])
@@ -660,5 +663,7 @@ for (tp, pl), t, c in bgt["scheiding_lijn"]:
                         faces="tnesw",
                     )
                 lijn(COL, a, b, 0.25)
+sportpark.leg(globals())
+volkstuin.leg(globals())
 if __name__ == "__main__":
     BK.schrijf(B + "dorp")
