@@ -67,6 +67,10 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     lijst('const ZIN = {', '\n};');
     for (const m of s.matchAll(/(?:knop|eenheid): '([^']+)'/g)) bij(m[1], f);
   }
+  if (f === 'temposcherm.js') {
+    lijst('STAND = {', '\n  },');
+    lijst('export const HULP = {', '\n};');
+  }
   if (f === 'ringen.js') for (const m of s.matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
   if (f === 'racescherm.js') {
     for (const [, z] of s.matchAll(/^ {2}\['\w+', '([^']+)'\]/gm)) bij(z, f);

@@ -246,6 +246,13 @@
       </button>
       <div id="meter" hidden>
         <p><b id="m_snel">0</b><small>km/u</small></p>
+        <div id="m_tempo" role="group" aria-label="Snelheidsregeling" hidden>
+          <button id="t_min" aria-label="Doelsnelheid lager" aria-keyshortcuts="-">−</button>
+          <button id="t_stand" aria-keyshortcuts="Q E">
+            <i class="bord" aria-hidden="true"></i><span><span class="naam"></span><small></small></span>
+          </button>
+          <button id="t_plus" aria-label="Doelsnelheid hoger" aria-keyshortcuts="+">+</button>
+        </div>
         <p id="m_turbovak" hidden><small>Turbo</small><i id="m_turbo"></i></p>
         <p id="m_hoogvak"><b id="m_hoog">0</b><small>m hoog</small></p>
         <p id="m_baalvak" hidden><b id="m_baal">0</b><small>van 8 balen</small></p>
@@ -311,6 +318,10 @@
             <path d="M4 6a10 10 0 0 0 0 12M20 6a10 10 0 0 1 0 12M12 9v3.500M12 15v.1" />
           </svg>
         </button>
+      </div>
+      <div id="pedalen" role="group" aria-label="Pedalen" hidden>
+        <button id="p_rem" aria-label="Rem, en achteruit als je stilstaat"><i></i><span>Rem</span></button>
+        <button id="p_gas" aria-label="Gas: hoe hoger je duim, hoe harder"><i></i><span>Gas</span></button>
       </div>
       <button id="schop" aria-label="Schieten" hidden>
         <svg viewBox="0 0 24 24">

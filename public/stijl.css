@@ -356,7 +356,7 @@ button {
   align-items: baseline;
   gap: 6px;
 }
-#meter p + p {
+#meter p ~ p {
   background: var(--bord);
   color: var(--wit);
 }
@@ -964,6 +964,207 @@ button {
 }
 #m_turbo.aan {
   background-image: linear-gradient(#ffd166, #ffd166);
+}
+/* de snelheidsregeling van de auto: een verkeersbord met de doelsnelheid, en daarnaast lager en hoger */
+#m_tempo {
+  display: flex;
+  background: var(--plaat);
+  border-left: 1px solid var(--lijn);
+}
+#m_tempo[hidden] {
+  display: none;
+}
+#m_tempo button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  color: var(--bord);
+  font-size: 26px;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+#m_tempo button[hidden] {
+  display: none;
+}
+#m_tempo button:hover {
+  background: var(--wit);
+}
+#m_tempo button:focus-visible {
+  outline-offset: -3px;
+}
+#m_tempo button:disabled {
+  color: #9aa7b0;
+  cursor: default;
+}
+#m_tempo #t_stand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 4px;
+  min-width: 122px;
+  font-size: 17px;
+  text-align: left;
+}
+#t_stand > span {
+  display: grid;
+  line-height: 1.12;
+  padding-top: 3px;
+}
+#meter #t_stand small {
+  font-size: 13px;
+  color: var(--grijs);
+  white-space: pre;
+}
+#t_stand .bord {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding-top: 3px;
+  font-style: normal;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #111;
+  background: var(--wit);
+  border-radius: 50%;
+}
+/* een snelheidslimiet, een adviessnelheid en het einde van alle verboden */
+#t_stand .bord.dorp {
+  border: 5px solid #c4161c;
+}
+#t_stand .bord.stap {
+  color: var(--wit);
+  background: var(--bord);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 2px var(--bord),
+    inset 0 0 0 3.5px var(--wit);
+}
+#t_stand .bord.vrij {
+  border: 1.5px solid #8b979f;
+  background: linear-gradient(
+      135deg,
+      transparent 39%,
+      #333 40% 43%,
+      transparent 44% 47%,
+      #333 48% 51%,
+      transparent 52% 55%,
+      #333 56% 59%,
+      transparent 60%
+    )
+    var(--wit);
+}
+/* gas en rem onder je rechterduim: hoe hoger je duim, hoe dieper het pedaal */
+#pedalen {
+  --gas: min(156px, 38vh);
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+#pedalen[hidden] {
+  display: none;
+}
+#pedalen button {
+  position: relative;
+  width: 74px;
+  height: calc(var(--gas) * 0.74);
+  border-radius: 14px;
+  overflow: hidden;
+  background: repeating-linear-gradient(#00518f17 0 3px, transparent 3px 15px) #f3f5f6e0;
+  color: var(--bord);
+  font-size: 17px;
+  font-weight: 750;
+  box-shadow: 0 5px 16px #0c1f2e40;
+  touch-action: none;
+}
+#pedalen #p_gas {
+  height: var(--gas);
+}
+#pedalen i {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--in, 0) * 100%);
+  background: var(--bord);
+  opacity: 0.42;
+}
+#pedalen #p_rem i {
+  background: var(--rood);
+}
+#pedalen span {
+  position: absolute;
+  inset: auto 0 9px;
+}
+#pedalen .in {
+  box-shadow:
+    0 0 0 3px var(--wit),
+    0 5px 16px #0c1f2e40;
+}
+@media (pointer: coarse) {
+  .pedaal #mini {
+    right: calc(max(16px, env(safe-area-inset-right)) + 172px);
+  }
+  .pedaal #duim {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + min(156px, 38vh) + 12px);
+    grid-auto-flow: column;
+    gap: 10px;
+  }
+  .pedaal #duim button {
+    width: 58px;
+    height: 58px;
+  }
+  .pedaal #duim svg {
+    width: 29px;
+    height: 29px;
+  }
+}
+/* kleine telefoon liggend: de turbo smaller, anders schuift de teller onder het kaartje */
+@media (pointer: coarse) and (max-width: 740px) and (orientation: landscape) {
+  .pedaal #m_turbovak small {
+    display: none;
+  }
+  .pedaal #m_turbo {
+    width: 56px;
+  }
+}
+/* staand is er naast de pedalen alleen plek voor de teller: het bord eronder, het kaartje erboven */
+@media (pointer: coarse) and (max-width: 600px) and (orientation: portrait) {
+  .pedaal #meter {
+    flex-direction: column;
+  }
+  .pedaal #m_tempo {
+    border: 0;
+    border-top: 1px solid var(--lijn);
+    height: 50px;
+  }
+  .pedaal #m_tempo #t_stand {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+  }
+  .pedaal #m_tempo button:not(#t_stand) {
+    min-width: 44px;
+  }
+  .pedaal #m_tempo:has(#t_min:not([hidden])) #t_stand > span {
+    display: none;
+  }
+  .pedaal #mini {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 168px);
+  }
+  .pedaal #duim {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 292px);
+    grid-auto-flow: row;
+  }
+  .pedaal #rijhulp {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 122px);
+    max-width: calc(100vw - 160px);
+  }
 }
 /* in de kerk: geen voertuigen, en aan het orgel alleen het klavier */
 .kerk #vervoer,
@@ -1794,7 +1995,8 @@ summary {
 .over a {
   color: var(--bord);
 }
-@media (max-width: 1080px) {
+/* onder deze breedte schuiven de knoppen over het straatnaambord */
+@media (max-width: 1260px) {
   #boven {
     flex-direction: column;
     align-items: flex-end;
