@@ -127,14 +127,17 @@ const uit = await p.evaluate(() => {
   const { M, LB } = __md,
     { L } = LB,
     tel = () => LB.blokken.filter(Boolean).length,
+    // twee van het vlak, de rest is hooi; dat mag samen niet te zwaar worden
+    zwaar = 2 + LB.blokken.reduce((s, o) => s + (o ? o.geometry.index.count / 3 : 0), 0),
     voor = tel();
   L.raap(L.lijn(0, L.breed, 0), L.lijn(0, L.breed, L.lang));
   for (let i = 0; i < 40; i++) LB.tik();
   const na = tel();
   LB.zet(false);
-  return { voor, na, uit: M.U.uLandM.value.x, zicht: LB.g.visible };
+  return { zwaar, voor, na, uit: M.U.uLandM.value.x, zicht: LB.g.visible };
 });
-assert.ok(uit.voor > 5 && uit.na === 0 && uit.uit === 0 && !uit.zicht, JSON.stringify(uit));
+console.log('driehoeken van het land zelf', uit.zwaar);
+assert.ok(uit.zwaar < 20000 && uit.voor > 5 && uit.na === 0 && uit.uit === 0 && !uit.zicht, JSON.stringify(uit));
 assert.deepEqual(fouten, []);
 await b.close();
 s.stop();
