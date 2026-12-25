@@ -324,6 +324,7 @@ export const EN = {
   'Stijg eerst op tot {0} meter boven de grond, dan kun je springen.':
     'Climb to {0} metres above the ground first, then you can jump.',
   'Vlieg eerst boven het dorp, dan kun je springen.': 'Fly over the village first, then you can jump.',
+  'Springen kan uit een vliegende Chinook. Stap in met K.': 'You can jump from a flying Chinook. Get in with K.',
   'Je springt! Met B gaat je parachute open.': 'You jump! Press B to open your parachute.',
   'Je springt! Tik op de parachute om hem te openen.': 'You jump! Tap the parachute to open it.',
   'Je springt! Met de spatiebalk gaat je parachute open.': 'You jump! Press the space bar to open your parachute.',
