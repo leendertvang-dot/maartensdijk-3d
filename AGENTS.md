@@ -108,6 +108,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `boer.js`                   | De trekkers waar je zelf mee rijdt, een oude en een grote; `VORMEN` zegt welke er zijn                             |
 | `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                                          |
 | `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                                           |
+| `dorpswegje.js`             | Twee oude stuwtjes in de sloot en zes leilinden langs de Dorpsweg                                                  |
 | `maaier.js`, `snippers.js`  | De schijvenmaaier achter je trekker: opzij draaien, zakken, maaien; en het gras dat wegvliegt                      |
 | `maaiklus.js`               | Maaien op het scherm: knop, uitleg, teller en kaart; `balenklus.js` verdeelt de toetsen                            |
 | `hark.js`, `harkklus.js`    | De dubbele cirkelhark, op dezelfde manier: veegt gemaaid gras op een rij                                           |

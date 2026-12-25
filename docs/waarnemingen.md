@@ -93,7 +93,7 @@ Uit het rijksmonumentenregister (26487 tot en met 26490, 26496 en 26500) en foto
 - **N -190 (rond 1800)**: langhuis, voorhuis wit gepleisterd met zwarte plint, stal van oude steen. Vier brede ramen van 4x5 ruiten met donker raamhout, okergele kozijnen en donkergroene luiken, boven een raam in het midden, donkere vorsten.
 - **Z 315 en Z 350**: kleine ruiten (3x4 en 4x4), zwarte luiken tot aan de bovenruiten, zwarte plint.
 - **Riet**: 25 tot 35 cm dik, rond op de hoeken, de rand haaks afgesneden en ruim 30 cm over de muur. Vorsten van rode of grijze pannen in specie op de nok. Geen goot.
-- **In de sloot langs de Dorpsweg** staan twee stuwtjes uit de 19e eeuw (26498 en 26499), ook rijksmonument: houten schot tussen ijzeren stijlen, juk met rol en kettingen, een dakje en een wiel. Nog niet gebouwd.
+- **In de sloot langs de Dorpsweg** staan twee stuwtjes uit de 19e eeuw (26498 en 26499), ook rijksmonument: houten schot tussen ijzeren stijlen, juk met rol en kettingen, een dakje en een wiel. Gebouwd in `src/dorpswegje.js`.
 
 ## Tolakkerweg (24 dec 2026, vanuit de open luchtfoto en de monumentenlijst, niet vanaf de straat gezien)
 
