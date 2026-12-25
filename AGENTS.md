@@ -62,6 +62,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samen.js`                  | Kamercodes, berichten nakijken en vloeiend volgen; weet niets van internet of beeld                |
 | `verbinding.js`             | De lijn tussen de spelers (WebRTC via PeerJS): kamer maken, meedoen, doorgeven                     |
 | `gasten.js`                 | De andere spelers in beeld, met naambordje en schaduw                                              |
+| `medespeler.js`             | Iemand anders te voet of in een voertuig in beeld, voor samen spelen en de race                    |
 | `samenscherm.js`            | Het venster van samen spelen                                                                       |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                    |
 | `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                                 |
@@ -72,6 +73,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `ringbeeld.js`              | De ringen in beeld                                                                                 |
 | `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                          |
 | `race.js`                   | De race: tegenstanders, ronden, plaats, tijd en schansen; weet niets van beeld                     |
+| `luchtrace.js`              | Race door ringen met de helikopter, Chinook en F-35: parcoursen, tegenstanders en straftijd        |
 | `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                   |
 | `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                       |
 | `racescherm.js`             | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                              |

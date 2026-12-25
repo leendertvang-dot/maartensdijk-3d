@@ -790,7 +790,7 @@ button {
   display: none;
 }
 /* ringenspel en race: de stand bovenaan, en de vensters om te kiezen en voor de uitslag */
-:is(.ringspel, .racet) :is(#straat, #boven, #gids) {
+:is(.ringspel, .racet) :is(#straat, #boven, #gids, #d_kar) {
   display: none !important;
 }
 :is(#ringstand, #racestand) {
@@ -844,6 +844,22 @@ button {
 .ster {
   color: #a85a00;
   letter-spacing: 2px;
+}
+#ck_soort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 12px;
+}
+#ck_soort button {
+  background: #e0e6e9;
+  border-radius: 8px;
+  padding: 10px 13px 7px;
+  font-weight: 650;
+}
+#ck_soort [aria-pressed='true'] {
+  background: var(--bord);
+  color: var(--wit);
 }
 :is(#rk_lijst, #ck_lijst) {
   list-style: none;

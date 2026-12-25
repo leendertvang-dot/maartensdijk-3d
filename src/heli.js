@@ -185,6 +185,22 @@ export class Heli extends Voertuig {
     this.sprong = true;
     this.plaats(0);
   }
+  /** meteen in de lucht, met vaart: voor het ringenspel en een race */
+  inLucht({ x, y, z, kijk, vaart }) {
+    this.neerzetten(x, z, kijk);
+    this.volg({ x, y, z, kijk, vaart });
+    this.staat = false;
+    this.toeren = this.motor = 1;
+    this.grond = this.bodem();
+    this.plaats(0);
+  }
+  /** aan een draadje, zolang een race nog niet begonnen is */
+  volg({ x, y, z, kijk, vaart }) {
+    this.pos.set(x, y, z);
+    this.kijk = kijk;
+    this.draai = this.rol = this.rolV = 0;
+    this.v.set(-Math.sin(kijk) * vaart, 0, -Math.cos(kijk) * vaart);
+  }
   get x() {
     return this.pos.x;
   }
