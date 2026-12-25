@@ -559,9 +559,31 @@ class Bos {
     this.b[i + 3] = t3;
     this.n++;
   }
+  // zet vooraan wat in beeld is en teken alleen dat; van de rest blijft bewaard waar het staat
+  snij(ziet) {
+    const { a, n } = this,
+      A = new Uint32Array(a.buffer, a.byteOffset, n * 4),
+      B = new Uint32Array(this.b.buffer, this.b.byteOffset, n);
+    let v = 0,
+      anders = false;
+    for (let i = 0; i < n; i++) {
+      if (!ziet(a[i * 4], a[i * 4 + 1], a[i * 4 + 3])) continue;
+      if (i !== v) {
+        anders = true;
+        for (let k = 0; k < 4; k++) [A[v * 4 + k], A[i * 4 + k]] = [A[i * 4 + k], A[v * 4 + k]];
+        [B[v], B[i]] = [B[i], B[v]];
+      }
+      v++;
+    }
+    this.g.instanceCount = v;
+    if (anders) this.stuur();
+  }
   eind() {
     this.g.instanceCount = this.n;
     this.o.visible = this.n > 0;
+    this.stuur();
+  }
+  stuur() {
     if (this.n) {
       this.A.clearUpdateRanges();
       this.A.addUpdateRange(0, this.n * 4);
@@ -575,6 +597,7 @@ class Bos {
 export class Groen {
   constructor(sc, U, buf, info, ding, dmeta) {
     this.sc = sc;
+    sc.onBeforeRender = (R, _, cam) => this.snij(cam);
     this.U = U;
     this.info = info;
     this.kr = 1;
@@ -787,6 +810,7 @@ export class Groen {
   // alle bomen als plaatje: een vaste lijst per soort, de videokaart laat weg wat dichtbij staat
   vulPlaatjes() {
     if (!this.P) return;
+    this.kant = null;
     for (const k of this.soorten) {
       const p = this.P[k];
       p.begin();
@@ -802,7 +826,70 @@ export class Groen {
     this.deel = f;
     for (const k of this.soorten) {
       const p = this.P?.[k];
-      if (p) p.g.instanceCount = p.dorp + Math.round((p.n - p.dorp) * f);
+      if (p) p.vol = p.dorp + Math.round((p.n - p.dorp) * f);
+    }
+    this.kant = null;
+  }
+  /**
+   * Alleen de bomen van dichtbij die in dit beeld vallen. De lijst van bij() is ruimer, want die blijft een paar stappen
+   * staan. Hier komt wat in beeld is vooraan en wordt de rest niet getekend.
+   */
+  snij(cam) {
+    if (cam.parent) return; // de spiegeling op een auto tekent alleen plaatjes
+    const F = (this.F ||= new T.Frustum()).setFromProjectionMatrix(
+        (this.FM ||= new T.Matrix4()).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
+      ),
+      bol = (this.Fb ||= new T.Sphere());
+    for (const k of this.soorten) {
+      const { R, H } = this.info.boom[k],
+        r = Math.hypot(R * 1.3, H * 0.55);
+      for (const l of this.V[k].l)
+        for (const q of [l.blad, l.hout])
+          q.snij((x, z, s) => {
+            bol.center.set(x, H * 0.5 * s, z);
+            bol.radius = r * s + 0.5;
+            return F.intersectsSphere(bol);
+          });
+    }
+  }
+  /**
+   * De plaatjes aan de kant waar je heen kijkt, in een eigen korte lijst. De spiegeling op een auto kijkt alle kanten op en
+   * tekent de hele lijst, net als wie recht naar beneden kijkt. Wat voorbij de zichtgrens staat is helemaal in de lucht
+   * opgegaan en valt ook af. De lijst blijft staan tot je een stuk verder bent of draait.
+   */
+  kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh) {
+    this.rondom = alles;
+    if (alles || !this.P) return;
+    const k = this.kant,
+      ver = this.U.uVer.value.y,
+      stap = 8 + hh * 0.1;
+    if (
+      k &&
+      Math.hypot(cx - k[0], cz - k[1]) < stap &&
+      kx * k[2] + kz * k[3] > 0.9988 && // 0,05 rad
+      Math.abs(hoek - k[4]) < 0.01 &&
+      Math.abs(ver - k[5]) < k[5] * 0.01 &&
+      Math.abs(hh - k[6]) < stap
+    )
+      return;
+    this.kant = [cx, cz, kx, kz, hoek, ver, hh];
+    const sh = Math.sqrt(1 - hoek * hoek),
+      d2 = (ver * 1.01 + stap + 10) ** 2;
+    for (const n of this.soorten) {
+      const { a, b, vol, zicht } = this.P[n],
+        R = this.info.boom[n].R * 1.3;
+      zicht.begin();
+      for (let i = 0; i < vol * 4; i += 4) {
+        const dx = a[i] - cx,
+          dz = a[i + 1] - cz;
+        const q2 = dx * dx + dz * dz;
+        if (q2 > d2) continue;
+        // schuin omlaag zie je in de hoeken van het beeld verder opzij
+        const m = R * a[i + 3] + stap + 2 + (hh && 0.7 * Math.max(0, hh + 9 - 0.36 * Math.sqrt(q2)));
+        if (Math.abs(dx * kz - dz * kx) * hoek - (dx * kx + dz * kz) * sh > m) continue;
+        zicht.zet(a[i], a[i + 1], a[i + 2], a[i + 3], b[i], b[i + 1], b[i + 3], b[i + 2]);
+      }
+      zicht.eind();
     }
   }
   /** top van de boom die boven deze plek hangt, 0 als er geen is */
@@ -936,9 +1023,15 @@ export class Groen {
         uSoort: { value: i },
         uLod: this.lodU(k, 2),
       });
-      const p = new Bos(this.plat, RUW(plaatVert, plaatFrag, UL, { side: T.DoubleSide }), 200);
-      p.o.renderOrder = 4;
-      this.g.add(p.o);
+      const stof = RUW(plaatVert, plaatFrag, UL, { side: T.DoubleSide }),
+        p = new Bos(this.plat, stof, 200),
+        z = (p.zicht = new Bos(this.plat, stof, 200));
+      p.o.renderOrder = z.o.renderOrder = 4;
+      // per beeld een van de twee: de hele lijst of alleen de kant waar je heen kijkt
+      const heel = (cam) => this.rondom !== false || cam.parent?.type === 'CubeCamera';
+      p.o.onBeforeRender = (R, sc, cam) => (p.g.instanceCount = heel(cam) ? p.vol : 0);
+      z.o.onBeforeRender = (R, sc, cam) => (z.g.instanceCount = heel(cam) ? 0 : z.n);
+      this.g.add(p.o, z.o);
       this.P[k] = p;
     });
     this.U.tS.value = S0;
@@ -1154,13 +1247,17 @@ export class Groen {
     const { V } = this;
     for (const o of this.gr) o.visible = this.gras && hh < 18;
     this.kiesGras(cx, cz, kx, kz, hoek, alles);
+    this.kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh);
     for (const k of this.soorten)
       V[k].l.forEach((l) => {
         l.blad.begin();
         l.hout.begin();
       });
     const dicht = [],
-      ver = this.grens(21.6)[1] + 4,
+      sh = Math.sqrt(1 - hoek * hoek),
+      over = 4.6 + hh * 0.05, // de overgang tussen twee niveaus, plus wat je loopt tot de volgende keer
+      laag = hh && hh + 9, // hoe ver de grond onder je ligt als je vliegt
+      ver = this.grens(21.6)[1] + over,
       vak = hh < ver ? Math.sqrt(ver * ver - hh * hh) : -1;
     if (vak > 0)
       for (let i = Math.floor((cx - vak) / 40); i <= Math.floor((cx + vak) / 40); i++)
@@ -1170,12 +1267,14 @@ export class Groen {
               dz = b.z - cz,
               dh = Math.sqrt(dx * dx + dz * dz),
               d = hh ? Math.sqrt(dh * dh + hh * hh) : dh,
-              m = b.h * 0.7 + 6;
-            if (!alles && dh > m && dx * kx + dz * kz < dh * hoek - m) continue;
+              // zo ver steekt de boom opzij uit; schuin omhoog of omlaag zie je in de hoeken van het beeld verder opzij
+              m =
+                this.info.boom[b.k].R * b.s * 1.3 + 2 + hh * 0.05 + 0.7 * Math.max(0, Math.max(b.h, laag) - 0.36 * dh);
+            if (!alles && Math.abs(dx * kz - dz * kx) * hoek - (dx * kx + dz * kz) * sh > m) continue;
             const [d0, d1] = this.grens(this.info.boom[b.k].H),
               v = V[b.k];
-            if (d < d0 + 3) dicht.push([d, b]);
-            if (d > d0 - 3 && d < d1 + 4) {
+            if (d < d0 + over) dicht.push([d, b]);
+            if (d > d0 - over && d < d1 + over) {
               v.l[1].blad.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
               v.l[1].hout.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f);
             }
