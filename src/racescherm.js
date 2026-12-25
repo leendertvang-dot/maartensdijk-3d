@@ -72,6 +72,7 @@ export class RaceScherm {
   }
   lijst() {
     $('#ck_samen').hidden = !this.kamer();
+    $('#ck_hulp').hidden = !['auto', 'trekker'].includes(this.soort);
     $('#ck_soort').replaceChildren(
       ...SOORTEN.map(([soort, naam]) => {
         const b = maak('button', '', t(naam));

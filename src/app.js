@@ -1086,6 +1086,7 @@ async function raceNaar(n, samen = null) {
     if (soort === 'trekker') v.wat = { ...TREKKER, ...RACETREKKER };
     if (v) {
       v.turbo = 0.5;
+      v.hulp = $('#ck_hulp input').checked ? (a) => RC.hulp(a) : null;
       v.neerzetten(p.x, p.z, p.kijk, p.y);
     } else S.zet(p.x, p.z, p.kijk, p.y);
     R.wachten = S.wachten = true;
@@ -1107,8 +1108,8 @@ function raceOp() {
   S.zuig = 1;
   RZ.eind();
   M.schans = null;
-  if (R.vloot.auto) R.vloot.auto.wat = SPORT;
-  if (R.vloot.trekker) R.vloot.trekker.wat = TREKKER;
+  if (R.vloot.auto) Object.assign(R.vloot.auto, { wat: SPORT, hulp: null });
+  if (R.vloot.trekker) Object.assign(R.vloot.trekker, { wat: TREKKER, hulp: null });
   if (V.klaar) V.verkeer.toon(V.aan);
 }
 function raceStop() {
@@ -1117,6 +1118,8 @@ function raceStop() {
   RC.stop();
   raceOp();
 }
+$('#ck_hulp input').checked = bewaar.lees('rijhulp', true);
+$('#ck_hulp input').onchange = (e) => bewaar.zet('rijhulp', e.target.checked);
 /** een beeld van de race, nadat je voertuig bewogen is */
 function raceBij(dt) {
   VL?.tik(dt);

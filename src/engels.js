@@ -26,6 +26,7 @@ export const EN = {
   'Dwars door de polder': 'Across the polder',
   'Laag over de A27': 'Low over the A27',
   'De grote acht': 'The big figure eight',
+  'Rijhulp: remt voor de bocht en stuurt een beetje mee': 'Driving aid: brakes for corners and helps you steer',
   'Samen met iedereen in de kamer': 'With everyone in the room',
   Uitnodiging: 'Invitation',
   Nee: 'No',
