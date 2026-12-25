@@ -407,6 +407,37 @@ const bos = await p.evaluate(() => ({ x: __md.S.x, z: __md.S.z, vast: __md.S.raa
 console.log('kaart buiten het dorp', JSON.stringify({ ...tikplek, ...bos }));
 assert.ok(tikplek.namen > 5, 'Er staan geen straatnamen op de kaart');
 assert.ok(Math.hypot(bos.x - 1000, bos.z - 300) < 20 && !bos.vast, 'Via de kaart kom je niet buiten het dorp');
+// en op dezelfde kaart ligt het noorden, dat pas komt als je de kaart opent: tikken in Hollandsche Rading
+await p.keyboard.press('m');
+await p.waitForFunction(
+  () => {
+    const L = [...document.querySelectorAll('.kaartland')];
+    return __md.M.noord.klaar && L.length === 2 && L.every((i) => i.naturalWidth);
+  },
+  null,
+  { polling: 100 },
+);
+const rading = await p.evaluate(() => {
+  const r = document.querySelector('.kaartvlak').getBoundingClientRect(),
+    [west, , , noord] = __md.M.I.rand;
+  document.querySelector('.kaartvlak').dispatchEvent(
+    new WheelEvent('wheel', {
+      deltaY: 4000,
+      clientX: r.x + r.width / 2,
+      clientY: r.y + r.height - 10,
+      cancelable: true,
+    }),
+  );
+  const m = new DOMMatrix(getComputedStyle(document.querySelector('#blad')).transform);
+  return { x: r.x + m.e + (-560 - west) * m.a, y: r.y + m.f + (noord - 2000) * m.a, boven: r.y, onder: r.y + r.height };
+});
+await foto('kaartnoord');
+await p.mouse.click(rading.x, rading.y);
+await p.waitForTimeout(400);
+await stap(2);
+const daar = await p.evaluate(() => ({ x: __md.S.x, z: __md.S.z, vast: __md.S.raak(__md.S.x, __md.S.z) }));
+console.log('kaart in het noorden', JSON.stringify({ ...rading, ...daar }));
+assert.ok(Math.hypot(daar.x + 560, daar.z + 2000) < 30 && !daar.vast, 'Via de kaart kom je niet in het noorden');
 
 // ---- voetbalveld: dribbelen, schieten en scoren, en de bal komt terug als hij wegrolt ----
 await p.evaluate(() => {
