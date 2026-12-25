@@ -524,8 +524,25 @@ for (f, *_), t, c in bgt["spoor"]:
             u = (b - a) / max(np.hypot(*(b - a)), 1e-6)
             n = np.array([u[1], -u[0]])
             BK.doos((*(a - n * 1.25), 0.1), n * 2.5, u * 0.25, 0.1, LI["beton"], (0.9, 0.9, 0.88), faces="tns")
+# ---- zwembaden in tuinen ----
+for g, kl in BAD:
+    k = BK.key(*g.centroid.coords[0])
+    leg(g, 0.05, "tegels", (1.25, 1.22, 1.15), hoek(g))
+    b = g.buffer(-0.35).buffer(-0.9).buffer(0.9)
+    leg(b, 0.085, "stuc", tuple(c / 0.8 for c in kl), hoek(g))
 # ---- buitengebied uit TOP10NL ----
-BIN = unie([g for s, g, l, t, z in T] + ERF + W + OEV + SNEL + [p.fp.buffer(0.3) for p in PN] + DK1 + VIA, 0.02)
+BIN = unie(
+    [g for s, g, l, t, z in T]
+    + ERF
+    + W
+    + OEV
+    + SNEL
+    + [p.fp.buffer(0.3) for p in PN]
+    + DK1
+    + VIA
+    + [g for g, _ in BAD],
+    0.02,
+)
 BU = box(BX, BY, BX + NBX * S, BY + NBY * S)
 LT = {
     "grasland": ("weide", (1, 1, 1)),
