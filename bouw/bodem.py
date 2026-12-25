@@ -1,6 +1,7 @@
 """Straten, stoepen, groen, water, oevers, bruggen, snelweg en spoor."""
 
 import schoolplein
+import straatwerk
 from huis import *
 
 RH = 0.25
@@ -171,6 +172,7 @@ KL_ = lambda g, l, lo=0.78, hi=1.25: tuple(
         1.35,
     )
 )
+SW = straatwerk.Straatwerk(BK, LI)
 if 1:
     nm = 0
     for s, g, l, t, z in T:
@@ -212,6 +214,8 @@ if 1:
                         (1.05, 1.05, 1.03),
                         n=(0, 0, 1),
                     )
+                    if c == 1:
+                        SW.goot(a, u, n, L_)
                 elif h < z - 0.012 and c not in (20, 21):
                     BK.quad(
                         ((*a, h - 0.03), (*b, h - 0.03), (*b, z), (*a, z)),
@@ -236,6 +240,8 @@ if 1:
                         n=(0, 0, 1),
                     )
     print("streepjes", nm)
+    SW.putten([l for _, l in NW], lambda x, y: hs(SO, x, y) == 1 and not DEEL1.D1.contains(Point(x, y)))
+    print("straatwerk", SW.n)
     schoolplein.leg(globals())
     # ---- water: bodemwand en oevers ----
     WU = unie(W)
