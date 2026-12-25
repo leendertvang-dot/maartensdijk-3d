@@ -4,10 +4,13 @@ import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 
 // zo dichtbij alle sprieten en touwen, en zo dichtbij nog mooi rond; daarbuiten een simpele rol
-const DICHT = 15,
+const DICHT = 9,
   MIDDEN = 65;
 
-/** vorm van een baal: as opzij (x), straal en breedte in meters. n = vlakken rondom, fijn = met touwen, spriet = losse halmen */
+/**
+ * Vorm van een baal: as opzij (x), straal en breedte in meters. n = vlakken rondom, fijn = 2 met touwen, 1 met een ronde
+ * rand en 0 een kale rol voor in de verte, spriet = losse halmen
+ */
 function vorm({ straal: R, breed: B, touw, kop }, n, fijn, spriet) {
   const P = [],
     N = [],
@@ -16,12 +19,14 @@ function vorm({ straal: R, breed: B, touw, kop }, n, fijn, spriet) {
     I = [],
     b = B / 2,
     // doorsnede van rand naar rand: [opzij, straal]
-    D = [
-      [-b, R - 0.075],
-      [-b + 0.012, R - 0.035],
-      [-b + 0.045, R - 0.008],
-    ];
-  if (fijn) {
+    D = fijn
+      ? [
+          [-b, R - 0.075],
+          [-b + 0.012, R - 0.035],
+          [-b + 0.045, R - 0.008],
+        ]
+      : [[-b, R - 0.02]];
+  if (fijn > 1) {
     // tussen de touwen bolt het hooi op
     const G = [-b + 0.045, ...touw, b - 0.045];
     for (let i = 0; i + 1 < G.length; i++) {
@@ -29,7 +34,8 @@ function vorm({ straal: R, breed: B, touw, kop }, n, fijn, spriet) {
       D.push([(G[i] + G[i + 1]) / 2, R - 0.002]);
     }
   }
-  D.push([b - 0.045, R - 0.008], [b - 0.012, R - 0.035], [b, R - 0.075]);
+  if (fijn) D.push([b - 0.045, R - 0.008], [b - 0.012, R - 0.035], [b, R - 0.075]);
+  else D.push([b, R - 0.02]);
   // de rol; het beeld van de zijkant gaat twee keer rond
   const m = D.length;
   for (let i = 0; i <= n; i++) {
@@ -37,7 +43,7 @@ function vorm({ straal: R, breed: B, touw, kop }, n, fijn, spriet) {
       c = Math.cos(a),
       s = Math.sin(a),
       // nooit helemaal rond
-      krom = fijn ? 0.006 * Math.sin(a * 3 + 1) + 0.004 * Math.sin(a * 7) : 0;
+      krom = fijn > 1 ? 0.006 * Math.sin(a * 3 + 1) + 0.004 * Math.sin(a * 7) : 0;
     D.forEach(([x, r], j) => {
       const [x0, r0] = D[Math.max(0, j - 1)],
         [x1, r1] = D[Math.min(m - 1, j + 1)],
@@ -56,12 +62,12 @@ function vorm({ straal: R, breed: B, touw, kop }, n, fijn, spriet) {
   }
   // twee platte kanten, in het midden iets hol
   for (const kant of [1, -1]) {
-    const ringen = fijn ? [R - 0.075, R * 0.5] : [R - 0.075];
+    const ringen = fijn > 1 ? [R - 0.075, R * 0.5] : [R - (fijn ? 0.075 : 0.02)];
     const van = P.length / 3;
     ringen.forEach((r, j) => {
       for (let i = 0; i <= n; i++) {
         const a = (i / n) * 2 * Math.PI,
-          hol = fijn ? 0.02 * (1 - (r / R) ** 2) : 0;
+          hol = fijn > 1 ? 0.02 * (1 - (r / R) ** 2) : 0;
         P.push(kant * (b - hol), r * Math.cos(a), r * Math.sin(a));
         N.push(kant, 0, 0);
         U.push((r * Math.cos(a) * kant) / kop + 0.5, (r * Math.sin(a)) / kop + 0.5);
@@ -74,7 +80,7 @@ function vorm({ straal: R, breed: B, touw, kop }, n, fijn, spriet) {
       }
     });
     const mid = P.length / 3;
-    P.push(kant * (b - (fijn ? 0.02 : 0)), 0, 0);
+    P.push(kant * (b - (fijn > 1 ? 0.02 : 0)), 0, 0);
     N.push(kant, 0, 0);
     U.push(0.5, 0.5);
     S.push(1);
@@ -249,7 +255,7 @@ export class Baalbeeld {
       };
     const mat = RUW(vert, frag, U, { side: T.DoubleSide }),
       matD = RUW(...diep, {}, { side: T.DoubleSide }),
-      vormen = [vorm(maat, 36, true, 320), vorm(maat, 24, false, 0), vorm(maat, 12, false, 0)];
+      vormen = [vorm(maat, 36, 2, 320), vorm(maat, 24, 1, 0), vorm(maat, 12, 0, 0)];
     this.g = new T.Group();
     M.voertuigen.add(this.g);
     this.L = vormen.map((v) => this.stel(v, mat));
@@ -321,11 +327,20 @@ export class Baalbeeld {
     this.klaar(this.stil);
     this.M.schp = null;
   }
-  /** L = balen { p, q, nr, stro, beweegt }, wagen = [x, y, z, kijk] of niets, oog = camera, f = kwaliteit */
+  /**
+   * L = balen { p, q, nr, stro, beweegt, grond }, vlekken = donkere plekken erbij [x, y, z, kijk, halve breedte, halve
+   * lengte, zachte rand, sterkte], oog = camera, f = kwaliteit
+   */
   bij(L, vlekken, oog, f) {
-    const kx = -Math.sin(this.M.kijk),
-      kz = -Math.cos(this.M.kijk),
-      ver = this.M.U.uVer.value.y;
+    const { cam, kijk: om, U } = this.M,
+      kx = -Math.sin(om),
+      kz = -Math.cos(om),
+      ver = U.uVer.value.y,
+      // wat naast het beeld ligt hoeft niet mee, behalve als je naar beneden kijkt; zelfde grens als in motor.js
+      h = cam.rotation.x,
+      half = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect),
+      rand =
+        Math.abs(h) > 0.9 || (h < -0.25 && oog.y > 12) ? -2 : Math.cos(Math.min(3.1, half + 0.24 + Math.abs(h) * 0.5));
     for (const l of this.L) l.n = 0;
     this.los.n = 0;
     let n = 0;
@@ -333,9 +348,9 @@ export class Baalbeeld {
       if (b.beweegt) this.bijL(this.los, b);
       const dx = b.p.x - oog.x,
         dz = b.p.z - oog.z,
-        d = Math.hypot(dx, dz, b.p.y - oog.y);
-      // achter je hoeft hij niet getekend te worden
-      if (d > ver || (dx * kx + dz * kz < -3 && oog.y < 12)) continue;
+        vlak = Math.hypot(dx, dz),
+        d = Math.hypot(vlak, b.p.y - oog.y);
+      if (d > ver || (vlak > 5 && dx * kx + dz * kz < vlak * rand)) continue;
       this.bijL(this.L[d < DICHT * f ? 0 : d < MIDDEN * f ? 1 : 2], b);
       if (d < 240 && b.p.y - b.grond < 0.9) {
         this.vA.setXYZW(n, b.p.x, b.grond, b.p.z, b.kijk);

@@ -19,6 +19,7 @@ for (const [, s] of html.matchAll(/>([^<]+)</g))
     'index.html',
   );
 for (const [, , s] of html.matchAll(/(aria-label|title|alt)="([^"]+)"/g)) bij(s, 'index.html');
+for (const p of JSON.parse(lees('public/data/plekken.json')).plekken) bij(p.naam, 'plekken.json');
 // 2. zinnen in code: alles tussen t( en het sluitende haakje, plus de lijsten die pas bij het tonen vertaald worden
 const tekst = (stuk) =>
   [...stuk.replace(/[!=]==?\s*'[^']*'/g, '').matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)].map((m) =>
@@ -69,7 +70,7 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
 }
 // namen en afkortingen die in elke taal hetzelfde zijn
 const GELIJK =
-    /^(Maartensdijk|gem\. De Bilt|Zoom|Camera|Nederlands|English|3D BAG|PDOK|\(Kadaster, .*|Shift|Start|Esc|[A-Z]( [A-Z,]+)*|RT|RT LT|LB|RB|LB RB|Bovenkruier|Molenweg|Maertensplein|Dorpskerk|Viaduct A27|De Vierstee|Sint-Maartenskerk|Online Museum De Bilt|https?:.*|[\w./-]+\.pdf|[a-z0-9-]+\/)$/,
+    /^(Maartensdijk|gem\. De Bilt|Zoom|Camera|Nederlands|English|3D BAG|PDOK|\(Kadaster, .*|Shift|Start|Esc|[A-Z]( [A-Z,]+)*|RT|RT LT|LB|RB|LB RB|Bovenkruier|Melkweg|Molenweg|Nachtegaallaan|Tolakkerweg|Tuinlaan|Maertensplein|Dorpskerk|Viaduct A27|De Vierstee|Sint-Maartenskerk|Online Museum De Bilt|https?:.*|[\w./-]+\.pdf|[a-z0-9-]+\/)$/,
   mist = [...zinnen].filter(([z]) => !(z in EN) && !GELIJK.test(z)),
   over = Object.keys(EN).filter((z) => !zinnen.has(z));
 for (const [z, f] of mist) console.log(`geen Engels (${f}): ${z}`);

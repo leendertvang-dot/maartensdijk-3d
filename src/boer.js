@@ -120,8 +120,10 @@ export class Boer extends Auto {
       // een volle kar trekt zwaarder op, en voor de hydrauliek geeft de motor wat extra toeren
       this.wat.trek = WAT.trek.map((t) => t * (0.88 - 0.3 * (aan.zwaar || 0)));
       this.wat.toeren = { ...WAT.toeren, stil: WAT.toeren.stil + 480 * (aan.werkt || 0) };
-      // bij het kiepen gaat de camera achteruit, want alles komt achter de kar terecht
-      this.beeld.ver = this.ver * (1 + 0.6 * (aan.gekiept || 0));
+      // bij het kiepen gaat de camera achteruit en valt de schaduw wijder, want alles komt achter de kar terecht
+      const ruim = 1 + 0.6 * (aan.gekiept || 0);
+      this.beeld.ver = this.ver * ruim;
+      this.breedte = MET_KAR.breedte * ruim;
     }
     super.stap(dt);
     i.stuur = wens;

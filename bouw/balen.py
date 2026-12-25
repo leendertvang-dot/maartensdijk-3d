@@ -465,7 +465,7 @@ STAPEL = [
     ((150.0, -84.3), 18.3, 3, 1),
     ((146.8, -94.2), 18.3, 3, 1),
 ]
-SCHUUR = (-70.5, 60.0, 11.5)  # hier horen de balen uit het land: naast de groene schuur
+SCHUUR = (-70.5, 60.0, 16.0)  # hier horen de balen uit het land: naast de groene schuur, en zo ver eromheen telt
 
 
 def kaarten():

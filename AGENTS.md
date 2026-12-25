@@ -68,6 +68,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                   |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                      |
 | `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen              |
+| `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen    |
+| `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen           |
+| `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                      |
+| `kraan.js`                  | Het rekenwerk van de kraan: hoe staan giek en arm, en hoe komt hij daar                 |
+| `baalbeeld.js`              | Hoe de balen eruitzien, met hun schaduw                                                 |
+| `balenklus.js`              | Balen halen op het scherm: knoppen, toetsen, teller, uitleg en stippen op de kaart      |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp         |
 | `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                         |
 | `trein.js`                  | Treinen, bovenleiding en de overweg met slagbomen in de Dorpsweg                        |
@@ -112,6 +118,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `f35.py`                             | De F-35                                                                               |
 | `chinook.py`                         | De Chinook                                                                            |
 | `voetbal.py`                         | Het voetbalveld, de bal, de voetballers en het publiek                                |
+| `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                  |
 | `d1.py`, `deel1/`                    | Het eerste stuk Dorpsweg, omgezet uit de Blender-scene                                |
 | `blender/`                           | Alleen nodig voor nieuwe texturen, planten of auto's                                  |
 
@@ -136,7 +143,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/f35.py`,
-`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/omgeving.py`.
+`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
 
@@ -161,6 +168,8 @@ Een huis aanpassen gaat zo:
   beelden in `werk/trein_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
+- `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
+  een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
@@ -243,7 +252,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8, 27 tot 31 en 35 tot 38 de voetballers, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 45 de balenwagen met zijn lading, 46 de kraan, 47 de klauw met een baal. De nummers 39 tot 44 zijn voor het verkeer op de Tolakkerweg. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`, tot hooguit 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.

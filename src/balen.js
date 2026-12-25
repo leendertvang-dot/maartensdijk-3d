@@ -2,7 +2,7 @@
 // en weer lost. Een baal blijft liggen waar hij terechtkomt en kan opnieuw mee. Het beeld van de balen zit in baalbeeld.js.
 import * as T from 'three';
 import { laadModel } from './voertuig.js';
-import { Balenwagen } from './balenwagen.js';
+import { Balenwagen, NR } from './balenwagen.js';
 import { Baalbeeld } from './baalbeeld.js';
 import { inStappen, LANGSTE } from './stappen.js';
 
@@ -12,7 +12,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   STROEF = { vloer: 0.1, grond: 0.19, zij: 0.7 }, // rollen over de planken, over het land, en opzij schuiven
   HOOG = 1.35, // zoveel tilt de kraan een baal op voordat hij opzij draait
   UITROL = 0.9, // wie zo langzaam rijdt, staat zo stil: dan wacht de kraan even
-  NR = { ligt: 0, rolt: 19, vloer: 19, kar: 39, klauw: 41 }; // nummer voor de bewegingsvector
+  NUMMER = { ligt: 0, rolt: 19, vloer: 19, kar: NR.wagen, klauw: NR.klauw }; // voor de bewegingsvector
 
 /**
  * Een rol met straal r op afstand d boven een profiel van rechte stukken [[afstand, hoogte], ...]: hoe hoog zit zijn
@@ -62,7 +62,7 @@ class Baal {
   }
   zet(waar) {
     this.waar = waar;
-    this.nr = NR[waar];
+    this.nr = NUMMER[waar];
     this.beweegt = waar !== 'ligt';
   }
   /** plek op de grond naar plek in beeld */
@@ -133,8 +133,9 @@ export class Balen {
             b.draagt++;
           }
   }
+  /** zoveel balen liggen er op de wagen */
   get aantal() {
-    return this.vakken ? this.vakken.filter((b) => b && b.waar === 'kar').length : 0;
+    return this.vakken ? this.vakken.filter((b) => b?.waar === 'kar' || b?.waar === 'vloer').length : 0;
   }
   get vol() {
     return !!this.vakken && this.vakken.every((b) => b);
@@ -142,14 +143,18 @@ export class Balen {
   get trekker() {
     return this.wagen?.trekker || null;
   }
-  /** balen die bij de schuur liggen */
-  tel() {
-    const [x, y, r] = this.m.schuur || [0, 0, 0];
-    return this.L.filter((b) => b.waar === 'ligt' && b.groep === 'land' && Math.hypot(b.p.x - x, b.p.z + y) < r).length;
+  /** ligt deze baal bij de schuur? */
+  thuis(b) {
+    const [x, y, r] = this.m.schuur;
+    return b.waar === 'ligt' && Math.hypot(b.p.x - x, b.p.z + y) < r;
   }
-  /** balen uit het land die nog niet bij de schuur zijn */
+  /** balen die erheen gebracht zijn; wat al op het erf lag telt niet */
+  tel() {
+    return this.L.filter((b) => b.groep !== 'erf' && this.thuis(b)).length;
+  }
+  /** balen uit het hooiland die nog niet bij de schuur zijn */
   get over() {
-    return this.L.filter((b) => b.groep === 'land').length - this.binnen;
+    return this.L.filter((b) => b.groep === 'land' && !this.thuis(b)).length;
   }
   // ---- laden ----
   /** wat de kraan nu kan pakken, de handigste eerst */
@@ -534,9 +539,8 @@ export class Balen {
   }
   /** de trekker en de wagen duwen losse balen voor zich uit; zit zo'n baal klem, dan stopt de trekker */
   duw(dt, t) {
-    const { wagen: w } = this;
-    if (Math.abs(t.v) < 0.02) return;
-    const ding = [[t.x, t.z, t.kijk, 1.07, 2.12, t]];
+    const { wagen: w } = this,
+      ding = [[t.x, t.z, t.kijk, 1.07, 2.12, t]];
     if (w.trekker === t) ding.push([...w.uit(0.68, 0), w.kijk, 1.15, 3.05, w]);
     for (const b of this.L) {
       if ((b.waar !== 'ligt' && b.waar !== 'rolt') || b.draagt || b.laag) continue;
@@ -553,7 +557,7 @@ export class Balen {
         let eq = q - kq,
           el = l - kl,
           d = Math.hypot(eq, el);
-        if (d > 0.6) continue;
+        if (d > 0.595) continue;
         if (d < 1e-3) {
           // hij zit er al onder: naar de kortste kant eruit
           [eq, el] = hb - Math.abs(q) < hl - Math.abs(l) ? [Math.sign(q) || 1, 0] : [0, Math.sign(l) || 1];
@@ -630,8 +634,10 @@ export class Balen {
   hindernis() {
     const uit = [],
       { wagen: w } = this;
-    if (w?.zichtbaar)
-      uit.push({ x: w.x, z: w.z, vx: -Math.sin(w.kijk) * w.v, vz: -Math.cos(w.kijk) * w.v, maat: [6.4, 2.5, 3] });
+    if (w?.zichtbaar) {
+      const [x, z] = w.uit(0.7, 0);
+      uit.push({ x, z, vx: -Math.sin(w.kijk) * w.v, vz: -Math.cos(w.kijk) * w.v, maat: [6.4, 2.5, 3] });
+    }
     for (const b of this.L) if (b.opWeg && b.waar === 'ligt') uit.push({ x: b.p.x, z: b.p.z, maat: [1.3, 1.3, 1.3] });
     return uit;
   }

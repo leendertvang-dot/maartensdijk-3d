@@ -9,7 +9,8 @@ import { Chinook } from './chinook.js';
 import { Regie, BINNEN } from './camera.js';
 import { Klokken } from './klokken.js';
 
-const klem = (v, a, b) => Math.max(a, Math.min(b, v));
+const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
+  WEIDE = 4; // grondsoort uit grond.bin
 export const CAMERA = {
   heli: {
     achter: 'Achter de helikopter',
@@ -99,12 +100,16 @@ export class Rit {
       throw e;
     }));
   }
-  /** dichtstbijzijnde plek op de rechterweghelft waar dit voertuig past */
+  /** dichtstbijzijnde plek op de rechterweghelft waar dit voertuig past; de trekker mag ook in het weiland staan */
   wegplek(x, z, kijk, a = this.vloot.auto) {
     const K = [],
-      // met een kar erachter kom je een doodlopend stukje niet zomaar weer uit
-      voor = a.aan ? [3.5, 7, 10.5] : [3.5];
+      // hij moet er ook weg kunnen rijden; met een kar erachter kom je een doodlopend stukje niet zomaar weer uit
+      weg = (X, Z, k) =>
+        (a.aan ? [3.5, 7, 10.5] : [3.5]).every((m) => a.past(X - Math.sin(k) * m, Z - Math.cos(k) * m, k));
     let krap = null;
+    if (a.soort === 'trekker' && this.M.bodem(x, z) === WEIDE)
+      for (const om of [0, 0.5, -0.5, 1.1, -1.1, 1.8, -1.8, 2.6, -2.6])
+        if (a.past(x, z, kijk + om) && weg(x, z, kijk + om)) return [x, z, kijk + om];
     for (const w of this.wegen) {
       if (w.s === 1 || w.s === 2 || w.h < 1.4) continue;
       for (let i = 0; i + 1 < w.P.length; i++) {
@@ -134,8 +139,7 @@ export class Rit {
           const X = px - dz * o,
             Z = pz + dx * o;
           if (!a.past(X, Z, k)) continue;
-          // hij moet er ook weg kunnen rijden
-          if (voor.every((m) => a.past(X + dx * m, Z + dz * m, k))) return [X, Z, k];
+          if (weg(X, Z, k)) return [X, Z, k];
           krap ||= [X, Z, k];
         }
       }

@@ -7,10 +7,12 @@ import { Kraan, knik } from './kraan.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (v, doel, stap) => v + klem(doel - v, -stap, stap),
-  NR = 39, // nummers voor de bewegingsvector: wagen met lading, kraan, en klauw met baal
   SCHUIN = 0.44, // zo ver kiept de vloer
   OPEN = 1.72, // en zo ver klapt het hek naar achteren
   OPRIT = 0.72; // lengte van het hek
+
+/** nummers voor de bewegingsvector: de wagen met zijn lading, de kraan, en de klauw met een baal */
+export const NR = { wagen: 45, kraan: 46, klauw: 47 };
 
 /** groep op een plek van het voertuig: x vooruit, y links, z omhoog, zoals in bouw/balen.py */
 const groep = (ouder, x, y, z) => {
@@ -59,9 +61,9 @@ export class Balenwagen {
   bouw(model) {
     const { M } = this,
       { bed, hek, wiel, kraan: k } = model,
-      W = (this.W = new Voertuig(M, model, NR)),
-      K = (this.K = new Voertuig(M, model, NR + 1)),
-      G = (this.G = new Voertuig(M, model, NR + 2));
+      W = (this.W = new Voertuig(M, model, NR.wagen)),
+      K = (this.K = new Voertuig(M, model, NR.kraan)),
+      G = (this.G = new Voertuig(M, model, NR.klauw));
     this.stukken = [W, K, G];
     for (const s of this.stukken) {
       M.voertuigen.add(s.g);

@@ -128,6 +128,8 @@ export const EN = {
   'Boven de laan': 'Above the avenue',
   'Boven het dorp': 'Above the village',
   Weilanden: 'Meadows',
+  Hooiland: 'Hay field',
+  Voetbalveld: 'Football pitch',
   // toetsen
   'Lopen en fietsen': 'Walking and cycling',
   lopen: 'walk',
