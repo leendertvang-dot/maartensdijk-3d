@@ -228,6 +228,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/erven`, sinds 25-12-2026) **Bedrijfserven en zonnepanelen op platte daken.** Grote
   erven liggen vol klinkers waar in het echt grind of beton ligt. Op platte daken ontbreken de rijen zonnepanelen.
   Bestanden: `bouw/tuin.py`, `bouw/dakfoto.py`, `bouw/huis.py`, `bouw/bronnen/daken.json`.
+- `Aan het werk` (Claude, branch `claude/naaldbomen`, sinds 25-12-2026) **Naaldbomen waar ze echt staan.** Welke boom een
+  conifeer is, raadt het spel nu op hoogte. Op de luchtfoto van het vroege voorjaar is het te meten: loofbomen zijn dan kaal.
+  Bestanden: `bouw/ding.py`, `bouw/dakfoto.py`, `bouw/boomfoto.py`, `bouw/luchtfoto.py`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
