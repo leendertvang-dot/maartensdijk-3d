@@ -2,7 +2,8 @@
 
 python bouw/buiten.py haal      open data ophalen (PDOK TOP10NL en 3D BAG) naar bronnen/buiten.json.gz
 python bouw/buiten.py wegen     hetzelfde voor het wegenbestand (NWB) alleen: straatnamen en kruispunten
-python bouw/buiten.py           maakt public/data/buiten.bin, buiten_grond.bin, buiten_vlak.webp en buiten_zon.webp
+python bouw/buiten.py kaart     alleen het plaatje voor de grote kaart: public/data/buiten_kaart.webp
+python bouw/buiten.py           maakt public/data/buiten.bin, buiten_grond.bin, buiten_vlak.webp, buiten_zon.webp en de kaart
 
 Het vak is dat van omg_binnen.webp, met een meter per beeldpunt. Draai dit dus opnieuw na omgeving.py of spoor.py.
 buiten_vlak: grijs is gewoon land, lichter is weg en donkerder is water. Er staat in hoe ver de kant is, geen harde rand:
@@ -31,6 +32,7 @@ MIDDEN = (WEST + MAAT // 2, NOORD - MAAT // 2)
 VAK = 512  # zo groot is een stuk dat in een keer wordt getekend
 KANT = 2.0  # zoveel meter aan weerszijden van een kant staat op de kaart
 ZON = np.array([-0.844, -0.3758, 0.3827])  # x oost, y noord, z omhoog, als in licht.c
+FOUT = {"Rykswg": "Rijksweg A27", "Bilthoven 32": ""}  # geen echte straatnamen in het NWB
 BREED = {"0,5 - 3 meter": 1.7, "3 - 6 meter": 4.2, "6 - 12 meter": 8.0}
 DAK, PLAT, MUUR, SCHUUR, GEVEL = range(5)
 STEEN = ((0.185, 0.092, 0.062), (0.15, 0.08, 0.058), (0.21, 0.135, 0.09), (0.135, 0.085, 0.066), (0.50, 0.485, 0.45))
@@ -292,6 +294,7 @@ def net(D, weg, fijn):
         h = float(np.clip(np.percentile(breed[j, i], 35), 1.0, 5.0))
         if any(t in naam for t in "0123456789") and soort != 2 or naam in ("", "Fietspad"):
             naam = ""
+        naam = FOUT.get(naam, naam)
         if naam and naam not in namen:
             namen.append(naam)
         # door een rij huizen rijd je rustig en staan er geen strepen
@@ -307,9 +310,8 @@ def net(D, weg, fijn):
     print("wegen", len(uit), "namen", len(namen), "woonstraten", sum(u[7] for u in uit), len(t) // 1000, "kB")
 
 
-def maak():
-    D = json.load(gzip.open(NAAM, "rt"))
-    fijn = 2
+def vlakken(D, fijn):
+    """waar weg en water ligt"""
     kaart = {}
     for n in ("weg", "water"):
         m = np.zeros((MAAT * fijn, MAAT * fijn), np.uint8)
@@ -321,6 +323,53 @@ def maak():
         if bst in ("RB", "HR", "FP") and not box(*RAND).contains(LineString(np.array(c) / 100)):
             teken(kaart["weg"], "LineString", c, fijn, 2.0 if bst == "FP" else 3.4)
     kaart["water"][kaart["weg"] > 0] = 0  # een sloot gaat onder de weg door
+    return kaart
+
+
+def plattegrond(D, kaart, fijn):
+    """het land op de grote kaart, twee meter per beeldpunt, in de kleuren van kaart.py"""
+    im = np.full((MAAT, MAAT, 3), (214, 230, 192), np.float32)
+
+    def verf(m, kleur, dek=1.0):
+        a = m if m.shape[0] == MAAT else cv2.resize(m.astype(np.float32), (MAAT, MAAT), interpolation=cv2.INTER_AREA)
+        a = a.astype(np.float32)[..., None] * dek
+        im[:] = im * (1 - a) + np.array(kleur, np.float32) * a
+
+    bron = gzip.decompress(open(SITE + "/omg_bomen.bin", "rb").read())
+    A = np.frombuffer(bron, dtype=[("x", "<i2"), ("y", "<i2"), ("h", "u1"), ("s", "u1"), ("r", "u1"), ("t", "u1")])
+    kroon = np.zeros((MAAT, MAAT), np.uint8)
+    for q in A:
+        cv2.circle(kroon, (int(q["x"] / 8 - WEST), int(NOORD - q["y"] / 8)), max(1, round(q["r"] / 20)), 1, -1)
+    # veel bomen bij elkaar zijn een bos
+    bos = cv2.blur(kroon.astype(np.float32), (41, 41))
+    verf(cv2.GaussianBlur((bos > 0.33).astype(np.float32), (0, 0), 3), (140, 178, 122))
+    verf(kaart["water"], (142, 190, 222))
+    verf(kroon, (98, 132, 78), 0.45)
+    leeg = lambda: np.zeros((MAAT * fijn, MAAT * fijn), np.uint8)
+    spoor, snel, huis, schuur = leeg(), leeg(), leeg(), leeg()
+    for l in json.load(open(SITE + "/spoor.json"))["sporen"]:
+        teken(spoor, "LineString", np.cumsum(np.reshape(l, (-1, 2)), 0).tolist(), fijn, 2.4)
+    for q in D["net"]:
+        if q[1] == "snelweg":
+            teken(snel, "LineString", q[5], fijn, 13)
+    for _, opp, F in D["pand"]:
+        for f in F:
+            teken(huis if opp > 50 else schuur, "Polygon", [np.reshape(r, (-1, 3)).tolist() for r in f], fijn)
+    verf(spoor, (110, 108, 106))
+    verf(snel, (150, 146, 140))
+    verf(kaart["weg"], (255, 255, 255))
+    verf(schuur, (214, 164, 158))
+    verf(huis, (178, 74, 66))
+    im = cv2.resize(im, (MAAT // 2, MAAT // 2), interpolation=cv2.INTER_AREA)
+    n = SITE + "/buiten_kaart.webp"
+    cv2.imwrite(n, im[..., ::-1].round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 80])
+    print("kaart", os.path.getsize(n) // 1000, "kB")
+
+
+def maak():
+    D = json.load(gzip.open(NAAM, "rt"))
+    fijn = 2
+    kaart = vlakken(D, fijn)
     w = 0.5 + 0.5 * (rand(kaart["weg"], fijn) - rand(kaart["water"], fijn))
     cv2.imwrite(SITE + "/buiten_vlak.webp", (w * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82])
 
@@ -342,6 +391,7 @@ def maak():
     open(SITE + "/omg_bomen.bin", "wb").write(gzip.compress(A.tobytes(), 9, mtime=0))
     grond(kaart, D["pand"], A, fijn)
     net(D, kaart["weg"], fijn)
+    plattegrond(D, kaart, fijn)
     for q in np.sort(A, order="h"):
         cv2.circle(
             H,
@@ -385,5 +435,8 @@ if __name__ == "__main__":
         haal()
     if "haal" in sys.argv or "wegen" in sys.argv:
         haal_wegen()
+    elif "kaart" in sys.argv:
+        D = json.load(gzip.open(NAAM, "rt"))
+        plattegrond(D, vlakken(D, 2), 2)
     else:
         maak()
