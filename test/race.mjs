@@ -9,9 +9,11 @@ import { BANEN } from '../src/racebaan.js';
 import { rijd } from './coureur.mjs';
 
 // ---- rekenen, zonder browser ----
-const { MOB, BEELD } = process.env;
+const { MOB, BEELD } = process.env,
+  // de andere parcoursen rijdt race2.mjs
+  DORP = BANEN.findIndex((b) => b.soort || b.a27);
 if (!MOB)
-  for (let n = 0; n < BANEN.length; n++) {
+  for (let n = 0; n < DORP; n++) {
     const rustig = rijd(n, { kunde: 0.7 }),
       goed = rijd(n, { kunde: 0.9, turbo: true }),
       alleen = rijd(n, { kunde: 0.9, turbo: true, tegen: 0 });
@@ -77,7 +79,7 @@ await stap(2);
 // ---- van het startscherm naar parcours 1 ----
 await p.click('#b_race');
 await p.waitForSelector('#racekies[open]');
-assert.equal(await p.locator('#ck_lijst button').count(), BANEN.length);
+assert.equal(await p.locator('#ck_lijst button').count(), DORP + 1);
 assert.equal(await p.locator('#ck_lijst button:enabled').count(), 1, 'Alleen parcours 1 hoort open te zijn');
 await p.waitForTimeout(400);
 await stap(2);

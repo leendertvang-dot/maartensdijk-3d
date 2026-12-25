@@ -412,6 +412,33 @@ async function haalModel(L, naam) {
   return { ...j, delen };
 }
 
+const SCHAAL = 0.00025; // een stap in het model, in meters
+/** hetzelfde deel met veel minder driehoeken, voor van ver: alles binnen een blokje van cel wordt een punt */
+export function grof(g, cel) {
+  if (g.userData.grof) return g.userData.grof;
+  const p = g.getAttribute('a_p'),
+    stof = g.getAttribute('a_m'),
+    { array: oud } = g.index,
+    eerste = new Map(),
+    naar = new Uint16Array(p.count),
+    I = [];
+  for (let i = 0; i < p.count; i++) {
+    // verschillende stoffen blijven los van elkaar, anders verkleurt de rand
+    const k = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round((v * SCHAAL) / cel)).join() + '/' + stof.getX(i);
+    if (!eerste.has(k)) eerste.set(k, i);
+    naar[i] = eerste.get(k);
+  }
+  for (let i = 0; i < oud.length; i += 3) {
+    const [a, b, c] = [naar[oud[i]], naar[oud[i + 1]], naar[oud[i + 2]]];
+    if (a !== b && b !== c && a !== c) I.push(a, b, c);
+  }
+  const uit = new T.BufferGeometry();
+  for (const n in g.attributes) uit.setAttribute(n, g.attributes[n]);
+  uit.setIndex(new T.BufferAttribute(new Uint16Array(I), 1));
+  uit.boundingSphere = g.boundingSphere;
+  return (g.userData.grof = uit);
+}
+
 export class Voertuig {
   constructor(M, model, nr) {
     this.M = M;

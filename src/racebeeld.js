@@ -3,6 +3,8 @@ import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { Schaduwen } from './verkeer.js';
 import { SCHANS } from './race.js';
+import { LUCHT, MAAT, Medespeler } from './medespeler.js';
+import { maakStand } from './samen.js';
 
 // een race leent de nummers van het verkeer op de Dorpsweg, dat rijdt dan niet
 const NRS = [3, 4, 5, 6, 7],
@@ -13,6 +15,15 @@ const NRS = [3, 4, 5, 6, 7],
     [1, 0],
     [0, 7],
   ],
+  // van de trekkers, fietsers en helikopters
+  LAK = [
+    [0.36, 0.008, 0.01],
+    [0.62, 0.36, 0.006],
+    [0.012, 0.2, 0.04],
+    [0.13, 0.03, 0.4],
+    [0.66, 0.13, 0.006],
+  ],
+  ZICHT = 1600, // verder weg tekenen we ze niet
   WIT = [0.62, 0.62, 0.6],
   ROOD = [0.5, 0.02, 0.015],
   ZWART = [0.012, 0.012, 0.013],
@@ -73,7 +84,8 @@ class Bouwsel {
   }
   /** blok: q = plek en richting van de weg, van en tot in [langs, rechts, hoog] */
   blok(q, [s0, o0, y0], [s1, o1, y1], kleur) {
-    const p = (s, o, y) => [q.x + q.dx * s - q.dz * o, y, q.z + q.dz * s + q.dx * o],
+    const h = q.y || 0,
+      p = (s, o, y) => [q.x + q.dx * s - q.dz * o, h + y, q.z + q.dz * s + q.dx * o],
       A = [p(s0, o0, y0), p(s1, o0, y0), p(s1, o1, y0), p(s0, o1, y0)],
       B = [p(s0, o0, y1), p(s1, o0, y1), p(s1, o1, y1), p(s0, o1, y1)];
     this.vlak(B[0], B[3], B[2], B[1], kleur);
@@ -107,6 +119,13 @@ class Bouwsel {
   }
 }
 
+class Renner extends Medespeler {
+  kleed(soort, v) {
+    // straaljagers en legerhelikopters zijn allemaal even grijs en groen
+    if (soort !== 'f35' && soort !== 'chinook') v.U.uLak.value.set(...this.lak);
+  }
+}
+
 export class RaceBeeld {
   constructor(M) {
     this.M = M;
@@ -114,60 +133,91 @@ export class RaceBeeld {
     this.g.visible = false;
     M.voertuigen.add(this.g);
     this.L = [];
+    this.wie = [];
     this.race = null;
     M.leven.push(this);
   }
   begin(race) {
     this.stop();
-    const { M } = this;
+    const { M } = this,
+      soort = race.B.wat?.soort || race.wat?.soort || 'auto';
     this.race = race;
+    this.soort = soort;
     this.schaduw ||= new Schaduwen(M, NRS.length);
     this.g.add(this.schaduw.o);
-    this.autos ||= AUTOS.map(([soort, lak], i) => M.D.los(soort, lak, NRS[i]));
+    if (soort === 'auto') this.autos ||= AUTOS.map(([soort, lak], i) => M.D.los(soort, lak, NRS[i]));
     this.L = race.L.map((a, i) => {
+      a.maat = soort === 'auto' ? [4.4, 1.9, 1.35] : MAAT[soort] || LUCHT[soort];
+      if (soort !== 'auto') return { a, wie: (this.wie[i] ||= new Renner(M, i, NRS[i], LAK[i], this.g)) };
       const auto = this.autos[i];
       this.g.add(auto.g);
-      Object.assign(a, {
-        nu: new T.Matrix4(),
-        vorig: new T.Matrix4(),
-        maat: [4.4, 1.9, 1.35],
-        rol: 0,
-        sprong: true,
-      });
+      Object.assign(a, { nu: new T.Matrix4(), vorig: new T.Matrix4(), rol: 0, sprong: true });
       return { a, auto, nr: NRS[i] };
     });
-    this.vast = this.bouw(race);
-    this.g.add(this.vast);
+    if (!race.lucht) this.g.add((this.vast = this.bouw(race)));
     this.g.visible = true;
     this.tik(0);
   }
   stop() {
     this.g.visible = false;
-    this.g.clear();
-    this.vast?.geometry.dispose();
-    this.vast?.material.dispose();
+    for (const { wie } of this.L) wie?.weg();
+    if (this.vast) {
+      this.g.remove(this.vast);
+      this.vast.geometry.dispose();
+      this.vast.material.dispose();
+    }
+    for (const a of this.autos || []) this.g.remove(a.g);
     this.vast = this.race = null;
     this.L = [];
   }
   tik(dt) {
-    for (const { a, auto } of this.L) {
-      const y = this.M.ophoging?.(a.x, a.z) || 0;
-      a.rol += (a.v / 0.33) * dt;
-      auto.zet(a.x, 0.02 + y, a.z, a.kijk, a.rol, a.rem);
-      a.vorig.copy(a.nu);
-      a.nu.makeRotationY(a.kijk).setPosition(a.x, y, a.z);
-      if (a.sprong) a.vorig.copy(a.nu);
-      a.sprong = false;
+    for (const { a, auto, wie } of this.L) {
+      if (wie) wie.stand(this.stand(a), dt);
+      else {
+        a.rol += (a.v / 0.33) * dt;
+        auto.zet(a.x, 0.02 + a.y, a.z, a.kijk, a.rol, a.rem);
+        a.vorig.copy(a.nu);
+        a.nu.makeRotationY(a.kijk).setPosition(a.x, a.y, a.z);
+        if (a.sprong) a.vorig.copy(a.nu);
+        a.sprong = false;
+      }
     }
   }
-  /** voor het tekenen: detail naar afstand */
+  /** wat medespeler.js moet weten om hem te tekenen */
+  stand(a) {
+    const { soort } = this,
+      { x, y, z, kijk } = a;
+    if (this.race.lucht)
+      return maakStand(soort, 0, { x, y, z, kijk, neig: a.neig, rol: a.rol, vaart: a.v, extra: [1, 0, 0, 0] });
+    const buig = -this.race.B.op(a.s).krom * 2.5;
+    return maakStand(soort, 0, {
+      x,
+      y,
+      z,
+      kijk,
+      vaart: a.v,
+      extra: soort === 'fiets' ? [a.rem ? 0 : 1] : [buig, a.rem, 0],
+    });
+  }
+  /** voor het tekenen: detail naar afstand, en niets van wie achter je zit */
   bij(oog, f) {
     if (!this.race) return;
-    for (const { a, auto } of this.L) auto.bij(Math.hypot(a.x - oog.x, a.z - oog.z, oog.y), f);
-    this.schaduw.zet(this.race.L, oog);
+    const { elements: e } = this.M.cam.matrixWorld,
+      grond = [];
+    for (const { a, auto, wie } of this.L) {
+      const dx = a.x - oog.x,
+        dz = a.z - oog.z,
+        ver = Math.hypot(dx, dz, a.y - oog.y);
+      if (auto) auto.bij(ver, f);
+      else wie.detail(ver < ZICHT && dx * -e[8] + dz * -e[10] > -25, ver);
+      if (!this.race.lucht) grond.push(wie ? { ...a, v: 0, fiets: this.soort === 'fiets' } : a);
+    }
+    this.schaduw.zet(grond, oog);
   }
   dingen() {
-    return this.L.map(({ a, nr }) => [nr, a.nu, a.vorig]);
+    return this.L.flatMap(({ a, nr, wie }) =>
+      !wie ? [[nr, a.nu, a.vorig]] : wie.v?.g.visible ? [[wie.nr, wie.v.nu, wie.v.vorig]] : [],
+    );
   }
   bouw(race) {
     const { B, schansen, streep, eind } = race,
@@ -180,7 +230,7 @@ export class RaceBeeld {
   }
   /** boog met een geblokte rand over de weg, en een geblokte streep eronder */
   boog(b, q) {
-    const vast = (o) => this.M.vast(q.x - q.dz * o, q.z + q.dx * o),
+    const vast = (o) => this.M.vast(q.x - q.dz * o, q.z + q.dx * o, q.y),
       // de poten staan naast de rijbaan, niet in een heg of een boom
       naast = (kant, o) => {
         for (let e = Math.abs(o) + 1.5; e < Math.abs(o) + 4; e += 0.25) if (!vast(kant * e)) return kant * e;
@@ -215,7 +265,7 @@ export class RaceBeeld {
     const { lang, breed, hoog } = SCHANS,
       n = 10,
       h = (f) => hoog * f * Math.min(1, 0.35 + f * 1.6),
-      p = (s, o, y) => [q.x + q.dx * s - q.dz * o, y, q.z + q.dz * s + q.dx * o],
+      p = (s, o, y) => [q.x + q.dx * s - q.dz * o, q.y + y, q.z + q.dz * s + q.dx * o],
       half = breed / 2;
     for (let i = 0; i < n; i++) {
       const f0 = i / n,
@@ -251,14 +301,16 @@ export class RaceBeeld {
         const o = rand + kant * e,
           x = q.x - q.dz * o,
           z = q.z + q.dx * o;
-        if ([-0.7, 0, 0.7].some((d) => M.vast(x + d * q.dz, z - d * q.dx) || M.vast(x + d * q.dx, z + d * q.dz)))
+        if (
+          [-0.7, 0, 0.7].some((d) => M.vast(x + d * q.dz, z - d * q.dx, q.y) || M.vast(x + d * q.dx, z + d * q.dz, q.y))
+        )
           continue;
         const l = Math.hypot(x - van.x, z - van.z),
-          r = { x, z, dx: (x - van.x) / l, dz: (z - van.z) / l };
+          r = { x, y: q.y, z, dx: (x - van.x) / l, dz: (z - van.z) / l };
         for (const o of [-0.55, 0.55]) b.blok(r, [0.03, o - 0.03, 0], [0.09, o + 0.03, 1.5], GRIJS);
         b.blok(r, [0, -0.75, 0.75], [0.03, 0.75, 1.5], ROOD);
         const naar = Math.sign(q.krom),
-          p = (o, y) => [r.x - r.dx * 0.012 - r.dz * o, y, r.z - r.dz * 0.012 + r.dx * o];
+          p = (o, y) => [r.x - r.dx * 0.012 - r.dz * o, r.y + y, r.z - r.dz * 0.012 + r.dx * o];
         for (const m of [-0.42, 0.08])
           for (const k of [-1, 1]) {
             const y = (v) => 1.125 + k * v;

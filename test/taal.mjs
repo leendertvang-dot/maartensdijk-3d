@@ -61,7 +61,11 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     lijst('const TOETSEN = [', '\n];');
   }
   if (f === 'ringen.js') for (const m of s.matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
-  if (f === 'racebaan.js') for (const m of s.matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
+  if (f === 'racescherm.js') {
+    for (const [, z] of s.matchAll(/^ {2}\['\w+', '([^']+)'\]/gm)) bij(z, f);
+    for (const [, z] of s.matchAll(/^ {2,4}(?:\w+: ?)?\n? *'([^']+\.)',$/gm)) bij(z, f);
+  }
+  if (f === 'racebaan.js' || f === 'luchtrace.js') for (const m of s.matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
   if (f === 'orgel.js') for (const m of s.slice(s.indexOf('WIJSJES')).matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
   if (f === 'trailer.js') for (const m of s.matchAll(/onder: '([^']+)'/g)) bij(m[1], f);
   if (f === 'rit.js') lijst('export const CAMERA = {', '\n};');

@@ -30,9 +30,13 @@ een geclaimde taak eruit:
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
   `src/racebaan.js`, `src/racebeeld.js`, `src/racescherm.js`, `src/auto.js`.
-- `Aan het werk` (Claude, branch `claude/race-2`, sinds 25-12-2026) **Race over de A27.** Hoort bij Race 1. Kan nu, want je kunt zelf over de snelweg rijden.
-- `Aan het werk` (Claude, branch `claude/race-2`, sinds 25-12-2026) **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
-  een eigen parcours. Na Race 1.
+- `Afgerond` **Race over de A27.** Hoort bij Race 1. Vanaf de oprit bij Maartensdijk zeven kilometer over de snelweg naar
+  Hilversum, tussen het gewone verkeer door (Claude). Bestanden: `src/racebaan.js`, `src/race.js`.
+- `Afgerond` **Race 2: racen met alle voertuigen.** Wens van Wim. Je kiest eerst een voertuig: auto, trekker, fiets, helikopter,
+  Chinook of F-35, elk met eigen parcoursen. In de lucht vlieg je door ringen, en een gemiste ring kost drie seconden (Claude).
+  Bestanden: `src/luchtrace.js`, `src/race.js`, `src/racebeeld.js`, `src/medespeler.js`, `test/race2.mjs`.
+- `Nieuw` **Race 3: racen tegen elkaar.** Hoort bij Race 2 en Samen spelen. Met vrienden via internet hetzelfde parcours rijden,
+  met een gezamenlijke start en uitslag. De tegenstanders toeteren en maken motorgeluid.
 - `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
   flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
   lak en een rustiger spiegeling. Hij veert nu door bij gas, remmen en bochten (Claude). Bestanden: `bouw/sportwagen.py`,

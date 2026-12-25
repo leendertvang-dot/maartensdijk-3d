@@ -1,4 +1,4 @@
-// De vensters van de race: parcours kiezen, de stand tijdens het rijden en de uitslag. Onthoudt je beste tijden.
+// De vensters van de race: voertuig en parcours kiezen, de stand tijdens het rijden en de uitslag. Onthoudt je beste tijden.
 import { t, bijTaal } from './taal.js';
 
 const $ = (s) => document.querySelector(s),
@@ -11,10 +11,27 @@ export const tijd = (s) => {
 };
 export const plaatsNaam = (n) => t(['Eerste', 'Tweede', 'Derde', 'Vierde', 'Vijfde', 'Zesde'][n - 1]);
 
+/** in deze volgorde staan ze bovenaan het venster */
+const SOORTEN = [
+  ['auto', 'Auto'],
+  ['trekker', 'Trekker'],
+  ['fiets', 'Fiets'],
+  ['heli', 'Helikopter'],
+  ['chinook', 'Chinook'],
+  ['f35', 'F-35'],
+];
+const UITLEG = {
+  auto: 'Jij begint achteraan. Driften met de handrem en springen over een schans vullen je turbo. Alle straten zijn afgezet, maar op de A27 rijdt gewoon verkeer.',
+  trekker: 'Jij begint achteraan. Deze trekkers zijn opgevoerd. Rem op tijd, want ze zijn zwaar.',
+  fiets: 'Jij begint achteraan. Trap hard door met Shift. Vlak achter een ander heb je minder wind en ga je sneller.',
+  lucht: 'Vlieg door elke ring. Mis je er een, dan komt er 3 seconden bij je tijd. Na het aftellen vlieg je zelf.',
+};
+
 export class RaceScherm {
-  /** banen = de lijst uit racebaan.js, bewaar = lees en zet, open = venster openen, kies(n) en stop() = wat je wilt */
+  /** banen = alle parcoursen, met hun soort voertuig, bewaar = lees en zet, open = venster openen, kies(n) en stop() = wat je wilt */
   constructor({ banen, bewaar, open, kies, stop }) {
     Object.assign(this, { banen, bewaar, open });
+    this.soort = 'auto';
     const b = bewaar.lees('race', []);
     this.beste = Array.isArray(b) ? b : [];
     this.kiesDoe = (n) => {
@@ -23,29 +40,55 @@ export class RaceScherm {
     };
     $('#ck_stop').onclick = stop;
     $('#cu_weer').onclick = () => this.kiesDoe(this.n);
-    $('#cu_verder').onclick = () => this.kiesDoe(this.n + 1);
+    $('#cu_verder').onclick = () => this.kiesDoe(this.na(this.n));
     $('#cu_lijst').onclick = () => this.kiezen();
     bijTaal(() => this.lijst());
   }
+  /** de nummers van de parcoursen voor een voertuig */
+  van(soort) {
+    return this.banen.flatMap((b, n) => ((b.soort || 'auto') === soort ? [n] : []));
+  }
+  /** het parcours na dit, met hetzelfde voertuig */
+  na(n) {
+    const L = this.van(this.banen[n].soort || 'auto');
+    return L[L.indexOf(n) + 1];
+  }
   /** een parcours gaat open als je bij het vorige bij de eerste drie was */
   mag(n) {
-    return n < this.banen.length && (n === 0 || this.beste[n - 1]?.plaats <= 3);
+    if (n === undefined) return false;
+    const L = this.van(this.banen[n].soort || 'auto'),
+      i = L.indexOf(n);
+    return i === 0 || this.beste[L[i - 1]]?.plaats <= 3;
   }
   sluit() {
     for (const d of ['#racekies', '#raceuit']) if ($(d).open) $(d).close();
   }
   lijst() {
+    $('#ck_soort').replaceChildren(
+      ...SOORTEN.map(([soort, naam]) => {
+        const b = maak('button', '', t(naam));
+        b.setAttribute('aria-pressed', soort === this.soort);
+        b.onclick = () => {
+          this.soort = soort;
+          this.lijst();
+          $('#ck_soort [aria-pressed=true]').focus();
+        };
+        return b;
+      }),
+    );
+    $('#ck_uitleg').textContent = t(UITLEG[this.soort] || UITLEG.lucht);
     $('#ck_lijst').replaceChildren(
-      ...this.banen.map(({ naam, ronden }, n) => {
-        const b = maak('button', '', ''),
+      ...this.van(this.soort).map((n, i) => {
+        const { naam, ronden } = this.banen[n],
+          b = maak('button', '', ''),
           q = this.beste[n],
           s = q ? Math.max(0, 4 - q.plaats) : 0,
           mag = this.mag(n),
           ster = maak('span', 'ster', '★'.repeat(s) + '☆'.repeat(3 - s));
         ster.setAttribute('aria-label', t('{0} van 3 sterren', s));
         ster.setAttribute('role', 'img');
-        b.append(maak('b', '', n + 1), maak('span', 'naam', t(naam)));
-        b.append(mag ? ster : maak('span', 'slot', t('Word eerst derde op parcours {0}', n)));
+        b.append(maak('b', '', i + 1), maak('span', 'naam', t(naam)));
+        b.append(mag ? ster : maak('span', 'slot', t('Word eerst derde op parcours {0}', i)));
         b.append(
           maak(
             'small',
@@ -61,13 +104,13 @@ export class RaceScherm {
       }),
     );
   }
-  kiezen() {
+  kiezen(soort = this.soort) {
+    this.soort = soort;
     this.sluit();
     this.lijst();
     this.open($('#racekies'));
-    let n = 0;
-    while (this.mag(n + 1)) n++;
-    $('#ck_lijst').querySelectorAll('button')[n].focus();
+    const L = [...$('#ck_lijst').querySelectorAll('button:enabled')];
+    L.at(-1).focus();
   }
   begin() {
     document.body.classList.add('racet');
@@ -77,8 +120,10 @@ export class RaceScherm {
   toon(race) {
     zet($('#ck_plaats'), `${race.plaats}/${race.L.length + 1}`);
     zet($('#ck_ronde'), race.ronden > 1 ? t('Ronde {0} van {1}', Math.min(race.ronde, race.ronden), race.ronden) : '');
-    $('#ck_ronde').hidden = race.ronden < 2;
-    zet($('#ck_tijd'), tijd(race.tijd));
+    if (race.lucht)
+      zet($('#ck_ronde'), t('Ring {0} van {1}', Math.min(race.R.i + 1, race.R.ringen.length), race.R.ringen.length));
+    $('#ck_ronde').hidden = race.ronden < 2 && !race.lucht;
+    zet($('#ck_tijd'), tijd(race.tijd + (race.straf || 0)));
   }
   eind() {
     document.body.classList.remove('racet');
@@ -97,11 +142,13 @@ export class RaceScherm {
     $('#cu_ster').textContent = '★'.repeat(u.sterren) + '☆'.repeat(3 - u.sterren);
     $('#cu_ster').setAttribute('aria-label', t('{0} van 3 sterren', u.sterren));
     $('#cu_tijd').textContent = tijd(u.tijd);
-    const verder = this.mag(u.n + 1);
+    const na = this.na(u.n),
+      verder = this.mag(na);
     $('#cu_uitleg').textContent = [
+      u.gemist > 0 && t('Ringen gemist: {0}.', u.gemist),
       u.ronde && t('Snelste ronde: {0}.', tijd(u.ronde)),
       record && t('Een nieuw record!'),
-      !verder && u.n + 1 < this.banen.length && t('Word minstens derde om verder te gaan.'),
+      !verder && na !== undefined && t('Word minstens derde om verder te gaan.'),
     ]
       .filter(Boolean)
       .join(' ');

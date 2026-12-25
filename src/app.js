@@ -12,11 +12,14 @@ import { Spelers } from './spelers.js';
 import { Ringen, LEVELS } from './ringen.js';
 import { RingBeeld } from './ringbeeld.js';
 import { RingScherm } from './ringscherm.js';
-import { Race, RACEAUTO } from './race.js';
+import { Race, RACEAUTO, RACETREKKER } from './race.js';
+import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
 import { RaceScherm, plaatsNaam, tijd as raceTijd } from './racescherm.js';
 import { SPORT } from './auto.js';
+import { WAT as TREKKER } from './boer.js';
+import { laadWegen } from './weg.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
 import { inStappen, LANGSTE } from './stappen.js';
@@ -74,7 +77,8 @@ let M,
   W = null, // de wedstrijd die bezig is
   RG, // ringenspel met de F-35
   RS, // en zijn vensters
-  RC, // de race
+  RC, // de race die je kiest: een van RACE
+  RACE = {}, // weg en lucht
   RZ, // en zijn vensters
   VL, // vlammen van de turbo
   F, // fotostand
@@ -971,32 +975,49 @@ function ringBij(dt) {
   if (RG.aan) RS.toon(RG);
 }
 // ---- race ----
-/** kies een parcours; dat kan overal, de auto komt vanzelf */
+const RACES = [...BANEN, ...LUCHTBANEN];
+/** kies een parcours; dat kan overal, het voertuig komt vanzelf */
 function racen() {
   if (staat !== 'lopen' || F.aan || R.wacht || W || R.v?.soort === 'parachute' || $('dialog[open]') || kerkEerst())
     return;
   ringStop();
   raceStop();
-  RZ.kiezen();
+  RZ.kiezen(R.v?.soort || (S.fiets ? 'fiets' : undefined));
 }
 async function raceBegin(n) {
+  const wat = RACES[n],
+    soort = wat.soort || 'auto',
+    lucht = n >= BANEN.length;
+  if (wat.a27 && !M.dek) return melding(t('De snelweg is nog aan het laden. Probeer het zo nog een keer.'), 3000);
   RL.stop();
-  if (R.v?.soort !== 'auto') {
+  if (soort === 'fiets') {
     if (R.v) R.klaar();
-    const p = P.plekken[0];
+    R.wegen ||= (await laadWegen(M)).wegen;
+    if (!S.fiets) fiets(true);
+  } else if (R.v?.soort !== soort) {
+    if (R.v) R.klaar();
+    // in het open veld is er altijd plek voor een helikopter
+    const p = lucht ? P.plekken.find((q) => q.naam === 'Weilanden') : P.plekken[0];
     S.zet(p.x, -p.y, 0);
-    if (!(await stapIn('auto'))) return;
+    if (!(await stapIn(soort))) return;
   }
-  const a = R.v,
-    p = RC.begin(n, R.wegen, 5);
+  RC = lucht ? RACE.lucht : RACE.weg;
+  const { v } = R,
+    p = lucht ? RC.begin(n, wat) : RC.begin(n, R.wegen, soort === 'trekker' ? 4 : 5);
   R.uit = false;
-  a.wat = { ...SPORT, ...RACEAUTO };
-  a.turbo = 0.5;
-  a.neerzetten(p.x, p.z, p.kijk);
-  R.R.begin(a);
+  if (lucht) v.inLucht(p);
+  else {
+    if (soort === 'auto') v.wat = { ...SPORT, ...RACEAUTO };
+    if (soort === 'trekker') v.wat = { ...TREKKER, ...RACETREKKER };
+    if (v) {
+      v.turbo = 0.5;
+      v.neerzetten(p.x, p.z, p.kijk, p.y);
+    } else S.zet(p.x, p.z, p.kijk, p.y);
+    R.wachten = S.wachten = true;
+    M.schans = (x, z) => RC.schans(x, z);
+  }
+  if (v) R.R.begin(v);
   if (V.klaar) V.verkeer.toon(false);
-  R.wachten = true;
-  M.schans = (x, z) => RC.schans(x, z);
   S.stop();
   waas();
   M.belVers = true;
@@ -1007,10 +1028,12 @@ async function raceBegin(n) {
 }
 /** ruimt het parcours op en geeft de straten terug aan het verkeer */
 function raceOp() {
-  R.wachten = false;
+  R.wachten = S.wachten = false;
+  S.zuig = 1;
   RZ.eind();
   M.schans = null;
   if (R.vloot.auto) R.vloot.auto.wat = SPORT;
+  if (R.vloot.trekker) R.vloot.trekker.wat = TREKKER;
   if (V.klaar) V.verkeer.toon(V.aan);
 }
 function raceStop() {
@@ -1018,14 +1041,23 @@ function raceStop() {
   RC.stop();
   raceOp();
 }
-/** een beeld van de race, nadat de auto bewogen is */
+/** een beeld van de race, nadat je voertuig bewogen is */
 function raceBij(dt) {
   VL?.tik(dt);
   if (!RC.aan) return;
-  const { v } = R;
-  if (v?.soort !== 'auto') return raceStop();
-  RC.tik(dt, { x: v.x, z: v.z, kijk: v.kijk, v: v.v, gas: v.in.gas, hoog: v.hop });
-  R.wachten = RC.fase === 'aftellen';
+  const { v } = R,
+    soort = RACES[RC.n].soort || 'auto';
+  if (v ? v.soort !== soort : soort !== 'fiets' || !S.fiets) return raceStop();
+  const telt = RC.fase === 'aftellen';
+  if (RC.lucht) RC.tik(dt, v);
+  else if (v) RC.tik(dt, { x: v.x, z: v.z, kijk: v.kijk, v: v.v, gas: v.in.gas, hoog: v.hop });
+  else {
+    RC.tik(dt, { x: S.x, z: S.z, kijk: S.koers, v: S.vaart, gas: S.trapt, hoog: 0 });
+    S.zuig = RC.aan && RC.jij.zuig ? 1.14 : 1;
+  }
+  // in de lucht hang je tot de start aan een draadje, op de weg sta je stil
+  if (telt && RC.aan && RC.lucht) v.volg(RC.startplek());
+  R.wachten = S.wachten = RC.fase === 'aftellen' && !RC.lucht;
   if (RC.aan) RZ.toon(RC);
 }
 // ---- kaart ----
@@ -1765,7 +1797,7 @@ const PAD = new Pad({
     !W &&
     !RG.aan &&
     !RC.aan &&
-    (R.v?.soort === 'f35' ? ringspel() : R.v?.soort === 'auto' ? racen() : fiets(!S.fiets)),
+    (R.v?.soort === 'f35' ? ringspel() : ['auto', 'trekker'].includes(R.v?.soort) ? racen() : fiets(!S.fiets)),
 });
 document.querySelectorAll('[name=kw]').forEach((r) => {
   r.checked = r.value === kwal;
@@ -2284,42 +2316,56 @@ function leef(dt) {
       new RingBeeld(M),
     );
     RS = new RingScherm({ levels: LEVELS, bewaar, open: openVenster, kies: ringBegin, stop: ringStop });
-    RC = new Race(
-      {
-        tel(n) {
-          roep(n || t('Start!'), 800);
-          G.raceTel(n);
-        },
-        ronde(n, s) {
-          roep(n === RC.ronden ? t('Laatste ronde') : t('Ronde {0}', n), 1400);
-          melding(t('Rondetijd {0}', raceTijd(s)), 2600);
-          G.ring(4);
-        },
-        plaats(n, oud) {
-          if (n < oud) roep(plaatsNaam(n), 900);
-        },
-        verkeerd: () => roep(t('Verkeerde kant op!'), 1600),
-        terug(p) {
-          waas();
-          R.v.neerzetten(p.x, p.z, p.kijk);
-          R.R.begin(R.v);
-          M.belVers = true;
-        },
-        duw(v, opzij, klap) {
-          R.v.v += v;
-          R.v.vz += opzij;
-          if (klap) R.opStoot(klap * 0.6, R.v);
-        },
-        klaar(uitslag) {
-          raceOp();
-          RZ.uitslag(uitslag);
-          if (uitslag.plaats <= 3) G.doelpunt();
-        },
+    const seinen = {
+      tel(n) {
+        roep(n || t('Start!'), 800);
+        G.raceTel(n);
       },
-      (x, z) => M.vast(x, z),
-      new RaceBeeld(M),
-    );
-    RZ = new RaceScherm({ banen: BANEN, bewaar, open: openVenster, kies: raceBegin, stop: raceStop });
+      ronde(n, s) {
+        roep(n === RC.ronden ? t('Laatste ronde') : t('Ronde {0}', n), 1400);
+        melding(t('Rondetijd {0}', raceTijd(s)), 2600);
+        G.ring(4);
+      },
+      plaats(n, oud) {
+        if (n < oud) roep(plaatsNaam(n), 900);
+      },
+      verkeerd: () => roep(t('Verkeerde kant op!'), 1600),
+      terug(p) {
+        waas();
+        if (RC.lucht) R.v.inLucht(p);
+        else if (R.v) R.v.neerzetten(p.x, p.z, p.kijk, p.y);
+        else S.zet(p.x, p.z, p.kijk, p.y);
+        if (R.v) R.R.begin(R.v);
+        M.belVers = true;
+      },
+      duw(v, opzij, klap) {
+        if (!R.v) {
+          S.vaart += v;
+          S.kijk -= opzij * 0.04;
+          return;
+        }
+        R.v.v += v;
+        R.v.vz += opzij;
+        if (klap) R.opStoot(klap * 0.6, R.v);
+      },
+      ring(goed, straf) {
+        goed ? G.ring(4) : G.ringMis();
+        if (!goed) roep(t('Gemist: {0} seconden erbij', straf), 1300);
+      },
+      klaar(uitslag) {
+        raceOp();
+        RZ.uitslag(uitslag);
+        if (uitslag.plaats <= 3) G.doelpunt();
+      },
+    };
+    const RB = new RaceBeeld(M);
+    RACE.weg = new Race(seinen, (x, z) => M.vast(x, z), RB, {
+      dek: () => M.dek,
+      verkeer: () => (V.klaar && V.aan ? V.snelweg.A.filter((a) => a.b === 1 && a.x !== undefined) : []),
+    });
+    RACE.lucht = new Luchtrace(seinen, (x, z) => M.hoogte(x, z), RB, new RingBeeld(M));
+    RC = RACE.weg;
+    RZ = new RaceScherm({ banen: RACES, bewaar, open: openVenster, kies: raceBegin, stop: raceStop });
     F = new Foto({ M, S });
     OS = new OrgelScherm(
       $('#orgel'),
@@ -2478,7 +2524,9 @@ function leef(dt) {
       S,
       meet,
       R,
-      RC,
+      get RC() {
+        return RC;
+      },
       RZ,
       get VL() {
         return VL;
