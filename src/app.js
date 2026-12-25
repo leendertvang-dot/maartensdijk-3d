@@ -341,7 +341,7 @@ HULP.trekker = tik
       ['Y', 'andere trekker'],
       ['X', 'uitstappen'],
     ];
-HULP.trekkerPad = [...zonderRace(HULP.autoPad), ['Kruisje rechts', 'balenwagen aankoppelen']];
+HULP.trekkerPad = [...zonderRace(HULP.autoPad), ['Kruisje rechts', 'balenwagen aankoppelen'], ['LB', 'andere trekker']];
 HULP.balen = BALENHULP[tik ? 'tik' : 'toetsen'];
 HULP.balenPad = BALENHULP.pad;
 HULP.chinook = tik
@@ -1967,7 +1967,14 @@ const PAD = new Pad({
     !RC.aan &&
     (R.v?.soort === 'f35' ? ringspel() : R.v?.soort === 'auto' ? racen() : BK?.wagen() || fiets(!S.fiets)),
   rb: (in_) => in_ && staat === 'lopen' && !W && !RG.aan && !RC.aan && !$('dialog[open]') && BK?.toets('KeyE'),
-  lb: (in_) => in_ && staat === 'lopen' && !W && !RG.aan && !RC.aan && !$('dialog[open]') && BK?.toets('KeyQ'),
+  lb: (in_) =>
+    in_ &&
+    staat === 'lopen' &&
+    !W &&
+    !RG.aan &&
+    !RC.aan &&
+    !$('dialog[open]') &&
+    (BK?.toets('KeyQ') || wisselTrekker()),
 });
 document.querySelectorAll('[name=kw]').forEach((r) => {
   r.checked = r.value === kwal;
