@@ -467,7 +467,9 @@ assert.ok(blauw, 'X pakt de bal niet af');
 console.log('voetbaltoetsen: rennen', gewoon.toFixed(1), 'en', hard.toFixed(1), 'm/s');
 await p.evaluate(() => {
   const [W] = __md.wedstrijd();
-  W.rnd = Math.random;
+  // elke keer dezelfde wedstrijd: met echt toeval blijft Blauw heel soms zonder doelpunt en zakt de test voor niets
+  let g = 7919;
+  W.rnd = () => (g = (g * 16807) % 2147483647) / 2147483647;
   W.opstellen(0);
 });
 const potje = await p.evaluate(() => {
