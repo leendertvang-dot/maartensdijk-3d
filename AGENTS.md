@@ -156,6 +156,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                 |
 | `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG             |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen, hoogte en bos, uit NWB, TOP10NL en AHN |
+| `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL          |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)     |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                |
 | `trekker.py`                         | De trekker en de kipper                                                               |
