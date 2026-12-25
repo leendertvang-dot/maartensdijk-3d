@@ -1468,7 +1468,26 @@ h3 {
   top: 0;
   transform-origin: 0 0;
 }
+#kaartland {
+  position: absolute;
+  pointer-events: none;
+}
+#kaartnamen span {
+  position: absolute;
+  translate: -50% -50%;
+  transform: scale(var(--p, 1));
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #26303a;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 5px #fff;
+}
 #kaartbeeld {
+  position: relative;
   display: block;
   pointer-events: none;
 }

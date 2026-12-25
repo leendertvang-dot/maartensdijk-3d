@@ -27,8 +27,9 @@ een geclaimde taak eruit:
 - `Afgerond` **De test van samen spelen haperde soms.** `test/samen.mjs` vroeg veel meer beelden dan de computer aankan, die
   stapelden zich op en dan raakten de spelers elkaar kwijt. Hij wacht nu na elk beeld tot het klaar is, met `readPixels`, want
   `finish()` doet dat in Chrome niet. Hij is ook twee keer zo snel klaar (Claude).
-- `Nieuw` **Samen spelen via internet 2: samen iets doen.** Wens van Wim. Tegen elkaar racen, en daarna voetballen en het
-  ringenspel. Na Samen spelen 1 en Race 1.
+- `Aan het werk` (Claude, branch `claude/samen-racen`, sinds 25-12-2026) **Samen spelen via internet 2: tegen elkaar racen.** Wens
+  van Wim. Met iedereen in de kamer hetzelfde parcours, tegelijk starten, en samen een uitslag.
+- `Nieuw` **Samen spelen via internet 3: voetballen en het ringenspel.** Wens van Wim. Na Samen spelen 2.
 - `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
   balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
   `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
@@ -55,7 +56,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Leven in het land rond Maartensdijk.** Buiten het dorp rijden auto's en fietsers op het echte wegennet, je ziet de
   straatnamen, er liggen strepen op de weg en de smalle landwegen zijn getekend (Claude). Bestanden: `src/wegennet.js`,
   `src/buitenverkeer.js`, `src/strepen.js`, `bouw/buiten.py`.
-- `Aan het werk` (Claude, branch `claude/grote-kaart`, sinds 25-12-2026) **De grote kaart laat ook het land rond het dorp zien.** De minikaart doet dat al.
+- `Afgerond` **De grote kaart laat ook het land rond het dorp zien.** Zoom uit en tik waar je heen wilt, met straatnamen erop
+  (Claude). Bestanden: `src/kaartland.js`, `bouw/buiten.py`.
 - `Aan het werk` (Claude, branch `claude/buiten-dingen`, sinds 25-12-2026) **Lantaarns, heggen en verkeersborden in het land rond
   Maartensdijk.** Daar staan nu alleen huizen en bomen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor

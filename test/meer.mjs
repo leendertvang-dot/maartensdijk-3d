@@ -320,6 +320,36 @@ assert.equal(ogen.size, 6, 'De Chinook heeft minder dan zes camerastanden');
 await p.keyboard.press('k');
 console.log('Chinook geland na', (await reken(120, '!R.v')).toFixed(1), 's');
 assert.equal(await soort(), null, 'De Chinook landt niet');
+// de grote kaart toont het land eromheen: uitzoomen, ergens in het bos tikken, en daar sta je
+await p.keyboard.press('m');
+await p.waitForFunction(() => document.querySelector('#kaartland')?.naturalWidth, null, { polling: 100 });
+const tikplek = await p.evaluate(() => {
+  const v = document.querySelector('.kaartvlak'),
+    r = v.getBoundingClientRect(),
+    [west, , , noord] = __md.M.I.rand;
+  v.dispatchEvent(
+    new WheelEvent('wheel', {
+      deltaY: 4000,
+      clientX: r.x + r.width / 2,
+      clientY: r.y + r.height / 2,
+      cancelable: true,
+    }),
+  );
+  const m = new DOMMatrix(getComputedStyle(document.querySelector('#blad')).transform);
+  return {
+    x: r.x + m.e + (1000 - west) * m.a,
+    y: r.y + m.f + (noord + 300) * m.a,
+    namen: document.querySelectorAll('#kaartnamen span:not([hidden])').length,
+  };
+});
+await foto('kaart');
+await p.mouse.click(tikplek.x, tikplek.y);
+await p.waitForTimeout(400);
+await stap(2);
+const bos = await p.evaluate(() => ({ x: __md.S.x, z: __md.S.z, vast: __md.S.raak(__md.S.x, __md.S.z) }));
+console.log('kaart buiten het dorp', JSON.stringify({ ...tikplek, ...bos }));
+assert.ok(tikplek.namen > 5, 'Er staan geen straatnamen op de kaart');
+assert.ok(Math.hypot(bos.x - 1000, bos.z - 300) < 20 && !bos.vast, 'Via de kaart kom je niet buiten het dorp');
 
 // ---- voetbalveld: dribbelen, schieten en scoren, en de bal komt terug als hij wegrolt ----
 await p.evaluate(() => {
