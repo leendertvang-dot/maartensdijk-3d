@@ -24,9 +24,9 @@ een geclaimde taak eruit:
   browsers op een computer, nog niet tussen twee huizen.
 - `Nieuw` **Samen spelen proberen tussen twee huizen.** Een op wifi en een op mobiel internet. Sommige netwerken laten geen
   rechtstreekse verbinding toe. Gebeurt dat vaak, dan is een eigen doorgeefserver nodig, en die kost geld.
-- `Nieuw` **De test van samen spelen hapert soms.** Op GitHub bleef `test/samen.mjs` een keer 13 minuten hangen en ging toen fout,
-  opnieuw gestart was hij goed. Zonder videokaart wacht `finish()` niet tot een beeld klaar is. De test vraagt er dan veel meer
-  dan de computer aankan en die stapelen zich op. Met `readPixels` na elk beeld wacht hij wel. Bestand: `test/samen.mjs`.
+- `Afgerond` **De test van samen spelen haperde soms.** `test/samen.mjs` vroeg veel meer beelden dan de computer aankan, die
+  stapelden zich op en dan raakten de spelers elkaar kwijt. Hij wacht nu na elk beeld tot het klaar is, met `readPixels`, want
+  `finish()` doet dat in Chrome niet. Hij is ook twee keer zo snel klaar (Claude).
 - `Nieuw` **Samen spelen via internet 2: samen iets doen.** Wens van Wim. Tegen elkaar racen, en daarna voetballen en het
   ringenspel. Na Samen spelen 1 en Race 1.
 - `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
