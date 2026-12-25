@@ -63,6 +63,7 @@ export class Leven {
   /** waar sta je op: 0 zacht, 1 asfalt, 2 klinkers en tegels, 3 grind, 4 zand, 5 water */
   grond(x, z) {
     const [x0, y0, x1] = this.M.I.rand;
+    if (this.M.buitenRand(x, z)) return { 1: 1, 9: 5 }[this.M.bodem(x, z)] ?? 0;
     return this.stap?.[Math.floor(-z - y0) * (x1 - x0) + Math.floor(x - x0)] ?? (this.M.bodem(x, z) > 1 ? 0 : 2);
   }
   /** jij = {x, z, vx, vz, maat} zolang je op de grond bent, stil = wat er geparkeerd staat, bang = waar vogels voor wegvliegen */
