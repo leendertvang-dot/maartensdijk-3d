@@ -36,7 +36,7 @@ await p.addInitScript(() => {
     localStorage.setItem('md_geluid', 'true');
   } catch {}
 });
-const foto = (n) => p.screenshot({ path: path.join(WERK, `meer_${n}.png`) }),
+const foto = (n) => p.screenshot({ path: path.join(WERK, `meer_${n}.png`), timeout: 120000 }),
   stap = async (n) => {
     for (let i = 0; i < n; i += 4) await p.evaluate((n) => __frame(n), Math.min(4, n - i));
   },

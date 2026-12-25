@@ -41,53 +41,53 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 
 **De site (`src/`)**
 
-| Bestand                     | Doet                                                                                    |
-| --------------------------- | --------------------------------------------------------------------------------------- |
-| `app.js`                    | Startscherm, kaart, menu, toetsen, straatnamen, link naar een plek                      |
-| `speler.js`                 | Lopen, fietsen, botsen, toetsen, muis en aanraken                                       |
-| `eigenfiets.js`             | Je eigen fiets: stuur, trappende benen, armen aan het stuur en de camera erachter       |
-| `motor.js`                  | Laadt alles, kiest detail per afstand, schaduw, belichting, kwaliteitsstanden (`STAND`) |
-| `beeld.js`                  | Nabewerking: contactschaduw, opschalen over de tijd, gloed, eindkleur                   |
-| `glsl.js`                   | Gedeelde shadercode voor licht, schaduw en nevel                                        |
-| `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                         |
-| `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                               |
-| `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                |
-| `groen.js`                  | Bomen, struiken, heggen, gras                                                           |
-| `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                     |
-| `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                  |
-| `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat         |
-| `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                      |
-| `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen             |
-| `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                              |
-| `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                         |
-| `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar        |
-| `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: doelen, bal, dribbelen, schieten, uit   |
-| `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen     |
-| `spelers.js`                | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling      |
-| `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                    |
-| `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                   |
-| `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                      |
+| Bestand                     | Doet                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| `app.js`                    | Startscherm, kaart, menu, toetsen, straatnamen, link naar een plek                       |
+| `speler.js`                 | Lopen, fietsen, botsen, toetsen, muis en aanraken                                        |
+| `eigenfiets.js`             | Je eigen fiets: stuur, trappende benen, armen aan het stuur en de camera erachter        |
+| `motor.js`                  | Laadt alles, kiest detail per afstand, schaduw, belichting, kwaliteitsstanden (`STAND`)  |
+| `beeld.js`                  | Nabewerking: contactschaduw, opschalen over de tijd, gloed, eindkleur                    |
+| `glsl.js`                   | Gedeelde shadercode voor licht, schaduw en nevel                                         |
+| `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                          |
+| `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                |
+| `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                 |
+| `groen.js`                  | Bomen, struiken, heggen, gras                                                            |
+| `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                      |
+| `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                   |
+| `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat          |
+| `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                       |
+| `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen              |
+| `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                               |
+| `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                          |
+| `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar         |
+| `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: doelen, bal, dribbelen, schieten, uit    |
+| `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen      |
+| `spelers.js`                | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling       |
+| `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                     |
+| `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                    |
+| `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                       |
 | `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad |
-| `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen              |
-| `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen    |
-| `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen           |
-| `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                      |
-| `kraan.js`                  | Het rekenwerk van de kraan: hoe staan giek en arm, en hoe komt hij daar                 |
-| `baalbeeld.js`              | Hoe de balen eruitzien, met hun schaduw                                                 |
-| `balenklus.js`              | Balen halen op het scherm: knoppen, toetsen, teller, uitleg en stippen op de kaart      |
-| `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp         |
-| `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                         |
-| `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                      |
-| `bovenleiding.js`           | De betonnen spitsbogen over het spoor, met draagkabel, rijdraad en hangers              |
-| `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                      |
-| `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is      |
-| `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                       |
-| `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                               |
-| `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                   |
-| `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                    |
-| `pad.js`                    | Spelcontroller                                                                          |
-| `taal.js`, `engels.js`      | Vertalen, en de Engelse zinnen                                                          |
-| `laad.js`                   | Laden en uitpakken in workers                                                           |
+| `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen               |
+| `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen     |
+| `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen            |
+| `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                       |
+| `kraan.js`                  | Het rekenwerk van de kraan: hoe staan giek en arm, en hoe komt hij daar                  |
+| `baalbeeld.js`              | Hoe de balen eruitzien, met hun schaduw                                                  |
+| `balenklus.js`              | Balen halen op het scherm: knoppen, toetsen, teller, uitleg en stippen op de kaart       |
+| `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp          |
+| `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                          |
+| `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                       |
+| `bovenleiding.js`           | De betonnen spitsbogen over het spoor, met draagkabel, rijdraad en hangers               |
+| `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                       |
+| `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is       |
+| `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                        |
+| `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                |
+| `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                    |
+| `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                     |
+| `pad.js`                    | Spelcontroller                                                                           |
+| `taal.js`, `engels.js`      | Vertalen, en de Engelse zinnen                                                           |
+| `laad.js`                   | Laden en uitpakken in workers                                                            |
 
 **De wereld (`bouw/`)**, in volgorde van gebruik
 
@@ -99,12 +99,25 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `tabel_straten.py`                   | Per straat en bouwjaar: welke gevelfunctie, steen, dak, kozijnen                      |
 | `tabel_dorpsweg.py`                  | Een regel per los huis, vooral langs de Dorpsweg. De opties staan bovenin het bestand |
 | `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                           |
+| `groot.py`, `tabel_groot.py`         | Hallen, stallen, scholen, woongebouwen en rijen; de tabel zegt welk pand wat is       |
 | `huis.py`                            | Schrijft muren, daken, goten, dakkapellen en schoorstenen weg                         |
+| `hoogte.py`                          | Echte plek en hoogte van bomen uit de open hoogtekaart (AHN)                          |
+| `schoorsteen.py`                     | Waar de schoorstenen echt staan, uit dezelfde hoogtekaart                             |
+| `wegfoto.py`                         | Echte kleur van straten en stoepen uit de open luchtfoto                              |
+| `luchtfoto.py`, `boomfoto.py`        | De open luchtfoto ophalen, en daaruit welke bomen altijd groen zijn                   |
+| `bloesem.py`                         | Welke bomen bloeien of rood blad hebben, met de hand van de luchtfoto                 |
+| `werf.py`                            | Het opslagterrein langs het spoor, het zand ernaast en een pad van betonplaten        |
+| `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken     |
+| `platdak.py`                         | Zonnepanelen en lichtkoepels op platte daken                                          |
 | `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`       |
 | `afwerking.py`                       | Metselwerk boven ramen, regenpijpen, luifels en lampen bij gewone huizen              |
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
 | `straatwerk.py`                      | Goten, straatkolken en putdeksels, alleen dichtbij te zien                            |
 | `schoolplein.py`                     | Het verdiepte plein van de Kingschool: traptreden en drie groene schuurtjes           |
+| `sportpark.py`                       | Tennis, padel, korfbal en voetbal met lijnen, netten, doelen, hekken en lichtmasten   |
+| `volkstuin.py`                       | De volkstuinen langs het Oostveensepad en de begraafplaats                            |
+| `stelsel.py`                         | Hulpje voor een terrein dat scheef op het noorden ligt                                |
+| `snelweg.py`                         | De A27: hoogte van de weg, vangrails, lichtmasten, portaal en het begroeide scherm    |
 | `tolweg.py`                          | De Tolakkerweg: strepen, zebra's, haaientanden en de wegwijzer op de rotonde          |
 | `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                          |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
