@@ -163,8 +163,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Paden en sloten buiten het dorp.** Ruim 600 onverharde paden en bijna 700 greppels uit de open kaart liggen nu op
   hun plek. De grond van het dorp stopt bij de dorpsrand; hij lag 150 meter over het land heen en gaf daar een naad en bruine
   strepen (Claude). Bestanden: `bouw/buiten.py`, `bouw/omgeving.py`, `bouw/bodem.py`.
-- `Aan het werk` (Claude, branch `claude/rechte-randen`, sinds 25-12-2026) **Rechte randen aan erven.** Tussen erf en gras loopt een golvende rand die in het echt recht is. Bestand:
-  `bouw/tuin.py`. Stem af met wie aan de tuinen werkt.
+- `Afgerond` (Claude) **Rechte randen aan erven.** Opritten, terrassen en paden hebben rechte randen, langs of dwars op het huis. Wat
+  op de luchtfoto echt rond of schuin loopt, blijft zo. Bestand: `bouw/tuin.py`.
 - `Afgerond` (Claude) **Zonnepanelen op donkere daken.** Op 171 daken liggen nu de panelen die `bouw/dakfoto.py` niet kan zien, met de
   hand van de luchtfoto gehaald. Panelen op noordkanten, op dakkapellen en op heel onduidelijke daken ontbreken nog. Bestanden:
   `bouw/bronnen/zonnepanelen.json`, `bouw/huis.py`.
