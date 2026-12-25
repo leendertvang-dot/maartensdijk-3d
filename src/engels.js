@@ -374,6 +374,8 @@ export const EN = {
   'Er hangt niets achter de trekker': 'Nothing behind the tractor',
   'Volgende baal: {0} m': 'Next bale: {0} m',
   'Naar het erf: {0} m': 'To the farmyard: {0} m',
+  'Zet de hele kar op het beton': 'Get the whole trailer on the concrete',
+  'De kar staat goed': 'The trailer is in place',
   '{0} balen op de kar, {1} van de {2} binnen': '{0} bales on the trailer, {1} of {2} brought in',
   '{0} van de {1} balen binnen': '{0} of {1} bales brought in',
   'Alle balen zijn binnen. Goed gereden!': 'All bales are in. Well driven!',

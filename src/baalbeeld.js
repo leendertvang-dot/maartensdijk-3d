@@ -299,6 +299,9 @@ const frag =
           u=vec2(dot(t,l),l.z);
           kriskras=.3;
           rand=texture(tRuis,vec2(l.z*2.6+vQ.z,.2)).a;
+          // donkere naden tussen de plakken, de ene dieper dan de andere
+          float n=l.z*9.5+rand*1.1,f=abs(fract(n)-.5);
+          rand*=1.-.55*smoothstep(.40,.5,f)*fract(sin(floor(n+.5)*7.7+vQ.z*31.)*43.7)*(1.-smoothstep(12.,45.,ver));
           touw=1.;
         }
         // zes touwen in de lengte
@@ -326,7 +329,7 @@ const frag =
       if(soort==0&&ver<16.){
         vec2 n=vec2(hoek*${STRAAL.toFixed(2)}*34.,l.x*46.),w=fwidth(l.xy)*vec2(46.,0.)+max(length(dx),length(dy))*40.;
         float d=min(abs(fract(n.y+.5*step(.5,fract(n.x*.5)))-.5),abs(fract(n.x)-.5)*1.6);
-        a=mix(a,vec3(.60,.62,.52),clamp((.055-d)/max(w.x,.02)+.5,0.,1.)*.42*smoothstep(16.,4.,ver)*min(1.,.11/max(w.x,.001)));
+        a=mix(a,vec3(.60,.62,.52),clamp((.055-d)/max(w.x,.02)+.5,0.,1.)*.42*smoothstep(16.,4.,ver)*min(1.,.11/max(w.x,.001))*smoothstep(.565,.535,abs(l.x)));
       }
       a=mix(a,vec3(.62,.30,.05),touw*.8);
       vec4 l1,l2;
@@ -352,7 +355,8 @@ const diep = [
 
 // Schaduw op de grond, per beeldpunt uitgerekend: zo ligt een baal ook ver weg nog op het gras. Dichtbij neemt de
 // schaduwkaart het over, want die valt ook op het gras en op wat er naast ligt.
-// i_q: halve breedte langs de as, straal of halve hoogte, halve lengte bij een pak (0 = rond), 1 = ook dichtbij tekenen
+// i_q: halve breedte langs de as, straal of halve hoogte, halve lengte bij een pak (0 = rond), en 1 = ook dichtbij tekenen
+// of -1 = alleen het donker eronder
 const vlekV =
   KOP +
   `
@@ -403,11 +407,16 @@ const vlekF =
       // hemellicht dat onder en vlak naast de baal wegvalt
       vec3 h=vec3(vQ.x,vQ.y,vQ.z<.01?vQ.y*.62:vQ.z),e=max(abs(q)-h,0.);
       float ver=length(e.xz),ao=1.-.80*exp(-ver*3.4)*(1./(1.+max(vA.y-h.y,0.)*2.5));
+      if(vQ.w<-.5){
+        // onder de kar: zelfde maat als voerao in glsl.js, zonder eigen schaduw
+        ao=1.-.55*smoothstep(1.2,-.6,ver+min(max(abs(q.x)-h.x,abs(q.z)-h.z),0.));
+        dicht=0.;
+      }
       float zon=nabijschaduw(vP,vec3(0.,1.,0.),1.);
       vec4 s=uNabij*vec4(vP,1.);
       float w=max(abs(s.x),abs(s.y)),mee=vQ.w>.5||uNab.w<.5?1.:smoothstep(.80,.97,w);
       float vrij=min(gebouwschaduw(vP,vec3(0.,1.,0.)),boomschaduw(vP));
-      vec3 om=vec3(1.92,2.17,2.70),z0=EZ*uZon.y*vrij*mix(zon,1.,step(.97,w));
+      vec3 om=omgeving(vec3(0.,1.,0.)),z0=EZ*uZon.y*vrij*mix(zon,1.,step(.97,w));
       vec3 f=(z0*(1.-dicht*mee)+om*ao)/(z0+om);
       o=vec4(pow(f,vec3(.46)),1.);
     }
@@ -474,7 +483,7 @@ export class Baalbeeld {
       (g) => new Reeks(g, stof, n),
     );
     this.pakken = new Reeks(pak(), stof, pakken.length);
-    this.vlek = new Reeks(vlak, vlek, n + pakken.length);
+    this.vlek = new Reeks(vlak, vlek, n + pakken.length + 1);
     this.vlek.o.renderOrder = 4;
     this.g.add(...this.lod.map((r) => r.o), this.pakken.o, this.vlek.o);
     M.sc.add(this.g);
@@ -512,6 +521,7 @@ export class Baalbeeld {
       }
     }
     for (const [x, y, z, kijk] of this.vast) if (y < PAK[1] + 0.1) vlek.bij(x, y, z, kijk, ...PAK, 0);
+    if (kar?.g.visible) vlek.bij(kar.g.position.x, 1.4, kar.g.position.z, kar.kijk, 1.15, 0.5, 2.4, -1);
     for (const r of [...lod, vlek, mee]) r.klaar();
     if (balen.anders) {
       stil.klaar();

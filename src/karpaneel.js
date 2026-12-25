@@ -82,7 +82,10 @@ export class Karpaneel {
   /** elk beeld; aan = je zit op de trekker, pad = standen van de controller */
   tik(aan, pad) {
     aan &&= this.oogst.klaar;
-    if (this.p.hidden === aan) this.p.hidden = !aan;
+    if (this.p.hidden === aan) {
+      this.p.hidden = !aan;
+      document.body.classList.toggle('metkar', aan);
+    }
     if (!aan) return;
     // controller: A, LB en RB
     const nu = { hoofd: pad?.a > 0.5, kip: pad?.lb > 0.5, koppel: pad?.rb > 0.5 };
@@ -103,10 +106,12 @@ export class Karpaneel {
             : s.hoofd === 'brengen'
               ? t('Er hangt niets achter de trekker')
               : ''
-        : t(
-            d.wat === 'baal' ? 'Volgende baal: {0} m' : 'Naar het erf: {0} m',
-            d.ver < 100 ? Math.round(d.ver) : Math.round(d.ver / 10) * 10,
-          ),
+        : d.dichtbij
+          ? t(s.hoofd === 'kippen' ? 'De kar staat goed' : 'Zet de hele kar op het beton')
+          : t(
+              d.wat === 'baal' ? 'Volgende baal: {0} m' : 'Naar het erf: {0} m',
+              d.ver < 100 ? Math.round(d.ver) : Math.round(d.ver / 10) * 10,
+            ),
       sleutel = [tekst, s.hoofd, s.kan, s.kip, s.om, s.koppel, s.op, s.binnen].join();
     if (!nu && sleutel === this.was) return;
     this.was = sleutel;

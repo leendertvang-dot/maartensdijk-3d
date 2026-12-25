@@ -147,6 +147,7 @@ export class Geluid {
     if (o.f35) this.tikJet(o.f35);
     if (o.auto) this.tikAuto(o.auto);
     this.tikTrekker(o.trekker);
+    this.tikPomp(o.kar);
     this.tikVerkeer(o.verkeer);
     this.tikTrein(o.trein, o.bel, t);
     this.tikPlekken(o, t);
@@ -403,6 +404,42 @@ export class Geluid {
     zet(B.tik.G.gain, ver * (0.02 + gas * 0.02));
     zet(B.rol.G.gain, ver * Math.min(0.12, v * 0.011));
     if (B.P.pan) zet(B.P.pan, o?.zit ? 0 : pan);
+  }
+  // ---- hydrauliek van de balenkar: een pomp die giert zolang de kraan of de bak beweegt; k = 0 tot 1 ----
+  tikPomp(o) {
+    const c = this.c,
+      t = c.currentTime,
+      { d, pan } = o ? this.hoor(o.x, o.z, 1) : { d: 1e3, pan: 0 },
+      k = o && d < 70 ? o.k / (1 + (d / 14) ** 1.4) : 0;
+    if (!this.Q) {
+      if (!k) return;
+      const uit = c.createGain(),
+        F = c.createBiquadFilter(),
+        P = c.createStereoPanner ? c.createStereoPanner() : c.createGain(),
+        toon = c.createOscillator();
+      uit.gain.value = 0;
+      F.type = 'bandpass';
+      F.frequency.value = 820;
+      F.Q.value = 0.8;
+      toon.type = 'sawtooth';
+      toon.connect(uit).connect(F).connect(P).connect(this.buiten);
+      toon.start();
+      this.Q = { uit, P, toon, olie: this.lus(2700, 1.2, 'bandpass', 0, false, P) };
+    }
+    const Q = this.Q,
+      zet = (p, w, s) => p.setTargetAtTime(w, t, s);
+    zet(Q.uit.gain, 0.16 * k, 0.06);
+    zet(Q.toon.frequency, 150 + 95 * (o?.k || 0), 0.09);
+    zet(Q.olie.G.gain, 0.05 * k, 0.08);
+    if (Q.P.pan) zet(Q.P.pan, pan, 0.1);
+  }
+  /** een baal die neerkomt: een doffe plof en wat geritsel; k = 0 tot 1 */
+  plof(k, x, z) {
+    if (!this.c || !this.aan) return;
+    const g = k / (1 + (this.hoor(x, z, 0.5).d / 10) ** 1.3);
+    if (g < 0.02) return;
+    this.tikje(78, 2.2 * g, 0.3, 0.8);
+    this.tikje(3100, 0.3 * g, 0.24, 0.5);
   }
   // ---- auto: motor met acht cilinders, banden en gierende bocht ----
   tikAuto({ toeren, gas, v, slip, x, z, zit, binnen, los }) {

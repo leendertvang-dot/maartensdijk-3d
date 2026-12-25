@@ -76,7 +76,14 @@ export class Oogst {
     this.klaar = false;
     this.binnen = 0;
   }
-  async laad(trekker, klein) {
+  /** een keer ophalen; lukt het niet, dan probeert hij het een volgende keer weer */
+  laad(trekker, klein) {
+    return (this.bezig ||= this.haal(trekker, klein).catch((e) => {
+      this.bezig = null;
+      throw e;
+    }));
+  }
+  async haal(trekker, klein) {
     const { M } = this,
       kar = new Kar(M, await laadModel(M.L, 'kar'));
     this.trekker = trekker;
@@ -138,14 +145,24 @@ export class Oogst {
   }
 
   // ---- wat kun je nu doen ----
+  /** ligt een baal op het erf? Hij mag er een paar meter naast gerold zijn */
   opErf(x, z) {
-    let in_ = false;
+    return this.buitenErf(x, z) < 4;
+  }
+  /** hoeveel meter een plek buiten de betonplaat ligt; erop is het nul */
+  buitenErf(x, z) {
+    let in_ = false,
+      ver = 1e9;
     for (let i = 0, j = ERF.length - 1; i < ERF.length; j = i++) {
       const [ax, az] = ERF[i],
-        [bx, bz] = ERF[j];
-      if (az > z !== bz > z && x < ax + ((bx - ax) * (z - az)) / (bz - az)) in_ = !in_;
+        [bx, bz] = ERF[j],
+        ux = bx - ax,
+        uz = bz - az,
+        t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz)));
+      if (az > z !== bz > z && x < ax + (ux * (z - az)) / uz) in_ = !in_;
+      ver = Math.min(ver, Math.hypot(x - ax - ux * t, z - az - uz * t));
     }
-    return in_;
+    return in_ ? 0 : ver;
   }
   /** de dichtstbijzijnde baal in het land, gezien vanaf de kraan of de trekker */
   volgende(x, z) {
@@ -174,7 +191,7 @@ export class Oogst {
   /** staat de achterkant van de kar boven het erf? */
   get losplek() {
     const { x, z, kijk } = this.kar;
-    return [2.4, 4.5].every((d) => this.opErf(...achter(x, z, kijk, d)));
+    return [2.4, 4.5].every((d) => this.buitenErf(...achter(x, z, kijk, d)) < 1.5);
   }
   /**
    * alles wat het paneel nodig heeft: hoofd = wat de grote knop nu doet, kip en koppel = de kleine knoppen (of niets),
@@ -202,6 +219,8 @@ export class Oogst {
         const dx = doel.x - t.x,
           dz = doel.z - t.z;
         doel.ver = Math.hypot(dx, dz);
+        // vlakbij, maar de achterkant staat er nog niet
+        doel.dichtbij = doel.wat === 'erf' && this.buitenErf(t.x, t.z) < 12;
         doel.om = hoekje(Math.atan2(-dx, -dz) - t.kijk);
       }
     }

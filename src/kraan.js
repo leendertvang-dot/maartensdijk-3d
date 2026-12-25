@@ -5,7 +5,7 @@
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   // hoe vlot hij beweegt: snelheid en versnelling
-  VAART = { w: [1.9, 5], r: [2.5, 7], z: [2.6, 9], kop: [3, 14], bek: [4.5, 30] },
+  VAART = { w: [2.5, 7], r: [3.3, 10], z: [3.6, 13], kop: [4, 18], bek: [5.5, 36] },
   TAND = 1.15, // zoveel hangt een dichte bek onder de pols
   RUIM = 0.1;
 

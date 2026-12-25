@@ -16,7 +16,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
 // met een kar erachter trekt hij langzamer op en gaat hij minder hard
 const ZWAAR = { ...WAT, top: 11.5, achteruit: 2.8, trek: [2.7, 2.2, 1.6, 1.1] };
 // camera achter de hele combinatie, en iets meer van boven
-const VERWEG = { ver: 13.5, op: 1.1, kijk: -0.35, hoek: -0.3, voor: 3.2 };
+const VERWEG = { ver: 15, op: 1.1, kijk: -1.3, hoek: -0.3, voor: 3.2 };
 /** plek op de kar: x vooruit, y links, z omhoog, zoals in bouw/kar.py */
 const groep = (ouder, x, y, z) => {
   const g = new T.Group();
@@ -225,6 +225,12 @@ export class Kar extends Voertuig {
     }
     if (Math.abs(t.v) > 1.2) t.opStoot?.(Math.min(1, Math.abs(t.v) / 12));
     Object.assign(t, { x, z, kijk, v: 0, vz: 0, draai: 0 });
+  }
+  /** voor geluid.js: hoe hard de pomp werkt */
+  get klank() {
+    const { w, r, z } = this.kraan.v,
+      k = Math.abs(w) * 0.4 + Math.abs(r) * 0.25 + Math.abs(z) * 0.35 + Math.abs(this.vaart || 0) * 2.2;
+    return { x: this.midden.x, z: this.midden.z, k: k < 0.03 ? 0 : Math.min(1, 0.25 + k) };
   }
   /** de camera kijkt naar het midden van de combinatie, en achteruit langs de kar */
   meekijken(t, dt) {

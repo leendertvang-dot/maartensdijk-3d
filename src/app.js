@@ -405,6 +405,8 @@ async function rijd(soort) {
     6500,
   );
 }
+/** de balenkar hoort bij de trekker, maar zonder rijdt hij gewoon */
+const haalKar = (trekker) => OG.laad(trekker, tik).catch((e) => console.error('balenkar niet geladen', e));
 const komt = (soort) =>
   ({
     auto: t('De auto komt eraan'),
@@ -424,6 +426,7 @@ async function stapIn(soort) {
       melding(t('Hier is geen plek. Loop een stukje verder en probeer het opnieuw.'), 3600);
       return null;
     }
+    if (soort === 'trekker') haalKar(v);
     $('#melding').classList.remove('aan');
     waas();
     S.stop();
@@ -639,6 +642,7 @@ function werkGeluidBij() {
       binnen,
     },
     trekker: b?.g.visible && b.motor ? { ...b.klank, zit: v === b && !F.aan, binnen } : leeft && V.verkeer.boer,
+    kar: OG.klaar && OG.kar.klank,
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
     trein: leeft && V.trein.dichtbij(c.x, c.z),
     bel: leeft && V.trein.overweg.rood && V.trein.overweg.m,
@@ -1744,8 +1748,8 @@ function leef(dt) {
     });
     OG = new Oogst(M, {
       gekoppeld: () => G.stoot(0.35),
-      gelegd: () => G.stoot(0.25),
-      plof: (k) => G.stoot(k * 0.6, true),
+      gelegd: (b) => G.plof(0.5, b.x, b.z),
+      plof: (k, b) => G.plof(k, b.x, b.z),
       binnen: (n, totaal) => melding(t('{0} van de {1} balen binnen', n, totaal), 2600),
       klaar: () => melding(t('Alle balen zijn binnen. Goed gereden!'), 5200),
     });
@@ -1827,7 +1831,7 @@ function leef(dt) {
           await R.haal('auto');
           await R.haal('heli');
           // zonder de kar rijdt de trekker gewoon
-          await OG.laad(await R.haal('trekker'), tik).catch((e) => console.error('balenkar niet geladen', e));
+          await haalKar(await R.haal('trekker'));
           await R.haal('f35');
           await R.haal('chinook');
         } catch (e) {
