@@ -113,6 +113,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                                 |
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is                 |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                                  |
+| `motorklank.js`             | Het geluid van je eigen auto: motor, starten, schakelen, turbo en banden                           |
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                          |
 | `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                   |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                              |
