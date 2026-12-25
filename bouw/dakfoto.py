@@ -4,6 +4,7 @@ python bouw/dakfoto.py        ophalen (ongeveer 40 MB, in werk/lucht_hr) en uitl
 
 Bron: https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0, laag Actueel_orthoHR (Beeldmateriaal Nederland, CC BY 4.0).
 Alleen getallen komen in de repo: per pand de soort dakpan en de plek van elk zonnepaneel. De foto zelf niet.
+Van platte daken komt de plek van de lichtkoepels mee; de zonnepanelen daar staan in platdak.py.
 Hoort niet bij wereld.py: alleen opnieuw draaien als de luchtfoto of de panden veranderen.
 """
 
@@ -40,10 +41,15 @@ def tegel(a):
 
 def vlakfoto(q):
     """het dakvlak recht van voren: 10 punten per meter, langs de goot en omhoog langs het dak"""
-    e1 = np.array([-q.n[1], q.n[0], 0.0])
+    if q.pitch < 14:  # plat dak: langs de langste gevel kijken
+        r = np.array(q.poly.minimum_rotated_rectangle.exterior.coords)
+        t = max(r[1] - r[0], r[2] - r[1], key=lambda t: np.hypot(*t))
+        e1 = np.array([*t, 0.0]) - q.n * (t @ q.n[:2])
+    else:
+        e1 = np.array([-q.n[1], q.n[0], 0.0])
     e1 /= np.linalg.norm(e1)
     e2 = np.cross(q.n, e1)
-    if e2[2] < 0:
+    if (e2[1] if q.pitch < 14 else e2[2]) < 0:
         e1, e2 = -e1, -e2
     o = np.asarray(q.o) - q.m
     x, y = o @ e1, o @ e2
@@ -103,6 +109,43 @@ def panelen(im, m, wx, wy):
     return uit
 
 
+def platdak(im, m, wx, wy):
+    """lichtkoepels op een plat dak: elk als [x, y, breedte, lengte, richting in graden]"""
+    l = im.mean(2)
+    binnen = cv2.erode(m, np.ones((5, 5), np.uint8)) > 0
+    if binnen.sum() < 900:
+        return []
+    dak = np.median(l[binnen])
+
+    def velden(b, kleinst, grootst, vol, smal, breed):
+        n, lab, st, _ = cv2.connectedComponentsWithStats(b.astype(np.uint8))
+        uit = []
+        for k in range(1, n):
+            if not kleinst < st[k][4] / PM**2 < grootst:
+                continue
+            (u, v), (w, h), hoek = cv2.minAreaRect(np.argwhere(lab == k)[:, ::-1].astype(np.float32))
+            w, h = w + 1, h + 1
+            if st[k][4] < vol * w * h or not smal < min(w, h) / PM < breed:
+                continue
+            r = math.radians(hoek)
+            a, b_ = np.array([math.cos(r), math.sin(r)]), np.array([-math.sin(r), math.cos(r)])
+            if w > h:
+                w, h, a = h, w, b_
+            i, j = min(int(v), l.shape[0] - 1), min(int(u), l.shape[1] - 1)
+            i2, j2 = min(i + 10, l.shape[0] - 1), min(j + 10, l.shape[1] - 1)
+            ex = np.array([wx[i, j2] - wx[i, j], wy[i, j2] - wy[i, j]]) / max(j2 - j, 1)
+            ey = np.array([wx[i2, j] - wx[i, j], wy[i2, j] - wy[i, j]]) / max(i2 - i, 1)
+            d = a[0] * ex + a[1] * ey  # richting van de korte kant
+            uit.append(
+                [round(float(z), 2) for z in (wx[i, j], wy[i, j], w / PM, h / PM, math.degrees(math.atan2(d[1], d[0])))]
+            )
+        return uit
+
+    b = ((l > min(dak + 0.17, 0.9)) & binnen).astype(np.uint8)
+    b = cv2.morphologyEx(b, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    return velden(b, 0.5, 9, 0.78, 0.6, 2.6)
+
+
 os.makedirs(MAP, exist_ok=True)
 FOTO = np.zeros((NJ * TEGEL * PM, NI * TEGEL * PM, 3), np.uint8)
 with ThreadPoolExecutor(4) as pool:
@@ -141,7 +184,10 @@ for p in PN:
                     *np.median(c[goed], 0),
                 )
             )
-    if not kleur and not zon:
+    koepel = []
+    for q in (FA[i] for i in p.fi if FA[i].pitch < 8 and FA[i].a > 40):
+        koepel += platdak(*vlakfoto(q))
+    if not kleur and not zon and not koepel:
         continue
     d = {}
     if kleur:
@@ -152,6 +198,8 @@ for p in PN:
         d["n"] = int(k[:, 0].sum())
     if zon:
         d["zon"] = zon
+    if koepel:
+        d["koepel"] = koepel
     uit[str(p.id)[-6:]] = d
 with open(os.path.join(BRON, "daken.json"), "w", encoding="utf-8") as f:
     f.write(
