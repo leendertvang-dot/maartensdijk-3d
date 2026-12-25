@@ -37,11 +37,11 @@ import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
 import { FASE } from './samenrace.js';
 import { SamenScherm } from './samenscherm.js';
+import { geheugen, klaar, kleiner, terug } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
-import { geheugen, klaar, kleiner, terug } from './soepel.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
