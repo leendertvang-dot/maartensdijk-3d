@@ -127,7 +127,7 @@ export class Maaier {
     return this.laag === 1 && this.toeren > 0.7;
   }
   /** zo hard mag de trekker, zie boer.js */
-  get top() {
+  get hooguit() {
     return this.wil || this.laag > 0 ? WERKTOP : 0;
   }
   set sprong(a) {

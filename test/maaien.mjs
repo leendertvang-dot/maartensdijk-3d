@@ -70,7 +70,7 @@ const stop = () => {
 // ---- opzij, zakken en draaien ----
 begin(10, 10);
 assert.equal(W.zij, 0);
-assert.equal(W.top, 0);
+assert.equal(W.hooguit, 0);
 W.wil = true;
 const duurt = wacht(12, () => W.maait);
 console.log('maait na', duurt.toFixed(1), 's, dissel los', (naad * 1000).toFixed(1), 'mm');
