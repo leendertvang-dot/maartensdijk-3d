@@ -103,6 +103,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
 | `straatwerk.py`                      | Goten, straatkolken en putdeksels, alleen dichtbij te zien                            |
 | `schoolplein.py`                     | Het verdiepte plein van de Kingschool: traptreden en drie groene schuurtjes           |
+| `sportpark.py`                       | Tennis, padel, korfbal en voetbal met lijnen, netten, doelen, hekken en lichtmasten   |
+| `volkstuin.py`                       | De volkstuinen langs het Oostveensepad en de begraafplaats                            |
+| `stelsel.py`                         | Hulpje voor een terrein dat scheef op het noorden ligt                                |
 | `tolweg.py`                          | De Tolakkerweg: strepen, zebra's, haaientanden en de wegwijzer op de rotonde          |
 | `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                          |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
