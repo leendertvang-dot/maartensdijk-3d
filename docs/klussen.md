@@ -50,9 +50,12 @@ een geclaimde taak eruit:
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
   `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en
   verhoudingen. Gebruik echte referenties en bewaak prestaties op telefoons.
-- `Aan het werk` (Claude, branch `claude/echte-tuinen`, sinds 25-12-2026) **Tuinen zoals ze echt liggen.** Gras of tegels, en de
-  kleur van de tegels, worden nu geloot. Lees per tuin van de open luchtfoto waar het groen is en waar niet. Bestanden:
-  `bouw/tuin.py`, `bouw/wegfoto.py`.
+- `Aan het werk` (Claude, branch `claude/blinde-muren`, sinds 25-12-2026) **Hoge muren zonder raam boven.** Smalle muurdelen aan de voorkant hebben boven geen raam, onder meer in de
+  Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Tuinlaan. Los stuk van de taak hierboven. Bestanden: `bouw/los.py`,
+  `test/gevels.py`.
+- `Afgerond` **Tuinen zoals ze echt liggen.** Gras, tegels en de kleur ervan komen per tuin van de open luchtfoto. Heggen en
+  schuttingen staan waar de hoogtekaart ze meet, laag of hoog, en waar niets staat blijft het open (Claude). Bestanden:
+  `bouw/tuin.py`, `bouw/wegfoto.py`, `bouw/hoogte.py`.
 - `Afgerond` **Bomen op hun echte plek en hoogte.** Ruim 7.600 bomen in tuinen, bos en weiland en 2.000 straatbomen staan en
   zijn zo hoog als op de open hoogtekaart van Nederland (AHN). De soort is een schatting uit hoogte en breedte (Claude).
   Bestanden: `bouw/hoogte.py`, `bouw/ding.py`.
@@ -195,6 +198,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Spelcontroller** voor lopen, rijden en vliegen (Claude). Bestand: `src/pad.js`. Alleen nagebootst getest.
 - `Afgerond` **Engelse versie** met een schakelaar op het startscherm en onder Meer (Claude). Bestand: `src/engels.js`.
 - `Afgerond` **Toegankelijkheid.** Kaart en menu met het toetsenbord, betere contrasten en zichtbare focus (Codex).
+- `Aan het werk` (Claude, branch `claude/meer-autos`, sinds 25-12-2026) **Meer soorten auto's.** Er staan er maar vier in het dorp.
+  Er komen een stadsauto, een middenklasser, een sedan en een kleine bestelwagen bij, zonder merk. Bestanden:
+  `bouw/blender/auto2.py`, `bouw/ding.py`, `src/dingen.js`.
 
 ## Kloppend maken
 
@@ -208,7 +214,13 @@ een geclaimde taak eruit:
   kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
+- `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
+  staat, waar en hoe hoog. Alleen onder bomen is het nog een schatting (Claude). Bestanden: `bouw/schoorsteen.py`,
+  `bouw/huis.py`.
+- `Aan het werk` (Claude, branch `claude/oude-boerderijen`, sinds 25-12-2026) **Oude boerderijen en bomen op het tuinpad.** Boerderijen
+  van voor 1900 waar nu appartementen in zitten, hebben een moderne flatgevel. En sommige bomen staan midden op het pad naar de
+  voordeur. Los stuk van de gebouwenkwaliteit. Bestanden: `bouw/groot.py`, `bouw/tabel_groot.py`, `bouw/ding.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
-- `Aan het werk` (Claude, branch `claude/autos-en-strepen`, sinds 25-12-2026) **Geparkeerde auto's en strepen netter.** Gewone
-  Nederlandse autokleuren, donkere naden in plaats van lichte, en de witte strepen op de Dorpsweg lopen door bij de kerk.
-  Bestanden: `src/dingen.js`, `bouw/bodem.py`.
+- `Afgerond` **Geparkeerde auto's en strepen netter.** Gewone Nederlandse autokleuren, donkere naden in plaats van lichte, en de
+  witte strepen op de Dorpsweg lopen door bij de kerk. Gras achter je rug of op straat wordt niet meer getekend: 11% minder
+  driehoeken op de laan, het beeld is gelijk (Claude). Bestanden: `src/dingen.js`, `src/groen.js`, `bouw/bodem.py`.

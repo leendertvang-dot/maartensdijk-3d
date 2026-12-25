@@ -117,8 +117,8 @@ export const EN = {
   "De plattegrond, hoogtes en dakvormen komen uit open data. Gevels, tuinen, beplanting en auto's zijn nagemaakt en kunnen afwijken van de werkelijkheid.":
     'The street plan, heights and roof shapes come from open data. Façades, gardens, plants and cars are recreated and may differ from reality.',
   'Bronnen:': 'Sources:',
-  '(© 3D BAG door tudelft3d en 3DGI, CC BY 4.0), BAG, BGT, BRK, TOP10NL, NWB en luchtfoto via':
-    '(© 3D BAG by tudelft3d and 3DGI, CC BY 4.0), BAG, BGT, BRK, TOP10NL, NWB and aerial photo through',
+  '(© 3D BAG door tudelft3d en 3DGI, CC BY 4.0), BAG, BGT, BRK, TOP10NL, NWB, AHN en luchtfoto via':
+    '(© 3D BAG by tudelft3d and 3DGI, CC BY 4.0), BAG, BGT, BRK, TOP10NL, NWB, AHN and aerial photo through',
   'Alle licenties': 'All licences',
   // snelheid meten
   'Meet de snelheid': 'Measure the speed',

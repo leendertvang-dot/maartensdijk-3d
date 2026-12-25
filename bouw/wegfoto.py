@@ -1,4 +1,5 @@
 """Echte kleur van straten, stoepen en pleinen uit de open luchtfoto, naar bronnen/wegkleur.json.
+En waar in de tuinen groen ligt en welke kleur de rest heeft, naar bronnen/tuingroen.png en bronnen/tuinkleur.png.
 
 python bouw/wegfoto.py        ophalen en uitlezen, ongeveer een minuut
 
@@ -13,6 +14,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     from basis import *
 
 DIENST = "https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?"
+GROEN = 0.045  # aandeel groen: bestrating zit onder 0,03, gras ruim daarboven
 UIT = BRON + "/wegkleur.json"
 VAK, PM = 400, 4  # meter per tegel, punten per meter
 # nevel en belichting van de foto eraf, geijkt op oud asfalt (0,135) en gras (0,085)
@@ -49,9 +51,36 @@ def zonkant(g, tegels):
     return (lineair(k).mean(0) - NEVEL) * SCHAAL
 
 
+def tuinkaart(tegels):
+    """twee kaarten van het hele dorp, rij 0 is het zuiden: groen of niet (halve meter) en kleur van het niet-groene deel (2 m)"""
+    nx, ny = round((X1 - X0) / RES), round((Y1 - Y0) / RES)
+    G, K = np.zeros((ny, nx), np.uint8), np.zeros((ny // 4, nx // 4, 3), np.uint8)
+    n = round(VAK / RES)
+    for (tx, ty), im in tegels.items():
+        P = cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA)[::-1].astype(np.float32) / 255
+        P = cv2.GaussianBlur(P, (0, 0), 0.8)
+        g = (2 * P[..., 1] - P[..., 0] - P[..., 2]) / (P.sum(2) + 0.05) > GROEN
+        g = cv2.medianBlur(g.astype(np.uint8), 5)
+        # kleur per vak van 2 m: de lichtste helft van wat geen groen is
+        L = P.sum(2) * (g == 0)
+        blok = lambda a: a.reshape(n // 4, 4, n // 4, 4, -1).swapaxes(1, 2).reshape(n // 4, n // 4, 16, -1)
+        l, p = blok(L)[..., 0], blok(P)
+        w = ((l >= np.median(l, 2, keepdims=True)) & (l > 0)).astype(np.float32)[..., None]
+        k = (p * w).sum(2) / np.maximum(w.sum(2), 1)
+        i, j = round((tx - X0) / RES), round((ty - Y0) / RES)
+        a, b = min(n, nx - i), min(n, ny - j)
+        G[j : j + b, i : i + a] = g[:b, :a]
+        a, b, i, j = a // 4, b // 4, i // 4, j // 4
+        K[j : j + b, i : i + a] = (k[:b, :a] * 255).round()
+    cv2.imwrite(BRON + "/tuingroen.png", G * 255, [cv2.IMWRITE_PNG_BILEVEL, 1])
+    cv2.imwrite(BRON + "/tuinkleur.png", K[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 9])
+    print("groen in het dorp", round(float(G.mean()), 3))
+
+
 def lees():
     with ThreadPoolExecutor(6) as e:
         tegels = dict(e.map(tegel, [(x, y) for x in range(-1378, 670, VAK) for y in range(-920, 360, VAK)]))
+    tuinkaart(tegels)
     uit = []
     for soort in ("wegdeel", "onbegroeidterreindeel"):
         for a, t, c in D["bgt"][soort]:

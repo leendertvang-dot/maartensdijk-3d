@@ -258,6 +258,16 @@ if 1:
                         (1.05, 1.05, 1.05),
                         n=(0, 0, 1),
                     )
+    # bij de kerk is de rijbaan een geheel, de twee strepen lopen er wel door
+    for y0, y1 in ((13.94, 14.61), (16.99, 17.67)):
+        a, b = np.array((-974.1, y0)), np.array((-898.2, y1))
+        l = np.hypot(*(b - a))
+        u = (b - a) / l
+        n = np.array([u[1], -u[0]])
+        for s_ in np.arange(0.8, l - 1.2, 4.0):
+            q = [(*(a + u * (s_ + d_) + n * o), 0.012) for d_, o in ((0, 0.05), (1.2, 0.05), (1.2, -0.05), (0, -0.05))]
+            BK.quad(q, ((0, 0), (1, 0), (1, 0.1), (0, 0.1)), LI["stuc"], (1.05, 1.05, 1.05), n=(0, 0, 1))
+            nm += 1
     print("streepjes", nm)
     SW.putten([l for _, l in NW], lambda x, y: hs(SO, x, y) == 1 and not DEEL1.D1.contains(Point(x, y)))
     print("straatwerk", SW.n)
