@@ -20,6 +20,8 @@ export class Speler {
     this.h = 0; // hoogte van de weg waar je op staat
     this.vaart = 0; // snelheid van de fiets, achteruit is negatief
     this.trapt = false;
+    this.wachten = false;
+    this.zuig = 1; // meer dan 1 vlak achter een ander in een race
     this.t = {};
     this.stap = 0;
     this.oog = 1.68;
@@ -215,7 +217,7 @@ export class Speler {
       f /= l;
       s /= l;
     }
-    if (!this.aan) f = s = 0;
+    if (!this.aan || this.wachten) f = s = 0; // wachten = het aftellen van een race
     const hard = t.snel || p?.snel || this.ren;
     if (this.fiets) this.trap(dt, f, s, hard);
     else this.loop(dt, f, s, hard);
@@ -269,7 +271,7 @@ export class Speler {
     const stuurt = s * dt * (0.9 + 0.7 * Math.min(1, Math.abs(this.vaart) / 3)) * (this.vaart < -0.2 ? -1 : 1);
     this.kijk -= stuurt;
     this.koers -= stuurt;
-    const wil = f > 0 ? f * (hard ? 8.6 : 5.6) : f * 1.3, // achteruit loop je met de fiets aan de hand
+    const wil = f > 0 ? f * (hard ? 8.6 : 5.6) * this.zuig : f * 1.3, // achteruit loop je met de fiets aan de hand
       remt = f < 0 && this.vaart > 0.3;
     this.vaart += (wil - this.vaart) * (1 - Math.exp(-dt * (remt ? 3.6 : f > 0 ? 1.7 : 0.55)));
     if (!f && Math.abs(this.vaart) < 0.25) this.vaart = 0;
