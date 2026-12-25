@@ -12,6 +12,14 @@ def zet(n, x, y, rot=0.0, sch=1.0, soort=0, tint=128):
     OBJ.setdefault(n, []).append((x, y, rot % (2 * math.pi), sch, soort, tint))
 
 
+def reeks(*plek):
+    """
+    Een eigen toevalsreeks per plek. Verandert er ergens een huis of een pad, dan blijven alle andere bomen, struiken en auto's
+    zoals ze waren. Met een reeks voor alles samen schoof het hele dorp op, en daarmee ook het aantal driehoeken.
+    """
+    return np.random.default_rng([ZAAD, *(int(round(v * 10)) % 2**32 for v in plek)])
+
+
 def straat(x, y):
     q = Point(x, y)
     c = NWT.query(q.buffer(45))
@@ -28,7 +36,8 @@ def straat(x, y):
     return NW[j][0][0], a, d_, float(np.hypot(*(a - [x, y])))
 
 
-r = np.random.default_rng(21)
+ZAAD = 21
+r = np.random.default_rng(ZAAD)
 BAG = [p.fp for p in PN]
 BT = STRtree(BAG)
 vrij = lambda x, y, d_: len(BT.query(Point(x, y).buffer(d_), predicate="intersects")) == 0
@@ -94,10 +103,12 @@ print("bomen gemeente", dict(tel))
 
 
 def strooi(g, d_, f):
+    global r
     for q in parts(g, 3):
         a, b, c, d2 = q.bounds
         if c < X0 - 150 or a > X1 + 150 or d2 < Y0 - 150 or b > Y1 + 150:
             continue
+        r = reeks(a, b)
         X_ = np.arange(a, c + d_, d_)
         Y_ = np.arange(b, d2 + d_, d_)
         xx, yy = np.meshgrid(X_, Y_)
@@ -160,6 +171,7 @@ for pl, g in HEES:
             ),
         )
 for x, y, h, k in STRUIK:
+    r = reeks(x, y)
     zet(
         "struik",
         x,
@@ -194,6 +206,7 @@ nt = 0
 RIJBAAN = unie(SNEL).buffer(12).buffer(-10)
 NAALD = set(json.load(open(BRON + "/naaldbomen.json")))  # altijd groene bomen, zie boomfoto.py
 for nummer, (x, y, h, straal) in enumerate(ECHT["los"]):
+    r = reeks(x, y)
     if RIJBAAN.contains(Point(x, y)):  # lichtmasten en het portaal, die maakt snelweg.py
         continue
     x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
@@ -224,6 +237,7 @@ print("losse bomen", nt, "bomen", len(OBJ["boom"]), "struiken", len(OBJ["struik"
 # ---- palen ----
 for (pl,), t, c in bgt["paal"]:
     x, y = c[0] / 100, c[1] / 100
+    r = reeks(x, y)
     s = straat(x, y)
     ro = 0.0
     nm = ""
@@ -267,7 +281,7 @@ for ns in KN.values():
         d_ = (b - a) / max(np.hypot(*(b - a)), 1e-6)
         w = np.array([-d_[1], d_[0]])
         done = False
-        for sd in ((1, -1) if r.random() < 0.5 else (-1, 1)):
+        for sd in ((1, -1) if reeks(*b).random() < 0.5 else (-1, 1)):
             for q in np.arange(2.4, 8, 0.4):
                 p = b + w * sd * q
                 if (
@@ -294,6 +308,7 @@ for (pl,), t, c in bgt["straatmeubilair"]:
     if pl == "bank":
         zet("bank", x, y, ro)
     elif pl == "speelvoorziening":
+        r = reeks(x, y)
         p = (x, y, r.uniform(0, 6.28), 1.0, int(r.integers(0, 4)))
         # op het plein van de Kingschool zijn dit de twee voetbaldoelen, die maakt voetbal.py
         if not (abs(x + 853.5) < 3 and abs(abs(y + 262) - 19) < 3):
@@ -355,10 +370,12 @@ for g in PARK:
             if not (q.buffer(0.35).contains(Point(c + d_ * 1.7)) and q.buffer(0.35).contains(Point(c - d_ * 1.7))):
                 continue
             VAK.append((c, ro, lb < 3.6))
+            r = reeks(*c)
             if r.random() < 0.56:
                 auto(*(c + d_ * r.uniform(-0.25, 0.25)), ro + (math.pi if r.random() < 0.35 else 0) + r.normal(0, 0.02))
                 np_ += 1
 for x, y, ro, k in AUTO:
+    r = reeks(x, y)
     auto(x, y, ro)
 ns_ = 0
 GEEN_PARKEREN = ("Dorpsweg", "Dierenriem", "Nachtegaallaan", "Tolakkerweg", "Koningin Wilhelminaweg")
@@ -373,6 +390,7 @@ for s, g, l, t, z in T:
                 continue
             u = (b - a) / L_
             n = np.array([u[1], -u[0]])
+            r = reeks(*a)
             s_ = r.uniform(4, 9)
             while s_ < L_ - 4:
                 c = a + u * s_ - n * 0.98
@@ -446,6 +464,7 @@ for c, ro, la in VAK:
 WEI = [g for s, g, l, t, z in T if s == "weide" and g.area > 9000]
 for g in sorted(WEI, key=lambda g: g.distance(Point(-300, 60)))[1:22:3]:
     c = np.array(g.representative_point().coords[0])
+    r = reeks(*c)
     n = int(r.integers(6, 13))
     q = g.buffer(-6)
     for _ in range(n * 4):

@@ -12,7 +12,7 @@ import time
 from voertuig import *
 
 WX = (1.36, -1.30)  # assen
-WR = 0.338  # bandstraal
+WR = 0.350  # bandstraal
 
 # ---- lijnen van de carrosserie ----
 B = lijn(
@@ -179,6 +179,10 @@ ZKAP = bspline(
 )
 
 
+VOUW = lijn((1.1, 0.640), (0.5, 0.672), (-0.3, 0.722), (-1.0, 0.782))
+VOUW_D = trap((0.96, 0), (0.45, 0.017), (-0.45, 0.017), (-0.98, 0))
+
+
 def velden(h):
     R = Rooster((-2.36, 0, 0.0), (2.36, 1.14, 1.36), h)
     r = recht(R.loft(romp), h)
@@ -194,6 +198,10 @@ def velden(h):
         w = (a - i)[:, None]
         k2[:, j] = G2[i, 0] * (1 - w) + G2[i + 1, 0] * w
     k = smax(k, k2, 0.035)
+    # scherpe vouw over de flank: daaronder springt het plaatwerk een beetje terug
+    d = R.z - np.array([float(VOUW(x)) for x in R.x.ravel()], np.float32).reshape(R.x.shape)
+    diep = np.array([float(VOUW_D(x)) for x in R.x.ravel()], np.float32).reshape(R.x.shape)
+    r = r + diep * 0.5 * (1 - np.tanh(d / 0.006)) * np.exp(np.minimum(d, 0) / 0.11) * (R.y > 0.6)
     g = smin(r, k, 0.030)
     # holle flank tussen de wielen
     g = smax(g, -bol(R, (0.10, 1.055, 0.50), (1.02, 0.150, 0.185)), 0.07)
@@ -206,7 +214,7 @@ def velden(h):
     return R, g.astype(np.float32)
 
 
-RA = (0.376, 0.382)
+RA = (0.386, 0.392)
 # ---- ruiten, naden en lampen als omtrek in een aanzicht ----
 RUIT_V = rond(
     [(-0.668, 0.918), (0.668, 0.918), (0.452, 1.36), (-0.452, 1.36)], [0.035, 0.035, 0.01, 0.01]
@@ -273,14 +281,218 @@ LAMP = rond(
 )  # yz
 MOND = rond([(-0.50, 0.415), (0.50, 0.415), (0.430, 0.262), (-0.430, 0.262)], 0.055)
 INLAAT = rond([(0.600, 0.372), (0.790, 0.400), (0.800, 0.300), (0.640, 0.268)], 0.03)
+# lichtbalk over de hele breedte
 ACHTER = rond(
-    [(0.300, 0.768), (0.60, 0.782), (0.862, 0.796), (0.885, 0.760), (0.850, 0.722), (0.60, 0.716), (0.300, 0.722)],
-    [0.02, 0.2, 0.03, 0.03, 0.03, 0.2, 0.02],
+    [
+        (-0.60, 0.764),
+        (0.0, 0.764),
+        (0.60, 0.782),
+        (0.862, 0.796),
+        (0.885, 0.760),
+        (0.850, 0.722),
+        (0.60, 0.716),
+        (0.0, 0.720),
+        (-0.60, 0.720),
+    ],
+    [0.02, 0.02, 0.2, 0.03, 0.03, 0.03, 0.2, 0.02, 0.02],
 )
 KIEUW = rond([(0.900, 0.585), (0.700, 0.560), (0.735, 0.500), (0.915, 0.490)], 0.018)  # xz, achter het voorwiel
+ROOSTER = rond([(1.22, 0.275), (1.24, 0.350), (0.900, 0.480), (0.880, 0.375)], 0.016)  # xy, luchtuitlaat op de motorkap
 DIFF = rond([(-0.80, 0.10), (-0.69, 0.392), (0.69, 0.392), (0.80, 0.10)], [0.02, 0.05, 0.05, 0.02])  # yz
 OOG = (-0.46, 0.36, 1.075)  # ogen van de bestuurder
 STUUR = (0.055, 0.36, 0.800)
+
+
+def aankleding(M, R, buiten):
+    """splitter, zijskirts, spoiler en vinnen onder de achterkant, van koolstofvezel"""
+    P = PLAT[(PLAT[:, 0] > 1.80)]
+    P = P[np.argsort(P[:, 1])] * [1, 1.005] + [0.020, 0]
+    P = np.vstack([P, [[1.80, P[-1, 1]], [1.80, P[0, 1]]]])
+    M.bij("romp", *plat(P, 0.011, "z", 0.170), "koolstof")
+    P = rond([(0.93, 0.70), (0.93, 0.868), (0.70, 0.905), (-0.70, 0.925), (-0.87, 0.915), (-0.87, 0.70)], 0.03)
+    M.spiegel("romp", *plat(P, 0.016, "z", 0.180), "koolstof")
+    # opstaand randje aan het eind van de skirts, vlak voor het achterwiel
+    M.spiegel("romp", *plat([(-0.62, 0.17), (-0.87, 0.17), (-0.87, 0.245)], 0.005, "y", 0.905), "koolstof")
+    # spoiler op de achterklep, volgt de klep over de breedte
+    Rs = Rooster((-2.46, 0, 0.78), (-1.92, 0.90, 1.08), 0.005)
+    zs = np.linspace(1.05, 0.6, 400)
+    top = np.array(
+        [zs[np.argmax(R.lees(buiten, np.stack([zs * 0 - 2.13, zs * 0 + y, zs], 1)) < 0)] for y in Rs.y.ravel()],
+        np.float32,
+    ).reshape(Rs.y.shape)
+    top = gaussian_filter(top, (0, 6, 0))
+    ca, sa = np.cos(0.34), np.sin(0.34)
+    X, Z = Rs.x + 2.185 - 0.17 * Rs.y**2, Rs.z - top - 0.022
+    sp = smax(np.abs(-X * ca + Z * sa) - 0.088, np.abs(X * sa + Z * ca) - 0.007, 0.007)
+    sp = np.ascontiguousarray(smax(sp, np.abs(Rs.y) - 0.735, 0.012).astype(np.float32))
+    v, f = heel(*huid(Rs, sp, 700))
+    M.bij("romp", v, f, norm(Rs, sp, v), "koolstof")
+    P = [(-1.70, 0.170), (-2.20, 0.262), (-2.235, 0.300), (-2.235, 0.335), (-2.10, 0.335), (-1.70, 0.24)]
+    M.bij("romp", *plat(np.array(P) + [0.03, 0.012], 0.61, "y", 0.0), "koolstof", ao=0.35)
+    # deurgreep: een smalle strip die net uit de deur steekt
+    xs, ys = np.linspace(-0.345, -0.545, 12), np.linspace(1.0, 0.7, 500)
+    P = []
+    for x in xs:
+        z = 0.812 - 0.035 * (x + 0.445)
+        P.append([x, ys[np.argmax(R.lees(buiten, np.stack([ys * 0 + x, ys, ys * 0 + z], 1)) < 0)], z])
+    r = 0.0105 * np.sqrt(np.clip(1 - (np.linspace(-1, 1, 12) * 0.97) ** 4, 0.05, 1))
+    M.spiegel("romp", *buis(P, r, 8), "chroom")
+    # lamellen in de luchtuitlaten op de motorkap
+    zs = np.linspace(1.0, 0.7, 400)
+    for x in (0.95, 1.02, 1.09, 1.16):
+        P = []
+        for y in np.linspace(-0.055, 0.055, 5) + 0.425 - 0.37 * (x - 0.89):
+            z = zs[np.argmax(R.lees(buiten, np.stack([zs * 0 + x, zs * 0 + y, zs], 1)) < -0.010)]
+            P.append([x, y, z])
+        M.spiegel("romp", *buis(P, 0.006, 5), "pianolak")
+    for y in (0.0, 0.26, 0.52):
+        v, f, n = plat([(-1.95, 0.165), (-2.25, 0.190), (-2.255, 0.300), (-1.95, 0.225)], 0.006, "y", y)
+        if y:
+            M.spiegel("romp", v, f, n, "koolstof")
+        else:
+            M.bij("romp", v, f, n, "koolstof")
+
+
+def draaiop(v, n, plek, as_, op=(0, 0, 1)):
+    """een onderdeel dat langs z is gemaakt, met die z langs as_ op zijn plek zetten"""
+    w = np.array(as_, float) / np.linalg.norm(as_)
+    u = np.cross(op if abs(np.dot(w, op)) < 0.95 else (1, 0, 0), w)
+    u /= np.linalg.norm(u)
+    Q = np.stack([u, np.cross(w, u), w])
+    return v @ Q + plek, n @ Q
+
+
+def cabine(M, R2, f_, kast):
+    """knoppen, luchtroosters, pedalen, matten en luidsprekers"""
+
+    def straal(p, r, G=f_, ver=0.6):
+        """waar een lijn vanaf p in richting r het interieur raakt, en hoe het vlak daar staat"""
+        p, r = np.array(p, float), np.array(r, float)
+        t = np.linspace(0, ver, 1200)
+        q = p + t[:, None] * r
+        G = np.ascontiguousarray(G.astype(np.float32))
+        raak = R2.lees(G, q * [1, np.sign(p[1]) or 1, 1]) < 0
+        assert raak.any(), (p, r)
+        h = q[np.argmax(raak)]
+        e = 0.012
+        d = np.array([h + e * a for a in np.eye(3)] + [h - e * a for a in np.eye(3)]) * [1, np.sign(p[1]) or 1, 1]
+        d = R2.lees(G, d)
+        n = d[:3] - d[3:]
+        n[1] *= np.sign(p[1]) or 1
+        return h, n / np.linalg.norm(n)
+
+    def zet(naam, deel, plek, as_, mat, **k):
+        v, f, n = deel
+        v, n = draaiop(v, n, plek, as_)
+        M.bij(naam, v, f, n, mat, **k)
+
+    knop = lambda r, h, m=14: draai([(0, h), (r * 0.86, h), (r, h * 0.8), (r, -0.004)][::-1], m, "z")
+    ring = lambda r, d, m=22: buis(
+        [(np.cos(a) * r, np.sin(a) * r, 0) for a in np.linspace(0, 2 * np.pi, m)], d, 5, False
+    )
+    schijf = lambda r, m=20: draai([(0, 0.0), (r * 0.5, 0.0), (r, 0.0)][::-1], m, "z")
+
+    # ronde luchtroosters met lamellen, twee bij de deuren en twee in het midden
+    for y in (0.665, -0.665, -0.185, -0.275):
+        h, n = straal((-0.10, y, 0.838), (1, 0, 0))
+        h = h + n * 0.003
+        zet("binnen", schijf(0.034), h, n, "rubber", ao=0.4)
+        zet("binnen", ring(0.036, 0.0045), h + n * 0.002, n, "chroom")
+        for k in (-0.021, -0.007, 0.007, 0.021):
+            b = np.sqrt(0.034**2 - k**2)
+            zet("binnen", buis([(-b, k, 0.003), (b, k, 0.003)], 0.0024, 5), h, n, "pianolak")
+        zet("binnen", knop(0.006, 0.009, 10), h, n, "metaal")
+    # middenconsole: twee draaiknoppen, een rij tuimelschakelaars en een rode startknop
+    for y in (-0.056, 0.056):
+        h, n = straal((0.115, y, 0.72), (0, 0, -1))
+        zet("binnen", knop(0.021, 0.020, 22), h, n, "metaal")
+        zet("binnen", ring(0.0245, 0.002, 24), h + n * 0.001, n, "chroom")
+        zet("binnen", buis([(0, 0.006, 0.0205), (0, 0.018, 0.0205)], 0.0014, 5), h, n, "wit")
+    for y in np.linspace(-0.066, 0.066, 5):
+        h, n = straal((0.055, y, 0.72), (0, 0, -1))
+        zet("binnen", ring(0.0085, 0.0018, 14), h + n * 0.001, n, "chroom")
+        zet("binnen", buis([(0, 0, 0), (0, 0.004, 0.018)], 0.0034, 7), h, n, "metaal")
+    h, n = straal((-0.005, 0, 0.72), (0, 0, -1))
+    zet("binnen", ring(0.0205, 0.003, 26), h + n * 0.001, n, "chroom")
+    zet("binnen", knop(0.017, 0.006, 22), h, n, "remklauw")
+    # leren hoes onder de pook, en een bekerhouder
+    h, n = straal((-0.16, 0, 0.72), (0, 0, -1))
+    P = [
+        (0.050, -0.002),
+        (0.046, 0.006),
+        (0.036, 0.012),
+        (0.033, 0.020),
+        (0.022, 0.027),
+        (0.019, 0.036),
+        (0.009, 0.046),
+    ]
+    zet("binnen", draai(P, 24, "z"), h, (0, 0, 1), "leer")
+    zet("binnen", ring(0.050, 0.003), h + [0, 0, 0.001], n, "chroom")
+    for x in (-0.36, -0.46):
+        h, n = straal((x, 0, 0.72), (0, 0, -1))
+        zet("binnen", schijf(0.036), h + n * 0.002, n, "rubber", ao=0.25)
+        zet("binnen", ring(0.038, 0.0035), h + n * 0.002, n, "chroom")
+    # pedalen van metaal met rubber ribben, aan een arm; links een steun voor je voet
+    for y, b, hg, x in ((0.262, 0.026, 0.062, 0.455), (0.365, 0.040, 0.038, 0.435), (0.500, 0.036, 0.070, 0.500)):
+        c, as_ = np.array([x, y, 0.345]), np.array([-0.80, 0, 0.60])
+        P = rond([(-b, -hg), (b, -hg), (b, hg), (-b, hg)], 0.012, 4)
+        zet("binnen", plat(P, 0.004, "z"), c, as_, "metaal", ao=0.9)
+        for k in np.linspace(-hg * 0.7, hg * 0.7, 5 if hg > 0.05 else 3):
+            zet("binnen", buis([(-b * 0.72, k, 0.005), (b * 0.72, k, 0.005)], 0.0034, 6), c, as_, "rubber")
+        M.bij("binnen", *buis([c + [0.004, 0, 0], c + [0.05, 0, 0.08], c + [0.10, 0, 0.22]], 0.008, 7), "kunststof")
+    # matten op de vloer, met een biesje
+    nx, ny = 12, 12
+    xs, ys = np.linspace(0.06, 0.40, nx), np.linspace(0.185, 0.555, ny)
+    P = np.array([[straal((x, y, 0.45), (0, 0, -1), -kast)[0] for y in ys] for x in xs])
+    P[..., 2] = gaussian_filter(P[..., 2], 1.2) + 0.022
+    i = np.arange(nx * ny).reshape(nx, ny)
+    a, b, c, d = (q.ravel() for q in (i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]))
+    n = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)).reshape(-1, 3)
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    M.spiegel(
+        "binnen", P.reshape(-1, 3), np.vstack([np.stack([a, b, c], 1), np.stack([a, c, d], 1)]), n, "tapijt", ao=0.8
+    )
+    om = np.vstack([P[:, 0], P[-1, 1:], P[-2::-1, -1], P[0, -2:0:-1], P[:1, 0]])
+    M.spiegel("binnen", *buis(om, 0.005, 6, False), "leer")
+    # sluiting van de gordel naast elke stoel
+    v, f, n = plat(rond([(-0.016, -0.045), (0.016, -0.045), (0.016, 0.045), (-0.016, 0.045)], 0.006, 3), 0.009, "y")
+    M.spiegel("binnen", v + [-0.50, 0.150, 0.560], f, n, "kunststof", ao=0.9)
+    v, f, n = plat(rond([(-0.011, -0.008), (0.011, -0.008), (0.011, 0.008), (-0.011, 0.008)], 0.003, 3), 0.0025, "z")
+    M.spiegel("binnen", v + [-0.50, 0.150, 0.607], f, n, "remklauw", ao=0.9)
+    # deur: luidspreker, trekgreep en knopjes voor de ramen
+    for y in (0.6, -0.6):
+        t = np.sign(y)
+        h, _ = straal((0.27, y, 0.43), (0, t, 0), -kast)
+        h, as_ = h - [0, t * 0.062, 0], (0, -t, 0)
+        zet("binnen", schijf(0.070), h, as_, "rubber", ao=0.7)
+        zet("binnen", ring(0.072, 0.005, 28), h, as_, "chroom")
+        for r in (0.018, 0.034, 0.050):
+            zet("binnen", ring(r, 0.002, 16), h, as_, "metaal")
+        for x in (-0.03, 0.03) if t > 0 else (0.0,):
+            h, n = straal((x, t * 0.79, 0.80), (0, 0, -1))
+            zet("binnen", knop(0.012, 0.007, 12), h, n, "metaal")
+
+
+def stuurknoppen(M):
+    """flippers achter het stuur, knoppen op de spaken, een ring om de naaf en een rode streep bovenaan"""
+    P = rond([(0.052, 0.020), (0.128, 0.052), (0.132, 0.088), (0.085, 0.080), (0.052, 0.045)], 0.012, 4)
+    v, f, n = plat(P, 0.0035, "x", 0.046)
+    M.spiegel("stuur", v, f, n, "koolstof")
+    for y in (0.082, 0.104):
+        for z in (0.021, 0.001):
+            v, f, n = draai([(0.0085, -0.004), (0.0085, 0.0035), (0.007, 0.005), (0, 0.005)], 12, "z")
+            v, n = draaiop(v, n, (-0.0035, y, z - 0.003), (-1, 0, 0))
+            M.spiegel("stuur", v, f, n, "pianolak")
+    a = np.linspace(0, 2 * np.pi, 41)
+    M.bij(
+        "stuur", *buis(np.stack([a * 0 - 0.0085, np.cos(a) * 0.050, np.sin(a) * 0.050], 1), 0.0026, 7, False), "chroom"
+    )
+    # drie golfjes als embleem in de naaf
+    for z in (-0.014, 0.0, 0.014):
+        t = np.linspace(-1, 1, 15) * np.sqrt(0.034**2 - z**2)
+        M.bij("stuur", *buis(np.stack([t * 0 - 0.0095, t, z + 0.0028 * np.sin(t * 260)], 1), 0.0018, 5), "chroom")
+    a = np.linspace(-0.07, 0.07, 6) + np.pi / 2
+    M.bij("stuur", *buis(np.stack([a * 0, np.cos(a) * 0.180, np.sin(a) * 0.172 - 0.004], 1), 0.0170, 12), "remklauw")
 
 
 def bouw(h=0.009, hb=0.012):
@@ -310,6 +522,7 @@ def bouw(h=0.009, hb=0.012):
     g = smax(g, -diep(INLAAT, 0.09, 1.6 - R.x), 0.008)
     g = smax(g, -diep(ACHTER, 0.032, R.x + 1.8), 0.004)
     g = smax(g, -m(m(B2(KIEUW, "xz"), -(buiten + 0.05)), 0.6 - R.y), 0.005)
+    g = smax(g, -m(m(B2(ROOSTER, "xy"), -(buiten + 0.032)), 0.6 - R.z), 0.004)
     # diffusor en wielkasten
     for y in (0.0, 0.26, 0.52):
         g = smax(g, -doos(R, (-2.16, y + 0.13, 0.215), (0.24, 0.105, 0.075), 0.02), 0.012)
@@ -317,7 +530,7 @@ def bouw(h=0.009, hb=0.012):
         q = np.sqrt((R.x - xw) ** 2 + (R.z - WR) ** 2)
         g = smax(g, -m(q - ra, 0.575 - R.y), 0.007)
     g = smax(g, 0.105 - R.z, 0.01)
-    V, T = heel(*huid(R, g, 12500))
+    V, T = heel(*huid(R, g, 14500))
     N = norm(R, gaussian_filter(g, 0.8), V)
     b = R.lees(buiten, V) + 0.020  # groter dan 0 = buitenkant, kleiner = binnenkant of diep in een gat
     # binnenkant: tapijt onder, lichte hemel boven, zwart in de wielkasten; doorgesneden langs een nette lijn
@@ -359,6 +572,7 @@ def bouw(h=0.009, hb=0.012):
     z1 = np.minimum(z1, np.where(x > 1.6, afst(INLAAT, yz) - 0.004, 1))
     z1 = np.minimum(z1, np.where(x < -1.8, afst(ACHTER, yz) - 0.006, 1))
     z1 = np.minimum(z1, np.where(ay > 0.55, afst(KIEUW, xz) - 0.004, 1))
+    z1 = np.minimum(z1, np.where(boven & (x > 0.8), afst(ROOSTER, np.stack([x, ay], 1)) - 0.004, 1))
     z1 = np.minimum(z1, z - 0.205)
     z1 = np.minimum(z1, np.where(x < -1.7, afst(DIFF, np.stack([y, z], 1)), 1))
     # b-stijl
@@ -430,12 +644,12 @@ def bouw(h=0.009, hb=0.012):
     for z_, a in ((0.763, "achterlicht"), (0.742, "achterlicht")):
         P = np.array(
             [
-                [opvlak(a_, z_ + (a_ - 0.3) * 0.022, 0.016, False), a_, z_ + (a_ - 0.3) * 0.022]
-                for a_ in np.linspace(0.32, 0.855, 16)
+                [opvlak(a_, z_ + (abs(a_) - 0.3) * 0.022, 0.016, False), a_, z_ + (abs(a_) - 0.3) * 0.022]
+                for a_ in np.linspace(-0.855, 0.855, 43)
             ]
         )
         v, f, n = buis(P, 0.0062, 6)
-        M.spiegel("romp", v, f, n, a)
+        M.bij("romp", v, f, n, a)
     P = np.array(
         [[opvlak(0.862 + 0.002 * i, 0.735 + i * 0.012, 0.018, False), 0.862, 0.735 + i * 0.012] for i in range(4)]
     )
@@ -482,7 +696,9 @@ def bouw(h=0.009, hb=0.012):
             "x",
             x_,
         )
-        M.bij("romp", v, f, n, "plaat")
+        # de plek op de plaat gaat mee, in de leesrichting; de rand en de letters tekent de shader
+        M.bij("romp", v, f, n, "plaat", naad=v[:, 1] * s, vlak=v[:, 2] - z_)
+    aankleding(M, R, buiten)
     print("buitenkant", round(time.time() - t0, 1))
 
     # ---- interieur ----
@@ -625,6 +841,7 @@ def bouw(h=0.009, hb=0.012):
     M.bij("binnen", (v - c) @ Q + c, f, n @ Q, "spiegel")
     v, f, n = buis([(0.035, 0, 1.17), (0.06, 0, 1.235)], 0.007, 8)
     M.bij("binnen", v, f, n, "kunststof")
+    cabine(M, R2, f_, kast)
     print("interieur", round(time.time() - t0, 1))
 
     # ---- stuur, om zijn eigen as: naafpunt in de oorsprong, as langs x ----
@@ -648,36 +865,36 @@ def bouw(h=0.009, hb=0.012):
     v, f = heel(*huid(R5, naaf, 900))
     n = norm(R5, naaf, v)
     M.bij("stuur", v, f, n, "metaal", "kunststof", vlak=np.hypot(v[:, 1], v[:, 2]) - 0.056)
+    stuurknoppen(M)
 
     # ---- wiel, buitenkant naar +y; as in de oorsprong ----
     P = bspline(
         [
-            (0.222, -0.112),
-            (0.262, -0.124),
-            (0.306, -0.126),
-            (0.330, -0.112),
+            (0.246, -0.112),
+            (0.278, -0.126),
+            (0.316, -0.129),
+            (0.341, -0.116),
             (WR + 0.001, -0.080),
             (WR + 0.0015, 0.0),
             (WR + 0.001, 0.080),
-            (0.330, 0.112),
-            (0.306, 0.126),
-            (0.262, 0.124),
-            (0.222, 0.112),
+            (0.341, 0.116),
+            (0.316, 0.129),
+            (0.278, 0.126),
+            (0.246, 0.112),
         ],
         3,
         False,
     )
-    v, f, n = draai(P, 44)
-    M.bij("wiel", v, f, n, "rubber")
-    v, f, n = draai(
-        [(0.196, -0.11), (0.200, 0.03), (0.210, 0.085), (0.218, 0.104), (0.226, 0.112), (0.236, 0.114), (0.240, 0.106)][
-            ::-1
-        ],
-        44,
-    )
-    M.bij("wiel", v, f, n, np.where(np.hypot(v[:, 0], v[:, 2]) > 0.216, MAT["velg"], MAT["metaal"]))
-    Rw = Rooster((-0.23, 0.0, -0.23), (0.23, 0.13, 0.23), 0.0045)
-    q = np.sqrt(Rw.x**2 + Rw.z**2)
+    v, f, n = draai(P, 56)
+    M.bij("wiel", v, f, n, "band")
+    # velg in twee stukken, zodat de overgang van zwart naar zilver een strakke cirkel is
+    for P, mat in (
+        ([(0.218, -0.11), (0.222, 0.03), (0.232, 0.085), (0.240, 0.103)], "pianolak"),
+        ([(0.240, 0.103), (0.249, 0.113), (0.259, 0.117), (0.264, 0.106)], "velg"),
+    ):
+        M.bij("wiel", *draai(P[::-1], 56), mat)
+    Rw = Rooster((-0.25, 0.0, -0.25), (0.25, 0.13, 0.25), 0.0045)
+    q = np.sqrt(Rw.x**2 + Rw.z**2) / 1.1
     hoek = np.arctan2(Rw.z, Rw.x)
     st = 2 * np.pi / 5
     hk = (hoek + st / 2) % st - st / 2
@@ -696,16 +913,16 @@ def bouw(h=0.009, hb=0.012):
     sp = np.ascontiguousarray(sp.astype(np.float32))
     v, f = huid(Rw, sp, 2000)
     n = Rw.normaal(gaussian_filter(sp, 0.6), v)
-    M.bij("wiel", v, f, n, np.where(n[:, 1] > 0.80, MAT["velg"], MAT["metaal"]))
+    M.bij("wiel", v, f, n, np.where(n[:, 1] > 0.80, MAT["velg"], MAT["pianolak"]))
     v, f, n = draai([(0.0, 0.082), (0.022, 0.081), (0.027, 0.076), (0.027, 0.06)][::-1], 18)
     M.bij("wiel", v, f, n, "pianolak")
-    v, f, n = draai([(0.060, -0.020), (0.172, -0.020), (0.172, 0.006), (0.060, 0.006)][::-1], 36)
+    v, f, n = draai([(0.060, -0.020), (0.192, -0.020), (0.192, 0.006), (0.060, 0.006)][::-1], 36)
     M.bij("wiel", v, f, n, "schijf")
     # remklauw draait niet mee
-    Rk = Rooster((-0.22, 0.0, -0.12), (0.0, 0.16, 0.16), 0.007)
+    Rk = Rooster((-0.24, 0.0, -0.14), (0.0, 0.16, 0.18), 0.007)
     q = np.sqrt(Rk.x**2 + Rk.z**2)
     kl = smax(
-        smax(np.abs(q - 0.150) - 0.036, np.abs(Rk.y - 0.093) - 0.040, 0.014),
+        smax(np.abs(q - 0.168) - 0.036, np.abs(Rk.y - 0.093) - 0.040, 0.014),
         np.abs(np.arctan2(Rk.z, -Rk.x) - 0.15) * 0.15 - 0.070,
         0.014,
     )
@@ -737,9 +954,9 @@ def bouw(h=0.009, hb=0.012):
             w["ao"] = np.where(q & (d != "glas"), 0.10 + 0.90 * a, a)
     Rv = Rooster((-0.36, 0.0, -0.36), (0.36, 0.26, 0.36), 0.008)
     q = np.sqrt(Rv.x**2 + Rv.z**2)
-    wv = np.minimum(m(m(q - WR, 0.224 - q), np.abs(Rv.y - 0.13) - 0.118), m(q - 0.172, np.abs(Rv.y - 0.123) - 0.013))
+    wv = np.minimum(m(m(q - WR, 0.246 - q), np.abs(Rv.y - 0.13) - 0.118), m(q - 0.192, np.abs(Rv.y - 0.123) - 0.013))
     sp2 = np.stack([np.broadcast_to(c_, Rv.n).ravel() for c_ in (Rv.x, Rv.y - 0.13, Rv.z)], 1)
-    k_ = (sp2[:, 1] > 0.002) & (sp2[:, 1] < 0.125) & (np.hypot(sp2[:, 0], sp2[:, 2]) < 0.225)
+    k_ = (sp2[:, 1] > 0.002) & (sp2[:, 1] < 0.125) & (np.hypot(sp2[:, 0], sp2[:, 2]) < 0.247)
     b_ = np.full(len(sp2), 1e3, np.float32)
     b_[k_] = Rw.lees(sp, sp2[k_])
     wv = np.ascontiguousarray(np.minimum(wv, b_.reshape(Rv.n)).astype(np.float32))

@@ -3,12 +3,22 @@ import * as T from 'three';
 import { KOP, LICHT } from './glsl.js';
 
 // zelfde indeling als in bouw/buiten.py: west, noord, breedte en vak in meters
-const WEST = -2324,
+export const WEST = -2324,
   NOORD = 1770,
-  MAAT = 4096,
-  VAK = 512,
+  MAAT = 4096;
+const VAK = 512,
   GROF = 4,
-  PUNT = 24; // bytes per hoekpunt
+  PUNT = 24, // bytes per hoekpunt
+  RAND = 40, // zover van het einde van dit land houdt het op
+  TEGEL = 256,
+  KLEUR = [0xffcee7d3, 0xffffffff, 0xffe8c89a, 0xff3c46af]; // op de minikaart, als abgr
+/** tot hier kun je komen: west, zuid, oost, noord */
+export const LAND = [WEST + RAND, NOORD - MAAT + RAND, WEST + MAAT - RAND, NOORD - RAND];
+// wat er op de grond ligt, zoals in buiten_grond.bin
+export const GRAS = 0,
+  WEG = 1,
+  WATER = 2,
+  HUIS = 3;
 const vert =
   KOP +
   `
@@ -48,17 +58,59 @@ const frag =
       vec2 d=clamp((h-abs(p))/w+.5,0.,1.);
       return d.x*d.y;
     }
+    // hoeveel van een beeldpunt een staaf van 2*d breed bedekt, op afstand p van zijn midden
+    float staaf(float p,float d,float w){
+      return clamp((d-abs(p))/w+.5,0.,1.)*min(1.,2.*d/w+.35);
+    }
+    // kleur van een hek; waar geen paal, buis of draad is wordt niets getekend
+    vec3 hek(vec2 w){
+      vec3 hout=vec3(.13,.10,.072)*(.8+.4*vZ),k=hout;
+      float d=0.,x=vU.x,y=vU.y,L=vM.x,H=vM.y;
+      if(vS<6.5){
+        // palen met drie draden
+        float n=max(1.,floor(L/3.+.5)),q=L/n;
+        d=staaf(x-floor(x/q+.5)*q,.05,w.x);
+        float z=(H-.12)/3.,r=clamp(floor(y/z+.5),1.,3.),t=staaf(y-r*z,.006,w.y);
+        k=mix(vec3(.30),hout,step(t,d));
+        d=max(d,t);
+      } else if(vS<7.5){
+        // groen gaas tussen stalen palen
+        float n=max(1.,floor(L/2.5+.5)),q=L/n;
+        d=max(staaf(x-floor(x/q+.5)*q,.03,w.x),staaf(y-H+.03,.02,w.y));
+        d=max(d,max(staaf(fract(x*10.)*.1-.05,.004,w.x),staaf(fract(y*10.)*.1-.05,.004,w.y)*.9));
+        k=vec3(.022,.052,.034);
+      } else{
+        // landhek: vijf buizen, staanders en een schoor
+        float r=min(floor(y/(H/5.)),4.);
+        d=staaf(y-(r+.72)*H/5.,.022,w.y);
+        d=max(d,max(staaf(x-.05,.05,w.x),max(staaf(x-L+.03,.025,w.x),staaf(x-L*.5,.02,w.x))));
+        d=max(d,staaf(y-H*.14-(H*.8)*x/L,.018,w.y+w.x*H/L));
+        k=vK;
+      }
+      if(d<.04+.92*ign(gl_FragCoord.xy))discard;
+      return k;
+    }
     void main(){
       vec3 N=normalize(vN),V=normalize(uOog-vP),a=vK;
       vec2 w=max(fwidth(vU),vec2(.004));
+      if(vS>5.5){
+        a=hek(w);
+        if(dot(N,V)<0.)N=-N;
+      }
       float ao=1.,glas=0.,vlek=texture(tRuis,vP.xz*.09+vP.y*.13).r;
       if(vS<.5)a*=mix(vec3(1.),stof(vU*vec2(.5,.5),10.),.8)*(.82+.36*vlek);
       else if(vS<1.5)a*=.84+.32*vlek;
+      else if(vS>5.5)a*=.9+.2*vlek;
+      else if(vS>4.5){
+        // een heg: blad uit het dorp, onderin donker
+        a*=mix(vec3(1.),stof(vU*.625,23.),.9)*(.8+.4*vlek);
+        ao=N.y>.5?1.:mix(.45,1.,smoothstep(-.1,1.,vP.y));
+      }
       else{
         ao=mix(.55,1.,smoothstep(-.2,2.6,vP.y))*mix(1.,.72,smoothstep(.5,.0,vM.y-vU.y));
         a*=.86+.28*vlek;
         float n=floor((vM.x-.7)/2.7),x=vU.x-.5*vM.x+n*1.35,i=floor(x/2.7),e=floor(vU.y/2.75);
-        if(vS<2.5){
+        if(vS<2.5||vS>3.5){
           a*=mix(vec3(1.),stof(vU*.45,0.),.8);
           if(n>.5&&i>=0.&&i<n&&(e+1.)*2.75<vM.y+.45&&e<4.){
             vec2 q=vec2(x-(i+.5)*2.7,vU.y-e*2.75-1.50);
@@ -74,7 +126,7 @@ const frag =
             }
           }
           // boeideel en goot
-          a=mix(a,vZ>.4?vec3(.55):vec3(.07,.065,.06),clamp((vU.y-vM.y+.2)/w.y+.5,0.,1.));
+          if(vS<2.5)a=mix(a,vZ>.4?vec3(.55):vec3(.07,.065,.06),blok(vec2(0.,vU.y-vM.y+.1),vec2(1.,.1),w));
         } else{
           a*=1.-.22*clamp(1.-w.x*5.,0.,1.)*smoothstep(.40,.47,abs(fract(vU.x*4.)-.5));
           // een grote deur in een lange wand
@@ -95,12 +147,16 @@ export class Buiten {
   constructor(sc, U) {
     this.U = U;
     this.g = new T.Group();
-    this.hoog = null;
+    this.hoog = this.muur = this.soorten = null;
+    this.tegels = new Map();
+    /** tot hier kun je komen: west, zuid, oost, noord */
+    this.rand = LAND;
     sc.add(this.g);
   }
   async laad(L, klein, scherp) {
-    const [buf, ...kaarten] = await Promise.all([
+    const [buf, grond, ...kaarten] = await Promise.all([
       L.bin('buiten.bin'),
+      L.bin('buiten_grond.bin'),
       L.beeld('buiten_vlak.webp', klein),
       L.beeld('buiten_zon.webp', klein),
     ]);
@@ -118,6 +174,8 @@ export class Buiten {
       this.U[naam].value = t;
     });
     this.huizen(buf);
+    this.muur = new Uint8Array(grond, 0, (MAAT * MAAT) / 2);
+    this.soorten = new Uint8Array(grond, (MAAT * MAAT) / 2);
     this.U.uBuiten.value = 1;
     return this;
   }
@@ -171,8 +229,82 @@ export class Buiten {
       m.visible = Math.hypot(b.center.x - oog.x, b.center.z - oog.z) < ver + b.radius;
     }
   }
-  /** hoogte van een huis op deze plek, per vier meter; in het dorp zelf weet dak.webp het beter */
+  /** staat hier iets vast: huis, stam, water of het spoor (per halve meter) */
+  vast(x, z) {
+    const [x0, y0, x1, y1] = this.rand;
+    if (!(x > x0 && x < x1 && -z > y0 && -z < y1)) return true;
+    const i = Math.floor((x - WEST) * 2);
+    return !!((this.muur[(Math.floor((NOORD + z) * 2) * MAAT) / 4 + (i >> 3)] >> (i & 7)) & 1);
+  }
+  /** GRAS, WEG, WATER of HUIS, per meter */
+  soort(x, z) {
+    const i = Math.floor(x - WEST),
+      j = Math.floor(NOORD + z);
+    if (i < 0 || j < 0 || i >= MAAT || j >= MAAT) return GRAS;
+    return (this.soorten[(j * MAAT) / 4 + (i >> 2)] >> ((i & 3) * 2)) & 3;
+  }
+  /** de dichtstbijzijnde weg waar dit voertuig past, met de neus de kant op die het langst doorloopt */
+  wegplek(x, z, kijk, v) {
+    const lang = (X, Z, k) => {
+      let d = 0;
+      while (d < 40 && this.soort(X - Math.sin(k) * d, Z - Math.cos(k) * d) === WEG) d += 2;
+      return d;
+    };
+    for (let r = 0; r < 500; r += 2)
+      for (let i = 0, n = Math.max(1, Math.ceil(r * 1.6)); i < n; i++) {
+        const w = (i / n) * 2 * Math.PI,
+          X = x + Math.cos(w) * r,
+          Z = z + Math.sin(w) * r;
+        if (this.soort(X, Z) !== WEG) continue;
+        let beste = null,
+          ver = 8;
+        for (let q = 0; q < 32; q++) {
+          const k = kijk + (q * Math.PI) / 16,
+            d = Math.min(lang(X, Z, k), 34) + lang(X, Z, k + Math.PI) * 0.5 + Math.cos(k - kijk);
+          if (d > ver && v.past(X, Z, k) && v.past(X - Math.sin(k) * 3.5, Z - Math.cos(k) * 3.5, k))
+            [beste, ver] = [k, d];
+        }
+        if (beste !== null) return [X, Z, beste];
+      }
+    return null;
+  }
+  /** tekent dit land op de minikaart: x en z in het midden, s beeldpunten per meter, half zo breed als het vlak */
+  kaart(c, x, z, s, half) {
+    const m = half / s,
+      i0 = Math.max(0, Math.floor((x - m - WEST) / TEGEL)),
+      i1 = Math.min(MAAT / TEGEL - 1, Math.floor((x + m - WEST) / TEGEL)),
+      j0 = Math.max(0, Math.floor((NOORD + z - m) / TEGEL)),
+      j1 = Math.min(MAAT / TEGEL - 1, Math.floor((NOORD + z + m) / TEGEL));
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++)
+        c.drawImage(
+          this.tegel(i, j),
+          half + (WEST + i * TEGEL - x) * s,
+          half + (j * TEGEL - NOORD - z) * s,
+          TEGEL * s + 0.5,
+          TEGEL * s + 0.5,
+        );
+  }
+  tegel(i, j) {
+    const k = j * 100 + i;
+    if (!this.tegels.has(k)) {
+      if (this.tegels.size > 24) this.tegels.clear();
+      const c = document.createElement('canvas');
+      c.width = c.height = TEGEL;
+      const g = c.getContext('2d'),
+        d = g.createImageData(TEGEL, TEGEL),
+        p = new Uint32Array(d.data.buffer);
+      for (let b = 0; b < TEGEL; b++)
+        for (let a = 0; a < TEGEL; a++)
+          p[b * TEGEL + a] = KLEUR[this.soort(WEST + i * TEGEL + a + 0.5, j * TEGEL + b + 0.5 - NOORD)];
+      g.putImageData(d, 0, 0);
+      this.tegels.set(k, c);
+    }
+    return this.tegels.get(k);
+  }
+  /** hoogte van een huis op deze plek; in het dorp zelf weet dak.webp het beter */
   hoogte(x, z) {
+    if (this.soort(x, z) !== HUIS) return 0;
     const i = Math.floor((x - WEST) / GROF),
       j = Math.floor((NOORD + z) / GROF),
       n = MAAT / GROF;
