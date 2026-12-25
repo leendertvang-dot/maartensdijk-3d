@@ -30,8 +30,8 @@ een geclaimde taak eruit:
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
   `src/racebaan.js`, `src/racebeeld.js`, `src/racescherm.js`, `src/auto.js`.
-- `Nieuw` **Race over de A27.** Hoort bij Race 1. Kan nu, want je kunt zelf over de snelweg rijden.
-- `Nieuw` **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
+- `Aan het werk` (Claude, branch `claude/race-2`, sinds 25-12-2026) **Race over de A27.** Hoort bij Race 1. Kan nu, want je kunt zelf over de snelweg rijden.
+- `Aan het werk` (Claude, branch `claude/race-2`, sinds 25-12-2026) **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
   een eigen parcours. Na Race 1.
 - `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
   flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
