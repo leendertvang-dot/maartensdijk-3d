@@ -3,6 +3,7 @@
 python bouw/hoogte.py         ophalen en uitlezen, ongeveer een minuut
 
 Bron: https://service.pdok.nl/rws/ahn/wcs/v1_0, Actueel Hoogtebestand Nederland (CC0), punten om de halve meter.
+Wat langs de erfgrenzen staat gaat naar bronnen/erfhoogte.png, in decimeters, met 255 waar een gebouw staat.
 Een kroon zonder blad is ruw en vol gaten, een schuurtje of overkapping is vlak. Daaraan zijn ze uit elkaar te houden.
 """
 
@@ -74,8 +75,17 @@ def kronen(H, waar):
     return uit
 
 
+def erfgrenzen(H):
+    """hoogte langs de randen van de percelen, de rest blijft leeg zodat het bestand klein is"""
+    rand = unary_union([geo(t, c).boundary for t, c in D["perceel"]]).buffer(1.6)
+    K = np.where(raster(rand) > 0, (H * 10).round().clip(0, 60), 0).astype(np.uint8)
+    K[raster([p.fp.buffer(0.7) for p in PN]) > 0] = 255
+    cv2.imwrite(BRON + "/erfhoogte.png", K, [cv2.IMWRITE_PNG_COMPRESSION, 9])
+
+
 def lees():
     H = kaart()
+    erfgrenzen(H)
     dicht = raster([p.fp.buffer(1.0) for p in PN])
     raster([geo(t, c).buffer(0.6) for _, t, c in D["bgt"]["overigbouwwerk"]], out=dicht)
     straat = [[a / 100 for a in c[:2]] for _, _, c in D["bgt"]["vegetatieobject_punt"]]
