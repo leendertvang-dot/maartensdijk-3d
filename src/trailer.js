@@ -342,6 +342,7 @@ export class Trailer {
       for (const g of geluid?.getAudioTracks() || []) stroom.addTrack(g);
       const o = new MediaRecorder(stroom, { mimeType: soort, videoBitsPerSecond: 12e6 });
       o.ondataavailable = (e) => e.data.size && delen.push(e.data);
+      o.onerror = (e) => console.warn('opnemen mislukt', soort, e.error?.name, e.error?.message);
       o.onstop = () => {
         for (const q of stroom.getTracks()) q.stop();
         if (!o.heel) return;
