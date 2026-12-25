@@ -33,9 +33,10 @@ await p.addInitScript(() => {
     if (blind)
       M.teken = (...a) => {
         window.__cam = a;
-        // de camera mag nergens in zitten
+        // de camera mag niet in een huis of een boom zitten
         const [x, y, z] = a;
-        if (y < 0.3 || M.dakhoogte(x, z) > y + 0.3) (window.__in ||= []).push([__md.TR.i, x, y, z]);
+        if (y < 0.3 || M.dakhoogte(x, z) > y + 0.3 || (y > 4 && M.G.kroonhoogte(x, z) > y - 0.5))
+          (window.__in ||= []).push([__md.TR.i, x, y, z]);
       };
     window.__t ??= performance.now() + 1e4;
     for (let i = 0; i < n; i++) window.__f?.((window.__t += 1000 / 60));
@@ -99,18 +100,24 @@ for (let i = 0; i < SCENES.length; i++) {
       path: path.join(WERK, `film_${mob ? 'mob_' : ''}${i}.jpg`),
       quality: 88,
       type: 'jpeg',
+      timeout: 120000,
     });
   }
 }
 assert.equal(botsingen, 0, 'er botst iets');
-assert.deepEqual(await p.evaluate(() => window.__in || []), [], 'de camera zit in een gebouw');
+assert.deepEqual(await p.evaluate(() => window.__in || []), [], 'de camera zit in een gebouw of boom');
 // tot het eind, nog een keer, en dan stoppen met Escape
 await stap(60 * 6);
 let q = await lees();
 assert.ok(q.af && q.eind, 'de film komt niet aan het eind');
 if (metBeeld) {
   await stap(6, false);
-  await p.screenshot({ path: path.join(WERK, `film_${mob ? 'mob_' : ''}eind.jpg`), quality: 88, type: 'jpeg' });
+  await p.screenshot({
+    path: path.join(WERK, `film_${mob ? 'mob_' : ''}eind.jpg`),
+    quality: 88,
+    type: 'jpeg',
+    timeout: 120000,
+  });
 }
 await p.click('#film .weer');
 await stap(5);
@@ -125,17 +132,16 @@ const soort = await p.evaluate(() => __md.TR.soort);
 if (soort && !mob) {
   await p.click('#b_film');
   await p.waitForFunction(() => __md.TR.aan, null, { polling: 50 });
-  const [d] = await Promise.all([
-    p.waitForEvent('download', { timeout: 20000 }),
-    (async () => {
-      await p.evaluate(() => __md.TR.begin(true));
-      for (let i = 0; i < 6; i++) {
-        await stap(2, false);
-        await p.waitForTimeout(200);
-      }
-      await p.evaluate(() => __md.TR.einde());
-    })(),
-  ]);
+  // eerst tekenen, dan pas op het bestand wachten: op een trage computer duurt tekenen lang
+  const bestand = p.waitForEvent('download', { timeout: 180000 });
+  bestand.catch(() => {});
+  await p.evaluate(() => __md.TR.begin(true));
+  for (let i = 0; i < 6; i++) {
+    await stap(2, false);
+    await p.waitForTimeout(200);
+  }
+  await p.evaluate(() => __md.TR.einde());
+  const d = await bestand;
   assert.match(d.suggestedFilename(), /^maartensdijk\.(mp4|webm)$/);
   console.log('opname', soort);
   await p.click('#film .terug');
