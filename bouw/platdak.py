@@ -106,6 +106,58 @@ ZON = (
 )
 
 
+# fmt: off
+# de grote school, afgelezen op een foto van 68 bij 68 meter in 800 bij 800 punten: breedte in meters en de knikken
+KANALEN = (
+    (0.45, (500, 350), (455, 492), (416, 625), (355, 795)), (0.35, (215, 452), (335, 490), (445, 513)), (0.35, (345, 484), (335, 508)),
+    (0.4, (118, 300), (140, 225), (262, 155), (290, 80), (358, 72)), (0.4, (265, 155), (315, 176)), (0.4, (575, 200), (520, 330)),
+    (0.35, (10, 388), (18, 371), (138, 408)), (0.6, (60, 326), (57, 362), (150, 382)), (0.6, (98, 262), (95, 300), (142, 325), (140, 372)),
+    (0.7, (452, 295), (410, 385), (405, 412)), (0.8, (458, 300), (510, 318), (500, 370), (447, 485)), (0.7, (385, 448), (440, 468)),
+)
+KASTEN = (((150, 385), (225, 402), 2.0, 1.1), ((225, 402), (280, 424), 2.6, 1.7), ((478, 340), (458, 405), 2.7, 1.7), ((458, 405), (445, 458), 2.0, 1.1))
+STROKEN = (((330, 38), (514, 100)), ((288, 150), (472, 214)))
+# fmt: on
+SCHADUW = np.array((0.445, 0.44, 0.435))  # gewoon dakleer, voor daken die op de foto in de schaduw liggen
+
+
+def kleur(daken, p, q):
+    """kleur van dakvlak q van pand p op de luchtfoto"""
+    for x, y, *k in daken.get(str(p.id)[-6:], {}).get("plat", ()):
+        if abs(x - q.m[0]) + abs(y - q.m[1]) < 0.3:
+            return np.array(k)
+    return SCHADUW
+
+
+def buizen(BK, LI, dak):
+    """luchtkanalen, luchtkasten en lichtstroken op het dak van de grote school"""
+    zink, laag = (0.62, 0.64, 0.66), LI["stuc"]
+    plek = lambda P: [np.array([-1085 + (x - 400) * 0.085, -268 - (y - 400) * 0.085]) for x, y in P]
+
+    def balk(a, b, breed, onder, hoog, tint):
+        q = dak(*((a + b) / 2))
+        l = float(np.hypot(*(b - a)))
+        if q is None or l < 0.2:
+            return
+        t = (b - a) / l
+        n = np.array([-t[1], t[0]])
+        z = float(q.m[2]) + onder
+        BK.doos((*(a - n * breed / 2 - t * breed / 3), z), t * (l + breed / 1.5), n * breed, hoog, laag, tint)
+
+    for breed, *P in KANALEN:
+        P = plek(P)
+        for a, b in zip(P, P[1:]):
+            m = max(1, round(float(np.hypot(*(b - a))) / 9))  # in stukken, het dak ligt niet overal even hoog
+            for i in range(m):
+                balk(a + (b - a) * i / m, a + (b - a) * (i + 1) / m, breed, 0.18, min(0.9, breed), zink)
+    for a, b, breed, hoog in KASTEN:
+        a, b = plek((a, b))
+        balk(a, b, breed, 0.1, hoog, (0.55, 0.56, 0.56))
+    for a, b in STROKEN:
+        a, b = plek((a, b))
+        balk(a, b, 1.5, 0.0, 0.55, (0.30, 0.34, 0.37))
+        balk(a, b, 1.1, 0.55, 0.12, (0.75, 0.80, 0.84))
+
+
 def maak(BK, LI, PN, FA, RAAM, DAKEN):
     vlak = [q for q in FA if q.pitch < 14 and q.a > 12]
 
@@ -167,4 +219,5 @@ def maak(BK, LI, PN, FA, RAAM, DAKEN):
                 )
             BK.quad([(*s, z + 0.4) for s in top], ((0, 0), (1, 0), (1, 1), (0, 1)), staal, (1.05, 1.07, 1.08))
             k_ += 1
+    buizen(BK, LI, dak)
     print("panelen op platte daken", n, "lichtkoepels", k_)

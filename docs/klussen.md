@@ -97,6 +97,9 @@ een geclaimde taak eruit:
   automatisch wordt gebouwd en gepubliceerd op de bestaande Netlify-site. Controleer de Git-koppeling, buildinstellingen
   en productiebranch; verifieer na een wijziging dat de nieuwe versie daadwerkelijk online staat. Meld eventuele ontbrekende
   Netlify-toegang aan de beheerder. Geen handmatige upload per update.
+  Uitgezocht op 25-12-2026: de site staat stil op een versie van 24 december, van na #25 en voor #28. De proefversies bij
+  pull requests worden wel gebouwd, dus het bouwen lukt. Nog te doen door wie bij Netlify kan: kijken of het automatisch
+  publiceren op slot staat, of een limiet bereikt is en of de productiebranch `main` is.
 
 - `Aan het werk` (Claude, branch `claude/kerktoren`, sinds 24-12-2026) **Dorpskerk: kerktoren verbeteren (hoge prioriteit).** Maak de toren herkenbaar en natuurgetrouw aan de echte
   Dorpskerk van Maartensdijk, met kloppende verhoudingen, spits, ramen en details. Gebruik referentiefoto's.
@@ -114,6 +117,9 @@ een geclaimde taak eruit:
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
+- `Aan het werk` (Claude, branch `claude/driehoeken`, sinds 25-12-2026) **Overal onder de grens voor driehoeken.** Op stand
+  Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420 gemeten blikken zijn het er meer, tot 538.000. Verre bomen worden
+  ook getekend als ze achter je staan. Het beeld blijft gelijk. Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
@@ -272,9 +278,9 @@ een geclaimde taak eruit:
 - `Afgerond` **De werf langs het spoor.** Hopen zand, grond en puin, betonnen vakken, afvalbakken en stapels, gemeten op de
   luchtfoto. Het land ernaast is weer gras met een zandplek, en het boerenpad in het zuidoosten ligt van betonplaten
   (Claude). Bestanden: `bouw/werf.py`, `bouw/bodem.py`, `bouw/tuin.py`.
-- `Aan het werk` (Claude, branch `claude/platte-daken`, sinds 25-12-2026) **Echte kleur op platte daken.** Platte daken zijn
-  te licht en bijna allemaal gelijk. Per dak meten uit de luchtfoto, met luchtkanalen op de school. Bestanden:
-  `bouw/dakfoto.py`, `bouw/platdak.py`, `bouw/huis.py`, `bouw/bronnen/daken.json`.
+- `Afgerond` **Echte kleur op platte daken.** Elk plat dak heeft de kleur van de luchtfoto, en op de grote school liggen
+  luchtkanalen, luchtkasten en lichtstroken (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/platdak.py`, `bouw/huis.py`,
+  `bouw/bronnen/daken.json`.
 - `Afgerond` **Zuidpunt van de werf.** De smalle strook langs het spoor heeft betonplaten, keerwanden, snoeihout, bakken en
   stapels steen, op de plek van de luchtfoto (Claude). Bestanden: `bouw/werf.py`, `bouw/ding.py`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
