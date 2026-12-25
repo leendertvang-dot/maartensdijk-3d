@@ -687,7 +687,8 @@ await wacht(() => __md.R.v.vorm === 'klein' && !__md.R.wacht);
 await stap(2);
 await foto('trekker_oud');
 assert.deepEqual(await vorm(), ['klein', 4, '"klein"']);
-await p.keyboard.press('y');
+// terug met LB op de controller
+await druk(4);
 await wacht(() => __md.R.v.vorm === 'groot' && !__md.R.wacht);
 await stap(2);
 

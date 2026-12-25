@@ -136,6 +136,11 @@ await p.evaluate(() => {
   };
 });
 await p.evaluate(() => door((r) => r.jij.s > 40));
+// de tegenstanders om je heen hoor je
+if (await p.evaluate(() => __md.G.c?.state === 'running')) {
+  const S = await p.evaluate(() => [...__md.G.anders.S.keys()]);
+  assert.ok(S.length > 0 && S.every((id) => id[0] === 'r'), 'Je hoort geen tegenstanders: ' + S);
+} else console.log('geen geluid op deze computer');
 await p.evaluate(() => (__turbo = true));
 await stap(9);
 assert.ok(await p.evaluate(() => __md.R.v.turboAan && __md.VL.o.visible), 'De turbo doet niets');

@@ -66,8 +66,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Race 2: racen met alle voertuigen.** Wens van Wim. Je kiest eerst een voertuig: auto, trekker, fiets, helikopter,
   Chinook of F-35, elk met eigen parcoursen. In de lucht vlieg je door ringen, en een gemiste ring kost drie seconden (Claude).
   Bestanden: `src/luchtrace.js`, `src/race.js`, `src/racebeeld.js`, `src/medespeler.js`, `test/race2.mjs`.
-- `Aan het werk` (Claude, branch `claude/race-horen`, sinds 25-12-2026) **Race 3: tegenstanders die je hoort.** Hoort bij Race 2. De tegenstanders en de andere spelers toeteren en maken
-  motorgeluid. Racen tegen elkaar via internet zit in Samen spelen 2.
+- `Afgerond` **Race 3: tegenstanders die je hoort.** Hoort bij Race 2. Tegenstanders en andere spelers hebben een eigen motor,
+  turbine of rotor, en de toon zakt als ze langsrijden. Hou je een tegenstander op, dan toetert hij of belt hij, en de toeter
+  van een andere speler hoor je ook (Claude). Bestanden: `src/andermotor.js`, `src/race.js`, `src/gasten.js`,
+  `test/andermotor.mjs`. Nog niet door mensen beluisterd.
 - `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
   flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
   lak en een rustiger spiegeling. Hij veert nu door bij gas, remmen en bochten (Claude). Bestanden: `bouw/sportwagen.py`,
@@ -117,6 +119,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
   bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
   `bouw/afwerking.py`, `bouw/huis.py`, `bouw/los.py`.
+- `Aan het werk` (Claude, branch `claude/luchtkleur`, sinds 25-12-2026) **De wereld naast de luchtfoto gelegd (hoge prioriteit).**
+  Wens van Wim. Van boven zijn de daken te bruin en grote schuren te licht, weilanden bleek met roze vlekken, en ten noorden
+  van het dorp loopt een rechte naad waar sloten zomaar stoppen. Bestanden: `bouw/dakfoto.py`, `bouw/grond.py`,
+  `bouw/omgeving.py`, `src/glsl.js`.
 - `Afgerond` **Daken zoals ze echt zijn.** Van elk huis zijn de soort dakpan en de zonnepanelen uitgelezen uit de open luchtfoto.
   Zonnepanelen op noordkanten en platte daken worden nog niet herkend (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/huis.py`.
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
@@ -149,6 +155,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
   (`bouw/los.py`). `python test/gevels.py` meldt zulke muren voortaan ook (Claude).
+- `Aan het werk` (Claude, branch `claude/tuinen-echt`, sinds 25-12-2026) **Opritten en planten zoals ze er nu bij liggen.** Wens
+  van Wim. De opritten naast de huizen zijn nu geraden en de struiken in de voortuinen geloot. Lees ze af van de open luchtfoto
+  van 2026: waar een oprit ligt, hoe breed en waarvan, waar struiken, borders en gazon liggen, en waar het open is. Bestanden:
+  `bouw/tuin.py`, `bouw/erffoto.py`, `bouw/luchtfoto.py` en `public/data`.
 - `Afgerond` **Tuinen zoals ze echt liggen.** Gras, tegels en de kleur ervan komen per tuin van de open luchtfoto. Heggen en
   schuttingen staan waar de hoogtekaart ze meet, laag of hoog, en waar niets staat blijft het open (Claude). Bestanden:
   `bouw/tuin.py`, `bouw/wegfoto.py`, `bouw/hoogte.py`.
@@ -190,7 +200,7 @@ een geclaimde taak eruit:
   cabine, schermen met meters en kaart, een stuur dat meedraait en 60 km/u. Stap met X in en wissel met Y, of met de knop met
   de pijltjes, tussen de grote en de oude. Je keuze blijft bewaard. Balen halen, racen en samen spelen werken met allebei
   (Claude). Bestanden: `bouw/grotetrekker.py`, `src/boer.js`, `src/rit.js`. Een nieuwe trekker erbij is een regel in `VORMEN` in
-  `src/boer.js`. Nog open: wisselen met de controller, en een eigen motorgeluid.
+  `src/boer.js`. De grote klinkt anders en heeft een turbo die fluit. Met de controller wissel je met LB.
 - `Afgerond` **Balen halen met de trekker.** In het land en op de erven liggen honderd ronde balen hooi en stro, op de kaart
   zijn het gele stippen. Koppel achter de trekker de balenwagen aan, laad met de kraan tot acht balen, rijd ze naar de
   groene schuur en kiep ze daar. De lading ligt op de wagen, rolt eraf en blijft liggen, en een losse baal duw je weg.
