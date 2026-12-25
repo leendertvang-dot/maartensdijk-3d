@@ -1,11 +1,12 @@
 """Het land rond het dorp: huizen en schuren met hun echte vorm, en scherpe wegen, sloten en schaduwen op de luchtfoto.
 
 python bouw/buiten.py haal      open data ophalen (PDOK TOP10NL en 3D BAG) naar bronnen/buiten.json.gz
-python bouw/buiten.py           maakt public/data/buiten.bin, buiten_vlak.webp en buiten_zon.webp
+python bouw/buiten.py           maakt public/data/buiten.bin, buiten_grond.bin, buiten_vlak.webp en buiten_zon.webp
 
 Het vak is dat van omg_binnen.webp, met een meter per beeldpunt. Draai dit dus opnieuw na omgeving.py of spoor.py.
 buiten_vlak: grijs is gewoon land, lichter is weg en donkerder is water. Er staat in hoe ver de kant is, geen harde rand:
 zo blijft hij ook van dichtbij scherp. buiten_zon: hoeveel zon er op de grond komt.
+buiten_grond: eerst per halve meter of er iets vast staat (een bit), dan per meter gras, weg, water of huis (twee bits).
 Er gaat niets over bewoners mee, ook geen huisnummers.
 """
 
@@ -30,7 +31,7 @@ VAK = 512  # zo groot is een stuk dat in een keer wordt getekend
 KANT = 2.0  # zoveel meter aan weerszijden van een kant staat op de kaart
 ZON = np.array([-0.844, -0.3758, 0.3827])  # x oost, y noord, z omhoog, als in licht.c
 BREED = {"0,5 - 3 meter": 1.7, "3 - 6 meter": 4.2, "6 - 12 meter": 8.0}
-DAK, PLAT, MUUR, SCHUUR = range(4)
+DAK, PLAT, MUUR, SCHUUR, GEVEL = range(5)
 STEEN = ((0.185, 0.092, 0.062), (0.15, 0.08, 0.058), (0.21, 0.135, 0.09), (0.135, 0.085, 0.066), (0.50, 0.485, 0.45))
 HOUT = ((0.050, 0.062, 0.046), (0.075, 0.058, 0.044), (0.040, 0.042, 0.044), (0.16, 0.17, 0.155))
 
@@ -135,11 +136,8 @@ def huizen(P, foto):
         if abs(c[0] - MIDDEN[0]) > MAAT / 2 - 20 or abs(c[1] - MIDDEN[1]) > MAAT / 2 - 20:
             continue
         schuur = opp > 260 or opp < 45 or top < 3.6
-        steen = (
-            HOUT[rng.integers(len(HOUT))]
-            if schuur and rng.random() < 0.7
-            else STEEN[rng.choice(5, p=(0.3, 0.25, 0.2, 0.15, 0.1))]
-        )
+        hout = schuur and rng.random() < 0.7
+        steen = HOUT[rng.integers(len(HOUT))] if hout else STEEN[rng.choice(5, p=(0.3, 0.25, 0.2, 0.15, 0.1))]
         steen = np.array(steen) * rng.uniform(0.85, 1.12)
         # welke randen horen bij twee dakvlakken, op dezelfde hoogte? Daar staat geen muur
         deel = {}
@@ -210,7 +208,7 @@ def huizen(P, foto):
                     if l < 0.15 or tuple(np.round(np.concatenate([b, a]) * 20).astype(int)) in deel:
                         continue
                     m = np.array([(b - a)[1], -(b - a)[0], 0]) / l
-                    s = SCHUUR if schuur else MUUR
+                    s = SCHUUR if hout else MUUR if abs(a[2] - b[2]) < 0.3 else GEVEL
                     h = min(a[2], b[2])
                     i = [
                         punt((*q[:2], z), m, s, steen, u, z, l, h)
@@ -218,6 +216,29 @@ def huizen(P, foto):
                     ]
                     k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
     return vakken
+
+
+def grond(kaart, panden, A, fijn):
+    """waar je niet doorheen kunt, en wat voor grond er ligt"""
+    huis = np.zeros_like(kaart["weg"])
+    for p in panden:
+        for f in p[2]:
+            teken(huis, "Polygon", [np.reshape(r, (-1, 3)).tolist() for r in f], fijn)
+    vast = huis | kaart["water"]
+    spoor = np.zeros_like(huis)
+    for l in json.load(open(SITE + "/spoor.json"))["sporen"]:
+        teken(spoor, "LineString", np.cumsum(np.reshape(l, (-1, 2)), 0).tolist(), fijn, 4.8)
+    vast[(spoor > 0) & (kaart["weg"] == 0)] = 1
+    i, j = ((A["x"] / 8 - WEST) * fijn).astype(int), ((NOORD - A["y"] / 8) * fijn).astype(int)
+    binnen = (i >= 0) & (j >= 0) & (i < MAAT * fijn) & (j < MAAT * fijn)
+    vast[j[binnen], i[binnen]] = 1
+    soort = np.zeros((MAAT, MAAT), np.uint8)
+    for n, m in ((1, kaart["weg"]), (2, kaart["water"]), (3, huis)):
+        soort[m[1::2, 1::2] > 0] = n
+    s = soort.reshape(MAAT, -1, 4)
+    s = s[..., 0] | s[..., 1] << 2 | s[..., 2] << 4 | s[..., 3] << 6
+    data = np.packbits(vast, axis=1, bitorder="little").tobytes() + s.tobytes()
+    open(SITE + "/buiten_grond.bin", "wb").write(gzip.compress(data, 9, mtime=0))
 
 
 def maak():
@@ -249,6 +270,7 @@ def maak():
     raakt |= kaart["weg"][np.clip(j, 0, MAAT * fijn - 1), np.clip(i, 0, MAAT * fijn - 1)] > 0
     A = A[~raakt]
     open(SITE + "/omg_bomen.bin", "wb").write(gzip.compress(A.tobytes(), 9, mtime=0))
+    grond(kaart, D["pand"], A, fijn)
     for q in np.sort(A, order="h"):
         cv2.circle(
             H,
@@ -283,7 +305,7 @@ def maak():
     data = gzip.compress(data, 9, mtime=0)
     open(SITE + "/buiten.bin", "wb").write(data)
     print("huizen", len(D["pand"]), "driehoeken", len(pi) // 6, "punten", len(pv) // 24, "bomen weg", int(raakt.sum()))
-    for n in ("buiten.bin", "buiten_vlak.webp", "buiten_zon.webp", "omg_bomen.bin"):
+    for n in ("buiten.bin", "buiten_grond.bin", "buiten_vlak.webp", "buiten_zon.webp", "omg_bomen.bin"):
         print(n, os.path.getsize(f"{SITE}/{n}") // 1000, "kB")
 
 

@@ -7,10 +7,8 @@ const JOY = 56, // straal van de joystick in beeldpunten
   OOG_FIETS = 1.64;
 
 export class Speler {
-  constructor(bits, h, el) {
-    this.bits = bits;
-    [this.x0, this.y0, this.w, this.hh, this.r] = h;
-    this.rij = Math.ceil(this.w / 8);
+  constructor(muur, el) {
+    this.muur = muur; // (x, z) => staat hier iets vast
     this.x = 0;
     this.z = 0;
     this.kijk = 0;
@@ -35,10 +33,7 @@ export class Speler {
   }
   vast(x, z) {
     if (this.zaal) return this.zaal(x, z); // binnen in een gebouw gelden andere muren
-    const i = Math.floor((x - this.x0) / this.r),
-      j = Math.floor((-z - this.y0) / this.r);
-    if (i < 0 || j < 0 || i >= this.w || j >= this.hh) return true;
-    return !!((this.bits[j * this.rij + (i >> 3)] >> (i & 7)) & 1);
+    return this.muur(x, z);
   }
   raak(x, z, s = 0.27) {
     for (let k = 0; k < 8; k++) {
