@@ -1,6 +1,7 @@
 // Het voetbalveld op het plein van de Kingschool: twee blauwe doelen en een bal die je kunt dribbelen en schieten.
 import * as T from 'three';
 import { Voertuig, laadModel } from './voertuig.js';
+import { LANGSTE } from './stappen.js';
 
 const NR = 26, // bewegingsnummer van de bal
   G = 9.81,
@@ -87,6 +88,11 @@ export class Voetbal {
   }
   /** S = de speler als die te voet is, anders niets; knop = schietknop ingedrukt */
   tik(dt, S, knop) {
+    this.stap(dt, S, knop);
+    this.zet();
+  }
+  /** wat tik doet zonder te tekenen: een wedstrijd rekent meer stappen in een beeld */
+  stap(dt, S, knop) {
     if (!this.bal) return;
     if (this.terug && (this.terug -= dt) <= 0) this.opnieuw();
     if (S) {
@@ -109,8 +115,7 @@ export class Voetbal {
       this.kracht = 0;
       this.erop = this.knop = false;
     }
-    for (this.rest = Math.min(0.1, (this.rest || 0) + dt); this.rest >= STAP; this.rest -= STAP) this.beweeg(STAP);
-    this.zet();
+    for (this.rest = Math.min(LANGSTE, (this.rest || 0) + dt); this.rest >= STAP; this.rest -= STAP) this.beweeg(STAP);
   }
   schiet(S, k) {
     const hard = 8 + 17 * k,

@@ -94,6 +94,23 @@ if (mob) await p.tap('#k_geluid');
 else await druk('g');
 assert.equal(await p.getAttribute('#k_geluid', 'aria-pressed'), 'true');
 if (!mob) {
+  await p.keyboard.down('KeyW');
+  // Op een traag apparaat geen slow motion: een tel lopen is even ver met 4 als met 10 beelden per seconde.
+  const tel = (ms) =>
+    p.evaluate((ms) => {
+      let t = performance.now() + 5000;
+      __f(t); // na een lange onderbreking springt er niets vooruit
+      const { S } = __md,
+        van = [S.x, S.z];
+      for (let i = 0; i < 1000 / ms; i++) __f((t += ms));
+      __md.M.R.getContext().finish();
+      return Math.hypot(S.x - van[0], S.z - van[1]);
+    }, ms);
+  for (const ms of [250, 100]) {
+    const ver = await tel(ms);
+    assert.ok(ver > 1.8 && ver < 2.8, `In een tel ${ver.toFixed(2)} m gelopen met beelden van ${ms} ms`);
+  }
+  await p.keyboard.up('KeyW');
   const a = await plek();
   await p.keyboard.down('KeyW');
   for (let i = 0; i < 14; i++) {

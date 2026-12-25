@@ -10,6 +10,7 @@ import { Wedstrijd } from './wedstrijd.js';
 import { Spelers } from './spelers.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
+import { inStappen, LANGSTE } from './stappen.js';
 import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
 import { Meting, STAND_NAAM } from './meting.js';
@@ -1212,25 +1213,26 @@ function speelWedstrijd(dt) {
   // een open venster zet de wedstrijd stil
   if (!$('dialog[open]') && $('#vooraf').hidden) {
     // de camera kijkt naar het oosten: vooruit is x, rechts is z
-    W.tik(
-      dt,
-      {
-        x: op,
-        z: opzij,
-        sprint: in_('KeyZ') || (samen ? in_('ShiftLeft') : T_.snel || S.ren || q?.snel),
-        schiet: in_('KeyC') || T_.op || (!samen && schopPad) || schopDuim,
-        pak: in_('KeyX'),
-        pass: T_.e || (!samen && passPad) || passDuim,
-        hoog: T_.q || (!samen && ook.hoogPad) || ook.hoog,
-        truc: in_('KeyF') || (!samen && ook.trucPad) || ook.truc,
-      },
-      wil2 || undefined,
-    );
+    const wil = {
+      x: op,
+      z: opzij,
+      sprint: in_('KeyZ') || (samen ? in_('ShiftLeft') : T_.snel || S.ren || q?.snel),
+      schiet: in_('KeyC') || T_.op || (!samen && schopPad) || schopDuim,
+      pak: in_('KeyX'),
+      pass: T_.e || (!samen && passPad) || passDuim,
+      hoog: T_.q || (!samen && ook.hoogPad) || ook.hoog,
+      truc: in_('KeyF') || (!samen && ook.trucPad) || ook.truc,
+    };
+    // in deelstappen, net als de voertuigen: keeper en duels kunnen niet met een kwart seconde tegelijk rekenen
+    inStappen(dt, (h) => {
+      W.tik(h, wil, wil2 || undefined);
+      if (W.fase !== 'herhaling') VB.stap(h, null);
+    });
     if (W.fase !== was && (W.fase === 'herhaling' || was === 'herhaling')) {
       waas();
       M.belVers = true;
     }
-    if (W.fase !== 'herhaling') VB.tik(dt, null);
+    if (W.fase !== 'herhaling') VB.zet();
     G.menigte(0.25 + 0.75 * W.spanning);
     SP.tik(dt);
   } else {
@@ -1523,8 +1525,10 @@ function lus(nu) {
     vorig = nu;
     return;
   }
+  // Echte tijd, tot LANGSTE per beeld, dus ook op een trage computer geen slow motion. Na een lange
+  // onderbreking, zoals een ander tabblad, springt er niets vooruit.
   const ruw = nu - vorig,
-    dt = Math.min(0.05, ruw / 1000);
+    dt = ruw > 1000 ? 0.05 : Math.max(0, Math.min(LANGSTE, ruw / 1000));
   vorig = nu;
   // op zeer hoog tellen ook hele trage beelden mee, anders komt een zwakke computer daar niet meer vanaf
   if (ruw < (M.stand === 'ultra' ? 1000 : 200)) meet.voeg(ruw, nu);

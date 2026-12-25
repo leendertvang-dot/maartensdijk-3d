@@ -90,8 +90,9 @@ een geclaimde taak eruit:
   je een knop of een plek, B sluit de kaart (Claude). Bestand: `src/app.js`. Alleen nagebootst getest.
 - `Afgerond` **Rennen op de telefoon.** Sleep de duim voorbij de rand van de joystick; op de fiets trap je dan door (Claude).
   Bestand: `src/speler.js`. Alleen nagebootst getest.
-- `Aan het werk` (Claude, branch `claude/geen-slowmotion`, sinds 24-12-2026) **Geen slow motion op trage apparaten.** Onder 20 beelden per seconde vertraagt het hele spel. Ook duwt een muur de
-  helikopter harder weg bij meer beelden per seconde. Bestanden: `src/app.js`, `src/heli.js`, `src/trein.js`.
+- `Afgerond` **Geen slow motion op trage apparaten.** Het spel loopt nu tot 4 beelden per seconde op echte tijd; auto,
+  helikopter en F-35 rekenen daarbij in kleine stappen. Een muur duwt de helikopter bij elke beeldsnelheid even hard weg
+  (Claude). Bestanden: `src/stappen.js`, `src/app.js`, `src/auto.js`, `src/heli.js`, `src/f35.js`, `src/voetbal.js`.
 - `Afgerond` **Plek voor meer bewegende dingen, met een trekker als eerste.** Er is plek voor 31 nummers, 26 tot en met 31 zijn
   vrij. Over de Dorpsweg rijdt een trekker met kipper, auto's halen hem in (Claude). Bestanden: `src/beeld.js`,
   `src/trekker.js`, `src/verkeer.js`, `bouw/trekker.py`.

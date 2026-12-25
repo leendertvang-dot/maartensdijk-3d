@@ -1,6 +1,7 @@
 // De helikopter: model, draaiende rotor, vlieggedrag, opstijgen en landen. De F-35 (f35.js) landt en botst op dezelfde manier.
 import * as T from 'three';
 import { Voertuig } from './voertuig.js';
+import { inStappen } from './stappen.js';
 import { KOP, LICHT } from './glsl.js';
 
 const G = 9.81,
@@ -271,7 +272,12 @@ export class Heli extends Voertuig {
       d: klem(hoekje(Math.atan2(-dx, -dz) - this.kijk) * 1.2, -0.7, 0.7),
     };
   }
+  /** een beeld verder. Het vlieggedrag zit in stap(), die per beeld vaker kan lopen */
   tik(dt) {
+    inStappen(dt, (h) => this.stap(h));
+    this.plaats(dt);
+  }
+  stap(dt) {
     const i = this.in,
       { v, pos, M } = this;
     if (this.doel && (Math.abs(i.v) > 0.3 || Math.abs(i.d) > 0.3 || i.z || i.h)) {
@@ -367,7 +373,6 @@ export class Heli extends Voertuig {
       }
     }
     this.schok *= Math.exp(-dt * 5);
-    this.plaats(dt);
   }
   /** het hoogste punt onder de schaatsen */
   bodem() {
@@ -388,7 +393,7 @@ export class Heli extends Voertuig {
     return [klem(dx * 0.08, -16, 16), klem(dz * 0.08, -16, 16)];
   }
   /** muren, daken en kronen duwen terug */
-  bots() {
+  bots(dt = 1 / 60) {
     const { pos, v, M } = this;
     let nx = 0,
       nz = 0,
@@ -414,8 +419,9 @@ export class Heli extends Voertuig {
     nx /= l;
     nz /= l;
     const in_ = v.x * nx + v.z * nz;
-    pos.x += nx * 0.12;
-    pos.z += nz * 0.12;
+    // wegduwen per tel, niet per beeld
+    pos.x += nx * 7.2 * dt;
+    pos.z += nz * 7.2 * dt;
     if (in_ < 0) {
       v.x -= nx * in_ * 1.35;
       v.z -= nz * in_ * 1.35;

@@ -56,6 +56,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                     |
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                  |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat         |
+| `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                      |
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen             |
 | `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                              |
 | `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                         |

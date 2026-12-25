@@ -1,6 +1,7 @@
 // Rijden met de sportwagen: model, rijgedrag, botsen en versnellingen. De trekker (boer.js) rijdt met eigen getallen op dezelfde manier.
 import * as T from 'three';
 import { Voertuig } from './voertuig.js';
+import { inStappen } from './stappen.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k);
@@ -138,6 +139,10 @@ export class Auto extends Voertuig {
     return g === 1 || g === 0 ? 'weg' : g === 7 || g === 8 ? 'los' : 'gras';
   }
   tik(dt) {
+    inStappen(dt, (h) => this.stap(h));
+    this.plaats(dt);
+  }
+  stap(dt) {
     const i = this.in,
       { wat } = this,
       { versn } = wat;
@@ -224,7 +229,6 @@ export class Auto extends Voertuig {
     const ruw = (o === 'weg' ? 0.0011 : 0.0055) * Math.min(1, av / 9);
     this.deining = (Math.sin(this.tijd * 31) + Math.sin(this.tijd * 47 + 1)) * ruw;
     this.schok *= Math.exp(-dt * 6);
-    this.plaats(dt);
   }
   rijden(dt) {
     // kleine stappen; in een bocht zwaaien de hoeken extra ver uit
