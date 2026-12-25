@@ -1,12 +1,14 @@
 """De scene van deel 1 (stuk Dorpsweg met twee boerderijen) op zijn plek in het dorp. Vervangt daar de automatische invulling."""
 
 from paden import *
+from wittegevel import verbouw
 import lzma, sys, pickle, math, numpy as np, shapely
 from shapely.geometry import box, Polygon, MultiPolygon, Point, LineString
 from shapely.ops import unary_union
 import ground as G
 
 R = pickle.load(lzma.open(BRON + "/deel1.pkl.xz"))
+R["mesh"] = verbouw(R["mesh"])
 D1 = box(-107, -33, 13, 47)
 
 

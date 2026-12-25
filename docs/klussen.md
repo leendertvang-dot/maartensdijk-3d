@@ -189,10 +189,9 @@ een geclaimde taak eruit:
   eigen gevel, op maat van oude en nieuwe foto's: elk raam met zijn ruitjes, luiken, muurankers, strekken en staldeuren. Een
   ervan, met het hoogste voorhuis van het dorp, stond er als kale stal. Ook negen kleinere rieten huizen gingen mee (Claude).
   Bestanden: `bouw/riet.py`, `bouw/boerderij.py`, `src/wereld.js`, `test/boerderij.mjs`. De achterkanten zijn een aanname.
-- `Aan het werk` (Claude, branch `claude/witte-gevel`, sinds 25-12-2026) **De voorgevel van de witte boerderij in het eerste stuk van de Dorpsweg.** In het echt zit de voordeur links en staan er
-  vijf ramen van 3x4 ruiten, met drie zwarte blokken boven elk raam en zwarte blokken op de hoeken. Nu zit de deur in het midden,
-  tussen zes ramen. Dit stuk komt uit de eerste scene (`bouw/d1.py`) en staat in de maatlat, dus alleen als het er minstens zo
-  goed uitziet.
+- `Afgerond` (Claude) **De voorgevel van de witte boerderij in het eerste stuk van de Dorpsweg.** De voordeur zit links, met vijf
+  ramen van 3x4 ruiten ernaast en drie zwarte blokken boven elk raam. De precieze plek van de deur en de ramen langs de gevel is
+  geschat. Bestand: `bouw/wittegevel.py`.
 - `Afgerond` **Stuwtjes en leilinden langs de Dorpsweg.** In de sloot staan twee kleine stuwen uit de 19e eeuw, met een houten
   schot tussen ijzeren stijlen, een rol met kettingen, een wiel en een dakje. Bij de kerk staan vier leilinden en voor de rieten
   boerderij twee geknotte (Claude). De plekken komen uit de basiskaart en de luchtfoto, de maten zijn geschat. Bestanden:
