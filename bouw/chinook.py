@@ -8,6 +8,7 @@ x = vooruit, y = links, z = omhoog, meters. De wielen staan op z = 0. Romp 15,5 
 
 import sys
 
+import fast_simplification
 from f35 import ring
 from leven import stel
 from trekker import blok, omwenteling, pijp
@@ -71,6 +72,9 @@ ATOREN = bspline(
     8,
 )
 
+KLEP = (-4.56, 0.0, float(ONDER(-4.56)) + 0.03)  # scharnier van de laadklep
+KLEP_EIND = -7.46
+
 # ruiten: voorruit (y, z), zijruit en kinruit (x, z)
 VOORRUIT = rond([(0.045, 1.98), (0.72, 1.95), (0.97, 2.12), (0.90, 2.62), (0.045, 2.78)], [0.03, 0.1, 0.1, 0.12, 0.03])
 ZIJRUIT = rond([(6.82, 1.92), (6.52, 2.52), (5.72, 2.60), (5.72, 1.80), (6.70, 1.78)], [0.06, 0.12, 0.08, 0.08, 0.06])
@@ -99,6 +103,12 @@ def romp(M):
     # cockpit uithollen, met een schot erachter
     holte = m(m(buiten + 0.06, m(5.05 - R.x, R.x - 7.45)), m(1.02 - R.z, R.z - 2.86))
     g = smax(buiten, -holte, 0.012)
+    # laadruim, tot in de staart; de vloer ligt net boven het scharnier van de klep
+    ruim = m(m(buiten + 0.09, m(KLEP_EIND - 0.02 - R.x, R.x - 4.93)), m(0.74 - R.z, R.z - 2.82))
+    g = smax(g, -ruim, 0.02)
+    # het gat voor de klep, in de schuine onderkant van de staart
+    kl = lambda x, y, z: m(m(KLEP_EIND - x, x - KLEP[0]), m(np.abs(y) - 0.90, z - ONDER(x) - 0.5))
+    g = smax(g, -opening(R, buiten, zacht, kl, 0.45), 0.010)
     vr = lambda x, y, z: m(afst(VOORRUIT, k2(y, z)), 6.35 - x)
     zr = lambda x, y, z: m(afst(ZIJRUIT, k2(x, z)), 0.72 - y)
     kr = lambda x, y, z: m(afst(KINRUIT, k2(x, z)), 0.30 - y)
@@ -106,7 +116,12 @@ def romp(M):
     for fn in ruiten:
         g = smax(g, -opening(R, buiten, zacht, fn, 0.13), 0.010)
     g = np.ascontiguousarray(g, np.float32)
-    V, T = heel(*huid(R, g, 9500))
+    V, T = huid(R, g, 10500)
+    # een keer is niet genoeg bij zulke dunne wanden: nog eens vereenvoudigen
+    V, T = fast_simplification.simplify(V.astype(np.float32), T.astype(np.int32), 1 - 9500 / len(T), agg=4)
+    V = np.array(V, np.float64)
+    V[np.abs(V[:, 1]) < H * 0.02, 1] = 0
+    V, T = heel(V, np.array(T))
     N = norm(R, gaussian_filter(g, 1.1), V)
     b = R.lees(buiten, V) + 0.035
     v, f, n = knip(V, T, b, N)
@@ -132,6 +147,17 @@ def romp(M):
     naad = np.where((z > 3.5) & (ay > 0.1), dichtst(x - 5.2, x + 5.1, x + 6.9, z - 3.75, z - 4.6), naad)
     naad = np.where((z > 3.12) & (abs(x) < 3), dichtst(x - 2, x, x + 2), naad)
     M.bij("romp", v, f, n, "jas", "broek", naad, 0.62 - z, ao=0.3 + 0.7 * zicht(R, g, v, n, 72, 1.4))
+    # de klep zelf is een plak van dezelfde huid
+    K = m(m(buiten - 0.002, -buiten - 0.075), kl(R.x, R.y, R.z) + 0.012)
+    K = np.ascontiguousarray(np.broadcast_to(K, R.n), np.float32)
+    v, f = heel(*huid(R, K, 900))
+    n = norm(R, gaussian_filter(K, 0.8), v)
+    M.bij("klep", v - KLEP, f, n, np.where(n[:, 2] < 0.2, MAT["jas"], MAT["kunststof"]))
+    # dwarsribbels voor de grip
+    for x_ in np.arange(-7.2, -4.7, 0.32):
+        d = (ONDER(x_ + 0.05) - ONDER(x_ - 0.05)) / 0.1
+        z_ = float(ONDER(x_)) + 0.075 * np.hypot(1, d)
+        pijp(M, "klep", [(x_ - KLEP[0], -0.74, z_ - KLEP[2]), (x_ - KLEP[0], 0.74, z_ - KLEP[2])], 0.016, "metaal", 6)
     # glas
     Vg, Tg = huid(R, buiten + 0.01, 5000)
     Ng = R.normaal(zacht, Vg)
@@ -285,6 +311,19 @@ def cockpit(M):
     pijp(M, "knuppel", kromme([(-0.14, 0, 0.55), (-0.14, 0, 0.62), (-0.12, 0, 0.70)], 4), 0.024, "kunststof", 9)
 
 
+def laadruim(M):
+    """klapbanken langs de wanden, spanten en rollenbanen op de vloer"""
+    D = "binnen"
+    for s in (1, -1):
+        for x_ in np.arange(-3.9, 4.3, 0.62):
+            blok(M, D, (x_, min(0.60 * s, 0.98 * s), 1.18), (x_ + 0.56, max(0.60 * s, 0.98 * s), 1.22), "stof")
+            blok(M, D, (x_, min(0.99 * s, 1.02 * s), 1.24), (x_ + 0.56, max(0.99 * s, 1.02 * s), 1.80), "stof")
+        pijp(M, D, [(-3.95, 0.60 * s, 1.19), (4.6, 0.60 * s, 1.19)], 0.017, "metaal", 6)
+        for x_ in np.arange(-3.95, 4.7, 1.24):
+            pijp(M, D, [(x_, 0.60 * s, 1.19), (x_, 0.62 * s, 0.74)], 0.013, "metaal", 5)
+        blok(M, D, (-4.45, min(0.30 * s, 0.38 * s), 0.74), (4.7, max(0.30 * s, 0.38 * s), 0.755), "metaal")
+
+
 def rotor(M, deel, kop, s):
     """drie bladen; s = -1 draait de andere kant op. Maten gedeeld door SCHAAL"""
     q = 1 / SCHAAL
@@ -348,9 +387,18 @@ if __name__ == "__main__":
     onderstel(M)
     klein(M)
     cockpit(M)
+    laadruim(M)
     rotor(M, "rotor", "kop", 1)
     rotor(M, "rotor2", "staart", -1)
     M.schrijf(
         "chinook",
-        dict(mast=VOOR, vin=ACHTER, straal=5.0, schaal=SCHAAL, oog=OOG, knuppels=[(x, y, 1.12) for x, y in KNUPPELS]),
+        dict(
+            mast=VOOR,
+            vin=ACHTER,
+            straal=5.0,
+            schaal=SCHAAL,
+            oog=OOG,
+            klep=KLEP,
+            knuppels=[(x, y, 1.12) for x, y in KNUPPELS],
+        ),
     )

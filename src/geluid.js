@@ -612,6 +612,16 @@ export class Geluid {
     this.tikje(2600, 0.5, 0.03, 1.2);
     this.tikje(1700, 0.45, 0.05, 1.2, this.uit, 0.07);
   }
+  /** het doek van een parachute slaat open: een klap, en daarna fladderende stof */
+  parachute(d = 0) {
+    if (!this.c || !this.aan) return;
+    const g = 1 / (1 + d / 40);
+    this.tikje(2400, 0.35 * g, 0.3, 0.6);
+    this.tikje(130, 1.7 * g, 0.42, 0.7, this.uit, 0.55);
+    this.toon(82, 0.4 * g, 0.35, 'sine', this.uit, 0.55, 46);
+    for (let i = 0; i < 12; i++)
+      this.tikje(700 + Math.random() * 500, (0.4 - i * 0.027) * g, 0.09, 0.8, this.uit, 0.62 + i * 0.085);
+  }
   /** botsing, k = 0..1 */
   stoot(k, zwaar) {
     if (!this.c || !this.aan) return;

@@ -9,8 +9,9 @@ const RUW = (v, f, U, x = {}) =>
     uniforms: U,
     ...x,
   });
-// i_a: x,z,draaiing,schaal   i_b: tint, fase
-const PLAATS = `in vec4 i_a;in vec4 i_b;mat2 dr(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}`;
+// i_a: x,z,draaiing,schaal   i_b: tint, fase. Tint 250, 252 en 255 zijn eigen kleuren: magnolia, roze bloesem, rood blad
+const PLAATS = `in vec4 i_a;in vec4 i_b;mat2 dr(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+    vec3 eigenkleur(float t){return t>.995?vec3(.74,.25,1.45):t>.984?vec3(1.06,.50,.68):vec3(1.06,.84,.92);}`;
 const KROON = `uniform vec3 uKroon;float weg(vec3 l,float s){vec3 R=vec3(uKroon.y,uKroon.z,uKroon.y)*s;vec3 p=(l-vec3(0.,uKroon.x*s,0.))/R,d=uZon/R;float a=dot(d,d),b=dot(p,d),c=dot(p,p)-1.;float q=b*b-a*c;return q<=0.?0.:max(0.,(-b+sqrt(q))/a);}`;
 export const bladVert =
   KOP +
@@ -53,7 +54,7 @@ export const bladVert =
       vU=a_u;
       vec3 kleur=mix(vec3(.86,.93,.98),vec3(1.16,1.06,.92),i_b.x);
       kleur*=mix(.86,1.12,i_b.y);
-      if(i_b.x>.99)kleur=vec3(1.05,.34,2.1);
+      if(i_b.x>.977)kleur=eigenkleur(i_b.x);
       vT=kleur;
       float t=weg(l,s);
       float ds=length(vec3(b.xz-uOog.xz,uVlieg.z));
@@ -262,7 +263,8 @@ const plaatVert =
       }
       vP=p;
       vT=mix(vec3(.86,.93,.98),vec3(1.16,1.06,.92),i_b.x)*mix(.86,1.12,i_b.y);
-      if(i_b.x>.99)vT=vec3(1.05,.34,2.1);
+      // het plaatje voor veraf is blauwer dan het blad zelf, bij rood blad zie je dat
+      if(i_b.x>.977)vT=eigenkleur(i_b.x)*(i_b.x>.995?vec3(.66,.86,.56):vec3(1.));
       vT*=mix(vec3(1.),vec3(.36,.46,.62),i_b.z);
       vS=mix(.42,1.,gebouwschaduw(vec3(b.x,s*uCel.w*.6,b.y),vec3(0.)));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
@@ -1063,7 +1065,7 @@ export class Groen {
         a[i * 4 + 2] = r() * 3.14159;
         a[i * 4 + 3] = r();
       }
-      g.setAttribute('i_g', new T.InstancedBufferAttribute(a, 4));
+      g.setAttribute('i_g', new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage));
       g.instanceCount = n;
       g.boundingSphere = new T.Sphere(new T.Vector3(), 1e4);
       const o = new T.Mesh(
@@ -1075,24 +1077,58 @@ export class Groen {
       o.frustumCulled = false;
       o.matrixAutoUpdate = false;
       o.renderOrder = 4;
-      o.userData.n = n;
+      Object.assign(o.userData, { n, alle: a, aan: n, L });
       this.g.add(o);
       this.gr.push(o);
     }
   }
   dichtheid(f) {
     for (const o of this.gr) {
-      o.geometry.instanceCount = Math.round(o.userData.n * f);
+      o.userData.aan = Math.round(o.userData.n * f);
       o.visible = f > 0;
     }
     this.gras = f > 0;
     this.R.o.visible = f > 0.3;
     this.rand = f > 0.3;
   }
+  /** Alleen de pollen gras die in beeld kunnen komen; de shader zet ze zelf op hun plek rond de kijker. */
+  kiesGras(cx, cz, kx, kz, hoek, alles) {
+    const RUIM = 3; // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
+    for (const o of this.gr) {
+      if (!o.visible) continue;
+      const { alle, aan, L } = o.userData,
+        at = o.geometry.attributes.i_g,
+        uit = at.array,
+        ver = (L * 0.49 + RUIM) ** 2,
+        half = L / 2 + RUIM;
+      const kan = (x, z) => {
+        const q = x * x + z * z;
+        if (q >= ver || !(alles || q < RUIM * RUIM || x * kx + z * kz > Math.sqrt(q) * hoek - RUIM)) return false;
+        const g = this.soortGrond ? this.soortGrond(x + cx, z + cz) : 2;
+        return g > 1 && g !== 7 && g !== 9; // op straat, tegels en water groeit niets, zie grasVert
+      };
+      let n = 0;
+      for (let i = 0; i < aan * 4; i += 4) {
+        const x = alle[i] - cx - L * Math.floor((alle[i] - cx) / L + 0.5),
+          z = alle[i + 1] - cz - L * Math.floor((alle[i + 1] - cz) / L + 0.5),
+          // vlak bij de rand kan een pol na een paar stappen aan de overkant staan
+          x2 = L - Math.abs(x) < half ? x - Math.sign(x) * L : x,
+          z2 = L - Math.abs(z) < half ? z - Math.sign(z) * L : z;
+        if (!(kan(x, z) || (x2 !== x && kan(x2, z)) || (z2 !== z && kan(x, z2)))) continue;
+        for (let k = 0; k < 4; k++) uit[n * 4 + k] = alle[i + k];
+        n++;
+      }
+      o.geometry.instanceCount = n;
+      at.clearUpdateRanges();
+      at.addUpdateRange(0, n * 4);
+      at.needsUpdate = true;
+    }
+  }
   bij(cx, cz, kx, kz, hoek, alles, hh = 0) {
     // lijsten opnieuw vullen; kx,kz = kijkrichting, hoek = cos halve openingshoek, hh = hoogte boven de kronen
     const { V } = this;
     for (const o of this.gr) o.visible = this.gras && hh < 18;
+    this.kiesGras(cx, cz, kx, kz, hoek, alles);
     for (const k of this.soorten)
       V[k].l.forEach((l) => {
         l.blad.begin();
