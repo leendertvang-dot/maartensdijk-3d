@@ -205,6 +205,9 @@ if (beelden) {
     // een auto die je op de rotonde laat staan houdt het verkeer niet voorgoed tegen
     const uit = new Set(),
       p = { x: -1372.5, z: -37, maat: [4.05, 1.8, 1.3] };
+    // pas neerzetten als daar niemand rijdt of eraan komt, anders zit er een auto in vast
+    const vrij = () => K.stukken.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > 24);
+    for (u.neer = 0; !vrij() && u.neer < 300; u.neer += dt) V.tik(dt, null, []);
     u.staat = 0;
     for (let t = 0; t < 240; t += dt) {
       V.tik(dt, null, [p]);
@@ -231,6 +234,7 @@ if (beelden) {
   assert.ok(Object.keys(r.door).length >= 4, 'Te weinig fietsers en trekkers rijden door');
   assert.ok(r.dorp > 2.5, 'De Dorpsweg loopt leeg');
   assert.ok(r.zebra.every((z) => !z.raak) && r.zebra.some((z) => z.wacht), 'Men stopt niet bij het zebrapad');
+  assert.ok(r.neer < 300, 'De plek voor de stilstaande auto komt niet vrij');
   assert.ok(r.langs > 0 && !r.staat, 'Een stilstaande auto blokkeert de rotonde');
 }
 await b.close();

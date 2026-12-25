@@ -1,3 +1,4 @@
+import anders
 from basis import *
 
 bgt = D["bgt"]
@@ -174,6 +175,7 @@ for i, yr, dt, g, a, V in D["pand"]:
     p.h = max(f[0][:, 2].max() for f in p.F)
     p.goot = min(f[0][:, 2].min() for f in p.F)
     PN.append(p)
+anders.slopen(PN, T)
 print("panden", len(PN))
 
 

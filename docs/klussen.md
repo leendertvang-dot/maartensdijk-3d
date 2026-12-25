@@ -230,6 +230,20 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/erven`, sinds 25-12-2026) **Bedrijfserven en zonnepanelen op platte daken.** Grote
   erven liggen vol klinkers waar in het echt grind of beton ligt. Op platte daken ontbreken de rijen zonnepanelen.
   Bestanden: `bouw/tuin.py`, `bouw/dakfoto.py`, `bouw/huis.py`, `bouw/bronnen/daken.json`.
+- `Afgerond` **Naaldbomen waar ze echt staan.** Gemeten op de luchtfoto van het vroege voorjaar: 538 in plaats van ongeveer
+  1900 geraden. Daardoor kijk je weer onder de bomen door en hangen er geen takken meer op de paden (Claude). Bestanden:
+  `bouw/boomfoto.py`, `bouw/luchtfoto.py`, `bouw/ding.py`, `bouw/dakfoto.py`.
+- `Afgerond` **Bedrijfserven, verdwenen gebouwen en platte daken.** Drie gesloopte gebouwen zijn weg, negen schuren zijn nu
+  de zwembaden die het echt zijn, op platte daken liggen zonnepanelen en lichtkoepels, en brede erven zijn grind of beton
+  (Claude). Bestanden: `bouw/anders.py`, `bouw/platdak.py`, `bouw/dakfoto.py`, `bouw/tuin.py`, `bouw/huis.py`,
+  `bouw/gebouw.py`, `bouw/grond.py`, `bouw/bodem.py`.
+- `Afgerond` **Rotondetest valt soms om.** `test/rotonde.mjs` wacht nu tot de plek voor de stilstaande auto vrij is, en speelt
+  met een vaste toevalsreeks, zodat de uitslag elke keer gelijk is (Claude).
+- `Aan het werk` (Claude, branch `claude/steenkleur`, sinds 25-12-2026) **Geen blauwe of groene stenen.** Op sommige opritten
+  ligt blauwgroene bestrating, doordat de luchtfoto daar schaduw of een trampoline meet. Bestanden: `bouw/bodem.py`,
+  `bouw/tuin.py`.
+- `Afgerond` **Bloesembomen waar ze echt staan.** Wit, magnolia, roze en donkerrood blad, met de hand afgelezen van de
+  luchtfoto; de geraden bloesem is weg (Claude). Bestanden: `bouw/bloesem.py`, `bouw/ding.py`, `src/groen.js`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen

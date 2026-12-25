@@ -4,6 +4,7 @@ import json
 import os
 
 import afwerking
+import platdak
 from bijzonder import *
 
 KEYS = {p.i: BK.key(*p.c) for p in PN}
@@ -552,6 +553,10 @@ for p in PN:
                 c = np.array([x, y, z]) - q.m
                 ZON.setdefault(id(q), []).append(((c @ q.e1, c @ q.e2), (1.63, 0.96) if ligt else (0.96, 1.63)))
                 break
+for q in FA:  # panelen op stallen en hallen
+    if PN[q.pi].s != "huis":
+        for c, m in ZON.get(id(q), ()):
+            opdak(q, *c, *m, "dak", (0.12, 0.13, 0.16), KEYS[q.pi], 0.09)
 for q in FA:
     p = PN[q.pi]
     if getattr(q, "vol", False):
@@ -598,6 +603,7 @@ for q in FA:
             if ok(cx, H_ * 0.05, 0.78, 1.18):
                 opdak(q, cx, H_ * 0.05, 0.78, 1.18, "dak", (0.3, 0.3, 0.32), KEYS[p.i])
                 nv += 1
+platdak.maak(BK, LI, PN, FA, RAAM, DAKEN)
 for p in PN:
     gevelvul(p)
 afwerking.maak(PN, KEYS)
