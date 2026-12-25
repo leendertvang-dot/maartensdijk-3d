@@ -249,7 +249,7 @@ assert.ok(await p.evaluate(() => __md.BK.metHark), 'hij laat los terwijl hij nog
 await reken(5);
 await toets('b');
 await beeld(1);
-assert.deepEqual(await p.evaluate(() => [__md.BK.hangt, __md.BK.volgende]), [false, 'balen']);
+assert.deepEqual(await p.evaluate(() => [__md.BK.hangt, __md.BK.volgende]), [false, 'pers']);
 // is alles gemaaid en ligt het los, dan komt bij het weiland meteen de hark
 assert.equal(
   await p.evaluate(() => {
