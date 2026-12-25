@@ -54,8 +54,10 @@ een geclaimde taak eruit:
   uitnodiging. Je vliegt tegelijk hetzelfde level, ziet onderweg je plaats, en wie de meeste punten haalt wint (Claude).
   Bestanden: `src/samenrace.js`, `src/ringen.js`, `src/ringscherm.js`, `src/samenlijst.js`, `test/samenringen.mjs`. Getest met
   twee browsers op een computer, nog niet door mensen gespeeld.
-- `Aan het werk` (Claude, branch `claude/samen-voetbal`, sinds 25-12-2026) **Samen spelen via internet 4: voetballen.** Wens van Wim. Een wedstrijd op het schoolplein tegen elkaar. Na Samen
-  spelen 3.
+- `Afgerond` **Samen spelen via internet 4: voetballen.** Wens van Wim. Kies bij Voetbal voor Tegen iemand in de kamer. De
+  eerste die ja zegt speelt tegen je, de rest kijkt toe. Stopt je tegenstander, dan speelt de computer verder (Claude).
+  Bestanden: `src/samenbal.js`, `src/wedstrijd.js`, `src/verbinding.js`, `test/samenbal.mjs`. Getest met twee browsers op een
+  computer, nog niet door mensen gespeeld.
 - `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
   balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
   `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
@@ -124,10 +126,19 @@ een geclaimde taak eruit:
 - `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
   bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
   `bouw/afwerking.py`, `bouw/huis.py`, `bouw/los.py`.
-- `Aan het werk` (Claude, branch `claude/luchtkleur`, sinds 25-12-2026) **De wereld naast de luchtfoto gelegd (hoge prioriteit).**
-  Wens van Wim. Van boven zijn de daken te bruin en grote schuren te licht, weilanden bleek met roze vlekken, en ten noorden
-  van het dorp loopt een rechte naad waar sloten zomaar stoppen. Bestanden: `bouw/dakfoto.py`, `bouw/grond.py`,
-  `bouw/omgeving.py`, `src/glsl.js`.
+- `Afgerond` **De wereld naast de luchtfoto gelegd (hoge prioriteit).** Wens van Wim. Twintig vakken van boven vergeleken met de
+  nieuwste open luchtfoto. Weilanden hebben nu de kleur van het voorjaar in plaats van een droge zomer, en de naad ten noorden
+  van het dorp valt bijna weg. Op 47 schuren en loodsen kloppen de kleur, de lichtstraten, de lichtplaten en de grote velden
+  zonnepanelen (Claude). Bestanden: `bouw/omgeving.py`, `bouw/schuurdak.py`, `bouw/luchtfoto.py`, `src/wereld.js`.
+- `Afgerond` **Erven met de vlekken van de luchtfoto.** Vervolg op de vorige. Brede erven van beton en steenslag hebben nu lichte
+  en donkere plekken, zandbakken en sporen op hun echte plek, in plaats van een egale vloer (Claude). Bestanden:
+  `src/wereld.js`, `bouw/omgeving.py`.
+- `Nieuw` **Randen van erven, paden en sloten zoals op de luchtfoto.** Tussen erf en gras loopt een golvende rand die in het echt
+  recht is. Paden houden ten noorden van het dorp zomaar op, en smalle sloten ontbreken daar. Bestanden: `bouw/grond.py`,
+  `bouw/tuin.py`, `bouw/buiten.py`.
+- `Nieuw` **Zonnepanelen op donkere daken.** `bouw/dakfoto.py` slaat huizen met een donker dak over, daardoor ontbreken er veel.
+  Het raster zoeken zoals in `bouw/schuurdak.py` is geprobeerd: bij huizen is de helft van de treffers een schaduw of dakrand,
+  dus de ruim dertig goede moeten met de hand worden uitgekozen.
 - `Afgerond` **Daken zoals ze echt zijn.** Van elk huis zijn de soort dakpan en de zonnepanelen uitgelezen uit de open luchtfoto.
   Zonnepanelen op noordkanten en platte daken worden nog niet herkend (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/huis.py`.
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
