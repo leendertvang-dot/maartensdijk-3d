@@ -34,7 +34,7 @@ een geclaimde taak eruit:
   klinkt. Bestanden: `bouw/sportwagen.py`, `src/voertuig.js`, `src/auto.js`.
 - `Aan het werk` (Claude, branch `claude/a27-groot`, sinds 25-12-2026) **De A27 groot (hoge prioriteit).** Wens van Wim. Zelf over de snelweg rijden, met op- en afritten en kilometers weg naar
   het noorden en het zuiden. Heeft open data nodig van een grotere strook, zie `bouw/uitbreiden.py`.
-- `Nieuw` **Het land rond Maartensdijk (hoge prioriteit).** Wens van Wim. Rondom het dorp nu alleen een foto op de grond, maak daar echte
+- `Aan het werk` (Claude, branch `claude/land-rondom`, sinds 25-12-2026) **Het land rond Maartensdijk (hoge prioriteit).** Wens van Wim. Rondom het dorp nu alleen een foto op de grond, maak daar echte
   wegen, huizen, bomen en water van. Splits in stroken, en laad ver weg minder, zodat het op een telefoon blijft lopen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
