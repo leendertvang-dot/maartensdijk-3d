@@ -447,7 +447,7 @@ const grasVert =
       if(uBuiten>.5&&buiten(kuv(b))){
         // het gras krijgt de tint van het weiland op de luchtfoto
         vec3 f=textureLod(tFotoB,fotob(b),2.).rgb;
-        vK*=clamp(f/vec3(.085,.115,.030),.6,1.9);
+        vK*=clamp(f/vec3(.085,.115,.030),.78,1.9);
         zl*=textureLod(tZonB,fotob(b),0.).r;
       }
       vZ=EZ*zl;

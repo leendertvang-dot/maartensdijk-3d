@@ -1,11 +1,14 @@
 """De wereld buiten het gebouwde dorp: grondkleur en bomen uit de open luchtfoto van PDOK.
 
-python bouw/omgeving.py <map met luchtfototegels>
+python bouw/omgeving.py land                        alleen het land tot twee kilometer rond het dorp: omg_binnen.webp
+python bouw/omgeving.py <map met luchtfototegels>   alles
 
 De tegels zelf zitten niet in de repo (te groot). Ze komen uit de open luchtfoto (Beeldmateriaal Nederland, CC BY 4.0):
 https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0, laag Actueel_ortho25, EPSG:28992.
   b<rij><kolom>.jpg   5 rijen x 3 kolommen, 1366 x 820 m op 1 m per beeldpunt, linksboven op RD 138826, 465130
   v<rij><kolom>.jpg   4 rijen x 2 kolommen, 10752 x 5376 m op 7 m per beeldpunt, linksboven op RD 130123, 473832
+Het land rond het dorp komt van de scherpere foto uit het voorjaar (laag Actueel_orthoHR): die past bij het seizoen in het
+spel. Die haalt hij zelf op, ongeveer 200 MB in werk/lente. Waar bos staat blijft de zomerfoto, want in het voorjaar is dat kaal.
 Maakt in public/data: omg_binnen.webp, omg_ver.webp (kleur) en omg_bomen.bin (x, y, hoogte, soort).
 Draai daarna bouw/spoor.py, die haalt de bomen van het spoor.
 """
@@ -14,6 +17,9 @@ import gzip
 import json
 import os
 import sys
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
@@ -56,6 +62,64 @@ def lees(m, naam, rijen, kolommen):
     return np.vstack([np.hstack([cv2.imread(f"{m}/{naam}{r}{c}.jpg") for c in range(kolommen)]) for r in range(rijen)])
 
 
+DIENST = "https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?"
+GRAS = np.float32([0.078, 0.138, 0.033])  # hoe een gewoon weiland in het voorjaar in het spel hoort te zijn
+
+
+def haal(laag, stuk, punten):
+    """Het hele vak van BIN in tegels van stuk meter, elk opgehaald met zoveel punten per meter; terug op 1 m per beeldpunt."""
+    w, n, maat, _ = BIN
+    m = f"{WERK}/lente"
+    os.makedirs(m, exist_ok=True)
+
+    def tegel(a):
+        j, i = a
+        f = f"{m}/{laag}_{i}_{j}.jpg"
+        if not os.path.exists(f):
+            x, y = 141150 + w + i * stuk, 463360 + n - (j + 1) * stuk
+            q = dict(service="WMS", request="GetMap", version="1.3.0", layers=laag, styles="", format="image/jpeg")
+            q |= dict(
+                crs="EPSG:28992", bbox=f"{x},{y},{x + stuk},{y + stuk}", width=stuk * punten, height=stuk * punten
+            )
+            b = urllib.request.urlopen(DIENST + urllib.parse.urlencode(q), timeout=90).read()
+            if b[:2] != b"\xff\xd8":
+                raise RuntimeError(b[:300])
+            with open(f, "wb") as uit:
+                uit.write(b)
+        return cv2.resize(cv2.imread(f), (stuk, stuk), interpolation=cv2.INTER_AREA)
+
+    k = maat // stuk
+    with ThreadPoolExecutor(6) as e:
+        t = list(e.map(tegel, [(j, i) for j in range(k) for i in range(k)]))
+    return np.vstack([np.hstack(t[j * k : j * k + k]) for j in range(k)])
+
+
+def land(lente, zomer):
+    """Grondkleur rond het dorp: weilanden en erven van de voorjaarsfoto, bos van de zomerfoto."""
+    c = np.maximum(lin(lente[..., ::-1].astype(np.float32) / 255).astype(np.float32), 0.001)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    groen = cv2.GaussianBlur(np.clip((g / np.maximum(r, b) - 1.02) * 7, 0, 1), (0, 0), 0.8)
+    m = groen > 0.95
+    # verschil tussen weilanden, maaibanen en sporen blijven, maar minder hard dan op de foto
+    gras = GRAS * (c / np.median(c[m], 0)) ** np.float32(0.95)
+    # de rest krijgt de ijking van de straten in het dorp, zie wegfoto.py; dor gras en aarde iets warmer
+    kaal = np.maximum(c - np.float32([0, 0, 0.03]), 0.004) * np.float32([0.42, 0.44, 0.40])
+    o = kaal + (gras - kaal) * groen[..., None]
+    # kale plekken in een weiland zijn dor gras, geen asfalt: lichter en strokleurig
+    dor = cv2.GaussianBlur((groen > 0.5).astype(np.float32), (0, 0), 25)[..., None]
+    dor = np.clip(dor * 2.2 - 0.3, 0, 1) * (1 - groen[..., None])
+    licht = o @ np.float32([0.3, 0.6, 0.1])
+    o += (licht[..., None] * np.float32([0.92, 1.10, 0.42]) - o) * dor * 0.7
+    bos = cv2.GaussianBlur(cv2.dilate(bomen(zomer)[0], np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.5)
+    return o + (kleur(zomer) - o) * bos[..., None]
+
+
+def bewaar(naam, c, q):
+    o = (srgb(c) * 255 + 0.5).astype(np.uint8)[..., ::-1]
+    cv2.imwrite(f"{SITE}/{naam}.webp", o, [cv2.IMWRITE_WEBP_QUALITY, q])
+    print(naam, o.shape, os.path.getsize(f"{SITE}/{naam}.webp") // 1000, "kB")
+
+
 def water(b):
     """Meren, plassen en brede vaarten op de verre foto: donker, glad en niet groen."""
     f = b.astype(np.float32)
@@ -95,18 +159,20 @@ def bomen(b):
 
 
 if __name__ == "__main__":
+    if "bomen" not in sys.argv:
+        bewaar("omg_binnen", land(haal("Actueel_orthoHR", 512, 4), haal("Actueel_ortho25", 1024, 1)), 78)
+    if "land" in sys.argv:
+        sys.exit()
     m = sys.argv[1]
     binnen = lees(m, "b", 5, 3)[:4096, :4096]
     ver = lees(m, "v", 4, 2)
     if "bomen" not in sys.argv:
         wa = water(ver)
         print("water", round(float(wa.mean()), 3))
-        for naam, b, q in (("omg_binnen", binnen, 76), ("omg_ver", ver, 72)):
-            o = (srgb(kleur(b)) * 255 + 0.5).astype(np.uint8)[..., ::-1]
-            if naam == "omg_ver":  # doorzichtigheid = water
-                o = np.dstack([o, 255 - cv2.GaussianBlur(wa * 255, (0, 0), 0.7)])
-            cv2.imwrite(f"{SITE}/{naam}.webp", o, [cv2.IMWRITE_WEBP_QUALITY, q])
-            print(naam, o.shape, os.path.getsize(f"{SITE}/{naam}.webp") // 1000, "kB")
+        o = (srgb(kleur(ver)) * 255 + 0.5).astype(np.uint8)[..., ::-1]
+        o = np.dstack([o, 255 - cv2.GaussianBlur(wa * 255, (0, 0), 0.7)])  # doorzichtigheid = water
+        cv2.imwrite(f"{SITE}/omg_ver.webp", o, [cv2.IMWRITE_WEBP_QUALITY, 72])
+        print("omg_ver", o.shape, os.path.getsize(f"{SITE}/omg_ver.webp") // 1000, "kB")
     k, groep = bomen(binnen)
     dt = cv2.distanceTransform(k, cv2.DIST_L2, 5)
     H = (cv2.GaussianBlur(binnen.astype(np.float32), (0, 0), 3) @ np.float32([0.11, 0.59, 0.30])) + 1e-3
