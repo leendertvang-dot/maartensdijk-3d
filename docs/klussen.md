@@ -53,8 +53,9 @@ een geclaimde taak eruit:
   (Claude). Bestanden: `src/kaartland.js`, `bouw/buiten.py`.
 - `Afgerond` **Lantaarns, heggen en verkeersborden in het land rond Maartensdijk.** Op hun echte plek uit de open data (Claude).
   Bestanden: `bouw/buitendingen.py`, `src/dingen.js`, `src/groen.js`.
-- `Nieuw` **Hekken, dammen en straatnaamborden in het land rond Maartensdijk.** De plekken van hekken en dammen staan in de BGT en
-  TOP10NL. Ook een bord voor zone 60 ontbreekt nog.
+- `Aan het werk` (Claude, branch `claude/buiten-hekken`, sinds 25-12-2026) **Hekken, landhekken op de dammen en borden voor zone 60
+  in het land rond Maartensdijk.**
+- `Nieuw` **Straatnaamborden en komborden in het land rond Maartensdijk.** De plekken staan voor een deel in de BGT.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
