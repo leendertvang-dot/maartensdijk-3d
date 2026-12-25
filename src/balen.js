@@ -10,6 +10,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   G = 9.81,
   STAP = 1 / 120,
   STROEF = { vloer: 0.1, grond: 0.19, zij: 0.7 }, // rollen over de planken, over het land, en opzij schuiven
+  ERBIJ = 32, // zoveel balen van de pers kunnen er liggen; daarna wordt de oudste opnieuw gebruikt
   HOOG = 1.35, // zoveel tilt de kraan een baal op voordat hij opzij draait
   UITROL = 0.9, // wie zo langzaam rijdt, staat zo stil: dan wacht de kraan even
   NUMMER = { ligt: 0, rolt: 19, vloer: 19, kar: NR.wagen, klauw: NR.klauw }; // voor de bewegingsvector
@@ -58,6 +59,8 @@ class Baal {
     this.vak = -1;
     this.steunt = []; // balen die eronder liggen
     this.draagt = 0; // en hoeveel erop
+    this.val = this.valV = 0; // hoogte boven de grond en vaart omlaag, als hij uit de pers valt
+    this.vers = 0; // zo lang duwt de pers er nog niet tegen
     this.zet('ligt');
   }
   zet(waar) {
@@ -103,7 +106,7 @@ export class Balen {
         createImageBitmap(beeld, 0, 0, h * 2, h, o),
         createImageBitmap(beeld, h * 2, 0, h, h, o),
       ]);
-    return this.begin(m, trekker, new Baalbeeld(M, m.baal, delen, m.plekken.length));
+    return this.begin(m, trekker, new Baalbeeld(M, m.baal, delen, m.plekken.length + ERBIJ));
   }
   /** alles klaarzetten; beeld tekent de balen. Rekenen gaat ook zonder beeld, zie test/balen.mjs */
   begin(m, trekker, beeld) {
@@ -123,6 +126,32 @@ export class Balen {
     this.beeld.schaduw(this.L);
     this.tik(0);
     return this;
+  }
+  /** er rolt een baal uit de pers: kijk = de richting van de pers, y = hoogte van zijn midden */
+  uitPers(x, z, kijk, y) {
+    const { M, maat } = this,
+      gemaakt = this.L.filter((b) => b.gemaakt);
+    let b;
+    if (gemaakt.length < ERBIJ) {
+      b = new Baal(this.L.length, [x, -z, 0, 0, 0, 'land'], maat, 0);
+      this.L.push(b);
+    } else {
+      // liever een die al bij de schuur ligt
+      const vrij = gemaakt.filter((q) => q.waar === 'ligt' && !q.draagt).sort((p, q) => p.gemaakt - q.gemaakt);
+      b = vrij.find((q) => this.thuis(q)) || vrij[0];
+      if (!b) return;
+      this.los(b);
+    }
+    b.gemaakt = this.gemaakt = (this.gemaakt || 0) + 1;
+    b.grond = M.ophoging?.(x, z) || 0;
+    Object.assign(b, { kijk, laag: 0, opWeg: false, val: Math.max(0, y - b.grond - maat.straal), valV: 0, vers: 1.6 });
+    b.p.set(x, y, z);
+    b.zet('rolt');
+    // naar achteren eruit
+    b.v = [Math.sin(kijk) * 2.3, Math.cos(kijk) * 2.3];
+    b.leg(maat.straal + b.val);
+    this.beeld.schaduw(this.L);
+    return b;
   }
   /** wie ligt er op wie? een baal met iets erop kan niet weg */
   stapels() {
@@ -433,7 +462,15 @@ export class Balen {
         if (Math.abs(o.p.x - b.p.x) < 1.4 && Math.abs(o.p.z - b.p.z) < 1.4) this.bots(b, o, L);
       }
     }
-    for (const b of L) b.leg(b.waar === 'vloer' ? b.hoog : r);
+    for (const b of L) {
+      if (b.val > 0) {
+        b.valV += G * h;
+        b.val = Math.max(0, b.val - b.valV * h);
+        if (!b.val) this.op.geluid?.('plof', 0.8, b.p.x, b.p.z);
+      }
+      if (b.vers > 0) b.vers -= h;
+      b.leg(b.waar === 'vloer' ? b.hoog : r + b.val);
+    }
   }
   /** twee balen duwen elkaar weg; wat stil lag begint mee te rollen */
   bots(a, b, L) {
@@ -545,7 +582,7 @@ export class Balen {
     if (w.trekker === t) ding.push([...w.uit(0.68, 0), w.kijk, 1.15, 3.05, w]);
     for (const m of this.werktuigen) if (m.trekker === t) ding.push([...m.uit(...m.midden), m.kijk, ...m.half, m]);
     for (const b of this.L) {
-      if ((b.waar !== 'ligt' && b.waar !== 'rolt') || b.draagt || b.laag) continue;
+      if ((b.waar !== 'ligt' && b.waar !== 'rolt') || b.draagt || b.laag || b.vers > 0) continue;
       for (const [x, z, kijk, hb, hl, wie] of ding) {
         const dx = b.p.x - x,
           dz = b.p.z - z;

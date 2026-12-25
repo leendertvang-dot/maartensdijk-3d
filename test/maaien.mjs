@@ -284,10 +284,14 @@ await p.keyboard.press('b');
 await beeld(1);
 assert.deepEqual(await p.evaluate(() => [__md.BK.hangt, __md.BK.MK.W.zichtbaar]), [false, true], 'hij gaat niet los');
 assert.equal(await p.isVisible('#m_maaivak'), false);
-// daarna de hark, en dan de balenwagen
+// daarna de hark, de balenpers en dan de balenwagen
 await p.keyboard.press('b');
 await beeld(1);
 assert.ok(await p.evaluate(() => __md.BK.metHark), 'daarna komt de hark niet');
+await p.keyboard.press('b');
+await p.keyboard.press('b');
+await beeld(1);
+assert.ok(await p.evaluate(() => __md.BK.metPers), 'daarna komt de balenpers niet');
 await p.keyboard.press('b');
 await p.keyboard.press('b');
 await beeld(1);
