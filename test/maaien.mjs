@@ -271,7 +271,7 @@ await reken(0.5);
 const nu = +(await p.textContent('#m_maaivak b'));
 console.log('teller van', begonnen, 'naar', nu);
 assert.ok(nu > begonnen, 'de teller loopt niet');
-// afkoppelen: eerst inklappen, dan los, en daarna is de balenwagen aan de beurt
+// afkoppelen: eerst inklappen, dan los, en daarna is de hark aan de beurt
 await p.keyboard.down('KeyS');
 await reken(2);
 await p.keyboard.up('KeyS');
@@ -284,6 +284,11 @@ await p.keyboard.press('b');
 await beeld(1);
 assert.deepEqual(await p.evaluate(() => [__md.BK.hangt, __md.BK.MK.W.zichtbaar]), [false, true], 'hij gaat niet los');
 assert.equal(await p.isVisible('#m_maaivak'), false);
+// daarna de hark, en dan de balenwagen
+await p.keyboard.press('b');
+await beeld(1);
+assert.ok(await p.evaluate(() => __md.BK.metHark), 'daarna komt de hark niet');
+await p.keyboard.press('b');
 await p.keyboard.press('b');
 await beeld(1);
 assert.ok(await p.evaluate(() => __md.BK.metWagen), 'daarna komt de balenwagen niet');

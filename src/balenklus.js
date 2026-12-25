@@ -1,7 +1,8 @@
 // Werken met de trekker op het scherm: knoppen, toetsen, uitleg, de teller en de stippen op de kaart. Balen halen zelf doet
-// balen.js, maaien doet maaiklus.js.
+// balen.js, maaien en harken doen maaiklus.js en harkklus.js.
 import { Balen } from './balen.js';
-import { HULP as MAAIHULP, Maaiklus, TEKEN } from './maaiklus.js';
+import { Harkklus } from './harkklus.js';
+import { Maaiklus } from './maaiklus.js';
 import { t } from './taal.js';
 
 const $ = (s) => document.querySelector(s);
@@ -64,7 +65,8 @@ export class Balenklus {
       geluid: (wat, k, x, z) => this.G[wat](k, x, z),
     });
     this.MK = new Maaiklus(app);
-    this.volgende = null; // wat B hierna aankoppelt: 'balen' of 'maaier'
+    this.HK = new Harkklus(app);
+    this.volgende = null; // wat B hierna aankoppelt: 'balen', 'maaier' of 'hark'
     this.klaar = false;
     this.verteld = false; // de uitleg bij de eerste keer
     for (const [id, doe] of [
@@ -88,7 +90,7 @@ export class Balenklus {
   }
   /** hangt er iets achter? */
   get hangt() {
-    return this.metWagen || this.metMaaier;
+    return this.metWagen || !!this.werktuig;
   }
   get metWagen() {
     const v = this.trekker;
@@ -97,20 +99,37 @@ export class Balenklus {
   get metMaaier() {
     return this.MK.hangt(this.trekker);
   }
+  get metHark() {
+    return this.HK.hangt(this.trekker);
+  }
+  /** de klus van de maaier of de hark, als die erachter hangt */
+  get werktuig() {
+    return this.metMaaier ? this.MK : this.metHark ? this.HK : null;
+  }
+  /** wat je bij het weiland het eerst nodig hebt */
+  get eerst() {
+    const { MK, HK } = this;
+    if (!MK.bijLand(this.trekker)) return 'balen';
+    MK.meet();
+    HK.meet();
+    return MK.deel > 0.9 && HK.deel < 0.9 ? 'hark' : 'maaier';
+  }
   // ---- wat de knoppen doen; ze geven terug of ze iets te doen hadden ----
-  /** aankoppelen of afkoppelen; bij het weiland eerst de maaier, en na het afkoppelen de andere */
+  /** aankoppelen of afkoppelen; bij het weiland eerst de maaier of de hark, en na het afkoppelen de volgende */
   wagen() {
     const v = this.trekker,
-      { MK } = this;
+      { MK, HK, werktuig } = this;
     if (!v) return false;
-    if (this.metMaaier) {
-      if (MK.los(v)) this.losgemaakt(t('De maaier staat los. Nog een keer koppelt de balenwagen aan.'), 'balen');
+    if (werktuig) {
+      if (!werktuig.los(v)) return true;
+      if (werktuig === MK) this.losgemaakt(t('De maaier staat los. Nog een keer koppelt de hark aan.'), 'hark');
+      else this.losgemaakt(t('De hark staat los. Nog een keer koppelt de balenwagen aan.'), 'balen');
       return true;
     }
-    if (this.metWagen || !MK.klaar || (this.volgende ?? (MK.bijLand(v) ? 'maaier' : 'balen')) === 'balen')
-      return this.balenwagen();
+    const wat = this.metWagen || !MK.klaar || !HK.klaar ? 'balen' : (this.volgende ?? this.eerst);
+    if (wat === 'balen') return this.balenwagen();
     if (v.snelheid > 1.5) return this.zeg('stilstaan') || true;
-    if (MK.koppel(v)) {
+    if ((wat === 'hark' ? HK : MK).koppel(v)) {
       this.volgende = null;
       this.toon();
       this.hulp('balen');
@@ -134,7 +153,8 @@ export class Balenklus {
       else {
         B.koppel(null);
         v.zetKar(null);
-        if (this.MK.klaar) this.losgemaakt(t('De balenwagen staat los. Nog een keer koppelt de maaier aan.'), 'maaier');
+        if (this.MK.klaar && this.HK.klaar)
+          this.losgemaakt(t('De balenwagen staat los. Nog een keer koppelt de maaier aan.'), 'maaier');
         else this.losgemaakt(t('De balenwagen staat los.'), null);
       }
       return true;
@@ -171,22 +191,22 @@ export class Balenklus {
     );
     return true;
   }
-  /** de wagen of de maaier eraf, voor als je iets anders gaat doen */
+  /** alles eraf, voor als je iets anders gaat doen */
   los() {
     if (!this.hangt) return;
     const v = this.trekker;
-    (this.metMaaier ? this.MK.W : this.B).koppel(null);
+    (this.werktuig?.W || this.B).koppel(null);
     v.zetKar(null);
     this.toon();
   }
   laden() {
     if (!this.trekker) return false;
-    if (this.metMaaier) this.MK.werk();
+    if (this.werktuig) this.werktuig.werk();
     else this.B.laden();
     return true;
   }
   lossen() {
-    if (!this.trekker || this.metMaaier) return false;
+    if (!this.trekker || this.werktuig) return false;
     this.B.lossen();
     return true;
   }
@@ -231,7 +251,8 @@ export class Balenklus {
   /** knoppen en teller laten zien of weghalen */
   toon() {
     const v = this.trekker,
-      { hangt, metWagen, metMaaier } = this,
+      { hangt, metWagen, werktuig, MK, HK } = this,
+      wat = werktuig?.wat,
       knop = $('#d_laad');
     $('#d_kar').hidden = !v;
     $('#d_kar').setAttribute('aria-pressed', hangt);
@@ -241,11 +262,11 @@ export class Balenklus {
     knop.classList.remove('kan', 'in');
     // dezelfde grote knop doet het werk van wat er achter hangt
     this.teken ||= knop.firstElementChild.innerHTML;
-    knop.firstElementChild.innerHTML = metMaaier ? TEKEN : this.teken;
-    knop.dataset.nlarialabel = metMaaier ? 'Maaien of optillen' : 'Baal laden';
-    knop.setAttribute('aria-label', metMaaier ? t('Maaien of optillen') : t('Baal laden'));
-    kiesHulp(metMaaier ? MAAIHULP : BALENHULP);
-    if (this.MK.klaar) this.MK.toon(metMaaier);
+    knop.firstElementChild.innerHTML = wat ? wat.teken : this.teken;
+    knop.dataset.nlarialabel = wat?.knop || 'Baal laden';
+    knop.setAttribute('aria-label', t(knop.dataset.nlarialabel));
+    kiesHulp(wat?.hulp || BALENHULP);
+    for (const k of [MK, HK]) if (k.klaar) k.toon(k === werktuig);
     document.body.classList.toggle('boert', !!v);
     document.body.classList.toggle('balen', hangt);
     this.stand = '';
@@ -257,11 +278,12 @@ export class Balenklus {
     B.tik(dt);
     // het weiland komt later dan de balen; zonder maaier kun je nog wel balen halen
     if (!this.maaiT && this.M.weiland)
-      this.maaiT = this.MK.laad().then(
-        () => (B.maaier = this.MK.W),
-        (e) => console.warn('maaier niet geladen', e),
+      this.maaiT = Promise.all([this.MK.laad(), this.HK.laad()]).then(
+        () => (B.werktuigen = [this.MK.W, this.HK.W]),
+        (e) => console.warn('maaier of hark niet geladen', e),
       );
     this.MK.beweeg(dt);
+    this.HK.beweeg(dt);
     if (!this.metWagen) return;
     const kan = B.bereik && !B.laadt && !B.wagen.wilKiep ? 1 : 0,
       nu = `${B.aantal} ${kan} ${B.laadt} ${B.wagen.wilKiep}`;
@@ -277,14 +299,14 @@ export class Balenklus {
   /** voor geluid.js: hoe hard werkt de hydrauliek, en waar */
   get klank() {
     const w = this.klaar && this.B.wagen;
-    if (this.MK.klank) return this.MK.klank;
+    if (this.MK.klank || this.HK.klank) return this.MK.klank || this.HK.klank;
     return w && w.werkt ? { x: w.x, z: w.z, k: w.werkt } : null;
   }
   // ---- kaart ----
   /** stippen op de minikaart; x = canvas, punt(x, z) geeft waar dat is, maat = breedte van het vlak */
   mini(x, punt, maat) {
     if (!this.trekker) return;
-    if (this.metMaaier) return this.MK.mini(x, punt);
+    if (this.werktuig) return this.werktuig.mini(x, punt);
     const { B } = this,
       stip = (p, r, kleur) => {
         x.beginPath();

@@ -35,15 +35,18 @@ const frag =
   `
     in vec3 vP;
     in float vK;
+    uniform float uHooi;
     out vec4 o;
     void main(){
-      vec3 a=mix(vec3(.10,.15,.035),vec3(.22,.24,.08),fract(vK*7.3)),N=vec3(0.,1.,0.);
+      vec3 a=mix(vec3(.10,.15,.035),vec3(.22,.24,.08),fract(vK*7.3))+uHooi*vec3(.17,.12,.05),N=vec3(0.,1.,0.);
       o=vec4(klaar(a*(EZ*zonlicht(vP,N)*.55+omgeving(N))*PI1,vP),1.-19./255.);
     }
   `;
 
 export class Snippers {
-  constructor(M) {
+  /** waar het opspat: zo ver vooruit, zo breed, en hoe hard het naar het midden vliegt; hooi = 1 is droog gras */
+  constructor(M, { vooruit = -0.5, breed = 1.9, naarMidden = 0.5, hooi = 0 } = {}) {
+    Object.assign(this, { vooruit, breed, naarMidden });
     const g = new T.InstancedBufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
     g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -54,7 +57,7 @@ export class Snippers {
     g.instanceCount = N;
     this.nu = this.rest = this.k = 0;
     this.tot = -1; // tot dan is er iets te zien
-    this.U = { ...M.U, uNu: { value: 0 } };
+    this.U = { ...M.U, uNu: { value: 0 }, uHooi: { value: hooi } };
     this.o = new T.Mesh(
       g,
       new T.RawShaderMaterial({
@@ -79,10 +82,10 @@ export class Snippers {
         c = Math.cos(ma.kijk),
         w = Math.random;
       for (; this.rest >= 1; this.rest--) {
-        const l = (w() - 0.5) * 1.9,
-          [x, z] = ma.uit(-0.5, l),
+        const l = (w() - 0.5) * this.breed,
+          [x, z] = ma.uit(this.vooruit, l),
           achter = 1.4 + w() * 1.8 - ma.v * 0.55,
-          opzij = -l * 0.5 + (w() - 0.5) * 0.9;
+          opzij = -l * this.naarMidden + (w() - 0.5) * 0.9;
         this.P.setXYZW(this.k, x, (ma.p.y || 0) + 0.3 + w() * 0.2, z, this.nu - w() * dt);
         this.V.setXYZW(this.k, s * achter - c * opzij, 0.5 + w() * 1.5, c * achter + s * opzij, w());
         this.k = (this.k + 1) % N;

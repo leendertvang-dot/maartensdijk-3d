@@ -16,7 +16,7 @@ export const NR = 49, // nummer voor de bewegingsvector, zie beeld.js
   WERKTOP = 6.6; // harder rijdt de trekker niet tijdens het maaien, in m/s
 
 /** groep op een plek van het voertuig: x vooruit, y links, z omhoog, zoals in bouw/maaier.py */
-const groep = (ouder, x, y, z) => {
+export const groep = (ouder, x, y, z) => {
   const g = new T.Group();
   g.position.set(-y, z, -x);
   ouder.add(g);
@@ -27,7 +27,6 @@ export class Maaier {
   /** model uit maaier.bin, het wiel komt van de kipper uit trekker.bin; land = wat er te maaien valt */
   constructor(M, model, trekker, land, op = {}) {
     Object.assign(this, { M, model, land, op });
-    this.soort = 'maaier';
     this.trekker = null; // waar hij aan hangt
     this.wil = false; // moet hij maaien?
     this.inklap = false; // terug achter de trekker, ook op het weiland
@@ -45,13 +44,7 @@ export class Maaier {
     this.q = new T.Quaternion();
     this.e = new T.Euler(0, 0, 0, 'YXZ');
     this.sch = new T.Group();
-    const h = model.breed / 2 - 0.05;
-    this.vorm = rondom([
-      [-h, -1.62],
-      [h, -1.62],
-      [h, 0.45],
-      [-h, 0.45],
-    ]);
+    this.maak(model);
     this.kar = new Kar({
       lang: this.lang,
       omtrek: this.vorm,
@@ -59,6 +52,20 @@ export class Maaier {
     });
     this.bouw({ ...model, delen: { ...model.delen, karwiel: trekker.delen.karwiel } });
     this.toon(false);
+  }
+  /** wat bij de hark anders is, zie hark.js */
+  maak(model) {
+    const h = model.breed / 2 - 0.05;
+    this.soort = 'maaier';
+    this.nr = NR;
+    this.midden = [0.6, 0]; // hiermee duw je balen weg: het midden en de halve maten
+    this.half = [1.5, 1.05];
+    this.vorm = rondom([
+      [-h, -1.62],
+      [h, -1.62],
+      [h, 0.45],
+      [-h, 0.45],
+    ]);
   }
   bouw(model) {
     const { M } = this,
@@ -211,6 +218,10 @@ export class Maaier {
     this.draai = (this.draai + this.toeren * dt * 47) % (Math.PI * 2);
     this.werkt = Math.max(bezig, this.toeren * 0.85);
   }
+  /** van de vorige plek naar deze; geeft hoeveel er te doen was */
+  werk(was, nu) {
+    return this.land.maai(was, nu);
+  }
   tik(dt) {
     if (!this.zichtbaar) return;
     const t = this.trekker;
@@ -224,7 +235,7 @@ export class Maaier {
     }
     const nu = this.maait ? this.messen : null;
     let m2 = 0;
-    if (nu && this.was) m2 = this.land.maai(this.was, nu);
+    if (nu && this.was) m2 = this.werk(this.was, nu);
     this.was = nu;
     this.gemaaid += m2;
     // hoe meer gras, hoe zwaarder hij trekt
@@ -259,7 +270,10 @@ export class Maaier {
     this.q.setFromEuler(this.e.set(Math.atan2(yh - y, this.kar.lang), this.kijk, 0));
     W.zet(this.p, this.q);
     this.vers = true;
-    const t = this.trekker;
+    this.lampen();
+  }
+  lampen() {
+    const { W, trekker: t } = this;
     W.U.uLamp.value.set(0, t ? 0.35 : 0, t && t.in.rem > 0 && t.v > 0.4 ? 1 : 0, 0);
     if (t) W.U.uKubus.value = t.U.uKubus.value;
   }
@@ -270,7 +284,7 @@ export class Maaier {
   dingen() {
     if (!this.vers) this.W.vorig.copy(this.W.nu);
     this.vers = false;
-    return this.zichtbaar ? [[NR, this.W.nu, this.W.vorig]] : [];
+    return this.zichtbaar ? [[this.nr, this.W.nu, this.W.vorig]] : [];
   }
   /** donkere vlek op de grond eronder, zie baalbeeld.js */
   get vlek() {
