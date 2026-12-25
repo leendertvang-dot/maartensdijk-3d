@@ -67,11 +67,24 @@ export class Boer extends Auto {
   get klank() {
     return { x: this.x, z: this.z, v: this.snelheid, toeren: this.toeren, gas: this.in.gas };
   }
+  // Trekt hij iets, dan bepaalt dat mee hoe hij stuurt en waar hij past. Wat het is weet hij niet, zie kar.js.
+  stap(dt) {
+    if (this.sleept) this.sleept.sleep(this, () => super.stap(dt));
+    else super.stap(dt);
+  }
+  past(x, z, kijk) {
+    return super.past(x, z, kijk) && (!this.sleept || this.sleept.pastAchter(x, z, kijk));
+  }
+  neerzetten(x, z, kijk) {
+    super.neerzetten(x, z, kijk);
+    this.sleept?.rechtAchter(this);
+  }
   plaats(dt) {
     // zonder jou zit er niemand in, en van binnen kijk je door zijn ogen
     if (this.mens) this.mens.g.visible = this.motor && !this.U.uBinnen.value;
     super.plaats(dt);
     // de zwaailamp op het dak in plaats van richtingaanwijzers
     this.U.uLamp.value.w = this.motor && this.tijd % 1 < 0.45 ? 1 : 0;
+    this.sleept?.meekijken(this, dt);
   }
 }

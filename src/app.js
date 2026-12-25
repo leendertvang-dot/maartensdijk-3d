@@ -8,6 +8,8 @@ import { Leven } from './leven.js';
 import { Voetbal } from './voetbal.js';
 import { Wedstrijd } from './wedstrijd.js';
 import { Spelers } from './spelers.js';
+import { Oogst, PLEK as HOOILAND } from './oogst.js';
+import { Karpaneel } from './karpaneel.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
 import { inStappen, LANGSTE } from './stappen.js';
@@ -53,6 +55,8 @@ let M,
   VB, // voetbalveld
   SP, // de spelers in beeld, pas geladen bij de eerste wedstrijd
   W = null, // de wedstrijd die bezig is
+  OG, // balen ophalen met de trekker
+  KP, // en het paneel daarvan
   F, // fotostand
   RL, // rondleiding
   MT, // snelheid meten
@@ -244,8 +248,14 @@ const HULP = {
         ['H', 'landen en uitstappen'],
       ],
 };
-HULP.trekker = tik ? HULP.auto : [...HULP.auto.slice(0, -1), ['X', 'uitstappen']];
-HULP.trekkerPad = HULP.autoPad;
+HULP.trekker = tik
+  ? HULP.auto
+  : [...HULP.auto.slice(0, -1), ['E Q Z', 'balenkar: laden, kippen, afkoppelen'], ['X', 'uitstappen']];
+HULP.trekkerPad = [
+  ...HULP.autoPad.slice(0, -1),
+  ['A LB RB', 'balenkar: laden, kippen, afkoppelen'],
+  ...HULP.autoPad.slice(-1),
+];
 HULP.chinook = tik ? HULP.heli : [...HULP.heli.slice(0, -1), ['K', 'landen en uitstappen']];
 HULP.chinookPad = HULP.heliPad;
 HULP.f35 = tik
@@ -1388,6 +1398,13 @@ const TOETSEN = [
     ['T', 'toeteren, op de fiets bellen'],
   ],
   [
+    'Trekker met balenkar',
+    ['X', 'instappen en uitstappen'],
+    ['E', 'kar aankoppelen, een baal laden, kippen op het erf'],
+    ['Q', 'bak omhoog of omlaag'],
+    ['Z', 'kar afkoppelen'],
+  ],
+  [
     'Helikopter',
     ['H', 'instappen, landen en uitstappen'],
     ['Spatie, Shift', 'omhoog en omlaag'],
@@ -1459,6 +1476,18 @@ function mini() {
   mk.fillRect(0, 0, 336, 336);
   mk.imageSmoothingQuality = 'high';
   mk.drawImage(kb, 168 - x * s, 168 - y * s, b * s, h * s);
+  for (const [px, pz, soort] of OG?.stippen || []) {
+    const erf = soort === 'erf',
+      // wat buiten beeld ligt staat op de rand
+      v = [px - S.x, pz - S.z].map((q) => Math.max(-152, Math.min(152, q * s)));
+    mk.beginPath();
+    mk.arc(168 + v[0], 168 + v[1], erf ? 11 : 7, 0, 7);
+    mk.fillStyle = erf ? '#b8141f' : '#d9a21b';
+    mk.strokeStyle = '#fff';
+    mk.lineWidth = 3;
+    mk.fill();
+    mk.stroke();
+  }
   mk.save();
   mk.translate(168, 168);
   mk.rotate(-S.kijk);
@@ -1582,6 +1611,8 @@ function lus(nu) {
   if (!W) voetbal(dt);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
+  OG.tik(dt);
+  KP.tik(!W && R.v?.soort === 'trekker', S.pad);
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
   else {
     S.tik(dt);
@@ -1616,9 +1647,13 @@ function leef(dt) {
     k = v ? v.kijk : S.kijk,
     vaart = v && !v.lucht ? v.v : 0,
     maat = (q) =>
-      ({ auto: [4.5, 2, 1.3], trekker: [4.3, 2.2, 2.7], f35: [15.6, 10.7, 4.4], chinook: [15.5, 3.8, 5.7] })[
-        q.soort
-      ] || [9, 3, 3],
+      ({
+        auto: [4.5, 2, 1.3],
+        trekker: [4.3, 2.2, 2.7],
+        kar: [7.4, 2.6, 2.3],
+        f35: [15.6, 10.7, 4.4],
+        chinook: [15.5, 3.8, 5.7],
+      })[q.soort] || [9, 3, 3],
     stil = M.vloot
       .filter((q) => q !== v && q.g.visible && q.staat !== false)
       .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }));
@@ -1662,6 +1697,7 @@ function leef(dt) {
       );
     });
     P = await M.L.json('plekken.json');
+    P.plekken.push(HOOILAND);
     plek = eigen || P.plekken[0];
     await M.laadBasis([plek.x, -plek.y]);
     kb.src = M.L.url('kaart.webp');
@@ -1705,6 +1741,17 @@ function leef(dt) {
           ),
           6500,
         ),
+    });
+    OG = new Oogst(M, {
+      gekoppeld: () => G.stoot(0.35),
+      gelegd: () => G.stoot(0.25),
+      plof: (k) => G.stoot(k * 0.6, true),
+      binnen: (n, totaal) => melding(t('{0} van de {1} balen binnen', n, totaal), 2600),
+      klaar: () => melding(t('Alle balen zijn binnen. Goed gereden!'), 5200),
+    });
+    KP = new Karpaneel($('#melding'), OG, {
+      mag: () => staat === 'lopen' && !F.aan && !W && !$('dialog[open]'),
+      meld: melding,
     });
     F = new Foto({ M, S });
     MT = new Meting(M);
@@ -1779,7 +1826,8 @@ function leef(dt) {
           await VB.laad();
           await R.haal('auto');
           await R.haal('heli');
-          await R.haal('trekker');
+          // zonder de kar rijdt de trekker gewoon
+          await OG.laad(await R.haal('trekker'), tik).catch((e) => console.error('balenkar niet geladen', e));
           await R.haal('f35');
           await R.haal('chinook');
         } catch (e) {
@@ -1788,7 +1836,7 @@ function leef(dt) {
       },
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
-    window.__md = { M, S, meet, R, V, VB, wedstrijd: () => [W, SP], F, RL, MT, G, fiets: () => EF };
+    window.__md = { M, S, meet, R, V, VB, OG, KP, wedstrijd: () => [W, SP], F, RL, MT, G, fiets: () => EF };
   } catch (e) {
     console.error(e);
     fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'));

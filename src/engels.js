@@ -353,4 +353,33 @@ export const EN = {
   'Het Maertensplein': 'Maertensplein square',
   'Hier lag een kwekerij, midden in het dorp. In de jaren negentig maakte die plaats voor winkels en woningen. Maartensdijk was tot 2001 een eigen gemeente en hoort sindsdien bij De Bilt.':
     'A plant nursery used to lie here, in the middle of the village. In the nineties it made way for shops and homes. Maartensdijk was its own municipality until 2001 and has been part of De Bilt since then.',
+  // balen ophalen
+  Balenkar: 'Bale trailer',
+  'Kar aankoppelen': 'Hitch the trailer',
+  'Kar laten brengen': 'Bring the trailer',
+  'Baal laden': 'Load bale',
+  Kippen: 'Tip',
+  'Bak omlaag': 'Lower the bed',
+  'De kraan laadt': 'Crane is loading',
+  'Nieuwe balen': 'New bales',
+  Afkoppelen: 'Unhitch',
+  'Rijd met de kar naast een baal, of breng ze naar het erf.':
+    'Drive the trailer up next to a bale, or take them to the farmyard.',
+  'Rijd met de kar naast een baal.': 'Drive the trailer up next to a bale.',
+  'Sta eerst stil': 'Stop first',
+  'Hier past de kar niet achter de trekker. Rijd een stukje verder.':
+    'There is no room for the trailer behind the tractor here. Drive on a bit.',
+  'Alle balen zijn binnen': 'All bales are in',
+  'De kar staat klaar': 'The trailer is ready',
+  'Er hangt niets achter de trekker': 'Nothing behind the tractor',
+  'Volgende baal: {0} m': 'Next bale: {0} m',
+  'Naar het erf: {0} m': 'To the farmyard: {0} m',
+  '{0} balen op de kar, {1} van de {2} binnen': '{0} bales on the trailer, {1} of {2} brought in',
+  '{0} van de {1} balen binnen': '{0} of {1} bales brought in',
+  'Alle balen zijn binnen. Goed gereden!': 'All bales are in. Well driven!',
+  'balenkar: laden, kippen, afkoppelen': 'bale trailer: load, tip, unhitch',
+  'Trekker met balenkar': 'Tractor with bale trailer',
+  'kar aankoppelen, een baal laden, kippen op het erf': 'hitch the trailer, load a bale, tip in the farmyard',
+  'bak omhoog of omlaag': 'raise or lower the bed',
+  'kar afkoppelen': 'unhitch the trailer',
 };

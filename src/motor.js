@@ -801,7 +801,9 @@ export class Motor {
       if (r) return r;
     }
     for (const v of this.vloot) {
-      if (v === zelf || !v.g.visible || (v.pos && !v.staat)) continue;
+      // wat aan elkaar gekoppeld is zit elkaar niet in de weg
+      if (v === zelf || (zelf && (v === zelf.sleept || v === zelf.trekker))) continue;
+      if (!v.g.visible || (v.pos && !v.staat)) continue;
       const dx = x - v.x,
         dz = z - v.z,
         s = Math.sin(v.kijk),

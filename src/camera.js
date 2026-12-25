@@ -169,14 +169,14 @@ export class Regie {
       if (this.rust > 2.5) this.dk += dt * 0.16;
       this.volg = v.kijk * 0; // vaste windrichting, de wereld draait niet mee
     } else {
-      const wil = v.kijk;
+      const wil = v.blik ?? v.kijk;
       this.volg += hoekje(wil - this.volg) * naar(dt, heli ? 2.1 : 3.2 + snel * 0.05);
     }
     // bij hard optrekken blijft de camera even achter
     this.sleep = (this.sleep || 0) + ((v.naduw || 0) * 5 - (this.sleep || 0)) * naar(dt, 1.6);
     const basis = heli ? plek.ver + this.sleep + Math.min(4, snel * 0.07) : plek.ver + Math.min(1.5, snel * 0.03),
       ver = basis * this.zoom * (s === 'rondom' ? 1.1 : 1),
-      hk = klem((heli ? -0.3 : -0.17) + this.dh, -1.35, 0.5),
+      hk = klem((heli ? -0.3 : (plek.hoek ?? -0.17)) + this.dh, -1.35, 0.5),
       k = this.volg + this.dk,
       dx = Math.sin(k) * Math.cos(hk),
       dy = -Math.sin(hk),
@@ -189,7 +189,7 @@ export class Regie {
       cz = p.z + dz * d,
       cy = Math.max(p.y + dy * d, this.M.dakhoogte(cx, cz) + 0.4);
     // iets voor het voertuig uit kijken: zo zie je waar je heen gaat
-    const vk = s === 'achter' ? (heli ? 9 : 2.4) : 0;
+    const vk = s === 'achter' ? (heli ? 9 : (plek.voor ?? 2.4)) : 0;
     this.richt(
       cx,
       cy,

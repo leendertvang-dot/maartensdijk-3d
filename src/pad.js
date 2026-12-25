@@ -40,6 +40,7 @@ export class Pad {
       rt: as(k(7)),
       lb: k(4),
       rb: k(5),
+      a: k(0),
       b: k(1) > 0.5 ? 1 : 0,
       snel: k(10) > 0.5 || k(7) > 0.4,
     };

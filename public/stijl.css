@@ -446,6 +446,105 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* balenkar: onderin het midden, zolang je op de trekker zit */
+#karpaneel {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  translate: -50%;
+  background: var(--wit);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px #0c1f2e4d;
+}
+#karpaneel p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 14px 6px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#karpaneel svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: var(--rood);
+}
+#karpaneel .pijl {
+  margin-top: -3px;
+}
+#karpaneel .vakken {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding-left: 10px;
+}
+#karpaneel .vakken i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--lijn);
+}
+#karpaneel .vakken i.vol {
+  border-color: #a87a12;
+  background: #e0ac2c;
+}
+#karpaneel .vakken b {
+  margin-left: 6px;
+  color: var(--grijs);
+}
+#karpaneel div {
+  display: flex;
+  gap: 1px;
+  background: var(--lijn);
+  border-top: 1px solid var(--lijn);
+}
+#karpaneel button {
+  flex: 1 0 auto;
+  min-height: 46px;
+  padding: 10px 14px 7px;
+  background: var(--plaat);
+  color: var(--bord);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  touch-action: none;
+}
+#karpaneel button:hover {
+  background: var(--wit);
+}
+#karpaneel button:focus-visible {
+  outline-offset: -3px;
+}
+#karpaneel .hoofd {
+  flex-grow: 3;
+  color: var(--grijs);
+}
+#karpaneel .hoofd.kan {
+  background: var(--bord);
+  color: var(--wit);
+}
+#karpaneel kbd {
+  font: inherit;
+  opacity: 0.62;
+  margin-right: 7px;
+}
+#karpaneel [hidden] {
+  display: none;
+}
+#karpaneel:not([hidden]) ~ #melding {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 112px);
+}
+@media (pointer: coarse) {
+  #karpaneel kbd {
+    display: none;
+  }
+}
 /* schieten op het voetbalveld: de ring loopt vol met de kracht van het schot */
 #schop {
   position: fixed;
@@ -849,7 +948,22 @@ button {
 
 /* fotostand: alles weg behalve een smalle balk */
 .foto
-  :is(#straat, #boven, #mini, #meter, #helm, #rijhulp, #gids, #d_flare, #d_laag, #d_hand, #d_toet, #schop, #kracht) {
+  :is(
+    #straat,
+    #boven,
+    #mini,
+    #meter,
+    #helm,
+    #rijhulp,
+    #gids,
+    #d_flare,
+    #d_laag,
+    #d_hand,
+    #d_toet,
+    #schop,
+    #kracht,
+    #karpaneel
+  ) {
   display: none !important;
 }
 .foto :is(#duim, #d_op, #d_neer) {

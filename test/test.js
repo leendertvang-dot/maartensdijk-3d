@@ -5,6 +5,7 @@ import { Leven } from '../src/leven.js';
 import { Voetbal } from '../src/voetbal.js';
 import { Wedstrijd } from '../src/wedstrijd.js';
 import { Spelers } from '../src/spelers.js';
+import { Oogst } from '../src/oogst.js';
 const q = new URLSearchParams(location.search),
   d = document.getElementById('doek');
 const M = new Motor(d, 'data/', { bewaar: true, aa: q.get('aa') !== '0', werkers: 2 });
@@ -85,6 +86,11 @@ window.instap = async (soort, x, z, kijk) => {
   await R.neem(soort);
   return [R.v.x, R.v.z, R.v.kijk];
 };
+/** de balenkar en de balen erbij, voor wie op de trekker zit; daarna lopen ze mee in speel() en ritbeeld() */
+window.haalOogst = async () => {
+  window.OG = await new Oogst(M).laad(await R.haal('trekker'), q.get('k') === 'laag');
+  OG.tik(0);
+};
 /** verkeer, A27, vogels en eenden erbij; daarna loopt het mee in speel() en ritbeeld() */
 window.haalLeven = async () => {
   window.V = await new Leven(M).laad();
@@ -104,6 +110,7 @@ window.speel = (tijd, toetsen = {}, dt = 1 / 60) => {
     if (!window.R) continue;
     R.stil(dt);
     window.oog = R.tik(dt);
+    window.OG?.tik(dt);
   }
   const v = window.R?.v;
   return v
@@ -116,6 +123,7 @@ window.straatbeeld = (pos, n = 24, dt = 1 / 60) => {
   for (let i = 0; i < n; i++) {
     const [x, z, kijk, hoogte, oog, fov] = typeof pos === 'function' ? pos() : pos;
     window.V?.tik(i ? dt : 0, jij(), []);
+    window.OG?.tik(i ? dt : 0);
     M.teken(x, oog, z, kijk, hoogte, i ? dt : 1.3, { fov });
     if (i === 2 || i === 4) belicht();
   }
@@ -128,6 +136,7 @@ window.ritbeeld = (n = 24, dt = 1 / 60) => {
     window.V?.tik(i ? dt : 0, jij(), []);
     R.stil(i ? dt : 0);
     const p = R.tik(i ? dt : 0);
+    window.OG?.tik(i ? dt : 0);
     M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, i ? dt : 1.3, p.o);
     if (i === 2 || i === 4) belicht();
   }
