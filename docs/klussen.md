@@ -243,7 +243,7 @@ een geclaimde taak eruit:
 - `Afgerond` **De werf langs het spoor.** Hopen zand, grond en puin, betonnen vakken, afvalbakken en stapels, gemeten op de
   luchtfoto. Het land ernaast is weer gras met een zandplek, en het boerenpad in het zuidoosten ligt van betonplaten
   (Claude). Bestanden: `bouw/werf.py`, `bouw/bodem.py`, `bouw/tuin.py`.
-- `Nieuw` **Zuidpunt van de werf.** De smalle strook langs het spoor, ten zuiden van de groene loods, ligt vol stapels
+- `Aan het werk` (Claude, branch `claude/werf-zuid`, sinds 25-12-2026) **Zuidpunt van de werf.** De smalle strook langs het spoor, ten zuiden van de groene loods, ligt vol stapels
   steen en hout. Die staan er nog niet. Bestand: `bouw/werf.py`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
