@@ -5,6 +5,7 @@ import snelweg
 import sportpark
 import volkstuin
 import straatwerk
+import werf
 from huis import *
 from snelweg import BERM, TALUD, zA
 
@@ -126,7 +127,7 @@ for e in T:
         T2 += [(e[0], e[1].intersection(ROOD), "asfalt_rood", e[3], e[4]), (e[0], e[1].difference(ROOD), *e[2:])]
     else:
         T2.append(e)
-T = volkstuin.verf(sportpark.verf(schoolplein.graaf(T2), TM))
+T = werf.verf(volkstuin.verf(sportpark.verf(schoolplein.graaf(T2), TM)))
 BT_ = dict(
     klinkers_rood=(1.0, 1.0, 1.0),
     klinkers_grijs=(0.92, 0.91, 0.89),
