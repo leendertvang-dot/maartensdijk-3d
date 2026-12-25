@@ -125,9 +125,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/autolak`, sinds 25-12-2026) **Spiegeling op geparkeerde auto's.** Op de motorkap en de
   ruiten zit een gerafelde lichte rand, alsof er sneeuw op ligt. Maak de weerspiegeling van huizen, bomen en lucht rustig en
   geloofwaardig. Het geldt ook voor het verkeer. Bestand: `src/dingen.js`.
-- `Aan het werk` (Claude, branch `claude/koeien`, sinds 25-12-2026) **Koeien die op koeien lijken.** Van dichtbij is het lijf een ton
-  en hebben de vlekken gerafelde punten. Geef ze een echte vorm, met kop, oren, schoft, uier en hoeven, en vloeiende vlekken.
-  Bestanden: `bouw/model.py`, `bouw/koe.py`, `src/dingen.js`.
+- `Afgerond` (Claude, 25-12-2026) **Koeien die op koeien lijken.** Ze hebben een echte vorm met kop, oren, schoft, uier en hoeven, en
+  vlekken met een vloeiende rand. Drie grazen, twee staan en een ligt; twee zijn roodbont. In `bouw/koe.py`, `bouw/model.py` en
+  `src/dingen.js`.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.

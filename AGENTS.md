@@ -130,6 +130,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                          |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
 | `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                      |
+| `koe.py`                             | De koeien, uit afstandsvelden; `model.py` neemt ze mee                                |
 | `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer               |
 | `spoor.py`                           | Rijlijnen voor de treinen, de echte plek van elk portaal, bomen van het spoor halen   |
 | `bakens.py`                          | Plek van hoogspanningsmasten, zendmasten en de Domtoren                               |
