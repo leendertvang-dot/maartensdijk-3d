@@ -355,7 +355,7 @@ export class Buiten {
     // net over de rand weet het land zelf ook nog wat er ligt
     return (this.op(x, z) || this.vlakten[0]).soort(x, z);
   }
-  /** het nummer uit bouw/wegsoort.py op deze plek: een textuur, plus REGIO op een doorgaande weg */
+  /** het nummer uit bouw/wegsoort.py op deze plek: vier bits voor de weg, vier voor wat er in een tuin ligt */
   stof(x, z) {
     const v = this.op(x, z);
     return v?.stof?.[Math.floor(v.noord + z) * MAAT + Math.floor(x - v.west)] || 0;

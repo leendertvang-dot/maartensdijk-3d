@@ -144,9 +144,11 @@ een geclaimde taak eruit:
   zijn echte vorm en materiaal uit de BGT: rood asfalt, klinkers, tegels, grind of zand, met de bermen ertussen. Welke
   fietspaden rood zijn komt van de luchtfoto. Fietspaden hebben streepjes, doorgaande wegen kantstrepen. Bestanden:
   `bouw/wegsoort.py`, `bouw/buiten.py`, `src/omgeving.js`, `src/buiten.js`, `src/strepen.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/erven-land`, sinds 25-12-2026) **Scherpe tuinen en erven in het land.** Rond de huizen
-  buiten het dorp ligt nu wazige luchtfoto. Geef gras, tuin, bestrating en struiken scherpe grond uit de BGT. Bestanden:
-  `bouw/buiten.py`, `bouw/noord.py`, `bouw/wegsoort.py`, `src/omgeving.js`.
+- `Afgerond` **Scherpe tuinen en erven in het land.** (Claude). Waar een tuin of plantsoen ligt komt uit de BGT, wat erin ligt uit
+  de luchtfoto en infrarood: gazon, struiken, aarde, tegels en klinkers, met rechte randen langs het huis. Bestanden:
+  `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/groen.js`, `test/noord.mjs`.
+- `Nieuw` **Struiken in de tuinen buiten het dorp.** Waar `bouw/erfland.py` struiken ziet, ligt nu alleen donkergroene grond met wat
+  losse planten. Zet er echte struiken neer, zoals in het dorp, zonder boven de 450.000 driehoeken te komen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
