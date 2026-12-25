@@ -165,7 +165,7 @@ een geclaimde taak eruit:
 - `Nieuw` **Boerderij met werkende machines (grote taak).** Idee van Wim: een boerderij waar je zelf het land bewerkt, zoals in een
   landbouwsimulator, met onder meer een maaier, een hark en een balenpers. Splits dit in kleinere taken voordat je begint
   en stem af met de lopende taken voor de balen en de kipper (`claude/balen`).
-- `Nieuw` **Orgel spelen in de dorpskerk.** Idee van Wim: loop de kerk in naar het orgel en bespeel het zelf. Daarvoor moet de
+- `Aan het werk` (Claude, branch `claude/orgel`, sinds 25-12-2026) **Orgel spelen in de dorpskerk.** Idee van Wim: loop de kerk in naar het orgel en bespeel het zelf. Daarvoor moet de
   kerk ook een binnenkant krijgen. Stem af met de lopende taak voor de kerktoren (`claude/kerktoren`).
 
 ## Gebruik
