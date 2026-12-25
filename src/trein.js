@@ -413,7 +413,7 @@ export class Trein {
         if (e < 1.75 + Math.min(j.maat[0], 5) / 2) kijk(s - 3 - j.maat[0] / 2);
       }
       for (const a of verkeer?.L || [])
-        if (Math.abs(a.s - W.s) < LAGE + a.maat[0] / 2) {
+        if (!a.route && Math.abs(a.s - W.s) < LAGE + a.maat[0] / 2) {
           const [s, , e] = l.bij(a.x, a.z);
           if (e < 1.7 + a.maat[0] / 2) kijk(s - 5);
         }

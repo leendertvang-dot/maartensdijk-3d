@@ -31,7 +31,7 @@ export class Leven {
       scholen: klank.scholen.map(om),
       koeien: (M.D.L.find((l) => l.n === 'koe')?.l || []).map(([x, z]) => [x, z]),
     };
-    this.verkeer = new Verkeer(M, wegen, model, klein ? [2, 2] : [5, 4], trekker);
+    this.verkeer = new Verkeer(M, wegen, model, klein ? [2, 2, 2] : [5, 4, 6], trekker);
     this.snelweg = new Snelweg(M, snelweg);
     this.trein = new Trein(M, spoor, this.verkeer.lijn);
     this.vogels = new Vogels(M);
