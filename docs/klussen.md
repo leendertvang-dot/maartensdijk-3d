@@ -53,9 +53,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/echte-tuinen`, sinds 25-12-2026) **Tuinen zoals ze echt liggen.** Gras of tegels, en de
   kleur van de tegels, worden nu geloot. Lees per tuin van de open luchtfoto waar het groen is en waar niet. Bestanden:
   `bouw/tuin.py`, `bouw/wegfoto.py`.
-- `Aan het werk` (Claude, branch `claude/echte-bomen`, sinds 25-12-2026) **Bomen op hun echte plek en hoogte.** De bomen in de
-  tuinen staan nu willekeurig en alle hoogtes zijn geschat. Lees ze uit de open hoogtekaart van Nederland (AHN). Bestanden:
-  `bouw/ding.py`, nieuw `bouw/hoogte.py`.
+- `Afgerond` **Bomen op hun echte plek en hoogte.** Ruim 7.600 bomen in tuinen, bos en weiland en 2.000 straatbomen staan en
+  zijn zo hoog als op de open hoogtekaart van Nederland (AHN). De soort is een schatting uit hoogte en breedte (Claude).
+  Bestanden: `bouw/hoogte.py`, `bouw/ding.py`.
 - `Afgerond` **Licht en kleur zoals het dorp echt is.** De kleur van ruim 1.500 stukken straat en stoep is gemeten op de open
   luchtfoto. De zon is geen zonsondergang meer, het groen is niet meer fel en schaduwen zijn beter te zien. Alleen bij de
   kerk is de hele Dorpsweg nog rood, zoals in het echt (Claude). Bestanden: `bouw/wegfoto.py`, `bouw/bodem.py`,
