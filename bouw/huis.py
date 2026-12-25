@@ -545,6 +545,8 @@ print("dakkapellen erbij", nk)
 # elk zonnepaneel bij zijn dakvlak zoeken; op dakvlakken met een dakkapel erin past het vaak niet meer
 ZON = {}
 for p in PN:
+    if getattr(p, "strak", False):  # op de kerk liggen leien en lood, de luchtfotolezer ziet die voor panelen aan
+        continue
     for x, y, ligt in DAKEN.get(str(p.id)[-6:], {}).get("zon", ()):
         for i in p.fi:
             q = FA[i]
