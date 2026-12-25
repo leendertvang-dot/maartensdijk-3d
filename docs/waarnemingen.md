@@ -59,6 +59,8 @@ Alleen in woorden: geen foto's en geen huisnummers. Maten in meters, geschat t.o
 - N 480 (1924): wit/lichtgrijs gepleisterd, mansarde-topgevel met zwarte rand, 2 smalle witte ramen boven en 4 beneden met roeden.
 - Z -1050 (1932): rode steen, oranjebruine pannen, topgevel met creme gegolfde sierlijst, creme ramen met zwarte luiken. Z -975 (1932): rode steen, groene bemoste donkere pannen, dwarskap links, 2 lichte dakkapelletjes, breed laag raam wit met donkere luifelband. Z -965 (1934): zwarte houten schuur met witte rand, blauwgrijze deuren.
 - Z -930: zijkoor dorpskerk: rode steen met witte steenbanden, grote spitsboogramen met grijze steenomlijsting, leien dak donkerblauwgrijs, grijze plint, zinken regenpijp.
+- Dorpskerk, toren: lichte, geelrode steen, zonder banden of lijsten. Per kant een galmgat met spitsboog en schuine borden, daarnaast en daaronder paren smeedijzeren muurankers. Bovenkant romp 18,2 m, ijzeren hek van 0,9 m, achtkante spits met leien en lichte loden kepers tot 32 m, daarboven een bol en een stang tot 34 m. Aan de oost- en westkant een vierkante blauwgrijze wijzerplaat van twee meter met vergulde cijfers, voor de voet van de spits. Witte vlaggenmast op de zuidoosthoek.
+- Dorpskerk, koor: driezijdig gesloten, bruinrode steen, steunberen met witte afdekkingen op 2,4 en 4,8 m, witte waterlijst op 2,4 m, witte lijst onder een brede donkergrijze goot. Oostmuur: dicht wit spitsboograam met een donkergroene dubbele deur eronder. Overige ramen donker kozijn met kleine ruiten, wit vlak eronder.
 - Z -850 (1880): wit gepleisterd laag, donker dak met dakkapel, zwarte ramen. Z -835 (1968): gele steen met rode plint, donkerrood dak, topgevel, wit raam 3-delig.
 - Z -820 (1880, 4 stuks aaneen): wit gepleisterd laag, bemoste donkere pannen, 2 donkerblauw omrande dakkapelletjes, hoge ramen donkerblauw, deur wit/blauw. Z -800: bruinrode steen topgevel met donkerblauwe rand.
 - Z -785 (1974): huis wit/bruin, donkerbruin dak, roodbruine onderkant. Z -770 (1979): winkeltje laag rode steen, topgevel met zwarte rand, 3 ramen + zwarte luiken. Z -755 (1961): grijze leien/betonsteen 2 lagen, grijsbruin dak, donkergroene dakkapellen en kozijnen, winkelpui beneden wit.
@@ -80,6 +82,18 @@ Alleen in woorden: geen foto's en geen huisnummers. Maten in meters, geschat t.o
 - Z 185 (2012): bruine steen, steile topgevel met witte lijst, 2 ramen boven, 2 beneden met donkergroene luiken.
 - Z 262 (1974): rij: groot bont bruinrood dak tot begane grond, zwarte doorlopende raamstrook boven, witte ramen beneden.
 - Z 290 (1897): boerderij rode steen, riet met wolfseind, klein wit raam. Z 300 (1919): bakstenen topgevel met schoorsteen, klein gebouwtje met dubbele zwarte deuren, donker dak.
+
+## Oude rieten boerderijen langs de Dorpsweg (25 dec 2026)
+
+Uit het rijksmonumentenregister (26487 tot en met 26490, 26496 en 26500) en foto's op Wikimedia Commons uit 1957, 1966, 1970 en 2021. De maten zijn van die foto's gemeten, met de voetafdruk in 3D BAG als liniaal. Achterkanten zijn niet gezien en staan er eenvoudig bij.
+
+- **N -600 (17e eeuw)**: het hoogste voorhuis, drie lagen, bruinrode oude steen. Beneden vier schuiframen van 3x4 ruiten, 1,4x2,2, op de verdieping vier kleinere en daarboven twee. Donker raamhout, witte roeden, crème kozijnen, strekken boven de ramen, smeedijzeren ankers in rijen, driehoeken metselwerk langs het riet, twee ronde siermetselingen. Zwart geteerde plint van een meter, rechts een zwarte paneeldeur met witte biezen boven een stoepje. Stal erachter op T-vorm, grijze plankdeuren.
+- **N -888 (19e eeuw)**: langhuis, paarsbruine steen, wolfseind. Voor vier T-ramen met donkergroene luiken en twee boven, lichte kozijnen. Stal met glazen puien en staldeuren in fletsblauw die open tegen de muur staan.
+- **N -522 (1854)**: langhuis, rode steen, vier schuiframen van 2x3 ruiten met bijna zwarte luiken, twee ramen boven, grijze lage plint, lichte schoorsteen.
+- **N -190 (rond 1800)**: langhuis, voorhuis wit gepleisterd met zwarte plint, stal van oude steen. Vier brede ramen van 4x5 ruiten met donker raamhout, okergele kozijnen en donkergroene luiken, boven een raam in het midden, donkere vorsten.
+- **Z 315 en Z 350**: kleine ruiten (3x4 en 4x4), zwarte luiken tot aan de bovenruiten, zwarte plint.
+- **Riet**: 25 tot 35 cm dik, rond op de hoeken, de rand haaks afgesneden en ruim 30 cm over de muur. Vorsten van rode of grijze pannen in specie op de nok. Geen goot.
+- **In de sloot langs de Dorpsweg** staan twee stuwtjes uit de 19e eeuw (26498 en 26499), ook rijksmonument: houten schot tussen ijzeren stijlen, juk met rol en kettingen, een dakje en een wiel. Nog niet gebouwd.
 
 ## Tolakkerweg (24 dec 2026, vanuit de open luchtfoto en de monumentenlijst, niet vanaf de straat gezien)
 

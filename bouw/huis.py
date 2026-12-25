@@ -5,12 +5,10 @@ import os
 
 import afwerking
 import platdak
+import riet
 from bijzonder import *
 
 KEYS = {p.i: BK.key(*p.c) for p in PN}
-for p in PN:
-    if p.s == "eigen" and p.id[-6:] == "660351":
-        p.fi = [i for i in p.fi]
 for p in PN:
     for g in p.G:
         g.k = KEYS[p.i]
@@ -53,17 +51,31 @@ for p in PN:
         t = {"pan_oranje": (0.88, 0.84, 0.88), "pan_bruin": (0.80, 0.74, 0.74), "pan_donker": (1.08, 1.05, 1.03)}[soort]
         p.pt = tuple(np.array(t) * np.clip(licht / 0.5, 0.85, 1.15))
 print("daken met een andere kleur dan gedacht", anders)
+for q in FA:  # riet is geen vlak met pannen maar een dikke kap: riet.py
+    q.riet = riet.is_riet(q, PN[q.pi])
+KAPPEN = riet.leg(PN, FA, TR, E, NB, L, drop, gp.values())
 
 uoff = lambda x, y, u: float((x * u[0] + y * u[1]) % 50)
 DKP = {}
 for i in np.where(isw)[0]:
     fa = FA[int(E[i, 6])]
+    if getattr(fa, "eigen", False):  # deze muren tekent kerk.py
+        continue
     p = PN[fa.pi]
     a, b = E[i, :2], E[i, 2:4]
     l = L[i]
     z0, z1 = WZ[i]
     t0, t1 = ZT[i]
     k = KEYS[p.i]
+    stuk = [(0.0, t0), (1.0, t1)]
+    if fa.riet:  # de muur houdt op in het riet, en tussen twee rieten vlakken zit geen muur
+        if NB[i] >= 0 and FA[NB[i]].riet and drop[i] < 0.5:
+            continue
+        stuk = [
+            (f, max(riet.muurtop(fa.kap, a + (b - a) * f, t0 + (t1 - t0) * f), z0 + (z1 - z0) * f + 0.02))
+            for f in np.linspace(0, 1, riet.stukken(l, t0, t1) + 1)
+        ]
+        t0, t1 = stuk[0][1], stuk[-1][1]
     s0 = uoff(*a, U[i])
     n = (*NO[i], 0)
     dk = SAME[i] and fa.a < (34 if p.kap else 16) and drop[i] < 2.9 and FA[NB[i]].pitch > 18 and fa.pitch < 30
@@ -72,38 +84,41 @@ for i in np.where(isw)[0]:
     dk = dk or opbouw
     if dk:
         if fa not in DKP:
-            DKP[fa] = p.kap or paneel(p)
+            DKP[fa] = p.kap or (("riet", p.pt) if fa.riet else paneel(p))
         m, t = DKP[fa]
+    elif fa.riet and SAME[i] and FA[NB[i]].riet and drop[i] < 1.6:  # de wang van een opgelichte dakvoet
+        m, t = "riet", p.pt
     elif SAME[i] and p.s == "huis" and drop[i] < 0.5:
         m, t = (p.pan, p.pt) if fa.pitch > 11 else ("stuc", p.st.goot)
     elif p.opb and SAME[i] and z0 > getattr(p, "opbz", 4.6) and drop[i] > 0.5:
         m, t = p.opb
     else:
         m, t = p.m, p.mt
-    if getattr(p, "toren", None) and fa.o[:, 2].min() > 15:
-        m, t = p.toren
-    BK.quad(
-        ((*a, z0), (*b, z1), (*b, t1), (*a, t0)),
-        ((s0, z0), (s0 + l, z1), (s0 + l, t1), (s0, t0)),
-        LI[m],
-        t,
-        n=n,
-        k=k,
-        ao=(0.8, 0.8, 1, 1) if z0 < 0.1 else (0.85, 0.85, 1, 1),
-    )
+    m, t = getattr(fa, "steen", None) or (m, t)
+    for (f0, u0), (f1, u1) in zip(stuk[:-1], stuk[1:]):
+        c0, c1, v0, v1 = a + (b - a) * f0, a + (b - a) * f1, z0 + (z1 - z0) * f0, z0 + (z1 - z0) * f1
+        BK.quad(
+            ((*c0, v0), (*c1, v1), (*c1, u1), (*c0, u0)),
+            ((s0 + l * f0, v0), (s0 + l * f1, v1), (s0 + l * f1, u1), (s0 + l * f0, u0)),
+            LI[m],
+            t,
+            n=n,
+            k=k,
+            ao=(0.8, 0.8, 1, 1) if z0 < 0.1 else (0.85, 0.85, 1, 1),
+        )
     voor = FA[NB[i]].n[:2] @ NO[i] > 0 or (opbouw and abs(NO[i] @ p.front) > 0.7)
     if dk and l > 1.0 and abs(z1 - z0) < 0.25 and voor:  # dakkapel-voorkant
         p.dakkapel = True
         h = min(t0, t1) - max(z0, z1) - 0.28
         if h > 0.45:
-            nk, bk = p.kraam or ("slaap3" if l < 3 else "smalr", 2.3)
+            nk, bk = p.kraam or (("r2x2", 9) if fa.riet else ("slaap3" if l < 3 else "smalr", 2.3))
             la, ce = RAAM[nk]
             nn = max(1, round(l / bk))
-            w = (l - 0.24) / nn
+            w = min(1.35, l * 0.6) if fa.riet else (l - 0.24) / nn  # in riet een klein raam in het midden
             h = min(h, 1.35) if h < 1.6 else 1.3
             for j in range(nn):
                 q = lambda s, z: (a[0] + U[i, 0] * s + NO[i, 0] * 0.02, a[1] + U[i, 1] * s + NO[i, 1] * 0.02, z)
-                s = 0.12 + j * w + 0.04
+                s = ((l - w) / 2 if fa.riet else 0.12 + j * w) + 0.04
                 zz = max(z0, z1) + 0.16
                 BK.quad(
                     (q(s, zz), q(s + w - 0.08, zz), q(s + w - 0.08, zz + h), q(s, zz + h)),
@@ -116,7 +131,7 @@ for i in np.where(isw)[0]:
                     k=k,
                 )
     boven = SAME[i] and not dk and p.s == "huis" and 2.2 < z0 < 4.4 and min(t0, t1) - max(z0, z1) > 1.9 and l > 1.5
-    if boven and not getattr(p, "toren", None):  # verdieping achter een uitbouw: gewone ramen
+    if boven:  # verdieping achter een uitbouw: gewone ramen
         o = getattr(p, "o", None) or {}
         vk = NO[i] @ p.front > 0.75
         nn = max(1, round(l / 2.9))
@@ -194,7 +209,8 @@ for fi, q in enumerate(FA):
     o = q.m
     R_ = Z - o
     uv = np.stack([R_ @ e1, R_ @ e2], 1)
-    BK.poly(Z, I, q.n, uv, LI[la], t, k=k)
+    if not q.riet:
+        BK.poly(Z, I, q.n, uv, LI[la], t, k=k)
     q.la, q.lt = la, t
     q.e1, q.e2 = e1, e2
 # lichtplaten in stallen en loodsen
@@ -207,7 +223,7 @@ for i in range(len(E)):
     if NB[i] < 0 or drop[i] > 0.28 or L[i] < 0.5:
         continue
     q, buur = FA[int(E[i, 6])], FA[NB[i]]
-    if q.pitch > 11 and hasattr(q, "la") and q.n @ buur.n > 0.97:
+    if q.pitch > 11 and hasattr(q, "la") and not q.riet and q.n @ buur.n > 0.97:
         a, b, no = E[i, :2], E[i, 2:4], NO[i] * 0.14
         gx, gy = -q.n[0] / q.n[2], -q.n[1] / q.n[2]  # helling van het dak
         dz = (gx * no[0] + gy * no[1]) * 1.0
@@ -228,7 +244,7 @@ for i in BD:
     u = U[i]
     za, zb = ZT[i]
     n = (*no, 0)
-    if l < 0.25 or not hasattr(q, "la"):
+    if l < 0.25 or not hasattr(q, "la") or q.riet or getattr(p, "strak", False):
         continue
     tn = math.tan(math.radians(q.pitch))
     w3 = lambda s, o, z: (a[0] + u[0] * s + no[0] * o, a[1] + u[1] * s + no[1] * o, z)
@@ -373,6 +389,8 @@ for i, j in RD_:
         continue
     seen.add(key)
     p = PN[a.pi]
+    if getattr(p, "strak", False):
+        continue
     z = ZT[i].max()
     u = U[i]
     no = NO[i]
@@ -383,7 +401,9 @@ for i, j in RD_:
     lt = a.lt if hasattr(a, "lt") else (1, 1, 1)
     la = LI[a.la] if hasattr(a, "la") else LI["pan_donker"]
     d_ = 0.13
-    for s in (1, -1):
+    if a.riet and b.riet:
+        p.__dict__.setdefault("nok", []).append((A, B_))
+    for s in () if a.riet and b.riet else (1, -1):
         o = no * s
         za = ZT[i]
         tn = math.tan(math.radians((b if s > 0 else a).pitch))
@@ -405,6 +425,7 @@ def schoorsteen(p, c, u, n, z, h, rij):
     w = (0.95 if p.schoor != 2 else 0.7) if rij else 0.62 if p.jaar > 1950 else 0.8
     o = c - u * w / 2 - n * 0.24
     m = (p.m, p.mt) if p.m.startswith("steen") else ("steen_oud", (1, 1, 1))
+    m = (getattr(p, "boer", None) or {}).get("schoor", m)
     k = KEYS[p.i]
     BK.doos((*o, z - 0.5), u * w, n * 0.48, h + 0.5, LI[m[0]], m[1], faces="nesw", k=k)
     plaat = (*(o - u * 0.06 - n * 0.06), z + h)
@@ -420,7 +441,7 @@ for pi, (l, i, z) in NOK.items():
     p = PN[pi]
     S_ = p.st
     r = S_.r
-    if p.s not in ("huis", "groot") or p.opp < 40:
+    if p.s not in ("huis", "groot") and not getattr(p, "boer", None) or p.opp < 40:
         continue
     rij = p.gn > 2
     # wat gemeten is telt; alleen waar een boom over het dak hangt blijft het een schatting
@@ -546,10 +567,18 @@ print("dakkapellen erbij", nk)
 # elk zonnepaneel bij zijn dakvlak zoeken; op dakvlakken met een dakkapel erin past het vaak niet meer
 ZON = {}
 for p in PN:
+    if getattr(p, "strak", False):  # op de kerk liggen leien en lood, de luchtfotolezer ziet die voor panelen aan
+        continue
     for x, y, ligt in DAKEN.get(str(p.id)[-6:], {}).get("zon", ()):
         for i in p.fi:
             q = FA[i]
-            if hasattr(q, "e1") and 14 < q.pitch < 62 and not getattr(q, "vol", False) and q.poly.contains(Point(x, y)):
+            if (
+                hasattr(q, "e1")
+                and not q.riet
+                and 14 < q.pitch < 62
+                and not getattr(q, "vol", False)
+                and q.poly.contains(Point(x, y))
+            ):
                 z = q.m[2] - ((x - q.m[0]) * q.n[0] + (y - q.m[1]) * q.n[1]) / q.n[2]
                 c = np.array([x, y, z]) - q.m
                 ZON.setdefault(id(q), []).append(((c @ q.e1, c @ q.e2), (1.63, 0.96) if ligt else (0.96, 1.63)))
@@ -604,6 +633,7 @@ for q in FA:
             if ok(cx, H_ * 0.05, 0.78, 1.18):
                 opdak(q, cx, H_ * 0.05, 0.78, 1.18, "dak", (0.3, 0.3, 0.32), KEYS[p.i])
                 nv += 1
+riet.maak(KAPPEN, BK, LI, KEYS)
 platdak.maak(BK, LI, PN, FA, RAAM, DAKEN)
 for p in PN:
     gevelvul(p)
