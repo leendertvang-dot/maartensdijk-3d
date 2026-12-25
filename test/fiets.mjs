@@ -89,6 +89,7 @@ await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
 await stap(3);
 if (mob) await p.tap('#loop');
 else await p.click('#loop');
+await p.waitForTimeout(500); // je wordt pas na een echte 0,2 s op je plek gezet, niet na een aantal beelden
 await stap(3);
 await beeld('lopend'); // om het aantal driehoeken mee te vergelijken
 if (mob) await p.tap('#k_fiets');
