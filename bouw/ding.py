@@ -33,10 +33,11 @@ vrij = lambda x, y, d_: len(BT.query(Point(x, y).buffer(d_), predicate="intersec
 # ---- bomen van de gemeente ----
 TP = np.array([x[2] for x in bgt["vegetatieobject_punt"]], float).reshape(-1, 2) / 100
 nb = cKDTree(TP).query(TP, k=2)[0][:, 1]
+ECHT = json.load(open(BRON + "/bomen.json"))  # gemeten hoogtes en plekken, zie hoogte.py
 GR = [(g, g.area) for s, g, l, t, z in T if s in ("groen", "bos")]
 GRT = STRtree([g for g, a in GR])
 tel = collections.Counter()
-for (x, y), dn in zip(TP, nb):
+for (x, y), dn, gemeten in zip(TP, nb, ECHT["straat"]):
     s = straat(x, y)
     naam, dd = (s[0], s[3]) if s else ("", 99)
     v = None
@@ -62,10 +63,18 @@ for (x, y), dn in zip(TP, nb):
         if v == 4 and r.random() < 0.45:  # berken staan er, maar niet in hele rijen
             v = 3
         h = r.normal({3: 8.5, 2: 9.5, 4: 10.0, 5: 6.4, 6: 5.2}[v], 0.9)
-    if d0 < 4.5:
-        h = min(h, 2.2 + d0 * 1.9)
+    if gemeten < 2.2:  # nog niet geplant toen er gemeten werd
+        h = r.uniform(3.2, 4.4)
+    else:
+        h = gemeten
+        if v in (5, 6, 9, 3, 4) and h > 13.5:
+            v = int(r.choice([10, 2]))
+        elif v in (5, 6, 9) and h > 8.5:
+            v = 3
+        elif v in (2, 10) and h < 6:
+            v = 3
     if y > 140 and dd > 40 and r.random() < 0.3:
-        v, h = 8, r.normal(4.6, 0.5)
+        v, h = 8, min(h, r.normal(4.6, 0.5))
     zet(
         "boom",
         x,
@@ -113,7 +122,6 @@ def bosstruik(x, y, q):
 
 
 for g in BOS:
-    strooi(g, 6.2, bosboom)
     strooi(g, 2.3, bosstruik)
 for g in BOS2:
     strooi(g, 8.5, bosboom)
@@ -156,36 +164,26 @@ for x, y, h, k in STRUIK:
         int([0, 1, 2, 0, 3, 4, 5, 6][k]) if h < 1.1 else int([0, 1, 2][k % 3]),
         int(r.integers(80, 190)),
     )
-# ---- tuinbomen ----
+# ---- bomen in tuinen, bos en weiland, op hun gemeten plek ----
 nt = 0
-for i, (g, p) in enumerate(KAV):
-    if p is None or g.area < 90:
+for x, y, h, straal in ECHT["los"]:
+    if hs(COL, x, y) or schoolplein.RAND.buffer(3).contains(Point(x, y)):
         continue
-    e = eru(g)
-    n = min(12, int(g.area / (200 if g.area < 1500 else 420) + r.random() * 0.8))
-    a, b, c, d2 = e.bounds if not e.is_empty else (0, 0, 0, 0)
-    for _ in range(n * 3 if not e.is_empty else 0):
-        if n <= 0:
-            break
-        x, y = r.uniform(a, c), r.uniform(b, d2)
-        q = Point(x, y)
-        if not e.contains(q) or hs(COL, x, y):
-            continue
-        d0 = min([BAG[j].distance(q) for j in BT.query(q.buffer(8))], default=8.0)
-        if d0 < 2.6:
-            continue
-        gr_ = g.area > 1500 and d0 > 5
-        v = (
-            int(r.choice([10, 2, 3, 4, 7, 9], p=[0.24, 0.24, 0.2, 0.12, 0.08, 0.12]))
-            if gr_
-            else int(r.choice([5, 6, 7, 9, 3], p=[0.24, 0.16, 0.12, 0.34, 0.14]))
-        )
-        h = r.normal(10.5, 1.8) if gr_ else r.uniform(3.4, 6.4) if v != 7 else r.uniform(3.5, 8)
-        h = min(h, 1.8 + d0 * 2.2)
-        zet("boom", x, y, r.uniform(0, 6.28), h, v, int(r.integers(60, 195)))
-        n -= 1
-        nt += 1
-print("tuinbomen", nt, "bomen", len(OBJ["boom"]), "struiken", len(OBJ["struik"]))
+    t = int(r.integers(60, 195))
+    if h < 3.1:
+        zet("struik", x, y, r.uniform(0, 6.28), h, int(r.choice([0, 1, 2])), t)
+        continue
+    if straal / h < 0.24 and h > 4 and r.random() < 0.55:
+        v = 7  # smal en hoog: meestal een conifeer
+    elif h < 6.5:
+        v = int(r.choice([9, 5, 6, 3], p=[0.42, 0.16, 0.24, 0.18]))
+    elif h < 12:
+        v = int(r.choice([3, 2, 4], p=[0.5, 0.3, 0.2]))
+    else:
+        v = int(r.choice([10, 2], p=[0.5, 0.5]))
+    zet("boom", x, y, r.uniform(0, 6.28), min(h, 21), v, t)
+    nt += 1
+print("losse bomen", nt, "bomen", len(OBJ["boom"]), "struiken", len(OBJ["struik"]))
 # ---- palen ----
 for (pl,), t, c in bgt["paal"]:
     x, y = c[0] / 100, c[1] / 100
