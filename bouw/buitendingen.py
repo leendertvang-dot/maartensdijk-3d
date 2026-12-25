@@ -68,7 +68,7 @@ def haal(west, noord, maat, rand):
 class Dingen:
     """D = bronnen/buiten.json.gz; weg en huis = kaarten met fijn beeldpunten per meter"""
 
-    def __init__(self, D, weg, huis, fijn, west, noord, rand, fout, water):
+    def __init__(self, D, weg, huis, fijn, west, noord, rand, fout, water, bekend=()):
         self.fijn, self.west, self.noord = fijn, west, noord
         self.rng = np.random.default_rng(23)
         self.vrij = cv2.distanceTransform(1 - ((weg | huis) > 0).astype(np.uint8), cv2.DIST_L2, 5) / fijn
@@ -92,7 +92,7 @@ class Dingen:
                 self.landhek(np.array(q[2]) / 100)
             elif q[0] in PAAL.values():
                 self.paal(q[0], q[1] / 100, q[2] / 100)
-        self.namen = buitennamen.Namen(D, self, rand, fout)
+        self.namen = buitennamen.Namen(D, self, rand, fout, bekend)
 
     def ruimte(self, x, y):
         """meters tot de dichtstbijzijnde weg of muur, 0 als je erop staat"""

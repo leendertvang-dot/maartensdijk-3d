@@ -21,6 +21,25 @@ for (let i = 0; i < bomen.length; i += 8) {
 assert.ok(bomen.length / 8 > 30000 && bomen.length / 8 < 100000);
 assert.equal(opweg, 0, 'er staan bomen op de weg');
 
+// wegwijzers en straatnamen: elke tekst staat in de tekening, en een wegwijzer wijst minstens twee kanten op
+const json = (n) => JSON.parse(lees(n)),
+  bord = [json('dorp.json'), json('buiten_ding.json'), json('noord_ding.json'), json('wijzers.json')],
+  tekst = bord.flatMap((d) => d.namen),
+  [breed, hoog] = json('model.json').namen,
+  wijs = new Map();
+assert.ok(tekst.length <= breed * hoog && tekst.length < 256, 'er past geen tekst meer bij op de borden');
+for (const d of bord.slice(1))
+  for (const n of ['naambord', 'kombord', 'arm0', 'arm1', 'arm2', 'arm3'])
+    for (let i = 0; i < (d[n]?.length || 0); i += 4) {
+      const [x, y, r, k] = d[n].slice(i, i + 4);
+      assert.ok(tekst[k], 'een bord zonder tekst');
+      if (n[0] !== 'a') continue;
+      assert.match(tekst[k], / \d+$/);
+      wijs.set(x + ',' + y, [...(wijs.get(x + ',' + y) || []), r]);
+    }
+assert.equal(wijs.size, bord[3].wijzer.length / 4);
+for (const [plek, r] of wijs) assert.ok(new Set(r).size > 1, 'een wegwijzer die maar een kant op wijst: ' + plek);
+
 const s = await server(),
   b = await browser(),
   p = await b.newPage({ viewport: { width: 320, height: 180 } }),
