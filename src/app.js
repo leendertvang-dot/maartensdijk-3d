@@ -1033,6 +1033,7 @@ function uitnodigingPlek() {
 function nodigUit(id, n) {
   const mag = id !== null && !!RACES[n];
   $('#uitnodiging').hidden = !mag;
+  uitnodigingPlek();
   if (!mag) return;
   $('#un_tekst').textContent = t('{0} wil racen: {1}', t(KLEUREN[id][0]), t(RACES[n].naam));
   G.raceTel(2);
