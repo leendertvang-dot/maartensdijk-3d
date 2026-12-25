@@ -333,7 +333,7 @@ def bestrating(g):
     if laag != "klinkers_rood" and g.area > 260 and g.buffer(-4.5).area > 50:  # breed erf: grind of betonplaten
         laag = "grind" if m > 0.135 else "beton"
     k = k * np.clip(m, 0.115, 0.24) / max(m, 1e-3)
-    return laag, tuple(np.clip(k / np.array(TM[laag]), 0.55, 1.7)), m < 0.062
+    return laag, steentint(k, laag), m < 0.062
 
 
 KROON = [
