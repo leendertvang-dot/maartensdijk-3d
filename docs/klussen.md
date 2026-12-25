@@ -148,7 +148,7 @@ een geclaimde taak eruit:
   trager dan de helikopter, met een knop, toets K, zes camera's en eigen geluid (Claude). Bestanden: `src/chinook.js`,
   `src/geluid.js`, `bouw/chinook.py`.
 - `Afgerond` **Ringenspel met de F-35.** Idee van Wim: vlieg door ringen boven het dorp en haal punten, in tien levels die steeds
-  lastiger worden. Met sterren, een beste score per level en een wijzer in de helm (Claude). Knop Ringen, toets O. Bestanden:
+  lastiger worden. Met sterren, een beste score per level en een wijzer in de helm (Claude). Knop Ringen, toets I. Bestanden:
   `src/ringen.js`, `src/ringbeeld.js`, `src/ringscherm.js`, `src/helm.js`. Met een automatische piloot en een nagebootste
   telefoon getest, nog niet door iemand gespeeld.
 - `Afgerond` **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit met toets O, open de parachute

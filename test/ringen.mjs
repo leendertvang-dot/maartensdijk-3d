@@ -229,7 +229,7 @@ if (MOB) {
   await p.keyboard.press('m');
   await stap(1);
   assert.ok(await p.evaluate(() => __md.RG.aan && __md.R.v.soort === 'f35'));
-  await p.keyboard.press('o');
+  await p.keyboard.press('i');
   await stap(1);
   assert.ok(!(await p.isVisible('#ringstand')));
   assert.equal(await p.evaluate(() => __md.RG.beeld.lijst.length), 0, 'Er blijven ringen hangen na het stoppen');
