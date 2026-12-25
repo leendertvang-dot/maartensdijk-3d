@@ -138,3 +138,15 @@ export function doorgaand(wegen, naam) {
   }
   return R.flatMap((p, i) => (i ? p.slice(1) : p));
 }
+
+/** twee rijbanen in tegengestelde richting: waar ze dichter bij elkaar liggen dan ruimte, schuift elk naar rechts */
+export function uitElkaar(P, Q, ruimte) {
+  const [p, q] = [P, Q].map((l) => new Lijn(l, 2, 0)),
+    schuif = (l, ander) =>
+      Array.from({ length: Math.floor(l.lang / 2) + 1 }, (_, i) => {
+        const u = l.op(i * 2, 0, {}),
+          o = Math.max(0, ruimte - ander.bij(u.x, u.z)[2]) / 2;
+        return [u.x - u.dz * o, u.z + u.dx * o];
+      });
+  return [schuif(p, q), schuif(q, p)];
+}

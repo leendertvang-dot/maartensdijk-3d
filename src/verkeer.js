@@ -1,4 +1,4 @@
-// Auto's, fietsers en een trekker op de Dorpsweg, en auto's op de Tolakkerweg (zie rotonde.js): rechts rijden, afstand houden, inhalen als het kan en stoppen voor jou.
+// Auto's, fietsers en een trekker op de Dorpsweg, en de Tolakkerweg (zie rotonde.js en fietspad.js): rechts rijden, afstand houden, inhalen als het kan en stoppen voor jou.
 import * as T from 'three';
 import { Voertuig } from './voertuig.js';
 import { AUTO_MAAT } from './dingen.js';
@@ -10,8 +10,7 @@ import { Trekker } from './trekker.js';
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k),
   RIJBAAN = 1.45, // auto's: zoveel meter rechts van het midden
-  STROOK = 2.35, // fietsers: op de rode strook
-  WEST = 12; // fietsers en de trekker keren net voor de rotonde
+  STROOK = 2.35; // fietsers: op de rode strook
 // lengte, breedte en hoogte van de vier auto's uit bouw/model.py
 const MAAT = [
   [4.3, 1.8, 1.46],
@@ -141,6 +140,7 @@ export class Verkeer {
         r,
         s: ((i + 0.6) / fietsers) * lang,
         o: r * STROOK,
+        baan: -STROOK, // op de terugweg
         v: 4.6,
         wens: 4.4 + ((i * 0.7) % 1.3),
         maat: f.maat,
@@ -258,6 +258,8 @@ export class Verkeer {
           traag &&
           !kop.rood &&
           !(overweg && overweg.tot(a.s, a.r) < spoor && overweg.tot(a.s, a.r) > -40) &&
+          // vlak voor de rotonde niet meer inhalen: daar moet je weer op je eigen helft zitten
+          !(snel && a.r < 0 && a.s - NAAD < spoor) &&
           kop.gat < (snel ? 26 : 9) &&
           tegen > ruimte &&
           (!kop.eigen || Math.abs(kop.v) > 0.5 || a.wacht > 2.5)
@@ -284,15 +286,8 @@ export class Verkeer {
       a.vo = (a.vo || 0) + (klem((doel - a.o) * 0.9, -1.3, 1.3) * stuur - (a.vo || 0)) * naar(dt, 2.5);
       a.o += a.vo * dt;
       a.s += a.v * a.r * dt;
-      if (a.auto && a.s < NAAD) this.rotonde.over(a);
-      else if (a.auto && a.s > lijn.lang) {
-        if (!this.rotonde.terug(a, L)) a.s = lijn.lang;
-      } else if (a.s > lijn.lang || a.s < WEST) {
-        // ver buiten het dorp: aan de andere kant weer beginnen
-        a.s = a.s < WEST ? lijn.lang : WEST;
-        a.sprong = true;
-        a.inhaal = undefined;
-      }
+      if (a.r < 0 && a.s < (a.fiets ? this.rotonde.fietsen.naad : NAAD)) this.rotonde.over(a);
+      else if (a.s > lijn.lang && !this.rotonde.terug(a, L)) a.s = lijn.lang;
       this.plaats(a, a.route || a.sprong ? a.o : oud, dt);
     }
     // de Tolakkerweg en de rotonde
@@ -304,7 +299,8 @@ export class Verkeer {
     for (const a of L) {
       if (!a.route || nieuw.has(a)) continue;
       const oud = this.rotonde.rijd(a, weg, dt);
-      this.toeter(a, a.wacht > 5 && a.wijk === undefined && jij && Math.hypot(jij.x - a.x, jij.z - a.z) < 9, dt);
+      if (!a.fiets)
+        this.toeter(a, a.wacht > 5 && a.wijk === undefined && jij && Math.hypot(jij.x - a.x, jij.z - a.z) < 9, dt);
       this.rotonde.eind(a, L);
       this.plaats(a, a.route ? oud : a.o, dt);
     }

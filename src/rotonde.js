@@ -1,11 +1,13 @@
 // Verkeer op de Tolakkerweg: van noord, zuid en de Dorpsweg over de rotonde naar een van de andere twee.
 // Voorrang op de rotonde, langzamer in de bocht, stoppen voor wie oversteekt. Zet geen beeld neer: dat doet verkeer.js.
-import { Lijn, volg } from './weg.js';
+import { Lijn, uitElkaar, volg } from './weg.js';
+import { maakFietsroutes, oversteek } from './fietspad.js';
 
 const MIDDEN = [-1359.4, -37.95], // van de rotonde, zoals in bouw/tolweg.py
   STRAAL = 13.1, // hart van de rijstrook
   RAND = 19, // zover van het midden begint en eindigt de bocht
   DRAAI = 0.36, // zoveel later (radialen) zit je op de ring dan de weg er aankomt
+  NAAST = 1.45, // op de Dorpsweg rijdt een auto zover rechts van het midden
   STROOK = 1.65, // halve afstand tussen de twee richtingen waar de weg een lijn is
   BINNEN = 13.4, // 50 km/u in het dorp, 80 erbuiten; waar het dorp ophoudt is een aanname
   BUITEN = 21.5,
@@ -88,14 +90,16 @@ export function maakRoutes(wegen, namen, dorp) {
     W2 = [...W, ...D],
     baan = (r) =>
       [NAAD - 4, NAAD, NAAD + 10, NAAD + 20, NAAD + 30, NAAD + 40, NAAD + 50].map((s) => {
-        const p = dorp.op(s, r * 1.45, {});
+        const p = dorp.op(s, r * NAAST, {});
         return [p.x, p.z];
       }),
     // de eigen rijbaan naast de middengeleider, tot aan de naad met de Dorpsweg
     los = (P) => punten(new Lijn(P, 2, 0)).map((p) => [p.x, p.z]),
     voorNaad = (p) => p[0] < bij.x - 4,
-    dorpIn = [...baan(-1).reverse(), ...knip(los(pad(W2, oost, noord)))[0].filter(voorNaad)],
-    dorpUit = [...knip(los(pad(W2, noord, oost)))[1].filter(voorNaad), ...baan(1)],
+    dorpHeen = [...baan(-1).reverse(), ...knip(los(pad(W2, oost, noord)))[0].filter(voorNaad)],
+    dorpTerug = [...knip(los(pad(W2, noord, oost)))[1].filter(voorNaad), ...baan(1)],
+    // vlak voor de middengeleider komen de twee rijbanen anders te dicht bij elkaar
+    [dorpIn, dorpUit] = uitElkaar(dorpHeen, dorpTerug, 2 * NAAST),
     IN = { noord: noordIn, zuid: zuidIn, dorp: dorpIn },
     UIT = { noord: noordUit, zuid: zuidUit, dorp: dorpUit },
     R = [];
@@ -140,6 +144,7 @@ export class Rotonde {
   /** dorp = de lijn van de Dorpsweg, vol = zoveel auto's horen daar te rijden */
   constructor(wegen, namen, dorp, vol) {
     this.routes = maakRoutes(wegen, namen, dorp);
+    this.fietsen = maakFietsroutes(wegen, namen, dorp);
     this.dorp = dorp;
     this.vol = vol;
   }
@@ -155,7 +160,7 @@ export class Rotonde {
   }
   /** van de Dorpsweg de rotonde op */
   over(a) {
-    a.route = this.route('dorp', Math.random() < 0.5 ? 'noord' : 'zuid');
+    a.route = a.fiets ? this.fietsen.weg : this.route('dorp', Math.random() < 0.5 ? 'noord' : 'zuid');
     const [s, o] = a.route.lijn.bij(a.x, a.z);
     a.s = s;
     a.o = o;
@@ -165,20 +170,34 @@ export class Rotonde {
   }
   /** iemand is het beeld uit: waar komt hij weer binnen? Geeft false als daar nog iemand staat */
   terug(a, L) {
+    if (a.fiets) return this.fietsTerug(a, L);
     const inDorp = L.filter((b) => b !== a && b.auto && (!b.route || b.route.tot === 'dorp')).length,
       van = Math.random() < 0.5 ? 'noord' : 'zuid';
     let route = this.route(van, van === 'noord' ? 'zuid' : 'noord'),
       p;
-    if (inDorp < this.vol) route = Math.random() < 0.5 ? null : this.route(van, 'dorp');
+    // de trekker hoort in het dorp
+    if (a.trekker || inDorp < this.vol) route = Math.random() < 0.5 ? null : this.route(van, 'dorp');
     if (route) p = route.lijn.op(0, 0, {});
     else p = this.dorp.op(this.dorp.lang, -1.45, {});
-    if (L.some((b) => b !== a && Math.hypot(b.x - p.x, b.z - p.z) < 30)) return false;
+    if (L.some((b) => b !== a && Math.hypot(b.x - p.x, b.z - p.z) < (a.trekker ? 45 : 30))) return false;
     Object.assign(a, { route, sprong: true, inhaal: undefined, vo: 0, wacht: 0 });
     if (route) Object.assign(a, { s: 0, o: 0, r: 1, v: route.top[0] });
     else Object.assign(a, { s: this.dorp.lang, o: -1.45, r: -1, v: a.wens });
     return true;
   }
-  /** een stap voor een auto op een route; anderen = alles op de weg, jij met lopend = te voet */
+  /** een fietser komt aan de andere kant weer binnen */
+  fietsTerug(a, L) {
+    const uit = a.route === this.fietsen.weg,
+      route = uit ? null : this.fietsen.terug,
+      p = uit ? this.dorp.op(this.dorp.lang, a.baan, {}) : route.lijn.op(0, 0, {});
+    // alleen wie dezelfde kant op rijdt telt: anders houden twee die van plek willen wisselen elkaar tegen
+    const zelfde = (b) => (uit ? !b.route && b.r < 0 : b.route === route);
+    if (L.some((b) => b !== a && zelfde(b) && Math.hypot(b.x - p.x, b.z - p.z) < 5)) return false;
+    Object.assign(a, { route, sprong: true, inhaal: undefined, wijk: undefined, vo: 0, wacht: 0 });
+    Object.assign(a, uit ? { s: this.dorp.lang, o: a.baan, r: -1 } : { s: 0, o: 0, r: 1 });
+    return true;
+  }
+  /** een stap voor een auto, de trekker of een fietser op een route; anderen = alles op de weg, jij met lopend = te voet */
   rijd(a, anderen, dt) {
     const { lijn, top, haai, zebra, uit } = a.route,
       ik = a.route,
@@ -213,8 +232,16 @@ export class Rotonde {
     }
     // wie op het zebrapad loopt of er klaar voor staat, gaat voor
     for (const [[x, z], s] of zebra)
-      if (kan(s - 3 - a.s - half))
-        for (const b of anderen) if (b.lopend && Math.hypot(b.x - x, b.z - z) < 6.5) voor(s - 3 - a.s - half, 0, null);
+      for (const b of anderen) {
+        // een fietser steekt vlak voor het zebrapad over en heeft dus meer plek nodig
+        const gat = s - (b.steektOver ? 4.5 : 3) - a.s - half;
+        if ((b.lopend || b.steektOver) && kan(gat) && Math.hypot(b.x - x, b.z - z) < 6.5) voor(gat, 0, null);
+      }
+    // een fietser steekt pas over als er niets aankomt; staat hij lang te wachten, dan stoppen auto's voor hem
+    const over = ik.over && a.s < ik.over ? oversteek(a, anderen) : 'vrij';
+    if (over !== 'vrij') voor(ik.over - a.s, 0, null);
+    // staat er een in de rij op de oversteek, dan rijden de anderen door: anders komt die rij nooit weg
+    a.steektOver = !!ik.over && a.wacht > 4 && over !== 'bezet';
     // staat er iets stil op de weg, dan er na een tijdje langs aan de kant met de meeste ruimte
     if (a.wijk !== undefined) {
       if (vrij) a.wijk = undefined;
@@ -225,7 +252,7 @@ export class Rotonde {
       if (Math.abs(w) < 3) a.wijk = w;
     }
     const mag = top[Math.min(top.length - 1, Math.max(0, Math.round((a.s + a.v) / lijn.d)))] * (a.wens / 13.2);
-    volg(a, kop, dt, a.wijk === undefined ? mag : Math.min(mag, 4), 1.7, 8);
+    volg(a, kop, dt, a.wijk === undefined ? mag : Math.min(mag, 4), a.fiets ? 0.9 : 1.7, a.fiets ? 4 : 8);
     const oud = a.o;
     a.vo +=
       (Math.max(-1.3, Math.min(1.3, ((a.wijk ?? 0) - a.o) * 0.9)) * Math.min(1, a.v / 2.5) - a.vo) *
@@ -236,8 +263,10 @@ export class Rotonde {
   }
   /** aan het eind van de route: de Dorpsweg op, of het beeld uit */
   eind(a, L) {
-    const { lijn, tot } = a.route;
-    if (tot === 'dorp' && a.s > lijn.lang - 50) {
+    const { lijn, tot } = a.route,
+      // de kipper van de trekker moet ook van de rotonde af zijn
+      eerder = a.fiets ? 12 : a.trekker ? 34 : 50;
+    if (tot === 'dorp' && a.s > lijn.lang - eerder) {
       const p = lijn.op(a.s, a.o, {}),
         [s, o] = this.dorp.bij(p.x, p.z);
       Object.assign(a, { route: null, s, o, r: 1, wijk: undefined });

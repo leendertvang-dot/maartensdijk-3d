@@ -15,6 +15,7 @@ from stelsel import Stelsel
 MIDDEN, RICHTING = (-1270.0, -55.0), 20.0
 BETON, ROEST, PUIN = (0.27, 0.26, 0.235), (0.15, 0.065, 0.038), (0.27, 0.25, 0.225)
 AARDE, ZAND, GRIJS = (0.085, 0.066, 0.050), (0.30, 0.26, 0.20), (0.27, 0.27, 0.255)
+ROEST_AARDE = (0.105, 0.070, 0.058)
 HOUT, STAM = (0.15, 0.115, 0.080), (0.40, 0.27, 0.14)
 PLAAT = (0.5, 1.45)  # van de rand van het pad tot de buitenkant en de binnenkant van een plaat
 # fmt: off
@@ -33,12 +34,26 @@ BAKKEN = [(-1275.8, -49.2, 24, 5.8, ZAND), (-1289.4, -78.0, 11, 5.8, PUIN), (-12
 STAPELS = [(-1288.1, -89.8, 14, 3.0, 4.6, 0.7, ROEST), (-1283.4, -90.6, 14, 1.0, 1.3, 0.9, PUIN), (-1283.9, -92.6, 14, 1.0, 1.3, 0.9, PUIN),
            (-1284.6, -94.6, 14, 1.3, 1.3, 0.9, PUIN), (-1286.2, -92.4, 18, 0.5, 8.0, 0.5, STAM), (-1279.9, -87.4, 27, 0.9, 10.5, 0.35, HOUT),
            (-1281.4, -96.4, 42, 0.5, 5.6, 0.35, HOUT), (-1278.3, -96.0, -38, 0.5, 5.0, 0.6, HOUT), (-1273.3, -37.2, 5, 1.9, 5.4, 0.9, HOUT)]
+# de smalle zuidpunt: betonplaten, drie velden grijze steenslag, en wat er staat
+STROOK = [(-1291.0, -118.5), (-1277.5, -118.5), (-1280.5, -133.5), (-1282.0, -140.2), (-1285.0, -150.0), (-1288.0, -159.0), (-1291.4, -162.0), (-1297.0, -177.8), (-1303.2, -193.8), (-1305.7, -193.0), (-1301.5, -175.7), (-1300.4, -173.6), (-1294.8, -161.2), (-1297.0, -156.0), (-1302.1, -156.8), (-1300.0, -148.5), (-1295.9, -135.0)]
+VELDEN = [[(-1308.2, -174.8), (-1303.2, -176.2), (-1304.8, -180.6), (-1309.8, -178.9)], [(-1310.6, -180.9), (-1306.0, -183.1), (-1307.9, -187.5), (-1312.3, -185.3)], [(-1313.1, -187.5), (-1307.6, -189.9), (-1310.3, -193.8), (-1315.0, -191.6)]]
+WANDEN += [((-1288.8, -128.6), (-1283.9, -132.8)), ((-1283.9, -132.8), (-1280.1, -123.8)), ((-1304.1, -157.9), (-1308.4, -168.8)), ((-1295.1, -160.9), (-1300.8, -174.4))]
+HOPEN += [(-1284.1, -125.6, 3.0, 3.6, 1.6, ROEST_AARDE, 0.16), (-1301.3, -164.2, 3.7, 6.6, 2.2, HOUT, 0.34)]
+BAKKEN += [(-1283.9, -134.8, 97, 6.0, AARDE), (-1295.1, -167.2, 20, 5.8, PUIN), (-1305.3, -189.9, 18, 3.4, ROEST_AARDE)]
+STAPELS += [(-1277.7, -126.4, 20, 0.9, 11.0, 0.6, ROEST), (-1295.1, -137.1, 15, 1.6, 2.4, 1.0, PUIN), (-1297.2, -141.4, 17, 1.4, 3.6, 0.9, ROEST), (-1298.2, -145.1, 17, 1.2, 2.6, 1.1, ROEST), (-1299.8, -149.1, 17, 1.0, 2.0, 0.9, PUIN), (-1302.5, -154.9, 17, 1.2, 3.2, 0.8, HOUT), (-1291.0, -157.1, 105, 2.0, 3.2, 0.7, STAM)]
+LOS = [(-1287.6, -136.9), (-1285.9, -138.0), (-1284.1, -138.0), (-1288.0, -141.8), (-1284.6, -142.9), (-1288.8, -143.8), (-1288.8, -146.2), (-1287.6, -148.3), (-1285.4, -147.0), (-1286.7, -150.0), (-1289.1, -152.6), (-1290.2, -154.5), (-1292.1, -154.1), (-1292.5, -160.5), (-1293.8, -161.4), (-1292.7, -163.5), (-1301.5, -157.9), (-1302.8, -160.9), (-1303.2, -178.9), (-1301.3, -178.4), (-1304.0, -181.7), (-1301.8, -180.9), (-1304.8, -183.6), (-1302.5, -183.9), (-1300.7, -183.9), (-1305.7, -186.7), (-1303.2, -186.1), (-1301.8, -186.9), (-1306.8, -188.8), (-1302.4, -188.6), (-1307.0, -189.9), (-1303.5, -191.1), (-1304.0, -192.4)]  # losse pallets met stenen en tegels
 # het zand op het land ten zuiden van de werf
 ZANDPLEK = [(-1413.5, -150.0), (-1395.0, -155.1), (-1381.0, -153.5), (-1372.5, -146.1), (-1374.8, -137.1), (-1365.8, -130.4),
             (-1357.9, -137.1), (-1353.4, -124.8), (-1341.0, -120.2), (-1329.8, -119.1), (-1334.3, -129.2), (-1338.8, -142.8),
             (-1341.0, -152.9), (-1347.8, -167.5), (-1363.5, -171.6), (-1374.8, -167.5), (-1391.6, -162.6), (-1395.0, -177.6),
             (-1411.9, -177.6), (-1413.5, -167.5), (-1407.4, -160.8), (-1413.0, -152.9)]
 # fmt: on
+
+
+# hier staan stapels en hopen, geen struiken of bomen
+KAAL = shapely.union_all(
+    [Polygon(v).buffer(1.0) for v in (STROOK, *VELDEN)] + [Point(x, y).buffer(b) for x, y, b, *_ in HOPEN]
+)
 
 
 def rafel(g):
@@ -76,6 +91,7 @@ def verf(T):
 def leg(g):
     """zet alles neer; g = de namen van tuin.py"""
     s, r = Stelsel(g, *MIDDEN, RICHTING), random.Random(12)
+    g["STRUIK"][:] = [q for q in g["STRUIK"] if not KAAL.contains(Point(q[0], q[1]))]
     for a, b in WANDEN:
         wand(s, r, a, b)
     for h in HOPEN:
@@ -84,6 +100,19 @@ def leg(g):
         bak(plaats(g, x, y, graden), r, lang, vulling)
     for x, y, graden, breed, lang, hoog, kleur in STAPELS:
         stapel(plaats(g, x, y, graden), r, breed, lang, hoog, kleur)
+    grond(g, STROOK, 0.016, "beton", (0.29, 0.275, 0.245))
+    for veld in VELDEN:
+        grond(g, veld, 0.016, "grind", (0.20, 0.205, 0.205))
+    for x, y in LOS:
+        k, h = r.uniform(0.7, 1.15), r.uniform(0.45, 1.1)
+        stapel(
+            plaats(g, x, y, RICHTING + r.uniform(-14, 14)),
+            r,
+            1.0,
+            1.15,
+            h,
+            [c * k for c in r.choice((PUIN, BETON, HOUT))],
+        )
     # pallets met stoeptegels, netjes in rijen
     n = plaats(g, -1260.0, -31.0, RICHTING)
     for i in range(5):
@@ -93,6 +122,12 @@ def leg(g):
                 u, v, h = -3.4 + i * 1.45, -3.2 + j * 1.7, r.uniform(0.5, 1.15)
                 n.blok(u, v, 0.02, 1.05, 1.15, h, "beton", n.tint("beton", [c * k for c in BETON]))
                 n.dicht([(u, v), (u + 1.05, v), (u + 1.05, v + 1.15), (u, v + 1.15)], 0.1)
+
+
+def grond(g, hoeken, boven, laag, kleur):
+    s = Stelsel(g, *MIDDEN, RICHTING)
+    g["leg"](Polygon(hoeken).buffer(0), g["ERFZ"] + boven, laag, s.tint(laag, kleur), math.radians(90 - RICHTING))
+    g["rast"]([Polygon(hoeken).buffer(0)], g["CODE"]["plein"], g["SO"])
 
 
 def plaats(g, x, y, graden):
@@ -200,7 +235,7 @@ def bak(s, r, lang, vulling):
 def stapel(s, r, breed, lang, hoog, kleur):
     """balken, betonijzer of blokken op elkaar, elk net iets anders"""
     n, lagen = max(1, round(breed / 0.45)), max(1, round(hoog / 0.3))
-    laag = "beton" if kleur is PUIN else "hout"
+    laag = "beton" if max(kleur) - min(kleur) < 0.05 and kleur[0] > 0.17 else "hout"
     for j in range(lagen):
         for i in range(n):
             k, e = r.uniform(0.75, 1.2), r.uniform(-0.12, 0.12)

@@ -91,6 +91,12 @@ export class Geluid {
     this.aan = aan;
     if (this.c) this.uit.gain.setTargetAtTime(aan ? (this.pauze ? 0.12 : 0.8) : 0, this.c.currentTime, 0.25);
   }
+  /** alles wat je hoort, als geluidsspoor voor een opname */
+  stroom() {
+    if (!this.c?.createMediaStreamDestination) return null;
+    if (!this.spoor) this.uit.connect((this.spoor = this.c.createMediaStreamDestination()));
+    return this.spoor.stream;
+  }
   /** op de kaart staat de wereld stil: dan blijft er alleen iets op de achtergrond over */
   zacht(a) {
     this.pauze = a;
@@ -572,6 +578,17 @@ export class Geluid {
     for (let i = 0; i < 9; i++)
       this.tikje(620 + Math.random() * 900, 0.09, 0.9 + Math.random() * 0.7, 3, this.uit, 0.2 + Math.random() * 0.35);
   }
+  /** door een ring gevlogen: elke ring op rij klinkt een stapje hoger */
+  ring(reeks) {
+    if (!this.c || !this.aan) return;
+    const f = 620 * 2 ** (Math.min(12, reeks) / 12);
+    this.toon(f, 0.12, 0.16, 'triangle');
+    this.toon(f * 1.5, 0.12, 0.34, 'triangle', this.uit, 0.09);
+  }
+  ringMis() {
+    if (!this.c || !this.aan) return;
+    this.toon(230, 0.12, 0.35, 'triangle', this.uit, 0, 150);
+  }
   /** geroezemoes langs het veld, 0 is stil; elk beeld opnieuw */
   menigte(k) {
     if (!this.c || !this.aan) return;
@@ -600,6 +617,16 @@ export class Geluid {
     if (!this.c || !this.aan) return;
     this.tikje(2600, 0.5, 0.03, 1.2);
     this.tikje(1700, 0.45, 0.05, 1.2, this.uit, 0.07);
+  }
+  /** het doek van een parachute slaat open: een klap, en daarna fladderende stof */
+  parachute(d = 0) {
+    if (!this.c || !this.aan) return;
+    const g = 1 / (1 + d / 40);
+    this.tikje(2400, 0.35 * g, 0.3, 0.6);
+    this.tikje(130, 1.7 * g, 0.42, 0.7, this.uit, 0.55);
+    this.toon(82, 0.4 * g, 0.35, 'sine', this.uit, 0.55, 46);
+    for (let i = 0; i < 12; i++)
+      this.tikje(700 + Math.random() * 500, (0.4 - i * 0.027) * g, 0.09, 0.8, this.uit, 0.62 + i * 0.085);
   }
   /** botsing, k = 0..1 */
   stoot(k, zwaar) {
@@ -955,5 +982,82 @@ export class Geluid {
       this.tikje(560 * r, 0.17, 0.16, 0.7);
       this.tikje(4200 * r, 0.05, 0.19, 0.6, this.uit, 0.015);
     }
+  }
+  // ---- orgel ----
+  /** galm van een stenen kerk, een keer gemaakt */
+  galm() {
+    if (this.zaal) return this.zaal;
+    const c = this.c,
+      n = Math.floor(c.sampleRate * 2.8),
+      b = c.createBuffer(2, n, c.sampleRate);
+    for (let k = 0; k < 2; k++) {
+      const d = b.getChannelData(k);
+      let a = 0;
+      for (let i = 0; i < n; i++) {
+        const u = i / n;
+        // hoge tonen sterven eerder uit dan lage
+        a += (Math.random() * 2 - 1 - a) * (0.75 - 0.62 * u);
+        d[i] = a * (1 - u) ** 3.2;
+      }
+    }
+    const V = c.createConvolver(),
+      nat = c.createGain(),
+      droog = c.createGain();
+    V.buffer = b;
+    nat.gain.value = 0.55;
+    droog.gain.value = 0.6;
+    this.zaal = c.createGain();
+    this.zaal.gain.value = 0.34;
+    this.zaal.connect(droog).connect(this.uit);
+    this.zaal.connect(V).connect(nat).connect(this.uit);
+    return this.zaal;
+  }
+  /** een pijp per register laten klinken; id is om hem weer te stoppen, f in hertz */
+  orgelAan(id, f, registers) {
+    if (!this.c || !this.aan) return;
+    this.orgelUit(id);
+    const c = this.c,
+      t = c.currentTime,
+      uit = c.createGain(),
+      o = [];
+    this.golven ||= {};
+    uit.gain.setValueAtTime(0, t);
+    uit.gain.linearRampToValueAtTime(1, t + 0.035);
+    uit.connect(this.galm());
+    for (const r of registers) {
+      const golf = (this.golven[r.id] ||= c.createPeriodicWave(
+        new Float32Array(r.tonen.length + 1),
+        new Float32Array([0, ...r.tonen]),
+      ));
+      for (const m of r.maal) {
+        // de hoogste pijpen vallen buiten wat je hoort
+        if (f * m > 7000) continue;
+        const p = c.createOscillator(),
+          g = c.createGain();
+        p.setPeriodicWave(golf);
+        // geen twee pijpen staan precies zuiver
+        p.frequency.value = f * m * (1 + (Math.random() - 0.5) * 0.0016);
+        g.gain.value = r.g / Math.sqrt(r.maal.length);
+        p.connect(g).connect(uit);
+        p.start(t);
+        o.push(p);
+      }
+    }
+    // het tikje lucht als een pijp aanspreekt
+    this.tikje(Math.min(5200, f * 4), 0.035, 0.05, 1.4, this.zaal);
+    (this.pijpen ||= new Map()).set(id, { uit, o });
+  }
+  orgelUit(id) {
+    const p = this.pijpen?.get(id);
+    if (!p) return;
+    this.pijpen.delete(id);
+    const t = this.c.currentTime;
+    p.uit.gain.cancelScheduledValues(t);
+    p.uit.gain.setTargetAtTime(0, t, 0.035);
+    for (const o of p.o) o.stop(t + 0.3);
+    setTimeout(() => p.uit.disconnect(), 600);
+  }
+  orgelStil() {
+    for (const id of [...(this.pijpen?.keys() || [])]) this.orgelUit(id);
   }
 }

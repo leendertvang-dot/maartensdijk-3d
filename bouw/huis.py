@@ -179,15 +179,16 @@ for fi, q in enumerate(FA):
     else:
         e1 = np.array([1.0, 0, 0])
         e2 = np.array([0, 1.0, 0])
-        c = lin(p.kl) * 0.75
-        v = p.kl.mean()
-        if p.kl[1] - max(p.kl[0], p.kl[2]) > 0.03 and v < 0.5:
+        kl = platdak.kleur(DAKEN, p, q)
+        c = np.maximum(lin(kl) - (0, 0, 0.03), 0.01) * (0.42, 0.435, 0.50)  # zelfde ijking als de straten
+        v = kl.mean()
+        if kl[1] - max(kl[0], kl[2]) > 0.03 and v < 0.5:
             la, t = "gras", (0.8, 0.8, 0.7)
         elif p.s == "tank":
             la, t = "beton", (0.8, 0.86, 0.8)
         else:
             la = "dakleer" if v < 0.62 else "beton"
-            t = tuple(np.clip(c / TM[la], 0.5, 1.9))
+            t = tuple(np.clip(c / TM[la], 0.35, 1.9))
     o = q.m
     R_ = Z - o
     uv = np.stack([R_ @ e1, R_ @ e2], 1)

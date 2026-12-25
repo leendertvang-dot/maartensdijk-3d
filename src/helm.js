@@ -1,6 +1,6 @@
 // Wat de vlieger van de F-35 in het vizier van zijn helm ziet: groene meters over het hele beeld.
 import * as T from 'three';
-import { t, huidig } from './taal.js';
+import { t, huidig, getal } from './taal.js';
 
 const GROEN = '#8dffa6',
   ROOD = '#ff5a46',
@@ -78,8 +78,8 @@ export class Helm {
     this.tekst(String(Math.round(w)), x0 + b / 2, my + 1, 23);
     this.tekst(eenheid, x0 + b / 2, my - half - 12 * u, 13);
   }
-  /** v = de F-35; binnen = vanuit de cockpit of de neus: dan ook horizon en vliegrichting */
-  teken(v, binnen) {
+  /** v = de F-35; binnen = vanuit de cockpit of de neus: dan ook horizon en vliegrichting; doel = plek om heen te vliegen */
+  teken(v, binnen, doel) {
     const { doek, x } = this,
       r = Math.min(2, devicePixelRatio || 1),
       b = (this.b = innerWidth),
@@ -147,23 +147,67 @@ export class Helm {
       na = v.naduw > 0.3,
       kracht = Math.round(100 * v.toeren * (0.25 + 0.75 * v.duw)),
       mb = 60 * u;
-    x.fillStyle = '#03140a80';
-    x.fillRect(mx - mb, o, mb * 2, 7 * u);
-    x.fillStyle = na ? '#ffb13d' : GROEN;
-    x.fillRect(mx - mb, o, (mb * 2 * kracht) / 100, 7 * u);
-    this.tekst(na ? t('NAVERBRANDER') : `${t('MOTOR')} ${kracht}%`, mx, o + 20 * u, 14);
-    x.fillStyle = v.aantalFlares ? GROEN : ROOD;
-    this.tekst(`FLARES ${v.aantalFlares}`, mx, o + 38 * u, 14);
+    // met een doel voor je neus blijft het midden vrij
+    if (!doel) {
+      x.fillStyle = '#03140a80';
+      x.fillRect(mx - mb, o, mb * 2, 7 * u);
+      x.fillStyle = na ? '#ffb13d' : GROEN;
+      x.fillRect(mx - mb, o, (mb * 2 * kracht) / 100, 7 * u);
+      this.tekst(na ? t('NAVERBRANDER') : `${t('MOTOR')} ${kracht}%`, mx, o + 20 * u, 14);
+      x.fillStyle = v.aantalFlares ? GROEN : ROOD;
+      this.tekst(`FLARES ${v.aantalFlares}`, mx, o + 38 * u, 14);
+    }
     x.fillStyle = GROEN;
     if (v.laag) {
       this.tekst(t('LAAG'), mx, o - 14 * u, 16);
       x.strokeRect(mx - 32 * u, o - 25 * u, 64 * u, 21 * u);
     }
     if (binnen) this.horizon(v, u);
+    if (doel) this.wijs(v, doel, u);
     if (v.gevaar && v.tijd % 0.3 < 0.2) {
       x.fillStyle = x.strokeStyle = ROOD;
       this.tekst(t('OPTREKKEN'), mx, my + (binnen ? -52 : 0) * u, 34);
     }
+  }
+  /** hoeken om het doel, of een pijl langs de rand als het buiten beeld ligt */
+  wijs(v, doel, u) {
+    const { x, a, b, h } = this,
+      { cam } = this.M,
+      mx = b / 2,
+      my = h / 2;
+    a.set(doel.x, doel.y, doel.z);
+    const ver = a.distanceTo(v.midden),
+      afstand = ver < 995 ? `${Math.round(ver / 10) * 10} m` : `${getal(ver / 1000, 1)} km`;
+    a.applyMatrix4(cam.matrixWorldInverse);
+    const achter = a.z > -1,
+      [rx, ry, diep] = [a.x, a.y, Math.max(1, -a.z)];
+    a.applyMatrix4(cam.projectionMatrix);
+    const px = ((a.x + 1) / 2) * b,
+      py = ((1 - a.y) / 2) * h;
+    x.save();
+    x.fillStyle = x.strokeStyle = '#ffb13d';
+    if (!achter && px > 30 && px < b - 30 && py > 30 && py < h - 30) {
+      const r = Math.max(15 * u, ((doel.r * cam.projectionMatrix.elements[5]) / diep) * my + 8 * u),
+        l = Math.min(12 * u, r * 0.5);
+      // dichtbij zie je de ring zelf wel
+      if (r < h * 0.3) {
+        for (const i of [-1, 1])
+          for (const j of [-1, 1])
+            this.lijn([px + i * r, py + j * (r - l)], [px + i * r, py + j * r], [px + i * (r - l), py + j * r]);
+        this.tekst(afstand, px, py + r + 13 * u, 14);
+      }
+    } else {
+      const l = Math.hypot(rx, ry) || 1,
+        ex = rx / l,
+        ey = -ry / l,
+        R = Math.min(b, h) * 0.24,
+        [qx, qy] = [mx + ex * R, my + ey * R],
+        punt = (n, z) => [qx + (ex * n - ey * z) * u, qy + (ey * n + ex * z) * u];
+      x.lineWidth = 3;
+      this.lijn(punt(-6, -15), punt(10, 0), punt(-6, 15));
+      this.tekst(afstand, ...punt(-26, 0), 14);
+    }
+    x.restore();
   }
   /** lijnen die vastzitten aan de echte horizon, en een vogeltje waar je werkelijk heen vliegt */
   horizon(v, u) {

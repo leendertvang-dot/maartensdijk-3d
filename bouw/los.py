@@ -723,6 +723,17 @@ def aanvullen(p):
         for a, b in vrij(g, 3.2, 4.6):
             if b - a > 3.0 and ztop(g, a, b) > 4.75:
                 zet(g, sv, a, b, 3.38, 1.2, 1.6)
+    # een muur te smal voor het vorige, maar hoog en boven helemaal dicht: toch een raam, zover mogelijk onder de top
+    for g in voor:
+        if len(vrij(g, 2.6, 6.0)) != 1 or g.L < 2.1:
+            continue
+        for a, b in vrij(g, 2.6, 6.0):
+            w = min(1.3, b - a)
+            s = max(
+                np.arange(a, b - w + 0.01, 0.1), key=lambda s: (round(ztop(g, s, s + w), 1), -abs(s + w / 2 - g.L / 2))
+            )
+            if w > 0.9 and ztop(g, s, s + w) > 4.75:
+                raam(g, sv, float(s), 3.38, w, min(1.2, ztop(g, s, s + w) - 3.6), koz)
     # nog geen voordeur: dan zit hij opzij, zoals bij veel echte huizen, of in een smalle strook aan de voorkant
     if p.deur is None and p.s == "huis" and not any(q[0].startswith("deur") for q in R_):
         kan = [

@@ -2,17 +2,28 @@ import { Motor, STAND } from './motor.js';
 import { Speler } from './speler.js';
 import { Geluid } from './geluid.js';
 import { Rit } from './rit.js';
+import { LAAGSTE } from './parachute.js';
 import { STANDEN } from './camera.js';
 import { EigenFiets } from './eigenfiets.js';
 import { Leven } from './leven.js';
 import { Voetbal } from './voetbal.js';
 import { Wedstrijd } from './wedstrijd.js';
 import { Spelers } from './spelers.js';
+import { Ringen, LEVELS } from './ringen.js';
+import { RingBeeld } from './ringbeeld.js';
+import { RingScherm } from './ringscherm.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
 import { inStappen, LANGSTE } from './stappen.js';
 import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
+import { Land } from './land.js';
+import { Landbeeld } from './landbeeld.js';
+import { Trailer } from './trailer.js';
+import { Kerk } from './kerk.js';
+import { KerkBeeld } from './kerkbeeld.js';
+import { OrgelScherm } from './orgelscherm.js';
+import { frequentie } from './orgel.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
@@ -48,20 +59,26 @@ let M,
   hoogste = gekozen === null && !tik,
   plek = null,
   meldT = 0,
-  R, // auto, trekker, helikopter, F-35 en Chinook
+  R, // auto, trekker, helikopter, F-35, Chinook en parachute
   V, // verkeer, vogels en eenden
   VB, // voetbalveld
   SP, // de spelers in beeld, pas geladen bij de eerste wedstrijd
   W = null, // de wedstrijd die bezig is
+  RG, // ringenspel met de F-35
+  RS, // en zijn vensters
   F, // fotostand
   RL, // rondleiding
+  LB, // het land van de boerderij
+  TR, // de film
+  rest = null, // belofte dat de rest van het dorp er staat
+  OS, // het klavier van het orgel
   MT, // snelheid meten
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
   $('#hulp').innerHTML = t(
     tik
       ? 'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.'
-      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
+      : '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.',
   );
 });
 function fout(tekst) {
@@ -152,8 +169,10 @@ function spring(p, vlot) {
   const w = $('#waas');
   w.classList.add('snel');
   w.classList.remove('weg');
+  ringStop();
   setTimeout(
     () => {
+      kerkUit();
       if (R?.v) R.breng(p.x, -p.y);
       else S.zet(p.x, -p.y, -p.k * graad);
       M.belVers = true;
@@ -164,7 +183,7 @@ function spring(p, vlot) {
     vlot ? 0 : 190,
   );
 }
-/** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal' of 'rond' (rondvlucht) */
+/** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal', 'ringen' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
   zetLiggend();
   staat = 'lopen';
@@ -175,7 +194,7 @@ function begin(p, metMuis, hoe) {
   geluid(bewaar.lees('geluid', true));
   spring(p);
   doek.focus();
-  if (!tik && metMuis && hoe !== 'rond' && hoe !== 'voetbal') {
+  if (!tik && metMuis && !['rond', 'voetbal', 'ringen'].includes(hoe)) {
     try {
       doek.requestPointerLock()?.catch?.(() => {});
     } catch {}
@@ -191,7 +210,9 @@ function begin(p, metMuis, hoe) {
             ? RL.begin('lopend')
             : hoe === 'voetbal'
               ? wedstrijd()
-              : rijd(hoe),
+              : hoe === 'ringen'
+                ? ringspel()
+                : rijd(hoe),
       220,
     );
 }
@@ -246,8 +267,30 @@ const HULP = {
 };
 HULP.trekker = tik ? HULP.auto : [...HULP.auto.slice(0, -1), ['X', 'uitstappen']];
 HULP.trekkerPad = HULP.autoPad;
-HULP.chinook = tik ? HULP.heli : [...HULP.heli.slice(0, -1), ['K', 'landen en uitstappen']];
-HULP.chinookPad = HULP.heliPad;
+HULP.chinook = tik
+  ? [...HULP.heli.slice(0, -1), ['Parachute', 'eruit springen']]
+  : [...HULP.heli.slice(0, -1), ['O', 'eruit springen'], ['K', 'landen en uitstappen']];
+HULP.chinookPad = [...HULP.heliPad, ['B', 'eruit springen']];
+HULP.parachute = tik
+  ? [
+      ['Parachute', 'parachute openen'],
+      ['Links slepen', 'sturen en vaart maken'],
+      ['Naar achteren slepen', 'remmen, vlak voor de grond'],
+      ['Rechts slepen', 'rondkijken'],
+    ]
+  : [
+      ['Spatie', 'parachute openen'],
+      ['A D', 'sturen'],
+      ['W', 'sneller'],
+      ['S', 'remmen, vlak voor de grond'],
+      ['C', 'andere camera'],
+    ];
+HULP.parachutePad = [
+  ['B', 'parachute openen'],
+  ['Linker stick', 'sturen en vaart maken'],
+  ['Naar achteren', 'remmen, vlak voor de grond'],
+  ['Y', 'andere camera'],
+];
 HULP.f35 = tik
   ? [
       ['Pijlen', 'omhoog en omlaag'],
@@ -266,6 +309,7 @@ HULP.f35 = tik
       ['L', 'laag over de daken scheren'],
       ['T', 'flares'],
       ['C', 'andere camera'],
+      ['I', 'ringenspel'],
       ['J', 'landen en uitstappen'],
     ];
 HULP.f35Pad = [
@@ -275,6 +319,7 @@ HULP.f35Pad = [
   ['X', 'flares'],
   ['B', 'laag over de daken scheren'],
   ['Y', 'andere camera'],
+  ['Kruisje rechts', 'ringenspel'],
   ['Kruisje omhoog', 'landen en uitstappen'],
 ];
 HULP.voetbal = tik
@@ -342,6 +387,7 @@ function toonRit() {
   $('#k_f35').setAttribute('aria-pressed', s === 'f35');
   $('#k_chinook').setAttribute('aria-pressed', s === 'chinook');
   $('#k_camera').hidden = !s && !S?.fiets;
+  $('#k_ringen').hidden = s !== 'f35';
   // de F-35 heeft zijn eigen meters, in de helm
   $('#meter').hidden = !s || s === 'f35';
   $('#d_flare').hidden = $('#d_laag').hidden = s !== 'f35';
@@ -349,13 +395,67 @@ function toonRit() {
   $('#m_hoogvak').hidden = !lucht;
   if (s) $('#schop').hidden = true;
   $('#duim').hidden = !s || !tik;
-  $('#d_op').hidden = $('#d_neer').hidden = !lucht;
+  $('#d_op').hidden = $('#d_neer').hidden = !lucht || s === 'parachute';
+  springKnop();
   $('#d_hand').hidden = $('#d_toet').hidden = !s || lucht;
   body.classList.toggle('rijdt', !!s);
   if (!W) rijhulp(s);
 }
+/** de knop om te springen en het doek te openen */
+function springKnop() {
+  const v = R?.v,
+    val = v?.fase === 'val',
+    k = $('#d_spring');
+  k.hidden = v?.soort !== 'chinook' && !val;
+  k.setAttribute('aria-label', t(val ? 'Parachute openen' : 'Springen met parachute'));
+}
+/** uit de Chinook springen, en daarna het doek open; geeft of dat hier iets betekent */
+function parachute() {
+  const v = R?.v;
+  if (F?.aan) return false;
+  if (R?.wacht) return true; // de laadklep gaat al open
+  if (!['chinook', 'parachute'].includes(v?.soort)) return false;
+  if (v.soort === 'parachute') v.trek();
+  else springUit();
+  return true;
+}
+async function springUit() {
+  R.wacht = true;
+  try {
+    const nee = await R.spring();
+    if (nee === 'niet') return;
+    if (nee) {
+      const tekst =
+        nee === 'laag'
+          ? t('Stijg eerst op tot {0} meter boven de grond, dan kun je springen.', LAAGSTE)
+          : t('Vlieg eerst boven het dorp, dan kun je springen.');
+      return melding(tekst, 3600);
+    }
+    RL.stop();
+    waas();
+    M.belVers = true;
+    toonRit();
+    melding(
+      t(
+        pad
+          ? 'Je springt! Met B gaat je parachute open.'
+          : tik
+            ? 'Je springt! Tik op de parachute om hem te openen.'
+            : 'Je springt! Met de spatiebalk gaat je parachute open.',
+      ),
+      4200,
+    );
+  } catch (e) {
+    console.error(e);
+    melding(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'), 4500);
+  } finally {
+    R.wacht = false;
+  }
+}
 async function rijd(soort) {
+  if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
   if (staat !== 'lopen' || R.wacht) return;
+  ringStop();
   if (R.v) {
     const zelfde = R.v.soort === soort,
       r = R.stapUit();
@@ -367,6 +467,7 @@ async function rijd(soort) {
       RL.stop();
       return melding(t('Hij vliegt terug naar het dorp en landt daar. Nog een keer drukken: meteen daarheen.'), 5200);
     }
+    if (r === 'hangt') return melding(t('Land eerst met je parachute.'), 2600);
     if (r === 'buiten') return melding(t('Hier kun je niet uitstappen. Vlieg eerst terug naar het dorp.'), 3600);
     if (r === 'remt' || zelfde) return;
   }
@@ -454,15 +555,37 @@ async function vlieg(h, eerste) {
 }
 function rondleiding(soort) {
   if (kaart.open) kaart.close();
+  ringStop();
   $('#melding').classList.remove('aan');
   if (staat === 'begin') return begin(P.plekken[0], false, soort === 'vlucht' ? 'rond' : 'gids');
   RL.stop();
+  kerkUit();
   if (soort === 'lopend' && R.v) R.klaar();
   RL.begin(soort);
 }
+// ---- film ----
+async function film() {
+  if (staat !== 'begin') return;
+  const b = $('#b_film'),
+    s = b.querySelector('span');
+  b.disabled = true;
+  s.textContent = t('Even laden');
+  await rest;
+  // een voertuig dat niet laadt, komt gewoon niet in de film
+  for (const v of ['heli', 'auto', 'f35', 'chinook']) await R.haal(v).catch(() => {});
+  b.disabled = false;
+  s.textContent = t('Film');
+  // intussen kun je al zijn gaan lopen
+  if (staat !== 'begin' || $('dialog[open]')) return;
+  geluid(bewaar.lees('geluid', true));
+  staat = 'film';
+  $('#begin').hidden = true;
+  TR.begin();
+}
+$('#b_film').onclick = film;
 // ---- fotostand ----
 function foto(a) {
-  if (staat !== 'lopen' || a === F.aan || F.bezig) return;
+  if (staat !== 'lopen' || a === F.aan || F.bezig || (a && kerkEerst())) return;
   body.classList.toggle('foto', a);
   $('#fotobalk').hidden = !a;
   S.stop();
@@ -536,7 +659,7 @@ function helmBij(dt) {
   $('#helm').hidden = !aan;
   if (!aan) return;
   helm ||= new Helm($('#helm'), M);
-  helm.teken(v, ['cockpit', 'neus'].includes(R.R.stand.f35));
+  helm.teken(v, ['cockpit', 'neus'].includes(R.R.stand.f35), RG.doel);
   $('#d_laag').setAttribute('aria-pressed', v.laag);
   alarmT = v.gevaar ? alarmT - dt : 0;
   if (v.gevaar && alarmT <= 0) {
@@ -566,6 +689,7 @@ function waas() {
 let EF = null, // je eigen fiets, geladen als je voor het eerst opstapt
   efLaadt = null;
 function fiets(a) {
+  if (a && kerkEerst()) return;
   if (a && R?.v) return rijd(R.v.soort);
   S.fiets = a;
   S.koers = S.kijk;
@@ -595,7 +719,7 @@ function werkGeluidBij() {
   const c = M.cam.position,
     v = R?.v,
     { heli: h, f35: j, chinook: n, auto: a, trekker: b } = R?.vloot || {},
-    binnen = v?.U.uBinnen.value && !F.aan ? 1 : 0,
+    binnen = KB.binnen || (v?.U.uBinnen.value && !F.aan) ? 1 : 0,
     leeft = V?.klaar && V.aan,
     q = leeft && V.verkeer.dichtbij(c.x, c.z);
   G.tik({
@@ -645,6 +769,122 @@ function openVenster(d) {
 }
 function openMenu() {
   if (!$('dialog[open]')) openVenster($('#menu'));
+}
+// ---- de Dorpskerk en het orgel ----
+const KB = new Kerk();
+let kerkBeeld = null, // de binnenkant, gemaakt als je voor het eerst naar binnen gaat
+  kerkGezien = false;
+/** binnen in de kerk kan dit niet; geeft of dat zo is */
+function kerkEerst() {
+  if (KB.binnen) melding(t('Loop eerst de kerk uit.'), 1800);
+  return KB.binnen;
+}
+function kerkIn() {
+  try {
+    kerkBeeld ||= new KerkBeeld(M);
+  } catch (e) {
+    // lukt de binnenkant niet, dan blijft de deur gewoon dicht
+    console.error(e);
+    return;
+  }
+  if (S.fiets) fiets(false);
+  KB.binnen = true;
+  M.zaal = kerkBeeld;
+  S.zaal = KB.vast;
+  kerkDeur(true);
+  body.classList.add('kerk');
+  melding(t('De Dorpskerk van binnen. Voorin staat het orgel.'), 3600);
+}
+function kerkUit() {
+  if (!KB.binnen) return;
+  orgelStop();
+  KB.binnen = false;
+  M.zaal = S.zaal = null;
+  M.belVers = true;
+  body.classList.remove('kerk');
+  $('#k_orgel').hidden = true;
+}
+/** zet je vlak achter of voor de deur */
+function kerkDeur(binnen) {
+  const p = KB.bijDeur(binnen);
+  waas();
+  M.B.leeg = true;
+  S.zet(p.x, p.z, p.kijk);
+  S.hoogte = 0;
+}
+function kerkBij(dt) {
+  if (OS.open) return OS.tik(dt);
+  const w = KB.tik(S);
+  if (w === 'in' && !R.wacht) kerkIn();
+  else if (w === 'uit') {
+    kerkUit();
+    kerkDeur(false);
+  }
+  $('#k_orgel').hidden = !KB.bijOrgel(S.x, S.z);
+  if (!kerkGezien && KB.dichtbij(S.x, S.z)) {
+    kerkGezien = true;
+    melding(t('Loop door de groene deur de kerk in.'), 4200);
+  }
+}
+function orgelBegin() {
+  if (staat !== 'lopen' || OS.open || !KB.bijOrgel(S.x, S.z)) return false;
+  RL.stop();
+  S.stop();
+  document.exitPointerLock?.();
+  $('#melding').classList.remove('aan');
+  $('#k_orgel').hidden = true;
+  body.classList.add('orgelt');
+  if (G.c?.state === 'suspended') G.start();
+  OS.begin();
+  if (!G.aan) melding(t('Het geluid staat uit. Zet het bovenin aan om het orgel te horen.'), 5000);
+  return true;
+}
+function orgelStop() {
+  if (!OS?.open) return;
+  OS.eind();
+  body.classList.remove('orgelt');
+  S.stop();
+  doek.focus();
+}
+$('#k_orgel').onclick = orgelBegin;
+// ---- ringenspel ----
+/** kies een level; dat kan overal, de F-35 komt vanzelf */
+function ringspel() {
+  if (staat !== 'lopen' || F.aan || R.wacht || W || R.v?.soort === 'parachute' || $('dialog[open]') || kerkEerst())
+    return;
+  ringStop();
+  RS.kiezen();
+}
+async function ringBegin(n) {
+  RL.stop();
+  if (R.v?.soort !== 'f35') {
+    if (R.v) R.klaar();
+    // in het open veld is er altijd plek om in te stappen
+    const p = P.plekken.find((q) => q.naam === 'Weilanden');
+    S.zet(p.x, -p.y, 0);
+    if (!(await stapIn('f35'))) return;
+  }
+  R.uit = false;
+  R.v.inLucht(RG.begin(n, (x, z) => M.hoogte(x, z)));
+  R.R.begin(R.v);
+  S.stop();
+  waas();
+  M.belVers = true;
+  RS.begin();
+  doek.focus();
+}
+function ringStop() {
+  if (!RG?.aan) return;
+  RG.stop();
+  RS.eind();
+}
+/** een beeld van het ringenspel, nadat het toestel bewogen is */
+function ringBij(dt) {
+  if (!RG.aan) return;
+  const { v } = R;
+  if (v?.soort !== 'f35' || v.landt) return ringStop();
+  RG.tik(dt, v.midden);
+  if (RG.aan) RS.toon(RG);
 }
 // ---- kaart ----
 const kaart = $('#kaart'),
@@ -853,7 +1093,7 @@ function openKaart() {
   v.addEventListener('pointerup', op);
   v.addEventListener('pointercancel', (e) => pt.delete(e.pointerId));
 }
-document.querySelectorAll('.dicht').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
+document.querySelectorAll('.dicht, .dichtknop').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach((d) =>
   d.addEventListener('click', (e) => {
     if (e.target === d) d.close();
@@ -867,6 +1107,11 @@ $('#k_trekker').onclick = () => rijd('trekker');
 $('#k_heli').onclick = () => rijd('heli');
 $('#k_f35').onclick = () => rijd('f35');
 $('#k_chinook').onclick = () => rijd('chinook');
+$('#k_ringen').onclick = ringspel;
+$('#d_spring').onclick = () => {
+  parachute();
+  doek.focus();
+};
 $('#k_camera').onclick = () => {
   camera();
   doek.focus();
@@ -881,6 +1126,7 @@ $('#b_auto').onclick = (e) => begin(plek, e.detail > 0, 'auto');
 $('#b_trekker').onclick = (e) => begin(plek, e.detail > 0, 'trekker');
 $('#b_heli').onclick = (e) => begin(plek, e.detail > 0, 'heli');
 $('#b_f35').onclick = (e) => begin(plek, e.detail > 0, 'f35');
+$('#b_ringen').onclick = (e) => begin(plek, e.detail > 0, 'ringen');
 $('#b_chinook').onclick = (e) => begin(plek, e.detail > 0, 'chinook');
 $('#b_voetbal').onclick = () =>
   begin(
@@ -928,7 +1174,7 @@ doek.addEventListener(
 );
 $('#k_geluid').onclick = () => geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
 // Met een duim op de joystick levert een tik van de andere hand geen gewone klik op.
-for (const knop of document.querySelectorAll('.balk button, #mini')) {
+for (const knop of document.querySelectorAll('.balk button, #mini, #d_spring')) {
   knop.addEventListener('pointerup', (e) => {
     if (e.pointerType !== 'touch' || e.isPrimary) return;
     if (knop.contains(document.elementFromPoint(e.clientX, e.clientY))) knop.click();
@@ -937,10 +1183,16 @@ for (const knop of document.querySelectorAll('.balk button, #mini')) {
 addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyM' && kaart.open) return kaart.close();
+  if (staat === 'film' && e.code === 'Escape') return TR.stop();
   if (staat !== 'lopen' || $('dialog[open]')) return;
   if (F.aan) {
     if (e.code === 'KeyP' || e.code === 'Escape') foto(false);
     else if (e.code === 'Enter' && e.target.tagName !== 'BUTTON') maakFoto();
+    return;
+  }
+  if (OS?.open) {
+    if (e.code === 'Escape') orgelStop();
+    else if (e.target.tagName !== 'SELECT' && OS.toetsIn(e.code)) e.preventDefault();
     return;
   }
   if (W) {
@@ -949,6 +1201,13 @@ addEventListener('keydown', (e) => {
     else if (e.code === 'KeyG') geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
     return;
   }
+  if (e.code === 'KeyE' && orgelBegin()) return;
+  if (RG.aan) {
+    if (e.code === 'KeyI' || e.code === 'Escape') return ringStop();
+    // een toets ernaast mag je niet uit het spel halen
+    if (/^Key[MFRXHKVNBO]$/.test(e.code)) return;
+  }
+  if (e.code === 'KeyI') return ringspel();
   if (e.code === 'KeyV') return wedstrijd();
   if (e.code === 'KeyM') openKaart();
   else if (e.code === 'KeyF') fiets(!S.fiets);
@@ -960,14 +1219,21 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyP') foto(true);
   else if (e.code === 'KeyT') flares() || toeter(true);
   else if (e.code === 'KeyL') scheer();
+  else if (e.code === 'KeyO') parachute() || melding(t('Springen kan uit een vliegende Chinook. Stap in met K.'), 3600);
   else if (RL.aan && e.code === 'KeyN') RL.ga(RL.i + 1);
   else if (RL.aan && e.code === 'KeyB') RL.ga(RL.i - 1);
   else if (e.code === 'KeyC') camera(undefined, e.shiftKey);
   else if (/^Digit[1-9]$/.test(e.code) && R?.v && +e.code[5] <= STANDEN[R.v.soort].length) camera(+e.code[5] - 1);
   else if (e.code === 'KeyG') geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
 });
-addEventListener('keyup', (e) => e.code === 'KeyT' && toeter(false));
-addEventListener('blur', () => toeter(false));
+addEventListener('keyup', (e) => {
+  if (e.code === 'KeyT') toeter(false);
+  OS?.toetsUit(e.code);
+});
+addEventListener('blur', () => {
+  toeter(false);
+  OS?.losAlles();
+});
 // een tabblad op de achtergrond hoort stil te zijn, anders blijft de rotor doordraaien
 document.addEventListener('visibilitychange', () => (document.hidden ? G.c?.suspend() : G.c?.resume()));
 // ---- voetballen ----
@@ -1032,7 +1298,7 @@ function roep(tekst, ms = 900) {
 }
 /** nieuwe wedstrijd, vanaf elke plek in het dorp; zonder niveau vraagt hij er eerst om */
 async function wedstrijd(niveau) {
-  if (staat !== 'lopen' || F.aan || R.wacht) return;
+  if (staat !== 'lopen' || F.aan || R.wacht || kerkEerst()) return;
   if (S.fiets) fiets(false);
   RL.stop();
   R.wacht = true;
@@ -1261,10 +1527,20 @@ function speelWedstrijd(dt) {
 const ALS = {
   // in een venster of op het startscherm loop je met het kruisje langs de knoppen
   loop(stap) {
-    const d = $('dialog[open]') || (staat === 'begin' ? $('#begin') : W && !$('#vooraf').hidden ? $('#vooraf') : null);
+    const d =
+      $('dialog[open]') ||
+      (staat === 'begin'
+        ? $('#begin')
+        : staat === 'film'
+          ? $('#film')
+          : OS?.open
+            ? $('#orgel')
+            : W && !$('#vooraf').hidden
+              ? $('#vooraf')
+              : null);
     if (!d) return false;
     // alles wat te zien is; offsetParent is leeg bij een vaste knop zoals de taalknop
-    const l = [...d.querySelectorAll('button,input,a,summary')].filter(
+    const l = [...d.querySelectorAll('button,input,a,summary,select')].filter(
         (e) => !e.disabled && e.getClientRects().length && e.tabIndex >= 0,
       ),
       i = l.indexOf(document.activeElement);
@@ -1281,10 +1557,11 @@ const PAD = new Pad({
       schopPad = in_;
       return;
     }
-    schopPad = in_ && staat === 'lopen' && !F?.aan && !R?.v && !RL?.aan && !$('dialog[open]');
+    schopPad = in_ && staat === 'lopen' && !F?.aan && !R?.v && !RL?.aan && !$('dialog[open]') && !KB.binnen;
     if (!in_) return;
     const e = document.activeElement;
-    if ($('dialog[open]')) e?.click?.();
+    if ($('dialog[open]') || OS?.open || staat === 'film') e?.click?.();
+    else if (KB.binnen && orgelBegin()) return;
     else if (staat === 'begin') (e?.tagName === 'BUTTON' ? e : $('#loop')).click();
     else if (F?.aan) maakFoto();
     else if (RL?.aan) RL.ga(RL.i + 1);
@@ -1297,17 +1574,24 @@ const PAD = new Pad({
     if (!in_) return;
     const d = $('dialog[open]');
     if (d) d.close();
+    else if (staat === 'film') TR.stop();
+    else if (OS?.open) orgelStop();
     else if (F?.aan) foto(false);
-    else if (staat === 'lopen') scheer();
+    else if (staat === 'lopen') parachute() || scheer();
   },
   x: (in_) => (W ? (ook.hoogPad = in_) : staat === 'lopen' && ((in_ && !$('dialog[open]') && flares()) || toeter(in_))),
   y: (in_) => (W ? (ook.trucPad = in_) : in_ && staat === 'lopen' && !$('dialog[open]') && camera()),
-  start: (in_) => in_ && staat === 'lopen' && (W ? wedstrijdStop() : $('#menu').open ? $('#menu').close() : openMenu()),
-  terug: (in_) => in_ && staat === 'lopen' && !W && (kaart.open ? kaart.close() : !$('dialog[open]') && openKaart()),
-  op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && rijd('heli'),
+  start: (in_) =>
+    in_ &&
+    staat === 'lopen' &&
+    (RG.aan ? ringStop() : W ? wedstrijdStop() : $('#menu').open ? $('#menu').close() : openMenu()),
+  terug: (in_) =>
+    in_ && staat === 'lopen' && !W && !RG.aan && (kaart.open ? kaart.close() : !$('dialog[open]') && openKaart()),
+  op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && rijd('heli'),
   neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && foto(!F.aan),
-  links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && rijd('auto'),
-  rechts: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && fiets(!S.fiets),
+  links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && rijd('auto'),
+  rechts: (in_) =>
+    in_ && !ALS.loop(1) && staat === 'lopen' && !W && !RG.aan && (R.v?.soort === 'f35' ? ringspel() : fiets(!S.fiets)),
 });
 document.querySelectorAll('[name=kw]').forEach((r) => {
   r.checked = r.value === kwal;
@@ -1395,12 +1679,28 @@ const TOETSEN = [
     ['Q E', 'opzij'],
   ],
   [
+    'Chinook en parachute',
+    ['K', 'instappen, landen en uitstappen'],
+    ['O', 'eruit springen'],
+    ['Spatie', 'parachute openen'],
+    ['A D', 'sturen'],
+    ['S', 'remmen, vlak voor de grond'],
+  ],
+  [
     'F-35',
     ['J', 'instappen, landen en uitstappen'],
     ['Spatie, Shift', 'omhoog en omlaag'],
     ['W vasthouden', 'naverbrander'],
     ['L', 'laag over de daken scheren'],
     ['T', 'flares'],
+    ['I', 'ringenspel beginnen en stoppen'],
+  ],
+  [
+    'Dorpskerk',
+    ['Groene deur', 'erdoorheen lopen, naar binnen en naar buiten'],
+    ['E', 'bij het orgel: spelen'],
+    ['Z tot M, Q tot R', 'de toetsen van het orgel'],
+    ['Esc', 'stoppen met spelen'],
   ],
   [
     'Camera en scherm',
@@ -1430,8 +1730,13 @@ bijTaal(() => {
 // ---- snelheid meten ----
 $('#meetknop').onclick = () => {
   $('#menu').close();
+  ringStop();
   if (R.v) R.klaar();
   RL.stop();
+  if (KB.binnen) {
+    kerkUit();
+    kerkDeur(false);
+  }
   S.stop();
   staat = 'meten';
   body.classList.add('meten');
@@ -1550,6 +1855,15 @@ function lus(nu) {
     );
     return;
   }
+  if (staat === 'film') {
+    PAD.lees();
+    TR.tik(dt);
+    if (nu > gt) {
+      gt = nu + 30;
+      werkGeluidBij();
+    }
+    return;
+  }
   if (staat === 'meten') {
     V.tik(dt, null, [], null);
     melding(t('Even meten, {0}%', Math.round(MT.deel * 100)), 1500);
@@ -1579,12 +1893,18 @@ function lus(nu) {
   R.stil(dt);
   if (!S.fiets) EF?.tik(dt);
   leef(dt);
-  if (!W) voetbal(dt);
+  if (!W && !KB.binnen) voetbal(dt);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
+  ringBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
-  else {
+  else if (OS.open) {
+    kerkBij(dt);
+    const q = KB.opBank();
+    M.teken(q.x, q.y, q.z, q.kijk, q.hoogte, dt);
+  } else {
     S.tik(dt);
+    kerkBij(dt);
     const c = Math.cos(S.kijk),
       s = Math.sin(S.kijk),
       f = S.fiets && EF?.tik(dt, S, (...a) => R.R.ruimte(...a));
@@ -1602,14 +1922,22 @@ function lus(nu) {
     mt = nu + 90;
     if (R.v) {
       $('#m_snel').textContent = Math.round(R.v.snelheid * 3.6);
-      if (R.v.lucht) $('#m_hoog').textContent = Math.round(R.v.pos.y);
+      if (R.v.lucht) $('#m_hoog').textContent = Math.max(0, Math.round(R.v.pos.y));
+      if (R.v.soort === 'parachute') springKnop();
     }
     mini();
     straat(nu);
   }
 }
 /** verkeer en dieren weten waar jij bent, en wat er geparkeerd staat */
+/** het weiland van de boerderij; lukt het beeld niet, dan blijft het gewoon gras */
+function landAan() {
+  const land = new Land();
+  land.halverwege();
+  LB = new Landbeeld(M, land);
+}
 function leef(dt) {
+  LB?.tik();
   if (!V.klaar) return;
   const v = R.v,
     vliegt = v?.lucht && !v.staat,
@@ -1668,7 +1996,7 @@ function leef(dt) {
     S = new Speler(M.bots, M.I.h, doek);
     S.gevoel = +$('#gevoel').value;
     S.bob = $('#bob').checked;
-    S.opStap = () => G.stap(V.grond(S.x, S.z));
+    S.opStap = () => G.stap(KB.binnen ? 2 : V.grond(S.x, S.z));
     S.opHinder = (x, z) => M.hinder(x, z);
     const jo = $('#joy');
     S.opJoy = (x, y, dx, dy, ren) => {
@@ -1706,7 +2034,36 @@ function leef(dt) {
           6500,
         ),
     });
+    RG = new Ringen(
+      {
+        tel: (n) => roep(n || t('Begin!'), 800),
+        raak(punten, reeks) {
+          G.ring(reeks);
+          PAD.tril(0.3, 120);
+        },
+        mis() {
+          G.ringMis();
+          roep(t('Gemist'), 700);
+        },
+        klaar(uitslag) {
+          RS.eind();
+          RS.uitslag(uitslag);
+        },
+      },
+      new RingBeeld(M),
+    );
+    RS = new RingScherm({ levels: LEVELS, bewaar, open: openVenster, kies: ringBegin, stop: ringStop });
     F = new Foto({ M, S });
+    OS = new OrgelScherm(
+      $('#orgel'),
+      {
+        aan: (id, n, registers) => G.orgelAan(id, frequentie(n), registers),
+        uit: (id) => G.orgelUit(id),
+        stil: () => G.orgelStil(),
+        klaar: orgelStop,
+      },
+      bewaar,
+    );
     MT = new Meting(M);
     RL = new Rondleiding($('#gids'), {
       vlieg,
@@ -1723,12 +2080,25 @@ function leef(dt) {
           );
       },
     });
+    TR = new Trailer(
+      $('#film'),
+      { M, R, V, route: P.route },
+      {
+        opEind() {
+          staat = 'begin';
+          G.zet(false);
+          $('#begin').hidden = false;
+          $('#b_film').focus();
+        },
+        stroom: () => G.stroom(),
+      },
+    );
     S.opKijk = (dk, dh) => {
       if (F.aan) {
         F.draai(dk, dh);
         return true;
       }
-      if (W) return true;
+      if (W || OS.open) return true;
       if (!R.v) return false;
       R.R.draai(dk, dh);
       return true;
@@ -1752,7 +2122,11 @@ function leef(dt) {
     };
     R.opGeland = () => {
       if (R.uit) R.klaar();
-      else melding(t('Geland'), 1500);
+      else
+        melding(
+          t({ zacht: 'Zacht geland, netjes!', hard: 'Dat was een harde landing' }[R.v.landing] || 'Geland'),
+          R.v.landing ? 2600 : 1500,
+        );
     };
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
     stand(beginStand());
@@ -1768,7 +2142,7 @@ function leef(dt) {
     b.onclick = (e) => begin(plek, e.detail > 0);
     $('#anders').hidden = false;
     setTimeout(() => $('#waas').classList.add('weg'), 120);
-    M.laadRest().then(
+    rest = M.laadRest().then(
       async () => {
         // de rest vast ophalen zodra het dorp er staat, dan is instappen direct
         try {
@@ -1777,18 +2151,41 @@ function leef(dt) {
           V.trein.opFluit = (x, z) => G.fluit(x, z);
           V.eenden.opKwaak = (x, z) => G.kwaak(x, z);
           await VB.laad();
+          landAan();
           await R.haal('auto');
           await R.haal('heli');
           await R.haal('trekker');
           await R.haal('f35');
           await R.haal('chinook');
+          await R.haal('parachute');
         } catch (e) {
           console.error(e);
         }
       },
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
-    window.__md = { M, S, meet, R, V, VB, wedstrijd: () => [W, SP], F, RL, MT, G, fiets: () => EF };
+    window.__md = {
+      M,
+      S,
+      meet,
+      R,
+      V,
+      VB,
+      wedstrijd: () => [W, SP],
+      F,
+      RL,
+      TR,
+      MT,
+      G,
+      fiets: () => EF,
+      KB,
+      OS,
+      RG,
+      RS,
+      get LB() {
+        return LB;
+      },
+    };
   } catch (e) {
     console.error(e);
     fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'));
