@@ -88,7 +88,7 @@ const frag =
       if(vM>9.5){
         vec2 q=vU;
         if(vM>10.5&&vM<11.5)q.y=400.+abs(q.y);
-        vec4 t=texture(tAuto,(vec2(mod(vS,2.),floor(vS*.5))*1024.+q)/2048.,LB);
+        vec4 t=texture(tAuto,(vec2(mod(vS,2.)+floor(vS*.25)*2.,mod(floor(vS*.5),2.))*1024.+q)/vec2(4096.,2048.),LB);
         vec3 hk=mix(vec3(1.),mix(vec3(1.,.62,.05),vec3(1.,.03,.02),smoothstep(.5,1.,t.a)),smoothstep(0.,.5,t.a));
         // naden, rubber en grille zijn donker, ook op een zwarte auto; alleen velgen en kentekens blijven licht
         float velg=step(800.,q.x)*step(600.,q.y);
@@ -342,7 +342,7 @@ export class Dingen {
       { side: T.DoubleSide },
     );
   }
-  /** een losse auto die zelf rijdt: soort 0 tot 3, kleur uit LAK, nummer voor de bewegingsvector */
+  /** een losse auto die zelf rijdt: soort 0 tot 7, kleur uit LAK, nummer voor de bewegingsvector */
   los(soort, lak, nr) {
     const mat = this.rijMat(nr),
       g = new T.Group(),

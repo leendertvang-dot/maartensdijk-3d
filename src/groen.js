@@ -9,8 +9,9 @@ const RUW = (v, f, U, x = {}) =>
     uniforms: U,
     ...x,
   });
-// i_a: x,z,draaiing,schaal   i_b: tint, fase
-const PLAATS = `in vec4 i_a;in vec4 i_b;mat2 dr(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}`;
+// i_a: x,z,draaiing,schaal   i_b: tint, fase. Tint 250, 252 en 255 zijn eigen kleuren: magnolia, roze bloesem, rood blad
+const PLAATS = `in vec4 i_a;in vec4 i_b;mat2 dr(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+    vec3 eigenkleur(float t){return t>.995?vec3(.74,.25,1.45):t>.984?vec3(1.06,.50,.68):vec3(1.06,.84,.92);}`;
 const KROON = `uniform vec3 uKroon;float weg(vec3 l,float s){vec3 R=vec3(uKroon.y,uKroon.z,uKroon.y)*s;vec3 p=(l-vec3(0.,uKroon.x*s,0.))/R,d=uZon/R;float a=dot(d,d),b=dot(p,d),c=dot(p,p)-1.;float q=b*b-a*c;return q<=0.?0.:max(0.,(-b+sqrt(q))/a);}`;
 export const bladVert =
   KOP +
@@ -53,7 +54,7 @@ export const bladVert =
       vU=a_u;
       vec3 kleur=mix(vec3(.86,.93,.98),vec3(1.16,1.06,.92),i_b.x);
       kleur*=mix(.86,1.12,i_b.y);
-      if(i_b.x>.99)kleur=vec3(1.05,.34,2.1);
+      if(i_b.x>.977)kleur=eigenkleur(i_b.x);
       vT=kleur;
       float t=weg(l,s);
       float ds=length(vec3(b.xz-uOog.xz,uVlieg.z));
@@ -262,7 +263,8 @@ const plaatVert =
       }
       vP=p;
       vT=mix(vec3(.86,.93,.98),vec3(1.16,1.06,.92),i_b.x)*mix(.86,1.12,i_b.y);
-      if(i_b.x>.99)vT=vec3(1.05,.34,2.1);
+      // het plaatje voor veraf is blauwer dan het blad zelf, bij rood blad zie je dat
+      if(i_b.x>.977)vT=eigenkleur(i_b.x)*(i_b.x>.995?vec3(.66,.86,.56):vec3(1.));
       vT*=mix(vec3(1.),vec3(.36,.46,.62),i_b.z);
       vS=mix(.42,1.,gebouwschaduw(vec3(b.x,s*uCel.w*.6,b.y),vec3(0.)));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));

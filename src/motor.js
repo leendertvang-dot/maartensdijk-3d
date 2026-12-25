@@ -187,6 +187,7 @@ export class Motor {
         lz: L.beeld('licht_z.webp'),
         rd: L.beeld('rand.webp'),
         au: L.beeld('auto.webp', this.klein),
+        au2: L.beeld('auto2.webp', this.klein),
         ruis: L.beeld('ruis.webp'),
         bord: L.beeld('bord.webp'),
         naam: L.beeld('namen.webp'),
@@ -374,20 +375,23 @@ export class Motor {
     }
     this.grond = new Uint8Array(await p.gr);
     {
-      const b = await p.au,
-        n = b.width >> 1,
-        d = pixels(b, 0),
-        A = new Uint8Array(n * n * 4);
-      for (let y = 0; y < n; y++)
-        for (let x = 0; x < n; x++) {
-          const i = (y * n + x) * 4,
-            j = y * 2 * n + x;
-          A[i] = d[j];
-          A[i + 1] = d[j + n];
-          A[i + 2] = d[j + 2 * n * n];
-          A[i + 3] = d[j + 2 * n * n + n];
-        }
-      const t = new T.DataTexture(A, n, n, T.RGBAFormat);
+      // twee beelden van vier auto's naast elkaar; in elk beeld staan de vier kanalen onder en naast elkaar
+      const B = [await p.au, await p.au2],
+        n = B[0].width >> 1,
+        A = new Uint8Array(2 * n * n * 4);
+      for (const [k, b] of B.entries()) {
+        const d = pixels(b, 0);
+        for (let y = 0; y < n; y++)
+          for (let x = 0; x < n; x++) {
+            const i = (y * 2 * n + k * n + x) * 4,
+              j = y * 2 * n + x;
+            A[i] = d[j];
+            A[i + 1] = d[j + n];
+            A[i + 2] = d[j + 2 * n * n];
+            A[i + 3] = d[j + 2 * n * n + n];
+          }
+      }
+      const t = new T.DataTexture(A, 2 * n, n, T.RGBAFormat);
       t.generateMipmaps = true;
       t.minFilter = T.LinearMipmapLinearFilter;
       t.magFilter = T.LinearFilter;
@@ -665,7 +669,33 @@ export class Motor {
       v.U.uKubus.value = 1;
     }
   }
+  /** binnen in een gebouw met een eigen wereld: alleen die tekenen. zaal = { sc, bij(oog) } */
+  tekenZaal(x, y, z, kijk, hoogte, dt, o) {
+    const { cam, U, B, R } = this;
+    this.tijd += dt;
+    U.uTijd.value = this.tijd;
+    this.kijk = kijk;
+    cam.position.set(x, y, z);
+    cam.rotation.set(hoogte, kijk, 0, 'YXZ');
+    cam.updateMatrixWorld();
+    if (!this.eigenFov) cam.fov = o.fov || this.fov;
+    cam.near = 0.08;
+    cam.far = 120;
+    cam.updateProjectionMatrix();
+    U.uOog.value.copy(cam.position);
+    U.uBel.value.set(1, 1);
+    U.uRuis.value = B.n % 64;
+    this.zaal.bij(cam.position);
+    B.dingen = [];
+    R.info.reset();
+    R.setRenderTarget(B.begin(cam));
+    R.clear(true, true, false);
+    R.render(this.zaal.sc, cam);
+    B.eind(cam);
+    cam.updateProjectionMatrix();
+  }
   teken(x, y, z, kijk, hoogte, dt, o = {}) {
+    if (this.zaal) return this.tekenZaal(x, y, z, kijk, hoogte, dt, o);
     const { cam, U } = this;
     this.tijd += dt;
     U.uTijd.value = this.tijd;
