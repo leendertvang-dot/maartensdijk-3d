@@ -17,6 +17,7 @@ import { Pad } from './pad.js';
 import { inStappen, LANGSTE } from './stappen.js';
 import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
+import { Trailer } from './trailer.js';
 import { Kerk } from './kerk.js';
 import { KerkBeeld } from './kerkbeeld.js';
 import { OrgelScherm } from './orgelscherm.js';
@@ -65,6 +66,8 @@ let M,
   RS, // en zijn vensters
   F, // fotostand
   RL, // rondleiding
+  TR, // de film
+  rest = null, // belofte dat de rest van het dorp er staat
   OS, // het klavier van het orgel
   MT, // snelheid meten
   pad = null; // standen van de spelcontroller, als die er is
@@ -557,6 +560,26 @@ function rondleiding(soort) {
   if (soort === 'lopend' && R.v) R.klaar();
   RL.begin(soort);
 }
+// ---- film ----
+async function film() {
+  if (staat !== 'begin') return;
+  const b = $('#b_film'),
+    s = b.querySelector('span');
+  b.disabled = true;
+  s.textContent = t('Even laden');
+  await rest;
+  // een voertuig dat niet laadt, komt gewoon niet in de film
+  for (const v of ['heli', 'auto', 'f35', 'chinook']) await R.haal(v).catch(() => {});
+  b.disabled = false;
+  s.textContent = t('Film');
+  // intussen kun je al zijn gaan lopen
+  if (staat !== 'begin' || $('dialog[open]')) return;
+  geluid(bewaar.lees('geluid', true));
+  staat = 'film';
+  $('#begin').hidden = true;
+  TR.begin();
+}
+$('#b_film').onclick = film;
 // ---- fotostand ----
 function foto(a) {
   if (staat !== 'lopen' || a === F.aan || F.bezig || (a && kerkEerst())) return;
@@ -1157,6 +1180,7 @@ for (const knop of document.querySelectorAll('.balk button, #mini, #d_spring')) 
 addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyM' && kaart.open) return kaart.close();
+  if (staat === 'film' && e.code === 'Escape') return TR.stop();
   if (staat !== 'lopen' || $('dialog[open]')) return;
   if (F.aan) {
     if (e.code === 'KeyP' || e.code === 'Escape') foto(false);
@@ -1502,7 +1526,15 @@ const ALS = {
   loop(stap) {
     const d =
       $('dialog[open]') ||
-      (staat === 'begin' ? $('#begin') : OS?.open ? $('#orgel') : W && !$('#vooraf').hidden ? $('#vooraf') : null);
+      (staat === 'begin'
+        ? $('#begin')
+        : staat === 'film'
+          ? $('#film')
+          : OS?.open
+            ? $('#orgel')
+            : W && !$('#vooraf').hidden
+              ? $('#vooraf')
+              : null);
     if (!d) return false;
     // alles wat te zien is; offsetParent is leeg bij een vaste knop zoals de taalknop
     const l = [...d.querySelectorAll('button,input,a,summary,select')].filter(
@@ -1525,7 +1557,7 @@ const PAD = new Pad({
     schopPad = in_ && staat === 'lopen' && !F?.aan && !R?.v && !RL?.aan && !$('dialog[open]') && !KB.binnen;
     if (!in_) return;
     const e = document.activeElement;
-    if ($('dialog[open]') || OS?.open) e?.click?.();
+    if ($('dialog[open]') || OS?.open || staat === 'film') e?.click?.();
     else if (KB.binnen && orgelBegin()) return;
     else if (staat === 'begin') (e?.tagName === 'BUTTON' ? e : $('#loop')).click();
     else if (F?.aan) maakFoto();
@@ -1539,6 +1571,7 @@ const PAD = new Pad({
     if (!in_) return;
     const d = $('dialog[open]');
     if (d) d.close();
+    else if (staat === 'film') TR.stop();
     else if (OS?.open) orgelStop();
     else if (F?.aan) foto(false);
     else if (staat === 'lopen') parachute() || scheer();
@@ -1819,6 +1852,15 @@ function lus(nu) {
     );
     return;
   }
+  if (staat === 'film') {
+    PAD.lees();
+    TR.tik(dt);
+    if (nu > gt) {
+      gt = nu + 30;
+      werkGeluidBij();
+    }
+    return;
+  }
   if (staat === 'meten') {
     V.tik(dt, null, [], null);
     melding(t('Even meten, {0}%', Math.round(MT.deel * 100)), 1500);
@@ -2028,6 +2070,19 @@ function leef(dt) {
           );
       },
     });
+    TR = new Trailer(
+      $('#film'),
+      { M, R, V, route: P.route },
+      {
+        opEind() {
+          staat = 'begin';
+          G.zet(false);
+          $('#begin').hidden = false;
+          $('#b_film').focus();
+        },
+        stroom: () => G.stroom(),
+      },
+    );
     S.opKijk = (dk, dh) => {
       if (F.aan) {
         F.draai(dk, dh);
@@ -2077,7 +2132,7 @@ function leef(dt) {
     b.onclick = (e) => begin(plek, e.detail > 0);
     $('#anders').hidden = false;
     setTimeout(() => $('#waas').classList.add('weg'), 120);
-    M.laadRest().then(
+    rest = M.laadRest().then(
       async () => {
         // de rest vast ophalen zodra het dorp er staat, dan is instappen direct
         try {
@@ -2098,7 +2153,7 @@ function leef(dt) {
       },
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
-    window.__md = { M, S, meet, R, V, VB, wedstrijd: () => [W, SP], F, RL, MT, G, KB, OS, fiets: () => EF, RG, RS };
+    window.__md = { M, S, meet, R, V, VB, wedstrijd: () => [W, SP], F, RL, TR, MT, G, fiets: () => EF, KB, OS, RG, RS };
   } catch (e) {
     console.error(e);
     fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'));

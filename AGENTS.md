@@ -87,6 +87,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is       |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                        |
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                |
+| `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video         |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                    |
 | `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                     |
 | `pad.js`                    | Spelcontroller                                                                           |
@@ -189,6 +190,7 @@ Een huis aanpassen gaat zo:
   `werk/rotonde_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
+- `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.
 - `node test/orgel.mjs` loopt de Dorpskerk in, speelt op het orgel en loopt weer naar buiten. Beelden in `werk/orgel_*.jpg`.
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
