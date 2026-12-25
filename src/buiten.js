@@ -3,10 +3,10 @@ import * as T from 'three';
 import { KOP, LICHT } from './glsl.js';
 
 // zelfde indeling als in bouw/buiten.py: west, noord, breedte en vak in meters
-const WEST = -2324,
+export const WEST = -2324,
   NOORD = 1770,
-  MAAT = 4096,
-  VAK = 512,
+  MAAT = 4096;
+const VAK = 512,
   GROF = 4,
   PUNT = 24, // bytes per hoekpunt
   RAND = 40, // zover van het einde van dit land houdt het op
