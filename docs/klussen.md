@@ -140,6 +140,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Wegwijzers in het land rond Maartensdijk.** (Claude). De plekken komen uit de BGT. Wat erop staat is uitgerekend:
   elke arm wijst de kant op waar je het snelst bent, met de afstand over de echte wegen. Langs fietspaden zijn ze wit met rood.
   In het noorden staan nu ook straatnaamborden en komborden. Bestanden: `bouw/wegwijzers.py`, `bouw/model.py`, `src/motor.js`.
+- `Aan het werk` (Claude, branch `claude/erven-land`, sinds 25-12-2026) **Scherpe tuinen en erven in het land.** Rond de huizen
+  buiten het dorp ligt nu wazige luchtfoto. Geef gras, tuin, bestrating en struiken scherpe grond uit de BGT. Bestanden:
+  `bouw/buiten.py`, `bouw/noord.py`, `bouw/wegsoort.py`, `src/omgeving.js`.
 - `Aan het werk` (Claude, branch `claude/rode-fietspaden`, sinds 25-12-2026) **Rode fietspaden en kantstrepen in het land.** Alle wegen en
   paden buiten het dorp zijn nu even grijs. Op de luchtfoto zijn de fietspaden langs de doorgaande wegen rood met witte
   streepjes, en hebben die wegen kantstrepen. Bestanden: `bouw/omgeving.py`, `bouw/noord.py`, `src/omgeving.js`, `src/strepen.js`.
