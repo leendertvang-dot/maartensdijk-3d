@@ -17,7 +17,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Nieuw` **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. De een maakt een kamer, de ander komt erin
+- `Aan het werk` (Claude, branch `claude/samen-spelen`, sinds 25-12-2026) **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. De een maakt een kamer, de ander komt erin
   met een code of link. Je ziet elkaar lopen, fietsen, rijden en vliegen. Alleen met mensen die de code kregen: geen lijst van
   kamers, geen echte namen, geen chat. Zonder verbinding speel je gewoon alleen verder. Er is nog geen server, dus dit
   verandert de architectuur: pas `docs/sdd.md` mee aan.
