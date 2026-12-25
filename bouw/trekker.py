@@ -6,6 +6,8 @@ x = vooruit, y = links, z = omhoog, meters. Trekker: de achteras staat op x = 0.
 De bestuurder komt uit leven.bin, src/trekker.js zet hem op de stoel.
 """
 
+from scipy.ndimage import gaussian_filter1d
+
 from leven import stel
 from voertuig import *
 
@@ -207,6 +209,7 @@ def helften(M):
 
 
 def kipper(M):
+    """het raam met de assen, de bak die omhoog kan, de klep achteraan en het gras erin; src/kipper.js beweegt ze"""
     D = "kipper"
     x0, x1, y1, z0, z1 = -1.95, 2.65, 1.14, 1.10, 1.98
     # raam met dissel
@@ -219,22 +222,27 @@ def kipper(M):
     pijp(M, D, [(0, -YK, RK), (0, YK, RK)], 0.06, "kunststof", 8)
     blok(M, D, (-0.45, 0.34, 0.62), (0.45, 0.48, 0.82), "kunststof", True)
     # bak: bodem, schotten en staanders
-    blok(M, D, (x0, -y1, 1.05), (x1, y1, z0), "lak")
-    blok(M, D, (x0, y1 - 0.04, z0), (x1, y1, z1), "lak", True)
-    blok(M, D, (x1 - 0.04, -y1 + 0.04, z0), (x1, y1 - 0.04, z1 + 0.10), "lak")
-    blok(M, D, (x0, -y1 + 0.04, z0), (x0 + 0.04, y1 - 0.04, z1), "lak")
+    blok(M, "bak", (x0, -y1, 1.05), (x1, y1, z0), "lak")
+    # de bodem van binnen is kaal en dof
+    blok(M, "bak", (x0 + 0.04, -y1 + 0.04, z0), (x1 - 0.04, y1 - 0.04, z0 + 0.006), "stof")
+    blok(M, "bak", (x0, y1 - 0.04, z0), (x1, y1, z1), "lak", True)
+    blok(M, "bak", (x1 - 0.04, -y1 + 0.04, z0), (x1, y1 - 0.04, z1 + 0.10), "lak")
+    blok(M, "klep", (x0, -y1 + 0.04, z0), (x0 + 0.04, y1 - 0.04, z1), "lak")
     for x in np.linspace(x0, x1 - 0.08, 6):
-        blok(M, D, (x, y1, 1.02), (x + 0.08, y1 + 0.05, z1 + 0.02), "lak", True)
+        blok(M, "bak", (x, y1, 1.02), (x + 0.08, y1 + 0.05, z1 + 0.02), "lak", True)
     for h in (1.52, z1 - 0.05):
-        blok(M, D, (x0, y1, h), (x1, y1 + 0.035, h + 0.07), "lak", True)
+        blok(M, "bak", (x0, y1, h), (x1, y1 + 0.035, h + 0.07), "lak", True)
     for y in (-0.62, 0.54):
-        blok(M, D, (x0 - 0.05, y, 1.04), (x0, y + 0.08, z1), "lak")
+        blok(M, "klep", (x0 - 0.05, y, 1.04), (x0, y + 0.08, z1), "lak")
     # achterlichten, driehoekige reflectoren, zijlampjes
     blok(M, D, (x0 - 0.02, -1.05, 0.72), (x0 + 0.02, 1.05, 0.88), "lak2")
     blok(M, D, (x0 - 0.05, 0.80, 0.745), (x0 - 0.02, 0.99, 0.855), "achterlicht", True)
     for y in (-0.60, 0.44):
         V, T, N = plat([(y, 0.74), (y + 0.16, 0.74), (y + 0.08, 0.87)], 0.012, "x", x0 - 0.03)
         M.bij(D, V, T, N, "remklauw")
+    # de cilinder onder de bak, een meter lang en dan uitgerekt
+    pijp(M, "cilinder", [(0, 0, 0), (0, 0, 0.55)], 0.085, "kunststof", 12)
+    pijp(M, "cilinder", [(0, 0, 0.5), (0, 0, 1)], 0.055, "metaal", 12)
     # spatborden
     a = np.linspace(0.12, np.pi - 0.12, 9)
     for p, q in zip(a[:-1], a[1:]):
@@ -255,7 +263,7 @@ def kipper(M):
     q = (i * ny + j).ravel()
     T = np.vstack([np.stack([q, q + ny, q + ny + 1], 1), np.stack([q, q + ny + 1, q + 1], 1)])
     M.bij(
-        D,
+        "vracht",
         np.stack([X, Y, Z], -1).reshape(-1, 3),
         T,
         N / np.linalg.norm(N, axis=1, keepdims=True),
@@ -264,11 +272,34 @@ def kipper(M):
     )
 
 
+def hoop(M):
+    """wat er van de lading op de grond ligt: een bult met een wat rafelige rand"""
+    n, r = 26, 9
+    los = np.random.default_rng(7)
+    A, R = np.meshgrid(np.linspace(0, 2 * np.pi, n, endpoint=False), np.linspace(0, 1, r), indexing="ij")
+    rand = 1 + gaussian_filter1d(los.normal(size=n), 1.2, mode="wrap")[:, None] * 0.16
+    bult = gaussian_filter(los.normal(size=A.shape), 0.8, mode=("wrap", "nearest")) * 0.11 * R * (1 - R**6)
+    Z = 0.86 * (1 - R**2) ** 0.8 + bult * 1.5 - 0.02
+    V = np.stack([np.cos(A) * R * rand * 1.25, np.sin(A) * R * rand * 1.55, Z], -1).reshape(-1, 3)
+    i, j = np.meshgrid(np.arange(n), np.arange(r - 1), indexing="ij")
+    p, q = (i * r + j).ravel(), ((i + 1) % n * r + j).ravel()
+    T = np.vstack([np.stack([p, p + 1, q + 1], 1), np.stack([p, q + 1, q], 1)])
+    N = np.zeros_like(V)
+    vlak = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
+    for k in range(3):
+        np.add.at(N, T[:, k], vlak)
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
+    top = R.ravel() == 0
+    N[top] = (0, 0, 1)
+    M.bij("hoop", V, T, N, "gras", ao=np.clip(1.05 - 0.6 * R.ravel() ** 4, 0, 1))
+
+
 if __name__ == "__main__":
     M = Model()
     trekker(M)
     helften(M)
     kipper(M)
+    hoop(M)
     wiel(M, "achterwiel", RA, BA, 18, 0.50)
     wiel(M, "voorwiel", RV, BV, 16, 0.32)
     wiel(M, "karwiel", RK, BK, 22, 0.27)
@@ -278,6 +309,10 @@ if __name__ == "__main__":
             wielen=dict(achter=[0, YA, RA], voor=[AS, YV, RV], kar=[0, YK, RK]),
             haak=HAAK,
             dissel=DISSEL,
+            kiep=[-1.85, 1.02],
+            klep=[-1.95, 1.98],
+            vloer=1.10,
+            cilinder=[[0.90, 0.80], [1.00, 1.04]],
             voor=3.18,
             achter=2.0,
             stoel=[0.02, 1.45],
