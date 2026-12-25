@@ -751,7 +751,7 @@ button {
 #vooraf h2 {
   margin-bottom: 6px;
 }
-#vooraf [data-niveau] {
+#vooraf :is([data-niveau], #v_net) {
   background: var(--bord);
   color: var(--wit);
   border-radius: 8px;
@@ -789,7 +789,7 @@ button {
     right: calc(max(22px, env(safe-area-inset-right)) + 105px);
   }
 }
-:is(#schop, #pass, #hoog, #truc, #veldje, #herhaling, #stand, #roep, #vooraf, #einde, #kracht)[hidden] {
+:is(#schop, #pass, #hoog, #truc, #veldje, #herhaling, #stand, #roep, #vooraf, #einde, #kracht, #v_net)[hidden] {
   display: none;
 }
 /* ringenspel en race: de stand bovenaan, en de vensters om te kiezen en voor de uitslag */

@@ -189,13 +189,7 @@ export class Voetbal {
       v.x *= f;
       v.z *= f;
     }
-    if (vlak > 0.01)
-      this.draai.premultiply(
-        (this.q ||= new T.Quaternion()).setFromAxisAngle(
-          (this.a ||= new T.Vector3()).set(v.z / vlak, 0, -v.x / vlak),
-          (vlak * dt) / r,
-        ),
-      );
+    this.rol(v.x * dt, v.z * dt);
     if (this.waar === 'veld' || this.waar === 'uit') this.opOfUit(r, b, l, db, dh, dd);
     else if (this.waar === 'doel') {
       // tussen de spijlen achter de doellijn
@@ -210,6 +204,17 @@ export class Voetbal {
         this.opDoel ? this.opDoel(kant) : this.op.doelpunt?.(this.doelpunten);
       }
     } else if (!this.terug) this.terug = this.opDoel ? 1.2 : 2.4;
+  }
+  /** de bal draaien omdat hij zo ver gerold is */
+  rol(x, z) {
+    const d = Math.hypot(x, z);
+    if (d < 1e-5 || d > 2) return;
+    this.draai.premultiply(
+      (this.q ||= new T.Quaternion()).setFromAxisAngle(
+        (this.a ||= new T.Vector3()).set(z / d, 0, -x / d),
+        d / this.m.bal,
+      ),
+    );
   }
   /** er staat geen hek: de bal rolt gewoon over de lijn */
   opOfUit(r, b, l, db, dh, dd) {

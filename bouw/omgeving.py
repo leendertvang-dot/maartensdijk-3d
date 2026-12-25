@@ -109,6 +109,7 @@ def land(lente, zomer):
     dor = cv2.GaussianBlur((groen > 0.5).astype(np.float32), (0, 0), 25)[..., None]
     dor = np.clip(dor * 2.2 - 0.3, 0, 1) * (1 - groen[..., None])
     licht = o @ np.float32([0.3, 0.6, 0.1])
+    dor *= np.clip((0.15 - licht) * 25, 0, 1)[..., None]  # lichter dan dat is het zand, beton of steenslag
     o += (licht[..., None] * np.float32([0.92, 1.10, 0.42]) - o) * dor * 0.7
     bos = cv2.GaussianBlur(cv2.dilate(bomen(zomer)[0], np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.5)
     return o + (kleur(zomer) - o) * bos[..., None]
