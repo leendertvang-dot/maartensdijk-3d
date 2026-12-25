@@ -3,9 +3,10 @@
 // die krijgt de kamercode te zien en verder niets van het spel.
 import { Peer } from 'peerjs';
 import { PLEK, keurStand, nieuweCode } from './samen.js';
+import { keurBal } from './samenbal.js';
 import { keurBriefje } from './samenrace.js';
 
-const VOOR = 'maartensdijk3d-3-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
+const VOOR = 'maartensdijk3d-4-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
   HART = 1000, // elke zoveel ms een levensteken, ook als het tabblad op de achtergrond staat
   STIL = 40000, // zo lang niets gehoord: weg. Wie netjes stopt, is meteen weg
   ZOEK = 15000,
@@ -13,7 +14,8 @@ const VOOR = 'maartensdijk3d-3-', // het cijfer gaat omhoog als de berichten ver
 
 export class Verbinding {
   /**
-   * seintjes: open(), stand(id, s), brief(id, b) over een race, weg(id), eind(reden) met reden 'weg', 'vol', 'onbekend' of 'net'
+   * seintjes: open(), stand(id, s), brief(id, b) over een race, bal(id, b) over een
+   * voetbalwedstrijd, weg(id), eind(reden) met reden 'weg', 'vol', 'onbekend' of 'net'
    * server: andere server om elkaar te vinden, voor de test
    */
   constructor(seintjes, server) {
@@ -150,6 +152,11 @@ export class Verbinding {
         this.seintjes.brief?.(id, w);
         for (const [n, q] of this.lijnen) if (n !== id) this.zeg(q, { races: [[id, w]] });
       }
+      const v = keurBal(d?.bal);
+      if (v) {
+        this.seintjes.bal?.(id, v);
+        for (const [n, q] of this.lijnen) if (n !== id) this.zeg(q, { ballen: [[id, v]] });
+      }
       const s = keurStand(d?.ik);
       if (!s) return;
       this.hoor(id, s);
@@ -168,6 +175,7 @@ export class Verbinding {
     }
     for (const [id, s] of this.vanAnderen(d?.s, keurStand)) this.hoor(id, s);
     for (const [id, w] of this.vanAnderen(d?.races, keurBriefje)) this.seintjes.brief?.(id, w);
+    for (const [id, v] of this.vanAnderen(d?.ballen, keurBal)) this.seintjes.bal?.(id, v);
   }
   /** wat goedgekeurd is uit een rij [nummer, bericht] */
   vanAnderen(rij, keur) {
@@ -205,6 +213,10 @@ export class Verbinding {
   /** jouw briefje over een race aan iedereen */
   stuurBrief(w) {
     if (this.open) for (const c of this.lijnen.values()) this.zeg(c, this.spil ? { races: [[0, w]] } : { race: w });
+  }
+  /** een beeld van de wedstrijd of jouw knoppen aan iedereen */
+  stuurBal(v) {
+    if (this.open) for (const c of this.lijnen.values()) this.zeg(c, this.spil ? { ballen: [[0, v]] } : { bal: v });
   }
   klop() {
     const nu = performance.now(),

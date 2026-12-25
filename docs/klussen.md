@@ -49,8 +49,10 @@ een geclaimde taak eruit:
   uitnodiging. Je vliegt tegelijk hetzelfde level, ziet onderweg je plaats, en wie de meeste punten haalt wint (Claude).
   Bestanden: `src/samenrace.js`, `src/ringen.js`, `src/ringscherm.js`, `src/samenlijst.js`, `test/samenringen.mjs`. Getest met
   twee browsers op een computer, nog niet door mensen gespeeld.
-- `Nieuw` **Samen spelen via internet 4: voetballen.** Wens van Wim. Een wedstrijd op het schoolplein tegen elkaar. Na Samen
-  spelen 3.
+- `Afgerond` **Samen spelen via internet 4: voetballen.** Wens van Wim. Kies bij Voetbal voor Tegen iemand in de kamer. De
+  eerste die ja zegt speelt tegen je, de rest kijkt toe. Stopt je tegenstander, dan speelt de computer verder (Claude).
+  Bestanden: `src/samenbal.js`, `src/wedstrijd.js`, `src/verbinding.js`, `test/samenbal.mjs`. Getest met twee browsers op een
+  computer, nog niet door mensen gespeeld.
 - `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
   balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
   `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.

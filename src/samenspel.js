@@ -9,7 +9,8 @@ const BEURT = 1 / 20; // zo vaak gaat jouw plek de lijn op
 export class Samenspel {
   /**
    * vak = element voor de naambordjes, lees() = { M, S, R, weg } van dit moment
-   * seintjes: erbij(id), eraf(id), eind(reden), anders() als er iets aan de kamer verandert, race = die van samenrace.js
+   * seintjes: erbij(id), eraf(id), eind(reden), anders() als er iets aan de kamer verandert, race = die van samenrace.js,
+   * bal(id, b) = een bericht over de voetbalwedstrijd
    */
   constructor(M, vak, lees, seintjes, server) {
     Object.assign(this, { lees, seintjes });
@@ -27,6 +28,7 @@ export class Samenspel {
           }
         },
         brief: (id, b) => this.race.hoor(id, b),
+        bal: (id, b) => this.seintjes.bal?.(id, b),
         weg: (id) => {
           this.race.eraf(id);
           this.gasten.weg(id);
