@@ -321,7 +321,8 @@ een geclaimde taak eruit:
   klaar is en op de minikaart staat groen wat nog moet. Is alles gemaaid, dan groeit het in tien minuten weer aan (Claude).
   Bestanden: `src/maaier.js`, `src/maaiklus.js`, `src/snippers.js`, `src/balenklus.js`, `bouw/maaier.py`, `test/maaien.mjs`.
   Nog niet geprobeerd op een echte telefoon of met een echte controller.
-- `Nieuw` **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Na Boerderij 2.
+- `Aan het werk` (Claude, branch `claude/hark`, sinds 25-12-2026) **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Bouwt verder op
+  de maaier van #157. Bestanden: `src/hark.js`, `src/maaiklus.js`, `src/balenklus.js`, `bouw/hark.py`, `test/harken.mjs`.
 - `Nieuw` **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
   (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
 - `Nieuw` **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
