@@ -389,7 +389,9 @@ function springKnop() {
 /** uit de Chinook springen, en daarna het doek open; geeft of dat hier iets betekent */
 function parachute() {
   const v = R?.v;
-  if (F?.aan || R?.wacht || !['chinook', 'parachute'].includes(v?.soort)) return false;
+  if (F?.aan) return false;
+  if (R?.wacht) return true; // de laadklep gaat al open
+  if (!['chinook', 'parachute'].includes(v?.soort)) return false;
   if (v.soort === 'parachute') v.trek();
   else springUit();
   return true;
