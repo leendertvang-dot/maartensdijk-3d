@@ -250,13 +250,8 @@ Een huis aanpassen gaat zo:
   `MOB=1` geeft de tweede een telefoon, `BEELD=0` slaat de beelden over. Beelden in `werk/samen_*.png`.
 - `node test/samenrace.mjs` laat twee bezoekers tegen elkaar racen, op trekkers of met `MOB=1` in de helikopter. Eerst rekent
   hij het uitnodigen en starten na met een slechte lijn. De bezoekers zelf staan in `test/bezoekers.mjs`.
-  <<<<<<< ag2.md
 - `node test/andermotor.mjs` laat elk voertuig langskomen en meet hoe hard, van welke kant en met welke toon je het hoort.
-  \=======
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
-
-> > > > > > > ag3.md
-
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
   `MOB=1` als telefoon. Beelden in `werk/race_*.png`.
