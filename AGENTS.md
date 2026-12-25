@@ -114,6 +114,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `boer.js`                   | De trekkers waar je zelf mee rijdt, een oude en een grote; `VORMEN` zegt welke er zijn                             |
 | `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                                          |
 | `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                                           |
+| `dorpswegje.js`             | Twee oude stuwtjes in de sloot en zes leilinden langs de Dorpsweg                                                  |
 | `maaier.js`, `snippers.js`  | De schijvenmaaier achter je trekker: opzij draaien, zakken, maaien; en het gras dat wegvliegt                      |
 | `maaiklus.js`               | Maaien op het scherm: knop, uitleg, teller en kaart; `balenklus.js` verdeelt de toetsen                            |
 | `hark.js`, `harkklus.js`    | De dubbele cirkelhark, op dezelfde manier: veegt gemaaid gras op een rij                                           |
@@ -231,6 +232,8 @@ ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python 
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
+Panelen op donkere daken ziet hij niet. Die zijn met de hand van de luchtfoto gehaald en staan in `bronnen/zonnepanelen.json`,
+per pand als `[x, y, ligt]`: het midden van elk paneel, en of het op zijn kant ligt.
 Voor schuren en loodsen doet `python bouw/schuurdak.py` dat, en `python bouw/omgeving.py land` maakt de kleur van de weilanden.
 De tuinen en opritten leest `python bouw/erffoto.py`; zet bij een nieuwe foto dan ook het jaar bovenin dat bestand goed.
 

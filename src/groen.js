@@ -1,6 +1,7 @@
 // Bomen (3 niveaus), struiken, heggenrand en gras
 import { dunner } from './dunner.js';
 import * as T from 'three';
+import { linde } from './dorpswegje.js';
 import { KOP, LAND, LICHT, VLAKTE } from './glsl.js';
 import { FOTO } from './omgeving.js';
 const RUW = (v, f, U, x = {}) =>
@@ -696,7 +697,7 @@ export class Groen {
       t,
       t2: (x * 71 + z * 37) & 255,
       f: (x * 13 + z * 57) & 255,
-    }));
+    })).filter((b) => !linde(b.x, b.z));
     this.rb = new Map();
     this.bomen.forEach((b) => this.plant(b));
     this.g = new T.Group();
@@ -741,7 +742,7 @@ export class Groen {
     plat.setIndex([0, 1, 2, 0, 2, 3]);
     this.plat = plat;
     // struiken in een rooster
-    this.st = lees('struik', (x, z, r, h, k, t) => [x, z, r, h, k, t]);
+    this.st = lees('struik', (x, z, r, h, k, t) => [x, z, r, h, k, t]).filter((s) => !linde(s[0], s[1]));
     this.rst = new Map();
     for (const s of this.st) {
       const k = (Math.floor(s[0] / 20) + 500) * 1000 + Math.floor(s[1] / 20) + 500;
