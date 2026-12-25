@@ -66,10 +66,10 @@ DIENST = "https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?"
 GRAS = np.float32([0.078, 0.138, 0.033])  # hoe een gewoon weiland in het voorjaar in het spel hoort te zijn
 
 
-def haal(laag, stuk, punten):
-    """Het hele vak van BIN in tegels van stuk meter, elk opgehaald met zoveel punten per meter; terug op 1 m per beeldpunt."""
-    w, n, maat, _ = BIN
-    m = f"{WERK}/lente"
+def haal(laag, stuk, punten, vak=BIN, map_="lente"):
+    """Het hele vak in tegels van stuk meter, elk opgehaald met zoveel punten per meter; terug op 1 m per beeldpunt."""
+    w, n, maat, _ = vak
+    m = f"{WERK}/{map_}"
     os.makedirs(m, exist_ok=True)
 
     def tegel(a):
@@ -94,7 +94,7 @@ def haal(laag, stuk, punten):
     return np.vstack([np.hstack(t[j * k : j * k + k]) for j in range(k)])
 
 
-def land(lente, zomer):
+def land(lente, zomer, paden=None):
     """Grondkleur rond het dorp: weilanden en erven van de voorjaarsfoto, bos van de zomerfoto."""
     c = np.maximum(lin(lente[..., ::-1].astype(np.float32) / 255).astype(np.float32), 0.001)
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
@@ -116,11 +116,12 @@ def land(lente, zomer):
     # onverharde paden en greppels uit TOP10NL: op een meter per punt zijn die op de foto te vaag
     import buiten
 
-    with gzip.open(buiten.NAAM, "rt") as f:
-        L = json.load(f)["pad"]
+    if paden is None:
+        with gzip.open(buiten.NAAM, "rt") as f:
+            paden = json.load(f)["pad"]
     for soort, tint, dek in ((2, None, 0.55), (0, (0.150, 0.125, 0.086), 0.72), (1, (0.225, 0.208, 0.172), 0.85)):
         m = np.zeros((BIN[2] * 2,) * 2, np.uint8)
-        for q in L:
+        for q in paden:
             if q[2] == soort:
                 buiten.teken(m, q[0], q[1], 2, 1.0)
         m = cv2.resize(m.astype(np.float32), (BIN[2],) * 2, interpolation=cv2.INTER_AREA)[..., None] * dek
