@@ -53,6 +53,8 @@ export function keurStand(s) {
 const VERTRAGING = 130, // zoveel ms loopt een ander achter, zodat er altijd twee standen zijn om tussen te bewegen
   VOORUIT = 250, // zo lang vooruit gokken als er even niets komt
   SPRONG = 60, // meters tussen twee standen: dan is hij verplaatst via de kaart
+  // sneller dan dit in m/s kan hij niet zijn gegaan, ook niet als er een tijdje geen bericht kwam
+  hard = (soort) => (SOORTEN[soort] === 'f35' ? 500 : 120),
   hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /** maakt van losse standen een vloeiende beweging, ook als ze onregelmatig aankomen */
 export class Volger {
@@ -88,7 +90,7 @@ export class Volger {
     const a = rij[0],
       b = rij[1];
     if (!b || t <= a[T]) return { s: a, sprong: false };
-    if (a[0] !== b[0] || Math.hypot(b[X] - a[X], b[Z] - a[Z]) > Math.max(SPRONG, ((b[T] - a[T]) / 1000) * 500))
+    if (a[0] !== b[0] || Math.hypot(b[X] - a[X], b[Z] - a[Z]) > Math.max(SPRONG, ((b[T] - a[T]) / 1000) * hard(a[0])))
       return t < b[T] ? { s: a, sprong: false } : { s: b, sprong: true };
     const k = Math.min(t, b[T] + VOORUIT) - a[T],
       f = k / (b[T] - a[T]),

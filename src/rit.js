@@ -119,6 +119,10 @@ export class Rit {
   }
   /** dichtstbijzijnde plek op de rechterweghelft waar dit voertuig past */
   wegplek(x, z, kijk, a = this.vloot.auto) {
+    if (this.M.buiten && this.M.buitenRand(x, z)) {
+      const p = this.M.buiten.wegplek(x, z, kijk, a);
+      if (p) return p;
+    }
     const K = [];
     let krap = null;
     for (const w of this.wegen) {
@@ -206,7 +210,7 @@ export class Rit {
           ? 'niet'
           : c.staat || c.boven < LAAGSTE
             ? 'laag'
-            : this.binnenDorp(c.x, c.z)
+            : this.opHetLand(c.x, c.z)
               ? ''
               : 'buiten';
     if (mag()) return mag();
@@ -215,7 +219,7 @@ export class Rit {
     // eerst gaat de laadklep open; stil() laat weten wanneer
     c.klepOpen = true;
     await new Promise((klaar) => (this.opKlep = klaar));
-    // net over de dorpsrand gevlogen geeft niet: de wind blaast je terug
+    // net over de rand gevlogen geeft niet: de wind blaast je terug
     if (mag() && mag() !== 'buiten') {
       c.klepOpen = false;
       return mag();
@@ -246,24 +250,24 @@ export class Rit {
         return this.klaar();
       }
       this.uit = true;
-      if (this.binnenDorp(v.x, v.z)) {
+      if (this.opHetLand(v.x, v.z)) {
         v.land();
         return 'landt';
       }
-      // buiten het dorp is niets om op te lopen: hij brengt je naar de dichtstbijzijnde rand
-      const [x0, y0, x1, y1] = this.M.I.rand;
+      // zover weg is niets om op te lopen: hij brengt je naar de dichtstbijzijnde rand
+      const [x0, y0, x1, y1] = this.M.land;
       v.land(klem(v.x, x0 + 90, x1 - 90), klem(v.z, 90 - y1, -90 - y0));
       return 'terug';
     }
-    if (v.lucht && !this.binnenDorp(v.x, v.z)) return 'buiten';
+    if (v.lucht && !this.opHetLand(v.x, v.z)) return 'buiten';
     if (!v.lucht && v.snelheid > 1.2) {
       this.uit = true;
       return 'remt';
     }
     return this.klaar();
   }
-  binnenDorp(x, z) {
-    const [x0, y0, x1, y1] = this.M.I.rand;
+  opHetLand(x, z) {
+    const [x0, y0, x1, y1] = this.M.land;
     return x > x0 + 24 && x < x1 - 14 && -z > y0 + 14 && -z < y1 - 14;
   }
   /** de dichtstbijzijnde plek waar je kunt lopen; onder een parachute kom je ook midden in het spoor of een sloot neer */
@@ -290,7 +294,7 @@ export class Rit {
     v.U.uBinnen.value = 0;
     for (const k in v.in) v.in[k] = 0;
     if (v.soort === 'parachute') {
-      const [x0, y0, x1, y1] = this.M.I.rand,
+      const [x0, y0, x1, y1] = this.M.land,
         c = this.vloot.chinook;
       v.toon(false);
       S.zet(...this.loopplek(klem(v.x, x0 + 24, x1 - 24), klem(v.z, 24 - y1, -24 - y0)), v.kijk);

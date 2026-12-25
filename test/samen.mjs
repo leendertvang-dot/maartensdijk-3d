@@ -64,6 +64,18 @@ import { SOORTEN, Volger, keurStand, leesCode, maakStand, nieuweCode } from '../
   m.voeg(s(0, 0), 0);
   m.voeg(s(50, 900), 50);
   assert.ok([0, 900].includes(m.op(155).s[2]));
+  // ook als er een seconde geen bericht kwam; een F-35 kan die afstand wel echt gevlogen hebben
+  for (const [soort, glijdt] of [
+    ['fiets', false],
+    ['f35', true],
+  ]) {
+    const g = new Volger();
+    g.voeg(s(0, 0, soort), 0);
+    g.voeg(s(1000, 300, soort), 1000);
+    g.op(0);
+    const x = g.op(1000).s[2];
+    assert.equal(x > 1 && x < 299, glijdt, soort + ' staat op ' + x);
+  }
   // instappen: het oude ding blijft tot het nieuwe er is
   const i = new Volger();
   i.voeg(s(0, 0, 'loop'), 0);

@@ -453,7 +453,7 @@ async function springUit() {
       const tekst =
         nee === 'laag'
           ? t('Stijg eerst op tot {0} meter boven de grond, dan kun je springen.', LAAGSTE)
-          : t('Vlieg eerst boven het dorp, dan kun je springen.');
+          : t('Hier houdt het land op. Vlieg eerst terug, dan kun je springen.');
       return melding(tekst, 3600);
     }
     RL.stop();
@@ -490,10 +490,13 @@ async function rijd(soort) {
     }
     if (r === 'terug') {
       RL.stop();
-      return melding(t('Hij vliegt terug naar het dorp en landt daar. Nog een keer drukken: meteen daarheen.'), 5200);
+      return melding(
+        t('Hier houdt het land op. Hij vliegt terug en landt. Nog een keer drukken: meteen daarheen.'),
+        5200,
+      );
     }
     if (r === 'hangt') return melding(t('Land eerst met je parachute.'), 2600);
-    if (r === 'buiten') return melding(t('Hier kun je niet uitstappen. Vlieg eerst terug naar het dorp.'), 3600);
+    if (r === 'buiten') return melding(t('Hier kun je niet uitstappen. Vlieg eerst terug.'), 3600);
     if (r === 'remt' || zelfde) return;
   }
   RL.stop();
@@ -801,7 +804,10 @@ function samen() {
   if (SV && !$('dialog[open]') && !W && !F.aan) SV.toon();
 }
 /** erheen, een paar meter ervoor zodat je niet in elkaar staat */
-const naarSpeler = ({ x, z }) => {
+const naarSpeler = ({ id, x, z }) => {
+  // de laatste plek die binnenkwam, niet die waar hij in beeld nog heen beweegt
+  const s = SM.gasten.G.get(id)?.volger.rij.at(-1);
+  if (s) [x, z] = [s[2], s[4]];
   if (!W && !kerkEerst()) spring({ x: x + 2.5, y: -z, k: 90 });
 };
 /** wie vanaf het startscherm meedoet, begint bij degene die de kamer maakte */
@@ -1902,6 +1908,7 @@ function mini() {
   mk.fillStyle = '#d9e8c7';
   mk.fillRect(0, 0, 336, 336);
   mk.imageSmoothingQuality = 'high';
+  if (M.buitenRand(S.x, S.z, 168 / s)) M.buiten?.kaart(mk, S.x, S.z, s, 168);
   mk.drawImage(kb, 168 - x * s, 168 - y * s, b * s, h * s);
   if (SM?.aan)
     for (const p of SM.spelers.slice(1)) {
@@ -2179,7 +2186,7 @@ function leef(dt) {
     plek = eigen || P.plekken[0];
     await M.laadBasis([plek.x, -plek.y]);
     kb.src = M.L.url('kaart.webp');
-    S = new Speler(M.bots, M.I.h, doek);
+    S = new Speler((x, z) => M.vast(x, z), doek);
     S.gevoel = +$('#gevoel').value;
     S.bob = $('#bob').checked;
     S.opStap = () => G.stap(KB.binnen ? 2 : V.grond(S.x, S.z));

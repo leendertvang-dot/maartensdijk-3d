@@ -424,7 +424,8 @@ export const EN = {
   'Naar achteren slepen': 'Drag backwards',
   'Stijg eerst op tot {0} meter boven de grond, dan kun je springen.':
     'Climb to {0} metres above the ground first, then you can jump.',
-  'Vlieg eerst boven het dorp, dan kun je springen.': 'Fly over the village first, then you can jump.',
+  'Hier houdt het land op. Vlieg eerst terug, dan kun je springen.':
+    'The land ends here. Fly back first, then you can jump.',
   'Springen kan uit een vliegende Chinook. Stap in met K.': 'You can jump from a flying Chinook. Get in with K.',
   'Je springt! Met B gaat je parachute open.': 'You jump! Press B to open your parachute.',
   'Je springt! Tik op de parachute om hem te openen.': 'You jump! Tap the parachute to open it.',
@@ -448,10 +449,9 @@ export const EN = {
     'The rotor is spinning up. Then hold RT to take off.',
   'Hij landt zelf. Nog een keer drukken: meteen op de grond.':
     'It lands by itself. Press again to be on the ground at once.',
-  'Hij vliegt terug naar het dorp en landt daar. Nog een keer drukken: meteen daarheen.':
-    'It flies back to the village and lands there. Press again to go there at once.',
-  'Hier kun je niet uitstappen. Vlieg eerst terug naar het dorp.':
-    'You cannot get out here. Fly back to the village first.',
+  'Hier houdt het land op. Hij vliegt terug en landt. Nog een keer drukken: meteen daarheen.':
+    'The land ends here. It flies back and lands. Press again to go there at once.',
+  'Hier kun je niet uitstappen. Vlieg eerst terug.': 'You cannot get out here. Fly back first.',
   'Hier is geen plek. Loop een stukje verder en probeer het opnieuw.':
     'There is no room here. Walk a little further and try again.',
   Geland: 'Landed',
