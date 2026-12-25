@@ -49,7 +49,7 @@ een geclaimde taak eruit:
 - `Afgerond` **Leven in het land rond Maartensdijk.** Buiten het dorp rijden auto's en fietsers op het echte wegennet, je ziet de
   straatnamen, er liggen strepen op de weg en de smalle landwegen zijn getekend (Claude). Bestanden: `src/wegennet.js`,
   `src/buitenverkeer.js`, `src/strepen.js`, `bouw/buiten.py`.
-- `Nieuw` **De grote kaart laat ook het land rond het dorp zien.** De minikaart doet dat al.
+- `Aan het werk` (Claude, branch `claude/grote-kaart`, sinds 25-12-2026) **De grote kaart laat ook het land rond het dorp zien.** De minikaart doet dat al.
 - `Nieuw` **Lantaarns, heggen en verkeersborden in het land rond Maartensdijk.** Daar staan nu alleen huizen en bomen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
