@@ -808,37 +808,37 @@ export class Groen {
     q.push(b);
   }
   // bosjes, houtwallen en bossen buiten het dorp, herkend op de luchtfoto
-  omgeving(buf) {
-    const d = new DataView(buf),
-      n = d.byteLength / 8,
-      // per soort op de foto: struikje, loofboom, donker bos
+  /** L = lijsten met bomen: [gegevens, vakjes per meter] */
+  omgeving(...L) {
+    const // per soort op de foto: struikje, loofboom, donker bos
       keus = [
         [9, 3, 9, 4],
         [2, 10, 2, 3],
         [10, 2],
       ],
       bij = [];
-    for (let i = 0; i < n; i++) {
-      const o = i * 8,
-        s = d.getUint8(o + 5),
-        t = d.getUint8(o + 7),
-        k = keus[s][t % keus[s].length],
-        B = this.info.boom[k],
-        b = {
-          x: d.getInt16(o, true) / 8,
-          z: -d.getInt16(o + 2, true) / 8,
-          r: t * 0.0246,
-          s: (d.getUint8(o + 4) / 10 / B.H + d.getUint8(o + 6) / 20 / B.R) / 2,
-          k,
-          t: (t * 37) % 250,
-          t2: (t * 91) & 255,
-          f: (t * 13) & 255,
-          donker: s === 2 ? 170 + (t % 85) : d.getUint8(o + 6) > 84 ? 105 + (t % 95) : 30 + (t % 80),
-        };
-      b.h = b.s * B.H;
-      this.plant(b);
-      bij.push(b);
-    }
+    for (const [buf, per] of L)
+      for (let i = 0, d = new DataView(buf); i < d.byteLength / 8; i++) {
+        const o = i * 8,
+          s = d.getUint8(o + 5),
+          t = d.getUint8(o + 7),
+          k = keus[s][t % keus[s].length],
+          B = this.info.boom[k],
+          b = {
+            x: d.getInt16(o, true) / per,
+            z: -d.getInt16(o + 2, true) / per,
+            r: t * 0.0246,
+            s: (d.getUint8(o + 4) / 10 / B.H + d.getUint8(o + 6) / 20 / B.R) / 2,
+            k,
+            t: (t * 37) % 250,
+            t2: (t * 91) & 255,
+            f: (t * 13) & 255,
+            donker: s === 2 ? 170 + (t % 85) : d.getUint8(o + 6) > 84 ? 105 + (t % 95) : 30 + (t % 80),
+          };
+        b.h = b.s * B.H;
+        this.plant(b);
+        bij.push(b);
+      }
     this.buitenbomen = bij;
     this.vulPlaatjes();
   }

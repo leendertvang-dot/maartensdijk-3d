@@ -122,7 +122,7 @@ export class EigenFiets extends Voertuig {
     this.zet(this.pos, this.q);
   }
   plaats(hel) {
-    const y = 0.012 + (this.M.ophoging?.(this.pos.x, this.pos.z) || 0);
+    const y = 0.012 + (this.M.ophoging?.(this.pos.x, this.pos.z, this.h) || 0);
     this.pos.y = Number.isNaN(this.volgHoogte) ? y : this.volgHoogte;
     this.zet(this.pos, this.q.setFromEuler(this.e.set(0, this.kijk, hel)));
     this.midden.set(this.pos.x, this.pos.y + 0.9, this.pos.z);
@@ -163,7 +163,7 @@ export class EigenFiets extends Voertuig {
       return null;
     }
     const v = S.vaart,
-      grond = 0.012 + (this.M.ophoging?.(S.x, S.z) || 0),
+      grond = 0.012 + (this.M.ophoging?.(S.x, S.z, S.h) || 0),
       om = Math.atan2(Math.sin(S.koers - this.kijk), Math.cos(S.koers - this.kijk)),
       snelheid = klem(dt > 0 ? om / dt : 0, -4, 4);
     this.draai += (snelheid - this.draai) * naar(dt, 7);

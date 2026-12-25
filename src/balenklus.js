@@ -105,7 +105,7 @@ export class Balenklus {
     B.koppel(v);
     if (!v.hang(w, staat)) {
       // hier past hij er niet achter: samen naar het dichtstbijzijnde rechte stuk weg
-      const p = R.wegplek(v.x, v.z, v.kijk, v);
+      const p = R.wegplek(v.x, v.z, v.kijk, v, v.h);
       if (!p) {
         B.koppel(null);
         v.zetKar(null);
@@ -130,6 +130,14 @@ export class Balenklus {
       6500,
     );
     return true;
+  }
+  /** de wagen eraf, voor als je iets anders gaat doen dan balen halen */
+  los() {
+    if (!this.hangt) return;
+    const v = this.trekker;
+    this.B.koppel(null);
+    v.zetKar(null);
+    this.toon();
   }
   laden() {
     if (!this.trekker) return false;
