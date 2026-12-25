@@ -209,6 +209,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `chinook.py`                         | De Chinook                                                                                    |
 | `voetbal.py`                         | Het voetbalveld, de bal, de voetballers en het publiek                                        |
 | `d1.py`, `deel1/`                    | Het eerste stuk Dorpsweg, omgezet uit de Blender-scene                                        |
+| `wittegevel.py`                      | De voorgevel van de witte boerderij daarin: deur links en vijf ramen                          |
 | `blender/`                           | Alleen nodig voor nieuwe texturen, planten of auto's                                          |
 
 ## Coördinaten
