@@ -359,52 +359,57 @@ export class Dingen {
       this.snij(cam);
     };
     this.L = [];
-    this.M = {};
-    for (const n in VER) {
-      if (!dmeta[n]) continue;
-      const it = lees(n, (x, z, r, s, k, t) => [x, z, r, s, k, t]);
-      const soort = new Map();
-      for (const i of it) {
-        const k = n === 'naambord' ? 0 : i[4];
-        if (!soort.has(k)) soort.set(k, []);
-        soort.get(k).push(i);
-      }
-      for (const [k, l] of soort)
-        for (const lod of [0, 1, 2, 3]) {
-          const gn = `${n}${k}_${lod}`;
-          if (!geo[gn]) continue;
-          const g = new T.InstancedBufferGeometry();
-          for (const a in geo[gn].attributes) g.setAttribute(a, geo[gn].attributes[a]);
-          g.setIndex(geo[gn].index);
-          const A = new Float32Array(l.length * 4),
-            B = new Uint8Array(l.length * 4),
-            IA = new T.InstancedBufferAttribute(A, 4).setUsage(T.DynamicDrawUsage),
-            IB = new T.InstancedBufferAttribute(B, 4, true).setUsage(T.DynamicDrawUsage);
-          g.setAttribute('i_a', IA);
-          g.setAttribute('i_b', IB);
-          g.boundingSphere = new T.Sphere(new T.Vector3(), 1e4);
-          const o = new T.Mesh(g, this.mat);
-          o.frustumCulled = false;
-          o.matrixAutoUpdate = false;
-          o.renderOrder = 0;
-          this.g.add(o);
-          const V = VER[n],
-            meer = !!geo[`${n}${k}_${lod + 1}`];
-          this.L.push({
-            n,
-            l,
-            o,
-            g,
-            A,
-            B,
-            IA,
-            IB,
-            straal: reik(g),
-            d0: lod ? V[lod - 1] : 0,
-            d1: meer ? V[lod] : V[V.length - 1],
-          });
-        }
+    for (const n in VER)
+      if (dmeta[n])
+        this.erbij(
+          n,
+          lees(n, (x, z, r, s, k, t) => [x, z, r, s, k, t]),
+        );
+  }
+  /** een lijst dingen van een soort neerzetten: [x, z, draaiing, schaal, uitvoering, kleur] */
+  erbij(n, it) {
+    const { geo } = this;
+    const soort = new Map();
+    for (const i of it) {
+      const k = n === 'naambord' ? 0 : i[4];
+      if (!soort.has(k)) soort.set(k, []);
+      soort.get(k).push(i);
     }
+    for (const [k, l] of soort)
+      for (const lod of [0, 1, 2, 3]) {
+        const gn = `${n}${k}_${lod}`;
+        if (!geo[gn]) continue;
+        const g = new T.InstancedBufferGeometry();
+        for (const a in geo[gn].attributes) g.setAttribute(a, geo[gn].attributes[a]);
+        g.setIndex(geo[gn].index);
+        const A = new Float32Array(l.length * 4),
+          B = new Uint8Array(l.length * 4),
+          IA = new T.InstancedBufferAttribute(A, 4).setUsage(T.DynamicDrawUsage),
+          IB = new T.InstancedBufferAttribute(B, 4, true).setUsage(T.DynamicDrawUsage);
+        g.setAttribute('i_a', IA);
+        g.setAttribute('i_b', IB);
+        g.boundingSphere = new T.Sphere(new T.Vector3(), 1e4);
+        const o = new T.Mesh(g, this.mat);
+        o.frustumCulled = false;
+        o.matrixAutoUpdate = false;
+        o.renderOrder = 0;
+        this.g.add(o);
+        const V = VER[n],
+          meer = !!geo[`${n}${k}_${lod + 1}`];
+        this.L.push({
+          n,
+          l,
+          o,
+          g,
+          A,
+          B,
+          IA,
+          IB,
+          straal: reik(g),
+          d0: lod ? V[lod - 1] : 0,
+          d1: meer ? V[lod] : V[V.length - 1],
+        });
+      }
   }
   /** instanties van een auto op een bepaald detail, met plaats voor n stuks: i_a = x, z, draaiing, hoogte */
   stel(naam, n, mat, IA, IB) {

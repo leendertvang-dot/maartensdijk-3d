@@ -1,7 +1,8 @@
 """De A27 van Utrecht tot voorbij Hilversum, met de afslagen Bilthoven (32) en Hilversum (33), als stroken met hoogte.
 
 python bouw/a27.py haal      open data ophalen naar bronnen/a27.json.gz en a27_hoogte.png (NWB, TOP10NL en AHN)
-python bouw/a27.py           maakt public/data/a27.json en a27_bomen.bin, en haalt bomen op de weg uit omg_bomen.bin
+python bouw/a27.py           maakt public/data/a27.json en a27_bomen.bin, en haalt bomen, lantaarns, borden en hekken
+                               op de weg uit omg_bomen.bin, buiten_ding.json en buiten.bin
 
 Draai dit na wegen.py en buiten.py.
 
@@ -22,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 import cv2
 import numpy as np
 import shapely
+from omgeving import BIN
 from paden import *
 from shapely.geometry import LineString, Point, box, shape
 from shapely.ops import linemerge
@@ -337,6 +339,55 @@ def bomen(D, vrij):
     return np.array(uit, dtype=object)
 
 
+def op_de_weg(S, x, y):
+    """ligt dit punt op het asfalt van een strook, of in de dijk eronder?"""
+    for s in S:
+        P = s["P"]
+        a, u = P[:-1, :2], np.diff(P[:, :2], axis=0)
+        t = np.clip(((x - a[:, 0]) * u[:, 0] + (y - a[:, 1]) * u[:, 1]) / (u**2).sum(1), 0, 1)
+        d = np.hypot(*(a + u * t[:, None] - (x, y)).T)
+        i = int(d.argmin())
+        _, _, h, b = P[i] + (P[i + 1] - P[i]) * t[i]
+        meter = np.hypot(*u[:i].T).sum() + np.hypot(*u[i]) * t[i]
+        if h > 2.5 and any(v - 1 < meter < w + 1 for v, w in s.get("brug", [])):
+            continue  # eronder is ruimte
+        if d[i] < b - 0.2 or (h > 0.5 and d[i] < b + 1.5 + 1.6 * h):
+            return True
+    return False
+
+
+def ruim_op(S):
+    """lantaarns, borden, paaltjes, heggen en hekken weg die op de nieuwe weg of in de dijk staan"""
+    buurt = shapely.union_all([s["l"].buffer(float(s["P"][:, 3].max()) + 16) for s in S])
+
+    def raak(a, b=None):
+        N = 1 if b is None else 2 + int(np.hypot(*(b - a)) // 1.5)
+        return any(
+            shapely.contains_xy(buurt, *q) and op_de_weg(S, *q)
+            for q in (a if b is None else a + (b - a) * t for t in np.linspace(0, 1, N))
+        )
+
+    d = json.load(open(SITE + "/buiten_ding.json"))
+    for n, k in (("lamp", 4), ("bord", 4), ("paaltje", 4), ("heg", 6)):
+        L = np.reshape(d[n], (-1, k))
+        weg = np.array([raak(*np.reshape(q[: 4 if n == "heg" else 2] / 10, (-1, 2))) for q in L], bool)
+        d[n] = L[~weg].ravel().tolist()
+        print(n, "weg", int(weg.sum()), end=" ")
+    json.dump(d, open(SITE + "/buiten_ding.json", "w"), separators=(",", ":"))
+    # een hek is een vlak van vier punten: zonder oppervlak wordt het niet getekend, en het bestand blijft verder gelijk
+    B = bytearray(gzip.decompress(open(SITE + "/buiten.bin", "rb").read()))
+    n = int(np.frombuffer(B, "<u4", 1)[0])
+    kop = np.frombuffer(B, "<u4", n * 4, 4).reshape(-1, 4)
+    V = np.frombuffer(B, "<i2", int(kop[:, 2].sum()) * 12, 4 + n * 16).reshape(-1, 12)
+    hek = V[V[:, 3] >= 6].reshape(-1, 4, 12)
+    plek = hek[:, :2, [0, 2]] / (15.9, -15.9) + (BIN[0] + BIN[2] // 2, BIN[1] - BIN[2] // 2)
+    weg = np.array([raak(*q) for q in plek], bool)
+    hek[weg] = hek[weg][:, :1]
+    V[V[:, 3] >= 6] = hek.reshape(-1, 12)
+    print("hekken weg", int(weg.sum()) // 2, "van", len(hek) // 2)
+    open(SITE + "/buiten.bin", "wb").write(gzip.compress(bytes(B), 9, mtime=0))
+
+
 def maak():
     D = json.load(gzip.open(NAAM, "rt"))
     B, hoog = banen(D)
@@ -429,6 +480,7 @@ def maak():
     weg_ = shapely.union_all([s["l"].buffer(float(s["P"][:, 3].max()) + 3 + 1.2 * float(s["P"][:, 2].max() if s["s"] > 1 else 1)) for s in S])  # fmt: skip
     raakt = shapely.contains_xy(weg_, A["x"] / 8, A["y"] / 8)
     open(SITE + "/omg_bomen.bin", "wb").write(gzip.compress(A[~raakt].tobytes(), 9, mtime=0))
+    ruim_op(S)
     b = np.zeros(len(T), dtype=dt)
     for i, n in enumerate("xyhsrt"):
         b[n] = T[:, i].astype(int)
