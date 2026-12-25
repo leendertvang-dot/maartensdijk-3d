@@ -1,7 +1,7 @@
 // Het land langs de A27 in het noorden, tot in Hilversum: scherpe grond en huizen. Zie bouw/noord.py.
 // Pas opgehaald als je die kant op gaat of hoog vliegt, want in het dorp zie je er niets van.
 import * as T from 'three';
-import { dichtbij, panden, MAAT, Vlakte } from './buiten.js';
+import { dichtbij, panden, MAAT, stoftex, Vlakte } from './buiten.js';
 import { NOORD } from './omgeving.js';
 
 const ZUID = 1730, // tot hier loopt het land rond het dorp
@@ -31,23 +31,28 @@ export class Noord {
   async haal() {
     const { M } = this,
       { U } = M,
-      [foto, huizen, bomen, grond, ding, net] = await Promise.all([
+      [foto, huizen, bomen, grond, stof, ding, net] = await Promise.all([
         M.L.beeld('noord.webp', M.klein),
         M.L.bin('noord.bin'),
         M.L.bin('noord_bomen.bin'),
         M.L.bin('noord_grond.bin'),
+        M.L.bin('noord_soort.bin'),
         M.L.json('noord_ding.json'),
         M.L.json('noord_wegen.json'),
       ]);
     U.tFotoN.value = M.O.tex(foto, M.ad);
     const rij = (MAAT / 4) ** 2,
       hoog = new Uint8Array(huizen, panden(huizen, U, this.g, NOORD[0], NOORD[1], rij), rij);
+    const soort = new Uint8Array(stof);
+    stoftex(U, 'tStofN', soort, M.klein);
     U.uNoord.value = 1;
     M.G.omgeving(bomen, 4);
     if (!M.buiten) return;
     M.zetBuiten(ding);
     const [west, noord] = NOORD;
-    M.buiten.vlakten.push(new Vlakte(west, noord, [west + RUIM, ZUID, west + MAAT - RUIM, noord - RUIM], grond, hoog));
+    M.buiten.vlakten.push(
+      new Vlakte(west, noord, [west + RUIM, ZUID, west + MAAT - RUIM, noord - RUIM], grond, hoog, soort),
+    );
     this.net = net;
     this.klaar = true;
     this.wegen();
