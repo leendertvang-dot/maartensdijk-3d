@@ -1,4 +1,6 @@
 // Alles is gemaakt met WebAudio: wind, vogels, voetstappen, fiets, auto, helikopter, kerkklok, treinen en het verkeer op de A27.
+import { Motorklank } from './motorklank.js';
+
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Geluid {
@@ -410,114 +412,17 @@ export class Geluid {
     zet(B.rol.G.gain, ver * Math.min(0.12, v * 0.011));
     if (B.P.pan) zet(B.P.pan, o?.zit ? 0 : pan);
   }
-  // ---- auto: motor met acht cilinders, banden en gierende bocht ----
-  tikAuto({ toeren, gas, v, slip, x, z, zit, binnen, los }) {
-    const c = this.c;
+  // ---- auto, zie motorklank.js ----
+  tikAuto(o) {
     if (!this.A) {
-      if (!zit) return;
-      const uit = c.createGain(),
-        F = c.createBiquadFilter(),
-        P = c.createStereoPanner ? c.createStereoPanner() : c.createGain(),
-        s = c.createWaveShaper(),
-        K = new Float32Array(512);
-      uit.gain.value = 0;
-      F.type = 'lowpass';
-      F.frequency.value = 900;
-      F.Q.value = 0.8;
-      for (let i = 0; i < 512; i++) K[i] = Math.tanh((i / 255.5 - 1) * 2.4);
-      s.curve = K;
-      // een werkslag van twee omwentelingen als grondtoon; de achtste boventoon is het vuren van de cilinders
-      const H = [
-          0, 0.1, 0.24, 0.16, 0.5, 0.14, 0.24, 0.2, 1, 0.14, 0.2, 0.12, 0.42, 0.1, 0.12, 0.08, 0.5, 0.06, 0.08, 0.05,
-          0.22, 0.04, 0.05, 0.03, 0.26,
-        ],
-        re = new Float32Array(H.length),
-        im = new Float32Array(H.length);
-      H.forEach((a, i) => {
-        re[i] = a * Math.cos(i * i * 0.7);
-        im[i] = a * Math.sin(i * i * 0.7);
-      });
-      // een motor loopt nooit helemaal gelijk
-      const loop = c.createGain(),
-        bron = c.createBufferSource();
-      bron.buffer = this.ruis;
-      bron.loop = true;
-      bron.playbackRate.value = 0.12;
-      loop.gain.value = 130;
-      bron.connect(loop);
-      bron.start();
-      const w = c.createPeriodicWave(re, im),
-        g = c.createGain();
-      g.gain.value = 0.75;
-      const o = [0, 5].map((cent) => {
-        const q = c.createOscillator();
-        q.setPeriodicWave(w);
-        q.frequency.value = Math.max(1, toeren / 120);
-        q.detune.value = cent;
-        loop.connect(q.detune);
-        q.connect(g);
-        q.start();
-        return q;
-      });
-      g.connect(s).connect(F).connect(uit);
-      const rasp = this.lus(700, 1.4, 'bandpass', 0, false, uit);
-      uit.connect(P).connect(this.uit);
-      const gier = c.createOscillator(),
-        gg = c.createGain(),
-        gf = c.createBiquadFilter();
-      gier.type = 'sawtooth';
-      gier.frequency.value = 860;
-      gg.gain.value = 0;
-      gf.type = 'bandpass';
-      gf.frequency.value = 1300;
-      gf.Q.value = 2.5;
-      gier.connect(gf).connect(gg).connect(P);
-      gier.start();
-      this.A = {
-        uit,
-        F,
-        P,
-        o,
-        rasp,
-        gier,
-        gg,
-        rol: this.lus(560, 0.7, 'bandpass', 0, false, P),
-        sis: this.lus(1500, 6, 'bandpass', 0, false, P),
-        grind: this.lus(3600, 0.8, 'bandpass', 0, false, P),
-      };
+      if (!o.zit) return;
+      this.A = new Motorklank(this);
     }
-    const A = this.A,
-      t = c.currentTime,
-      zet = (p, w, k = 0.045) => p.setTargetAtTime(w, t, k),
-      { d, pan } = this.hoor(x, z, 0.6),
-      ver = zit ? 1 : 1.2 / (1 + d / 9),
-      f = Math.max(1, toeren / 120),
-      r = toeren / 7000,
-      loopt = toeren > 300 ? 1 : 0;
-    for (const o of A.o) zet(o.frequency, f);
-    zet(A.F.frequency, (260 + gas * 2300 + toeren * 0.28) * (binnen ? 0.42 : 1));
-    zet(A.rasp.F.frequency, 240 + toeren * 0.16);
-    zet(A.rasp.G.gain, gas * r * 0.5 * loopt);
-    zet(A.uit.gain, loopt * ver * (0.07 + gas * 0.12 + r * 0.08) * (binnen ? 1.15 : 1), 0.06);
-    zet(A.rol.G.gain, Math.min(0.13, v * 0.0045) * ver * (binnen ? 0.8 : 1), 0.1);
-    zet(A.rol.F.frequency, 340 + v * 16, 0.1);
-    zet(A.grind.G.gain, los ? Math.min(0.1, v * 0.012) * ver : 0, 0.08);
-    const g = slip > 0.15 && v > 3 && !los ? Math.min(1, slip) : 0;
-    zet(A.sis.G.gain, g * 0.5 * ver);
-    zet(A.gg.gain, g * 0.045 * ver);
-    zet(A.gier.frequency, 780 + g * 160 + Math.sin(t * 31) * 24, 0.02);
-    if (A.P.pan) zet(A.P.pan, zit ? 0 : pan, 0.1);
+    this.A.tik(o);
   }
   /** korte klik en dip bij het schakelen */
   schakel() {
-    const A = this.A;
-    if (!A || !this.aan) return;
-    const t = this.c.currentTime,
-      g = A.uit.gain;
-    g.cancelScheduledValues(t);
-    g.setTargetAtTime(0.03, t, 0.012);
-    g.setTargetAtTime(0.16, t + 0.09, 0.03);
-    this.tikje(900, 0.03, 0.05, 1.5);
+    if (this.A && this.aan) this.A.schakel();
   }
   /** kort stukje ruis */
   tikje(f, g, d, q = 1, doel = this.uit, wacht = 0, type = 'bandpass') {
