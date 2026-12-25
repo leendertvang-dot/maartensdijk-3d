@@ -279,8 +279,12 @@ for x_ in bgt["bak"]:
 
 
 # ---- auto's ----
+AUTO_MAAT = 0.9  # iets kleiner dan echt, dan kun je elkaar in de straat goed passeren; gelijk aan die in src/dingen.js
+RUIM = 4.2  # zoveel meter weg moet er naast een geparkeerde auto vrij blijven
+
+
 def auto(x, y, ro):
-    zet("auto", x, y, ro, 1.0, int(r.choice([0, 1, 2, 3], p=[0.46, 0.28, 0.2, 0.06])), int(r.integers(0, 12)))
+    zet("auto", x, y, ro, AUTO_MAAT, int(r.choice([0, 1, 2, 3], p=[0.46, 0.28, 0.2, 0.06])), int(r.integers(0, 12)))
 
 
 np_ = 0
@@ -334,11 +338,15 @@ for s, g, l, t, z in T:
             n = np.array([u[1], -u[0]])
             s_ = r.uniform(4, 9)
             while s_ < L_ - 4:
-                c = a + u * s_ - n * 1.08
+                c = a + u * s_ - n * 0.98
                 ok = (
                     r.random() < 0.30
                     and all(hs(SO, *(a + u * (s_ + k) + n * 0.35)) == 3 for k in (-2.4, 0, 2.4))
-                    and all(hs(SO, *(a + u * (s_ + k) - n * w)) == 1 for k in (-2.6, 2.6) for w in (0.5, 3.2, 5.0))
+                    and all(
+                        hs(SO, *(a + u * (s_ + k) - n * w)) == 1
+                        for k in (-2.6, 0, 2.6)
+                        for w in (0.5, 1.9, 3.2, 4.6, 1.8 + RUIM)
+                    )
                 )
                 if ok:
                     sn = straat(*c)
@@ -349,7 +357,7 @@ for s, g, l, t, z in T:
 print("auto in vakken", np_, "langs de weg", ns_, "totaal", len(OBJ["auto"]))
 for x, y, ro, *_ in OBJ["auto"]:
     d_ = np.array([math.cos(ro), math.sin(ro)])
-    lijn(COL, np.array([x, y]) - d_ * 1.4, np.array([x, y]) + d_ * 1.4, 1.7)
+    lijn(COL, np.array([x, y]) - d_ * 1.4, np.array([x, y]) + d_ * 1.4, 1.5)
 # parkeerstrepen
 for c, ro, la in VAK:
     d_ = np.array([math.cos(ro), math.sin(ro)])

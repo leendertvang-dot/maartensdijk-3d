@@ -289,8 +289,14 @@ for n, rr in (
 rast([box(x - 1.6, y - 1.6, x + 1.6, y + 1.6) for x, y in schoolplein.SCHUUR], 1, C_)
 DEEL1.botsing(C_, HX0, HY0, RH)
 gren = np.zeros((HY, HX), np.uint8)
-rast([box(-1198, Y0 + 12, X1 - 12, Y1 - 12)], 1, gren)
+rast([box(X0 + 12, Y0 + 12, X1 - 12, Y1 - 12)], 1, gren)
 C_[gren == 0] = 1
+# het spoor zelf is dicht, behalve waar een straat eroverheen gaat: daar bewaken de slagbomen in trein.js
+BAAN = unie(
+    [LineString(np.array(l) / 100).buffer(2.4) for _, t, c in bgt["spoor"] for l in ([c] if t == "LineString" else c)]
+)
+OVER = unie([l.buffer(4.3) for (n, *_), l in NW if n == "Dorpsweg"])
+rast(parts(BAAN.difference(OVER)), 1, C_)
 bits = np.packbits(C_ > 0, axis=1, bitorder="little")
 open(UIT + "/bots.bin", "wb").write(gzip.compress(bits.tobytes(), 9, mtime=0))
 # ---- soort grond (.5 m) voor gras en voetstap ----
