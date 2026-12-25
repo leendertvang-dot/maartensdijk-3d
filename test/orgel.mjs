@@ -109,7 +109,12 @@ const stap = (n, blind = true) => p.evaluate(([n, b]) => __stap(n, b), [n, blind
     if (!metBeeld) return;
     await stap(10, false);
     await p.evaluate(() => __md.M.R.getContext().finish());
-    await p.screenshot({ path: path.join(WERK, `orgel_${mob ? 'mob_' : ''}${n}.jpg`), quality: 90, type: 'jpeg' });
+    await p.screenshot({
+      path: path.join(WERK, `orgel_${mob ? 'mob_' : ''}${n}.jpg`),
+      quality: 90,
+      type: 'jpeg',
+      timeout: 120000,
+    });
   },
   loop = (l, r, vaart) =>
     p.evaluate(
