@@ -225,6 +225,12 @@ een geclaimde taak eruit:
 - `Afgerond` **Bosgrond onder de bomen en parkeren achter het winkelcentrum.** Onder aaneengesloten bomen ligt nu aarde met
   struiken in plaats van klinkers, bijna drie hectare. Achter het winkelcentrum ligt een grindveld met auto's (Claude). Bestanden:
   `bouw/tuin.py`, `bouw/grond.py`, `bouw/ding.py`.
+- `Aan het werk` (Claude, branch `claude/erven`, sinds 25-12-2026) **Bedrijfserven en zonnepanelen op platte daken.** Grote
+  erven liggen vol klinkers waar in het echt grind of beton ligt. Op platte daken ontbreken de rijen zonnepanelen.
+  Bestanden: `bouw/tuin.py`, `bouw/dakfoto.py`, `bouw/huis.py`, `bouw/bronnen/daken.json`.
+- `Aan het werk` (Claude, branch `claude/naaldbomen`, sinds 25-12-2026) **Naaldbomen waar ze echt staan.** Welke boom een
+  conifeer is, raadt het spel nu op hoogte. Op de luchtfoto van het vroege voorjaar is het te meten: loofbomen zijn dan kaal.
+  Bestanden: `bouw/ding.py`, `bouw/dakfoto.py`, `bouw/boomfoto.py`, `bouw/luchtfoto.py`.
 - `Afgerond` **Bedrijfserven, verdwenen gebouwen en platte daken.** Drie gesloopte gebouwen zijn weg, negen schuren zijn nu
   de zwembaden die het echt zijn, op platte daken liggen zonnepanelen en lichtkoepels, en brede erven zijn grind of beton
   (Claude). Bestanden: `bouw/anders.py`, `bouw/platdak.py`, `bouw/dakfoto.py`, `bouw/tuin.py`, `bouw/huis.py`,
