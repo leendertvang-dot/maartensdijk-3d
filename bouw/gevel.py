@@ -1,6 +1,7 @@
 """Kiest per huis materialen en ramen, en zet alles om in vlakken."""
 
 from gebouw import *
+from tabel_groot import SOORT
 
 BK = Bak()
 lin = lambda c: np.clip(np.asarray(c, float), 0, 1) ** 2.2
@@ -21,6 +22,8 @@ IND = unie([geo(x[1], x[2]) for x in D["top"]["functioneel_gebied_vlak"] if x[0]
 
 
 def soort(p):
+    if str(p.id)[-6:] in SOORT:
+        return SOORT[str(p.id)[-6:]]
     for n, gs in top.items():
         for g in gs:
             if g.intersection(p.fp).area > 0.4 * p.opp:
@@ -540,7 +543,7 @@ def gevelvul(p):
                     r,
                 )
             if c > 0.7 and not p.deur and g.L > 5:
-                raam(g, "winkel", g.L / 2 - 1.2, 0.06, 2.4, 2.4, DON, None, 0.03)
+                raam(g, "pui3", g.L / 2 - 1.2, 0.06, 2.4, 2.4, DON, None, 0.03)
                 kist(g, g.L / 2 - 1.9, g.L / 2 + 1.9, 2.6, 2.78, 1.8, "verf", (0.8, 0.8, 0.78), f="tnewb")
                 p.deur = (pt(g, g.L / 2, 0, 1.2), g.n)
             if p.s == "flat" and abs(c) > 0.7 and g.L > 9:
