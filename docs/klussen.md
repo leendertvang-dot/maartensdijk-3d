@@ -43,19 +43,26 @@ een geclaimde taak eruit:
   laten bijna overal 4,2 meter weg vrij. Goten, straatkolken, putdeksels en slijtage in de straat, en verkleuring in de
   gevels (Claude). Je eigen auto is even groot gebleven. Bestanden: `bouw/straatwerk.py`, `bouw/ding.py`, `bouw/bodem.py`,
   `src/dingen.js`, `src/verkeer.js`, `src/wereld.js`.
-- `Aan het werk` (Claude, branch `claude/echte-tuinen`, sinds 25-12-2026) **Tuinen zoals ze echt liggen.** Gras of tegels, en de
-  kleur van de tegels, worden nu geloot. Lees per tuin van de open luchtfoto waar het groen is en waar niet. Bestanden:
-  `bouw/tuin.py`, `bouw/wegfoto.py`.
-- `Aan het werk` (Claude, branch `claude/echte-bomen`, sinds 25-12-2026) **Bomen op hun echte plek en hoogte.** De bomen in de
-  tuinen staan nu willekeurig en alle hoogtes zijn geschat. Lees ze uit de open hoogtekaart van Nederland (AHN). Bestanden:
-  `bouw/ding.py`, nieuw `bouw/hoogte.py`.
-- `Aan het werk` (Claude, branch `claude/echte-kleuren`, sinds 25-12-2026) **Licht en kleur zoals het dorp echt is.** De zon is
-  te oranje, het groen te fel en de straten te rood. Meet de kleuren op de open luchtfoto en stel licht, groen en straten
-  daarop af. Bestanden: `src/glsl.js`, `src/groen.js`, `src/wereld.js`, `bouw/bodem.py`.
-- `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen en alle dakkleuren zijn gedaan, zie
-  hierboven. Open: winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp
-  herkenbaarder en realistischer: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties, begin
-  met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
+- `Afgerond` **Grote gebouwen kloppen.** Een stuk of tien stallen, loodsen en een rij woningen stonden als school of flat in het
+  dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
+  hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
+  `bouw/tabel_groot.py`, `bouw/gevel.py`, `bouw/huis.py`.
+- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
+  `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en
+  verhoudingen. Gebruik echte referenties en bewaak prestaties op telefoons.
+- `Aan het werk` (Claude, branch `claude/blinde-muren`, sinds 25-12-2026) **Hoge muren zonder raam boven.** Smalle muurdelen aan de voorkant hebben boven geen raam, onder meer in de
+  Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Tuinlaan. Los stuk van de taak hierboven. Bestanden: `bouw/los.py`,
+  `test/gevels.py`.
+- `Afgerond` **Tuinen zoals ze echt liggen.** Gras, tegels en de kleur ervan komen per tuin van de open luchtfoto. Heggen en
+  schuttingen staan waar de hoogtekaart ze meet, laag of hoog, en waar niets staat blijft het open (Claude). Bestanden:
+  `bouw/tuin.py`, `bouw/wegfoto.py`, `bouw/hoogte.py`.
+- `Afgerond` **Bomen op hun echte plek en hoogte.** Ruim 7.600 bomen in tuinen, bos en weiland en 2.000 straatbomen staan en
+  zijn zo hoog als op de open hoogtekaart van Nederland (AHN). De soort is een schatting uit hoogte en breedte (Claude).
+  Bestanden: `bouw/hoogte.py`, `bouw/ding.py`.
+- `Afgerond` **Licht en kleur zoals het dorp echt is.** De kleur van ruim 1.500 stukken straat en stoep is gemeten op de open
+  luchtfoto. De zon is geen zonsondergang meer, het groen is niet meer fel en schaduwen zijn beter te zien. Alleen bij de
+  kerk is de hele Dorpsweg nog rood, zoals in het echt (Claude). Bestanden: `bouw/wegfoto.py`, `bouw/bodem.py`,
+  `src/glsl.js`, `src/groen.js`, `src/wereld.js`.
 - `Afgerond` **Snelheid nauwkeurig regelen.** De auto en de trekker trekken geleidelijk op, en hoe ver je het gas intrapt
   bepaalt ook hoe hard je gaat: met weinig gas rij je stapvoets. De joystick remt nu ook geleidelijk (Claude). Bestanden:
   `src/auto.js`, `src/boer.js`, `src/rit.js`, `test/rijden.mjs`. Alleen nagebootst getest; de trekker heeft nog geen kar.
@@ -173,9 +180,16 @@ een geclaimde taak eruit:
   doeltrappen (Claude). Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `bouw/voetbal.py`, `bouw/schoolplein.py`.
 - `Afgerond` **Andere toetsen bij voetbal.** Wens van Wim: X is passen, en zonder bal vasthouden om hem af te pakken; C is
   schieten, Z is rennen. De oude toetsen werken ook nog (Claude). Bestanden: `src/app.js`, `src/wedstrijd.js`.
-- `Nieuw` **Boerderij met werkende machines (grote taak).** Idee van Wim: een boerderij waar je zelf het land bewerkt, zoals in een
-  landbouwsimulator, met onder meer een maaier, een hark en een balenpers. Splits dit in kleinere taken voordat je begint
-  en stem af met de lopende taken voor de balen en de kipper (`claude/balen`).
+- `Aan het werk` (Claude, branch `claude/boerderij-gras`, sinds 25-12-2026) **Boerderij 1: gras dat verandert.** Idee van Wim: een boerderij waar je zelf het land bewerkt, zoals in een
+  landbouwsimulator. Begin met één weiland dat per plek onthoudt of het gras hoog staat, gemaaid is of op een rij ligt, en
+  dat ook laat zien. Rekenen apart van beeld, in eigen bestanden. Kan los van de machines.
+- `Nieuw` **Boerderij 2: maaier.** Achter je eigen trekker, maait het hoge gras van Boerderij 1. Gebruik `src/kar.js` uit
+  `claude/balen` voor het aankoppelen en meelopen; begin dus pas als die op `main` staat.
+- `Nieuw` **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Na Boerderij 2.
+- `Nieuw` **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
+  (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
+- `Nieuw` **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
+  uitleg en een teller voor het werk. Stem af met de taak voor de kipper. Na Boerderij 2.
 - `Aan het werk` (Claude, branch `claude/orgel`, sinds 25-12-2026) **Orgel spelen in de dorpskerk.** Idee van Wim: loop de kerk in naar het orgel en bespeel het zelf. Daarvoor moet de
   kerk ook een binnenkant krijgen. Stem af met de lopende taak voor de kerktoren (`claude/kerktoren`).
 
@@ -192,6 +206,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Spelcontroller** voor lopen, rijden en vliegen (Claude). Bestand: `src/pad.js`. Alleen nagebootst getest.
 - `Afgerond` **Engelse versie** met een schakelaar op het startscherm en onder Meer (Claude). Bestand: `src/engels.js`.
 - `Afgerond` **Toegankelijkheid.** Kaart en menu met het toetsenbord, betere contrasten en zichtbare focus (Codex).
+- `Afgerond` **Meer soorten auto's.** Er staan er nu acht in het dorp: ook een stadsauto, een middenklasser, een sedan en een
+  kleine bestelwagen, zonder merk (Claude). Bestanden: `bouw/blender/auto2.py`, `bouw/ding.py`, `src/dingen.js`,
+  `src/motor.js`. Het rijdende verkeer gebruikt nog de eerste vier.
 
 ## Kloppend maken
 
@@ -201,8 +218,24 @@ een geclaimde taak eruit:
 - `Afgerond` **Verkeer op de Tolakkerweg.** Zes auto's rijden tussen noord, zuid en de Dorpsweg over de rotonde. Ze geven voorrang
   en stoppen voor wie oversteekt. Auto's van de Dorpsweg rijden nu door de rotonde op (Claude). Bestanden: `src/rotonde.js`,
   `src/verkeer.js`.
-- `Nieuw` **Fietsers en de trekker verdwijnen vlak voor de rotonde.** Aan de westkant van de Dorpsweg springen ze naar de andere
+- `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Fietsers en de trekker verdwijnen vlak voor de rotonde.** Aan de westkant van de Dorpsweg springen ze naar de andere
   kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
-- `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Gevels van de Tolakkerweg nakijken.** Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
+- `Aan het werk` (Claude, branch `claude/bosgrond`, sinds 25-12-2026) **Bosgrond onder de bomen en parkeren achter het
+  winkelcentrum.** In het bos in het oosten liggen klinkers, omdat bruin blad op de luchtfoto daarop lijkt. En achter het
+  winkelcentrum hoort een grindveld met auto's. Bestanden: `bouw/tuin.py`, `bouw/grond.py`, `bouw/ding.py`.
+- `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
+- `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
+  staat, waar en hoe hoog. Alleen onder bomen is het nog een schatting (Claude). Bestanden: `bouw/schoorsteen.py`,
+  `bouw/huis.py`.
+- `Afgerond` **Oude boerderijen en bomen op het tuinpad.** Zeven grote oude huizen en boerderijen hadden een moderne flatgevel en
+  hebben nu een eigen gevel, met de soort en het dak van de luchtfoto. Bomen staan niet meer op een looppad (Claude). Ramen en
+  luiken zijn een aanname. Bestanden: `bouw/tabel_dorpsweg.py`, `bouw/tabel_groot.py`, `bouw/tuin.py`, `bouw/ding.py`.
+- `Afgerond` **Sportpark, volkstuinen en begraafplaats.** Waar kale vlakken lagen, liggen nu tennis op gravel, padel, korfbal en
+  voetbal met lijnen, doelen, hekken en lichtmasten, de moestuinen met kasjes, en de begraafplaats zonder namen. Alles op maat
+  van de luchtfoto (Claude). Bestanden: `bouw/sportpark.py`, `bouw/volkstuin.py`, `bouw/stelsel.py`. Wat er in de bedden groeit
+  is verzonnen.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
+- `Afgerond` **Geparkeerde auto's en strepen netter.** Gewone Nederlandse autokleuren, donkere naden in plaats van lichte, en de
+  witte strepen op de Dorpsweg lopen door bij de kerk. Gras achter je rug of op straat wordt niet meer getekend: 11% minder
+  driehoeken op de laan, het beeld is gelijk (Claude). Bestanden: `src/dingen.js`, `src/groen.js`, `bouw/bodem.py`.

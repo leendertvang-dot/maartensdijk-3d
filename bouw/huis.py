@@ -138,7 +138,9 @@ for i in np.where(isw)[0]:
                     cel=ce,
                     k=k,
                 )
-    if NB[i] < 0 and l > 0.5 and z0 < 0.1 and p.s in ("huis", "flat", "groot", "winkel"):  # plint
+    if (
+        NB[i] < 0 and l > 0.5 and z0 < 0.1 and p.s in ("huis", "flat", "groot", "winkel", "zaal", "woon", "rij")
+    ):  # plint
         q = lambda s, z, o: (a[0] + U[i, 0] * s + NO[i, 0] * o, a[1] + U[i, 1] * s + NO[i, 1] * o, z)
         BK.quad(
             (q(0, -0.1, 0.015), q(l, -0.1, 0.015), q(l, 0.28, 0.015), q(0, 0.28, 0.015)),
@@ -193,6 +195,11 @@ for fi, q in enumerate(FA):
     BK.poly(Z, I, q.n, uv, LI[la], t, k=k)
     q.la, q.lt = la, t
     q.e1, q.e2 = e1, e2
+# lichtplaten in stallen en loodsen
+for p in PN:
+    if p.s in ("hal", "stal"):
+        nd += groot.daklicht(p, [FA[i] for i in p.fi if hasattr(FA[i], "la")], KEYS[p.i])
+print("lichtplaten", nd)
 # twee dakvlakken naast elkaar in een vlak: door het afronden op centimeters blijft daar een kier. Leg er een strook onder
 for i in range(len(E)):
     if NB[i] < 0 or drop[i] > 0.28 or L[i] < 0.5:
@@ -388,6 +395,25 @@ for i, j in RD_:
         BK.quad(c, ((0, 0), (L[i], 0), (L[i], 0.2), (0, 0.2)), la, tuple(np.array(lt) * 0.85), k=k)
     if L[i] > 2.0 and (p.i not in NOK or NOK[p.i][0] < L[i]):
         NOK[p.i] = (L[i], i, z)
+
+
+def schoorsteen(p, c, u, n, z, h, rij):
+    """gemetselde schoorsteen met betonnen dekplaat en pijp, midden op c, h meter boven het dak"""
+    global ns
+    w = (0.95 if p.schoor != 2 else 0.7) if rij else 0.62 if p.jaar > 1950 else 0.8
+    o = c - u * w / 2 - n * 0.24
+    m = (p.m, p.mt) if p.m.startswith("steen") else ("steen_oud", (1, 1, 1))
+    k = KEYS[p.i]
+    BK.doos((*o, z - 0.5), u * w, n * 0.48, h + 0.5, LI[m[0]], m[1], faces="nesw", k=k)
+    plaat = (*(o - u * 0.06 - n * 0.06), z + h)
+    BK.doos(plaat, u * (w + 0.12), n * 0.6, 0.08, LI["beton"], (0.8, 0.8, 0.8), k=k, faces="tneswb")
+    pijp = (*(c - u * 0.12 - n * 0.12), z + h + 0.08)
+    BK.doos(pijp, u * 0.24, n * 0.24, 0.3, LI["steen_rood"], (1.1, 0.8, 0.7), k=k)
+    ns += 1
+
+
+with open(os.path.join(BRON, "schoorstenen.json"), encoding="utf-8") as f:  # schoorsteen.py
+    SCHOOR = json.load(f)
 for pi, (l, i, z) in NOK.items():
     p = PN[pi]
     S_ = p.st
@@ -395,38 +421,30 @@ for pi, (l, i, z) in NOK.items():
     if p.s not in ("huis", "groot") or p.opp < 40:
         continue
     rij = p.gn > 2
-    if (p.schoor is None and p.jaar < 1996 and r.random() < 0.8) or p.schoor in (1, 2):
+    # wat gemeten is telt; alleen waar een boom over het dak hangt blijft het een schatting
+    gemeten = SCHOOR.get(str(p.id)[-6:])
+    if gemeten is None:
+        geloot = p.schoor is None and p.jaar < 1996 and r.random() < 0.8
         # in een rij staat de schoorsteen op de muur met de buren: een per twee huizen (1) of bij elk huis (2)
-        links = np.array([-p.front[1], p.front[0]]) @ U[i] < 0
-        if rij and p.schoor != 2 and p.k % 2:
+        if not (geloot or p.schoor in (1, 2)) or rij and p.schoor != 2 and p.k % 2:
             continue
+        links = np.array([-p.front[1], p.front[0]]) @ U[i] < 0
         e = (0.0 if links else l) if rij else l * r.choice([0.16, 0.84, 0.5], p=[0.4, 0.4, 0.2])
         c = E[i, :2] + U[i] * (e if rij else np.clip(e, 0.35, l - 0.35))
-        w = (0.95 if p.schoor != 2 else 0.7) if rij else 0.62 if p.jaar > 1950 else 0.8
-        h = 0.95 + r.random() * 0.35
-        o = c - U[i] * w / 2 - NO[i] * 0.24
-        m = (p.m, p.mt) if p.m.startswith("steen") else ("steen_oud", (1, 1, 1))
-        BK.doos((*o, z - 0.5), U[i] * w, NO[i] * 0.48, h + 0.5, LI[m[0]], m[1], faces="nesw", k=KEYS[pi])
-        BK.doos(
-            (*(o - U[i] * 0.06 - NO[i] * 0.06), z + h),
-            U[i] * (w + 0.12),
-            NO[i] * 0.6,
-            0.08,
-            LI["beton"],
-            (0.8, 0.8, 0.8),
-            k=KEYS[pi],
-            faces="tneswb",
-        )
-        BK.doos(
-            (*(c - U[i] * 0.12 - NO[i] * 0.12), z + h + 0.08),
-            U[i] * 0.24,
-            NO[i] * 0.24,
-            0.3,
-            LI["steen_rood"],
-            (1.1, 0.8, 0.7),
-            k=KEYS[pi],
-        )
-        ns += 1
+        schoorsteen(p, c, U[i], NO[i], z, 0.95 + r.random() * 0.35, rij)
+        continue
+    for x, y, h in gemeten:
+        c = np.array((x, y))
+        langs, dwars = (c - E[i, :2]) @ U[i], (c - E[i, :2]) @ NO[i]
+        if abs(dwars) < 0.8 and -0.5 < langs < l + 0.5:
+            c, zd = E[i, :2] + U[i] * np.clip(langs, 0.3, max(l - 0.3, 0.3)), z  # op de nok
+        else:
+            F = [FA[f] for f in p.fi if FA[f].n[2] > 0.2 and FA[f].poly.distance(Point(x, y)) < 0.3]
+            if not F:
+                continue
+            zd = max(f.m[2] - f.n[:2] @ (c - f.m[:2]) / f.n[2] for f in F)
+        # de kaart middelt over een halve meter, de echte top ligt iets hoger
+        schoorsteen(p, c, U[i], NO[i], zd, min(max(h + 0.15, 0.6), 1.7), rij)
 
 
 def opdak(q, cx, cy, w, h, naam, koz, k, dz=0.05):

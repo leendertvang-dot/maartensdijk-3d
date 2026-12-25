@@ -66,11 +66,12 @@ cv2.imwrite(P + "blad.webp", b, [cv2.IMWRITE_WEBP_QUALITY, 84])
 b = cv2.imread(B + "blad2_n.png")
 cv2.imwrite(P + "blad_n.webp", np.hstack([b[..., 2], b[..., 1]]), [cv2.IMWRITE_WEBP_QUALITY, 78])
 q_ = cv2.imread(B + "auto2.png", -1)
-cv2.imwrite(
-    P + "auto.webp",
-    np.vstack([np.hstack([q_[..., 2], q_[..., 1]]), np.hstack([q_[..., 0], q_[..., 3]])]),
-    [cv2.IMWRITE_WEBP_QUALITY, 80],
-)
+for n_, v_ in (("auto", q_[:, :2048]), ("auto2", q_[:, 2048:])):  # per beeld vier auto's
+    cv2.imwrite(
+        P + n_ + ".webp",
+        np.vstack([np.hstack([v_[..., 2], v_[..., 1]]), np.hstack([v_[..., 0], v_[..., 3]])]),
+        [cv2.IMWRITE_WEBP_QUALITY, 80],
+    )
 b = cv2.imread(B + "blad2_d.png", 0)
 cv2.imwrite(P + "blad_d.webp", (b // 16) * 16 + 8, [cv2.IMWRITE_WEBP_QUALITY, 101])
 s = cv2.imread(B + "hemel.png")

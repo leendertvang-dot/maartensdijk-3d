@@ -1,6 +1,8 @@
 """Straten, stoepen, groen, water, oevers, bruggen, snelweg en spoor."""
 
 import schoolplein
+import sportpark
+import volkstuin
 import straatwerk
 from huis import *
 
@@ -114,14 +116,15 @@ def randen(g, mx=6.0):
                     yield a + u * l * j / m, a + u * l * (j + 1) / m, u, n, l / m
 
 
-ROOD = box(-985, 4, -862, 42)
+# alleen bij de kerk is de hele rijbaan rood, gemeten op de luchtfoto
+ROOD = box(-976, 4, -900, 42)
 T2 = []
 for e in T:
     if e[0] == "weg" and e[2] == "asfalt" and e[1].intersects(ROOD):
         T2 += [(e[0], e[1].intersection(ROOD), "asfalt_rood", e[3], e[4]), (e[0], e[1].difference(ROOD), *e[2:])]
     else:
         T2.append(e)
-T = schoolplein.graaf(T2)
+T = volkstuin.verf(sportpark.verf(schoolplein.graaf(T2), TM))
 BT_ = dict(
     klinkers_rood=(1.0, 1.0, 1.0),
     klinkers_grijs=(0.92, 0.91, 0.89),
@@ -172,6 +175,22 @@ KL_ = lambda g, l, lo=0.78, hi=1.25: tuple(
         1.35,
     )
 )
+# echte kleur per stuk straat of stoep, zie wegfoto.py
+WK = np.array(json.load(open(BRON + "/wegkleur.json")))
+WKB = STRtree([Point(x, y) for x, y in WK[:, :2]])
+
+
+def wegkleur(g, l, r):
+    """tint waarmee materiaal l de kleur van de luchtfoto krijgt, of None als dit vlak niet gemeten is"""
+    ix = WKB.query(g.buffer(0.1), predicate="contains")
+    if not len(ix):
+        return None
+    k = WK[ix[np.argmin([shapely.distance(WKB.geometries[i], g.centroid) for i in ix])], 2:]
+    # helderheid mag niet te ver van de rest af liggen, een enkel nat of overbelicht stuk valt anders op
+    k = k * np.clip(k.mean(), 0.095, 0.185) / k.mean()
+    return tuple(np.clip(k / np.array(TM[l]), 0.6, 1.95))
+
+
 SW = straatwerk.Straatwerk(BK, LI)
 if 1:
     nm = 0
@@ -185,6 +204,8 @@ if 1:
             elif s == "groen":
                 t = (0.95, 1, 0.92)
             else:
+                t = wegkleur(g, l, r) if s != "berm" and l not in ("gras", "asfalt_rood") else None
+            if t is None:
                 k_ = kleur(g)
                 q = np.clip((k_.mean() if k_ is not None else 0.52) / 0.52, 0.80, 1.18)
                 t = tuple(np.array(BT_.get(l, (1, 1, 1))) * q)
@@ -239,6 +260,16 @@ if 1:
                         (1.05, 1.05, 1.05),
                         n=(0, 0, 1),
                     )
+    # bij de kerk is de rijbaan een geheel, de twee strepen lopen er wel door
+    for y0, y1 in ((13.94, 14.61), (16.99, 17.67)):
+        a, b = np.array((-974.1, y0)), np.array((-898.2, y1))
+        l = np.hypot(*(b - a))
+        u = (b - a) / l
+        n = np.array([u[1], -u[0]])
+        for s_ in np.arange(0.8, l - 1.2, 4.0):
+            q = [(*(a + u * (s_ + d_) + n * o), 0.012) for d_, o in ((0, 0.05), (1.2, 0.05), (1.2, -0.05), (0, -0.05))]
+            BK.quad(q, ((0, 0), (1, 0), (1, 0.1), (0, 0.1)), LI["stuc"], (1.05, 1.05, 1.05), n=(0, 0, 1))
+            nm += 1
     print("streepjes", nm)
     SW.putten([l for _, l in NW], lambda x, y: hs(SO, x, y) == 1 and not DEEL1.D1.contains(Point(x, y)))
     print("straatwerk", SW.n)
