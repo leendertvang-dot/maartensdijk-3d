@@ -17,13 +17,15 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Aan het werk` (Claude, branch `claude/overweg-open`, sinds 25-12-2026) **Spoorwegovergang daadwerkelijk passeerbaar (hoge prioriteit).** Zorg dat de speler bij de overweg aan de
-  Dorpsweg het spoor in beide richtingen kan oversteken wanneer geen trein nadert en de slagbomen open zijn. Verwijder
-  onterechte botsingsblokkades, behoud de beveiliging bij naderende treinen en test te voet, op de fiets en met voertuigen.
+- `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
+  zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
+  Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
+  Bestanden: `bouw/kaart.py`, `test/meer.mjs`.
 
-- `Aan het werk` (Claude, branch `claude/bovenleiding`, sinds 25-12-2026) **Iconische spoorbovenleiding van Maartensdijk (hoge prioriteit).** Verbeter de bestaande bovenleiding langs het
-  spoor bij Maartensdijk naar de echte situatie: herkenbare masten, portalen, draagarmen, isolatoren en rijdraden, met
-  kloppende afmetingen en plaatsing op basis van referentiefoto's. Zorg dat het geheel ook vanaf de overweg herkenbaar is.
+- `Afgerond` **Iconische spoorbovenleiding van Maartensdijk.** De stalen masten zijn vervangen door de betonnen spitsbogen over
+  beide sporen, die in het echt een rijksmonument zijn: open en gesloten, met de stalen V, isolatoren, draagkabel en
+  hangers. De 21 bogen langs het dorp staan op hun echte plek, afgelezen van de luchtfoto; verderop loopt de rij gelijkmatig
+  door. De hoogte van de boog is geschat uit de schaduw (Claude). Bestanden: `src/bovenleiding.js`, `bouw/spoor.py`.
 
 - `Afgerond` **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Wie nog niets koos, begint op de computer
   op Zeer hoog. Houdt de computer dat niet bij, dan gaat hij zelf terug naar Hoog of Normaal. Een eigen keuze en de
@@ -37,10 +39,19 @@ een geclaimde taak eruit:
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
   lange bungalow aan de Tolakkerweg heeft gele steen, dakramen en een laag muurtje (Claude). Bestanden: `bouw/recept.py`,
   `bouw/tabel_dorpsweg.py`.
-- `Aan het werk` (Claude, branch `claude/straten-netter`, sinds 25-12-2026) **Ruimte en kwaliteit in alle straten.** Geparkeerde
-  en rijdende auto's iets kleiner en dichter langs de stoeprand, zodat je elkaar kunt passeren. Straten en gewone huizen
-  van dichtbij netter. Bestanden: `bouw/ding.py`, `bouw/bodem.py`, `bouw/afwerking.py`, `src/dingen.js`, `src/verkeer.js`,
-  `src/wereld.js`.
+- `Afgerond` **Ruimte en kwaliteit in alle straten.** De auto's van anderen zijn 10% kleiner, staan dichter langs de stoeprand en
+  laten bijna overal 4,2 meter weg vrij. Goten, straatkolken, putdeksels en slijtage in de straat, en verkleuring in de
+  gevels (Claude). Je eigen auto is even groot gebleven. Bestanden: `bouw/straatwerk.py`, `bouw/ding.py`, `bouw/bodem.py`,
+  `src/dingen.js`, `src/verkeer.js`, `src/wereld.js`.
+- `Aan het werk` (Claude, branch `claude/echte-tuinen`, sinds 25-12-2026) **Tuinen zoals ze echt liggen.** Gras of tegels, en de
+  kleur van de tegels, worden nu geloot. Lees per tuin van de open luchtfoto waar het groen is en waar niet. Bestanden:
+  `bouw/tuin.py`, `bouw/wegfoto.py`.
+- `Aan het werk` (Claude, branch `claude/echte-bomen`, sinds 25-12-2026) **Bomen op hun echte plek en hoogte.** De bomen in de
+  tuinen staan nu willekeurig en alle hoogtes zijn geschat. Lees ze uit de open hoogtekaart van Nederland (AHN). Bestanden:
+  `bouw/ding.py`, nieuw `bouw/hoogte.py`.
+- `Aan het werk` (Claude, branch `claude/echte-kleuren`, sinds 25-12-2026) **Licht en kleur zoals het dorp echt is.** De zon is
+  te oranje, het groen te fel en de straten te rood. Meet de kleuren op de open luchtfoto en stel licht, groen en straten
+  daarop af. Bestanden: `src/glsl.js`, `src/groen.js`, `src/wereld.js`, `bouw/bodem.py`.
 - `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen en alle dakkleuren zijn gedaan, zie
   hierboven. Open: winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp
   herkenbaarder en realistischer: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties, begin
@@ -134,6 +145,8 @@ een geclaimde taak eruit:
   telefoon getest, nog niet door iemand gespeeld.
 - `Aan het werk` (Claude, branch `claude/parachute`, sinds 25-12-2026) **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
   Bouwt voort op `src/chinook.js`.
+- `Aan het werk` (Claude, branch `claude/laadklep`, sinds 25-12-2026) **Laadklep van de Chinook.** Laat de klep opengaan als je met de parachute springt. Het model heeft nog geen losse
+  klep. Bestanden: `bouw/chinook.py`, `src/chinook.js`.
 
 ## Leven in het dorp
 
@@ -164,14 +177,14 @@ een geclaimde taak eruit:
 - `Nieuw` **Boerderij met werkende machines (grote taak).** Idee van Wim: een boerderij waar je zelf het land bewerkt, zoals in een
   landbouwsimulator, met onder meer een maaier, een hark en een balenpers. Splits dit in kleinere taken voordat je begint
   en stem af met de lopende taken voor de balen en de kipper (`claude/balen`).
-- `Nieuw` **Orgel spelen in de dorpskerk.** Idee van Wim: loop de kerk in naar het orgel en bespeel het zelf. Daarvoor moet de
+- `Aan het werk` (Claude, branch `claude/orgel`, sinds 25-12-2026) **Orgel spelen in de dorpskerk.** Idee van Wim: loop de kerk in naar het orgel en bespeel het zelf. Daarvoor moet de
   kerk ook een binnenkant krijgen. Stem af met de lopende taak voor de kerktoren (`claude/kerktoren`).
 
 ## Gebruik
 
 - `Nieuw` **Online via GitHub.** Het spel ook zonder Netlify online, op GitHub Pages. Uitgezocht: alles staat er al, alleen
   `public/app.js` ontbreekt omdat GitHub niet zelf bouwt. Voorlopig niet nodig (Wim). Bestanden: `.gitignore`, `README.md`.
-- `Nieuw` **Gametrailer.** Claim van ChatGPT vrijgegeven; concept-PR #15 bevat een eerste versie, nog niet afgerond of in de browser getest. Andere agents mogen de betrokken bestanden weer gebruiken. Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
+- `Aan het werk` (Claude, branch `claude/trailer`, sinds 25-12-2026) **Gametrailer.** Claim van ChatGPT vrijgegeven; concept-PR #15 bevat een eerste versie, nog niet afgerond of in de browser getest. Andere agents mogen de betrokken bestanden weer gebruiken. Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
   Verberg de bediening tijdens de film, bied stoppen en terugkeer naar het startscherm, en onderzoek video-opname.
   Bestanden: `src/trailer.js`, `src/app.js`, `public/index.html`, `public/stijl.css`, `src/engels.js`.
 
@@ -186,7 +199,11 @@ een geclaimde taak eruit:
 - `Afgerond` **Tolakkerweg netjes.** Het dorp loopt nu 158 meter verder naar het westen, met open data van PDOK en 3D BAG: de hele weg
   met rotonde, zebra's, fietspad, bushaltes, het oude raadhuis, twee woongebouwen en ruim zestig huizen en schuren (Claude).
   Bestanden: `bouw/uitbreiden.py`, `bouw/tolweg.py`, `bouw/basis.py`, `bouw/bijzonder.py`, `bouw/tabel_straten.py`.
-- `Aan het werk` (Claude, branch `claude/tolakker-verkeer`, sinds 25-12-2026) **Verkeer op de Tolakkerweg.** De weg is nog leeg. Laat er auto's rijden die de rotonde nemen. Bestand: `src/verkeer.js`.
+- `Afgerond` **Verkeer op de Tolakkerweg.** Zes auto's rijden tussen noord, zuid en de Dorpsweg over de rotonde. Ze geven voorrang
+  en stoppen voor wie oversteekt. Auto's van de Dorpsweg rijden nu door de rotonde op (Claude). Bestanden: `src/rotonde.js`,
+  `src/verkeer.js`.
+- `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Fietsers en de trekker verdwijnen vlak voor de rotonde.** Aan de westkant van de Dorpsweg springen ze naar de andere
+  kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
 - `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Gevels van de Tolakkerweg nakijken.** Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).

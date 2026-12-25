@@ -70,10 +70,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                    |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                   |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                      |
+| `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad |
 | `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen              |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp         |
 | `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                         |
-| `trein.js`                  | Treinen, bovenleiding en de overweg met slagbomen in de Dorpsweg                        |
+| `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                      |
+| `bovenleiding.js`           | De betonnen spitsbogen over het spoor, met draagkabel, rijdraad en hangers              |
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                      |
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is      |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                       |
@@ -98,13 +100,14 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`       |
 | `afwerking.py`                       | Metselwerk boven ramen, regenpijpen, luifels en lampen bij gewone huizen              |
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
+| `straatwerk.py`                      | Goten, straatkolken en putdeksels, alleen dichtbij te zien                            |
 | `schoolplein.py`                     | Het verdiepte plein van de Kingschool: traptreden en drie groene schuurtjes           |
 | `tolweg.py`                          | De Tolakkerweg: strepen, zebra's, haaientanden en de wegwijzer op de rotonde          |
 | `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                          |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
 | `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                      |
 | `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer               |
-| `spoor.py`                           | Rijlijnen voor de treinen, en de bomen van het spoor halen                            |
+| `spoor.py`                           | Rijlijnen voor de treinen, de echte plek van elk portaal, bomen van het spoor halen   |
 | `bakens.py`                          | Plek van hoogspanningsmasten, zendmasten en de Domtoren                               |
 | `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                            |
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                 |
@@ -162,6 +165,8 @@ Een huis aanpassen gaat zo:
   komt in `src/engels.js`.
 - `node test/trein.mjs` speelt een kwartier treinverkeer na en kijkt of de overweg veilig is. Met `beeld` erachter maakt hij
   beelden in `werk/trein_*.jpg`.
+- `node test/rotonde.mjs` speelt een kwartier verkeer op de Tolakkerweg na. Met `beeld` erachter maakt hij beelden in
+  `werk/rotonde_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
@@ -248,7 +253,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8, 27 tot 31 en 35 tot 38 de voetballers, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.

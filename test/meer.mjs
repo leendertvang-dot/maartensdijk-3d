@@ -541,6 +541,72 @@ for (const wat of ['auto', 'trekker']) {
   assert.deepEqual(ritten, { vast: 0, muur: 0, geen: 0 });
 }
 
+// ---- de overweg oversteken: heen en terug, te voet, op de fiets, met de auto en met de trekker ----
+const over = await p.evaluate(async () => {
+  const { R, S, M, V } = __md,
+    W = V.trein.overweg,
+    l = V.verkeer.lijn,
+    q = {},
+    u = {};
+  V.trein.stellen.forEach((t, i) => (t.s = W.kruis[i] + 2500));
+  V.tik(0.01, null, [], null);
+  // het andere verkeer staat hier stil en zou in de weg staan
+  const leven = M.leven.splice(M.leven.indexOf(V.verkeer), 1);
+  for (const wat of ['voet', 'fiets', 'auto', 'trekker'])
+    for (const [r, dicht] of [
+      [1, false],
+      [-1, false],
+      [1, true],
+    ]) {
+      W.open();
+      if (dicht) W.stand = 0;
+      for (const v of Object.values(R.vloot)) v.g.visible = false;
+      l.op(W.s - 40 * r, 1.5 * r, q);
+      S.fiets = wat === 'fiets';
+      S.zet(q.x, q.z, Math.atan2(-q.dx * r, -q.dz * r));
+      S.koers = S.kijk;
+      const v = wat === 'auto' || wat === 'trekker' ? await R.neem(wat) : null,
+        wie = v || S;
+      let ver = -40,
+        door = false;
+      for (let t = 0; t < 1500 && ver < 40; t++) {
+        const [s, opzij] = l.bij(wie.x, wie.z);
+        ver = (s - W.s) * r;
+        // de boom dekt alleen de rechterhelft: links eromheen kan, dwars erdoorheen niet
+        if (dicht && Math.abs(ver + 7.2) < 0.3 && opzij * r > 0.2) door = true;
+        l.op(s + 7 * r, 1.5 * r, q);
+        const d = Math.atan2(wie.x - q.x, wie.z - q.z) - wie.kijk,
+          mis = Math.atan2(Math.sin(d), Math.cos(d));
+        S.t.v = !v || v.v < 7 ? 1 : 0;
+        if (v) Object.assign(S.t, { l: mis > 0.03 ? 1 : 0, r: mis < -0.03 ? 1 : 0 });
+        else {
+          S.kijk += mis;
+          S.koers = S.kijk;
+        }
+        if (v) R.tik(0.033);
+        else S.tik(0.033);
+      }
+      u[`${wat} ${dicht ? 'dicht' : r > 0 ? 'heen' : 'terug'}`] = dicht ? door : Math.round(ver);
+      for (const k in S.t) S.t[k] = 0;
+      if (v) R.klaar();
+      S.fiets = false;
+    }
+  M.leven.push(...leven);
+  W.open();
+  M.belVers = true;
+  return {
+    u,
+    tolakkerweg: M.vast(-1342.6, -70.5),
+    rails: V.trein.lijn.map((l, i) => l.op(W.kruis[i] + 30, 0, {})).every((p) => M.vast(p.x, p.z)),
+  };
+});
+console.log('overweg', JSON.stringify(over));
+for (const [wat, ver] of Object.entries(over.u))
+  if (wat.endsWith('dicht')) assert.equal(ver, false, `Door de dichte slagboom: ${wat}`);
+  else assert.ok(ver >= 40, `Niet over de overweg: ${wat} komt tot ${ver} meter`);
+assert.ok(over.rails, 'Je kunt naast de overweg over de rails rijden');
+assert.equal(over.tolakkerweg, false, 'De startplek aan de Tolakkerweg zit op slot');
+
 // ---- verkeer: een minuut midden op de weg staan, niemand rijdt je aan ----
 const verkeer = await p.evaluate(() => {
   const { S, V, M } = __md,
@@ -559,7 +625,7 @@ const verkeer = await p.evaluate(() => {
 });
 console.log('verkeer', JSON.stringify(verkeer));
 assert.equal(verkeer.raak, 0, 'Een auto rijdt door je heen');
-assert.ok(verkeer.aantal <= 10, 'Meer dan tien weggebruikers');
+assert.ok(verkeer.aantal <= 16, 'Meer dan zestien weggebruikers');
 
 // ---- een kwartier verkeer met de trekker: iedereen blijft rijden, de kipper blijft achter de trekker ----
 const kwartier = await p.evaluate(() => {

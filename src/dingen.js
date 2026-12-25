@@ -137,10 +137,12 @@ const frag =
       o=vec4(horizon(k,vP),1.-uNr/255.);
     }
   `;
+// de auto's van anderen zijn iets kleiner dan echt, dan is er ruimte om te passeren; gelijk aan AUTO_MAAT in bouw/ding.py
+export const AUTO_MAAT = 0.9;
 // rijdende auto's: eigen hoogte in plaats van schaal, en wielen die draaien
 const vertRij = vert
   .replace('uniform mat4', 'uniform float uRol;uniform mat4')
-  .replace('position*.001*i_a.w', 'position*.001')
+  .replace('position*.001*i_a.w', `position*${(0.001 * AUTO_MAAT).toFixed(5)}`)
   .replace('i_a.x,.02,i_a.y', 'i_a.x,i_a.w,i_a.y')
   .replace('a_u*224.', '(mat2(cos(uRol),sin(uRol),-sin(uRol),cos(uRol))*(a_u-.5)+.5)*224.');
 const diepV =
