@@ -77,6 +77,29 @@ BANEN.forEach((b, n) => {
   console.log(`  alleen gas geven: plaats ${niets.uitslag?.plaats}`);
   lui += niets.uitslag?.plaats === 1;
 });
+// tik je op de snelweg iemand aan die bijna even hard rijdt, dan is dat geen muur
+{
+  const a = auto({ schans: () => 0 }),
+    ander = { x: 0, z: -9, kijk: 0, v: 30 };
+  a.M = {
+    ...a.M,
+    vast: () => false,
+    hinder: (x, z) => (Math.abs(x - ander.x) < 0.9 && Math.abs(z - ander.z) < 2.2 ? ander : null),
+  };
+  a.neerzetten(0, 0, 0);
+  a.v = 40;
+  let laagst = 99,
+    tikken = 0;
+  a.opStoot = () => tikken++;
+  for (let t = 0; t < 2; t += DT) {
+    ander.z -= ander.v * DT;
+    a.in.gas = 1;
+    a.stap(DT);
+    laagst = Math.min(laagst, a.v);
+  }
+  console.log(`iemand op de snelweg aangetikt: van 40 naar ${laagst.toFixed(1)} m/s, die ander rijdt 30`);
+  assert.ok(tikken > 0 && laagst > 24, 'Een tik op de snelweg kost te veel vaart');
+}
 // een drift van een seconde geeft een zetje, een tikje niet
 {
   const zet = (duur) => {

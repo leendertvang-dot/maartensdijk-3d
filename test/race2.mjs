@@ -160,6 +160,23 @@ for (const [soort, n, naam] of [
   await p.keyboard.up('w');
   assert.ok(weg > 2, `${naam} komt niet van zijn plek`);
   await foto(naam + '_weg');
+  if (naam === 'a27') {
+    // tik het echte verkeer aan met 10 m/s verschil: je houdt vaart in plaats van stil te vallen
+    const tik = await p.evaluate(() => {
+      const { v } = __md.R,
+        lijn = __md.M.dek.lijnen(),
+        a = __md.M.leven
+          .flatMap((q) => q.A || [])
+          .find((q) => q.v > 20 && !q.vracht && q.x !== undefined && q.b !== undefined),
+        [dx, dz] = [Math.cos(a.r), -Math.sin(a.r)];
+      v.neerzetten(a.x - dx * 4.05, a.z - dz * 4.05, a.r - Math.PI / 2, a.y);
+      v.v = a.v + 10;
+      v.rijden(0.05);
+      return { van: a.v + 10, ander: a.v, na: v.v, geraakt: v.geraakt === a || v.schok > 0, lijn: lijn.length };
+    });
+    console.log('aangetikt op de A27', JSON.stringify(tik));
+    assert.ok(tik.geraakt && tik.na > tik.ander - 2 && tik.na < tik.van, 'Een tik op de A27 klopt niet');
+  }
   await p.click('#ck_stop');
   assert.equal(await p.evaluate(() => __md.RC.aan), false);
   await p.evaluate(() => __md.RZ.kiezen());
