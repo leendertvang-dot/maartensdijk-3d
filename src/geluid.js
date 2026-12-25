@@ -550,6 +550,110 @@ export class Geluid {
       this.tikje(520 + 900 * vol + Math.random() * 260, 0.11, 0.07, 3.5, this.uit, w);
     }
   }
+  /** een armvol hooi neergooien */
+  hooi() {
+    if (!this.c || !this.aan) return;
+    for (let i = 0; i < 14; i++)
+      this.tikje(2200 + Math.random() * 2600, 0.1, 0.09, 0.8, this.uit, i * 0.05 + Math.random() * 0.03);
+    this.tikje(240, 0.3, 0.16, 0.8, this.uit, 0.8, 'lowpass');
+  }
+  /** een koe vlak bij je, in de schuur */
+  loei() {
+    if (!this.c || !this.aan) return;
+    const o = this.oor;
+    this.koe(o.x + (Math.random() - 0.5) * 6, o.z + (Math.random() - 0.5) * 6);
+  }
+  /** een spinnende poes: korte plofjes, in en uit */
+  spin() {
+    if (!this.c || !this.aan) return;
+    for (let i = 0; i < 130; i++) {
+      const w = i * 0.042;
+      this.tikje(190, 0.13 + 0.08 * Math.sin(w * 4.2), 0.03, 1.4, this.uit, w);
+    }
+  }
+  /** de radio in de schuur: een eigen walsje, tot je hem uitzet */
+  radio(aan) {
+    clearTimeout(this.wals);
+    this.kast?.disconnect();
+    this.kast = null;
+    if (!aan || !this.c || !this.aan) return;
+    // een klein luidsprekertje: geen laag, weinig hoog
+    const F = (this.kast = this.c.createBiquadFilter());
+    F.type = 'bandpass';
+    F.frequency.value = 1100;
+    F.Q.value = 0.6;
+    F.connect(this.uit);
+    const n = (h) => 440 * 2 ** (h / 12),
+      // per maat: bas, akkoord, en de melodie als [tel, toon, duur]
+      M = [
+        [
+          -21,
+          [-5, -2, 3],
+          [
+            [0, 10, 2],
+            [2, 12, 1],
+          ],
+        ],
+        [
+          -21,
+          [-5, -2, 3],
+          [
+            [0, 15, 2],
+            [2, 10, 1],
+          ],
+        ],
+        [
+          -14,
+          [-4, -2, 2],
+          [
+            [0, 8, 1],
+            [1, 7, 1],
+            [2, 8, 1],
+          ],
+        ],
+        [-14, [-4, -2, 2], [[0, 5, 3]]],
+        [
+          -14,
+          [-4, -2, 2],
+          [
+            [0, 8, 2],
+            [2, 10, 1],
+          ],
+        ],
+        [
+          -14,
+          [-4, -2, 2],
+          [
+            [0, 14, 2],
+            [2, 12, 1],
+          ],
+        ],
+        [
+          -21,
+          [-5, -2, 3],
+          [
+            [0, 10, 1],
+            [1, 7, 1],
+            [2, 5, 1],
+          ],
+        ],
+        [-21, [-5, -2, 3], [[0, 3, 3]]],
+      ],
+      tel = 0.36,
+      speel = () => {
+        M.forEach(([bas, akkoord, lied], m) => {
+          const w = 0.05 + m * 3 * tel;
+          this.toon(n(bas + 12), 0.2, 0.4, 'triangle', F, w);
+          for (const k of [1, 2]) for (const h of akkoord) this.toon(n(h), 0.045, 0.17, 'sawtooth', F, w + k * tel);
+          for (const [k, h, d] of lied) {
+            this.toon(n(h), 0.085, d * tel * 1.4, 'sawtooth', F, w + k * tel);
+            this.toon(n(h) * 1.006, 0.07, d * tel * 1.4, 'sawtooth', F, w + k * tel);
+          }
+        });
+        this.wals = setTimeout(speel, M.length * 3 * tel * 1000);
+      };
+    speel();
+  }
   /** voet tegen de bal */
   schop(k) {
     if (!this.c || !this.aan) return;
