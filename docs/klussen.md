@@ -235,6 +235,9 @@ een geclaimde taak eruit:
   de zwembaden die het echt zijn, op platte daken liggen zonnepanelen en lichtkoepels, en brede erven zijn grind of beton
   (Claude). Bestanden: `bouw/anders.py`, `bouw/platdak.py`, `bouw/dakfoto.py`, `bouw/tuin.py`, `bouw/huis.py`,
   `bouw/gebouw.py`, `bouw/grond.py`, `bouw/bodem.py`.
+- `Aan het werk` (Claude, branch `claude/bloesem`, sinds 25-12-2026) **Bloesembomen waar ze echt staan.** Op de luchtfoto
+  staan de witte en roze bomen in bloei, in het spel staan ze op toeval. Bestanden: `bouw/ding.py`, `bouw/bloesem.py`,
+  `src/groen.js`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
