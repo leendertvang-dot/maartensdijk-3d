@@ -41,7 +41,7 @@ een geclaimde taak eruit:
   en rijdende auto's iets kleiner en dichter langs de stoeprand, zodat je elkaar kunt passeren. Straten en gewone huizen
   van dichtbij netter. Bestanden: `bouw/ding.py`, `bouw/bodem.py`, `bouw/afwerking.py`, `src/dingen.js`, `src/verkeer.js`,
   `src/wereld.js`.
-- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen en alle dakkleuren zijn gedaan, zie
+- `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen en alle dakkleuren zijn gedaan, zie
   hierboven. Open: winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp
   herkenbaarder en realistischer: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties, begin
   met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
@@ -176,6 +176,6 @@ een geclaimde taak eruit:
   met rotonde, zebra's, fietspad, bushaltes, het oude raadhuis, twee woongebouwen en ruim zestig huizen en schuren (Claude).
   Bestanden: `bouw/uitbreiden.py`, `bouw/tolweg.py`, `bouw/basis.py`, `bouw/bijzonder.py`, `bouw/tabel_straten.py`.
 - `Aan het werk` (Claude, branch `claude/tolakker-verkeer`, sinds 25-12-2026) **Verkeer op de Tolakkerweg.** De weg is nog leeg. Laat er auto's rijden die de rotonde nemen. Bestand: `src/verkeer.js`.
-- `Nieuw` **Gevels van de Tolakkerweg nakijken.** Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
+- `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Gevels van de Tolakkerweg nakijken.** Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
