@@ -70,6 +70,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                    |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                       |
 | `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad |
+| `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is       |
 | `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen               |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp          |
 | `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                          |

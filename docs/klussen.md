@@ -219,8 +219,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Verkeer op de Tolakkerweg.** Zes auto's rijden tussen noord, zuid en de Dorpsweg over de rotonde. Ze geven voorrang
   en stoppen voor wie oversteekt. Auto's van de Dorpsweg rijden nu door de rotonde op (Claude). Bestanden: `src/rotonde.js`,
   `src/verkeer.js`.
-- `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Fietsers en de trekker verdwijnen vlak voor de rotonde.** Aan de westkant van de Dorpsweg springen ze naar de andere
-  kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
+- `Afgerond` **Fietsers en de trekker rijden door bij de rotonde.** Fietsers steken over en nemen het fietspad naar het zuiden, de
+  trekker neemt de rotonde. Terug komen ze ook zo. Ook hielden auto's elkaar soms voorgoed tegen vlak voor de rotonde, onder meer
+  omdat de rijstroken daar te dicht bij elkaar lagen; dat is verholpen (Claude). Bestanden: `src/fietspad.js`, `src/rotonde.js`,
+  `src/verkeer.js`, `src/weg.js`.
 - `Afgerond` **De A27 zoals hij is.** Geen bomen meer op de rijbaan. Wel dubbele lichtmasten, vangrails, het portaal met
   matrixborden en het lage groene scherm, op de gemeten plek en hoogte (Claude). Bestanden: `bouw/snelweg.py`,
   `bouw/bodem.py`, `bouw/ding.py`, `bouw/wegen.py`, `src/snelweg.js`.
@@ -234,8 +236,8 @@ een geclaimde taak eruit:
   de zwembaden die het echt zijn, op platte daken liggen zonnepanelen en lichtkoepels, en brede erven zijn grind of beton
   (Claude). Bestanden: `bouw/anders.py`, `bouw/platdak.py`, `bouw/dakfoto.py`, `bouw/tuin.py`, `bouw/huis.py`,
   `bouw/gebouw.py`, `bouw/grond.py`, `bouw/bodem.py`.
-- `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Rotondetest valt soms om.** `test/rotonde.mjs` zet een stilstaande auto op de rotonde, ook als daar net een auto
-  rijdt. Die zit er dan in vast en de test keurt af. Kies eerst een moment waarop de plek vrij is.
+- `Afgerond` **Rotondetest valt soms om.** `test/rotonde.mjs` wacht nu tot de plek voor de stilstaande auto vrij is, en speelt
+  met een vaste toevalsreeks, zodat de uitslag elke keer gelijk is (Claude).
 - `Afgerond` **Geen blauwe of groene stenen.** Bestrating kan alleen nog grijs, bruin of rood zijn, en bomen met rood blad
   zijn van bovenaf niet meer paars (Claude). Bestanden: `bouw/bodem.py`, `bouw/tuin.py`, `src/groen.js`.
 - `Afgerond` **Bloesembomen waar ze echt staan.** Wit, magnolia, roze en donkerrood blad, met de hand afgelezen van de
