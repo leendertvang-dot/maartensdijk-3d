@@ -137,8 +137,9 @@ await B.wacht(() => __md.SM.aan);
 await samen(2200);
 assert.equal(await A.p.evaluate(() => __md.SM.spelers.length), 2);
 assert.equal(await B.p.evaluate(() => __md.SM.id), 1);
-const bij = await B.p.evaluate(() => ({ x: __md.S.x, z: __md.S.z }));
-assert.ok(Math.hypot(bij.x - plein.x, bij.z - plein.z) < 8, 'Wie met een link komt begint niet bij de ander');
+// op een drukke computer komt die sprong pas als de beelden erdoor zijn
+await B.wacht(({ x, z }) => Math.hypot(__md.S.x - x, __md.S.z - z) < 8, plein);
+await samen(300);
 /** wacht tot B speler 0 zo ziet: op een drukke computer kan een model even op zich laten wachten */
 const tot = async (soort) => {
   let q;
@@ -204,6 +205,21 @@ for (const [w, id] of [
   assert.ok(await ziet(w, id), 'Na slaapstand is de ander weg');
 }
 
+/** A drukt kort op de toeter: B hoort dat, en daarna is het weer stil */
+const toetert = async (soort) => {
+  const wacht = async (aan) => {
+    for (let i = 0; i < 40; i++) {
+      await samen(300);
+      q = await B.p.evaluate(() => __md.SM.gasten.klank[0]);
+      if (q?.toeter === aan && q.soort === soort) return;
+    }
+    assert.fail(`${soort}: de toeter hoort ${aan ? 'aan' : 'uit'} te zijn ` + JSON.stringify(q));
+  };
+  await A.p.keyboard.down('t');
+  await wacht(true);
+  await A.p.keyboard.up('t');
+  await wacht(false);
+};
 // ---- in elk voertuig zien ze elkaar ----
 for (const [soort, gas] of [
   ['auto', () => (__md.S.t.v = 1)],
@@ -253,6 +269,7 @@ for (const [soort, gas] of [
   if (process.env.BEELD !== '0') await samen(500);
   await B.foto(soort);
   console.log(soort, JSON.stringify(q));
+  if (soort === 'auto') await toetert('auto');
 }
 // ---- fietsen ----
 await A.p.evaluate(() => {
@@ -263,6 +280,7 @@ await A.wacht(() => __md.fiets()?.rijdt);
 await samen(1500);
 q = await tot('fiets');
 assert.equal(q.soort, 'fiets');
+await toetert('fiets');
 await B.p.evaluate(() => {
   const g = __md.SM.gasten.G.get(0),
     { S } = __md;
@@ -279,27 +297,32 @@ const daar = await A.p.evaluate(() => {
   return { x: __md.S.x, z: __md.S.z };
 });
 // klik pas als B de sprong gezien heeft, anders ga je naar de oude plek
-for (let i = 0; i < 40; i++) {
+for (const eind = Date.now() + 90000; ;) {
   await samen(600);
   const g = await ziet(B, 0);
   if (g && Math.hypot(g.x - daar.x, g.z - daar.z) < 5) break;
+  assert.ok(Date.now() < eind, 'B ziet niet dat de ander verplaatst is');
 }
 await B.p.evaluate(() => document.querySelector('#k_samen').click());
 await samen(1300);
 assert.equal(await B.p.locator('#sm_wie li').count(), 2);
 await B.foto('lijst');
 await B.p.locator('#sm_wie button:visible').click();
-await samen(1200);
-const d = await B.p.evaluate(() => {
-  const g = __md.SM.gasten.G.get(0);
-  return Math.hypot(g.x - __md.S.x, g.z - __md.S.z);
-});
+let d;
+for (const eind = Date.now() + 30000; ;) {
+  await samen(600);
+  d = await B.p.evaluate(() => {
+    const g = __md.SM.gasten.G.get(0);
+    return Math.hypot(g.x - __md.S.x, g.z - __md.S.z);
+  });
+  if (d < 8 || Date.now() > eind) break;
+}
 assert.ok(d < 8, 'Ga erheen brengt je er niet: ' + d);
 
 // ---- rare berichten doen niets ----
 await B.p.evaluate(() => {
   const c = __md.SM.lijn.lijnen.get(0);
-  for (const d of [5, 'x', { ik: 'x' }, { ik: [1, 2] }, { ik: Array(13).fill(null) }, { s: 3 }, { wie: 'x' }])
+  for (const d of [5, 'x', { ik: 'x' }, { ik: [1, 2] }, { ik: Array(14).fill(null) }, { s: 3 }, { wie: 'x' }])
     c.send(d);
 });
 await samen(500);

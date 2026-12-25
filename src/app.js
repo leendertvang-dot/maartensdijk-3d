@@ -742,7 +742,10 @@ async function maakFoto() {
   }
 }
 // ---- toeter en fietsbel ----
+let toetTot = 0; // een korte druk duurt lang genoeg om de anderen te bereiken
 function toeter(a) {
+  if (a) toetTot = Infinity;
+  else if (toetTot === Infinity) toetTot = performance.now() + 150;
   if (R?.v && !R.v.lucht) G.toeter(a);
   else {
     G.toeter(false);
@@ -866,6 +869,7 @@ function werkGeluidBij() {
       binnen,
     },
     trekker: b?.g.visible && b.motor ? { ...b.klank, zit: v === b && !F.aan, binnen } : leeft && V.verkeer.boer,
+    anderen: anderen(),
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
     kraan: BK?.klank,
     trein: leeft && V.trein.dichtbij(c.x, c.z),
@@ -873,6 +877,15 @@ function werkGeluidBij() {
     plekken: V?.plekken,
     ganzen: leeft && V.vogels.ganzen(c),
   });
+}
+/** wie er met je meerijdt en geluid maakt: de andere spelers, en de tegenstanders in een race */
+function anderen() {
+  const L = SM?.aan ? SM.gasten.klank : [];
+  if (RC?.aan && !RC.samen)
+    RC.L.forEach((a, i) =>
+      L.push({ id: 'r' + i, soort: RC.beeld?.soort, x: a.x, y: a.y, z: a.z, v: a.v, toeter: a.toetert > RC.tijd }),
+    );
+  return L;
 }
 function openVenster(d) {
   document.exitPointerLock?.();
@@ -2637,7 +2650,7 @@ function leef(dt) {
     SM = new Samenspel(
       M,
       $('#bordjes'),
-      () => ({ M, S, R, weg: !!W || KB.binnen || staat !== 'lopen' }),
+      () => ({ M, S, R, weg: !!W || KB.binnen || staat !== 'lopen', toet: performance.now() < toetTot }),
       {
         erbij(id) {
           melding(t('{0} doet mee', t(KLEUREN[id][0])), 2600);

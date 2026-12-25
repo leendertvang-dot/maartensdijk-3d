@@ -71,8 +71,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Race 2: racen met alle voertuigen.** Wens van Wim. Je kiest eerst een voertuig: auto, trekker, fiets, helikopter,
   Chinook of F-35, elk met eigen parcoursen. In de lucht vlieg je door ringen, en een gemiste ring kost drie seconden (Claude).
   Bestanden: `src/luchtrace.js`, `src/race.js`, `src/racebeeld.js`, `src/medespeler.js`, `test/race2.mjs`.
-- `Aan het werk` (Claude, branch `claude/race-horen`, sinds 25-12-2026) **Race 3: tegenstanders die je hoort.** Hoort bij Race 2. De tegenstanders en de andere spelers toeteren en maken
-  motorgeluid. Racen tegen elkaar via internet zit in Samen spelen 2.
+- `Afgerond` **Race 3: tegenstanders die je hoort.** Hoort bij Race 2. Tegenstanders en andere spelers hebben een eigen motor,
+  turbine of rotor, en de toon zakt als ze langsrijden. Hou je een tegenstander op, dan toetert hij of belt hij, en de toeter
+  van een andere speler hoor je ook (Claude). Bestanden: `src/andermotor.js`, `src/race.js`, `src/gasten.js`,
+  `test/andermotor.mjs`. Nog niet door mensen beluisterd.
 - `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
   flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
   lak en een rustiger spiegeling. Hij veert nu door bij gas, remmen en bochten (Claude). Bestanden: `bouw/sportwagen.py`,
@@ -158,6 +160,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
   (`bouw/los.py`). `python test/gevels.py` meldt zulke muren voortaan ook (Claude).
+- `Aan het werk` (Claude, branch `claude/tuinen-echt`, sinds 25-12-2026) **Opritten en planten zoals ze er nu bij liggen.** Wens
+  van Wim. De opritten naast de huizen zijn nu geraden en de struiken in de voortuinen geloot. Lees ze af van de open luchtfoto
+  van 2026: waar een oprit ligt, hoe breed en waarvan, waar struiken, borders en gazon liggen, en waar het open is. Bestanden:
+  `bouw/tuin.py`, `bouw/erffoto.py`, `bouw/luchtfoto.py` en `public/data`.
 - `Afgerond` **Tuinen zoals ze echt liggen.** Gras, tegels en de kleur ervan komen per tuin van de open luchtfoto. Heggen en
   schuttingen staan waar de hoogtekaart ze meet, laag of hoog, en waar niets staat blijft het open (Claude). Bestanden:
   `bouw/tuin.py`, `bouw/wegfoto.py`, `bouw/hoogte.py`.

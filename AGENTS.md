@@ -119,6 +119,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is                                 |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                                                  |
 | `motorklank.js`             | Het geluid van je eigen auto: motor, starten, schakelen, turbo en banden                                           |
+| `andermotor.js`             | Het geluid van tegenstanders en andere spelers: motoren, rotoren, toeters en de toon als ze langskomen             |
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                                          |
 | `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                                   |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                                              |
@@ -254,6 +255,7 @@ Een huis aanpassen gaat zo:
   `MOB=1` geeft de tweede een telefoon, `BEELD=0` slaat de beelden over. Beelden in `werk/samen_*.png`.
 - `node test/samenrace.mjs` laat twee bezoekers tegen elkaar racen, op trekkers of met `MOB=1` in de helikopter. Eerst rekent
   hij het uitnodigen en starten na met een slechte lijn. De bezoekers zelf staan in `test/bezoekers.mjs`.
+- `node test/andermotor.mjs` laat elk voertuig langskomen en meet hoe hard, van welke kant en met welke toon je het hoort.
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
