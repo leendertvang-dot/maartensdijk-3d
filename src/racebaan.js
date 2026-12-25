@@ -8,10 +8,10 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
 /**
  * De tegenstanders per voertuig: half = halve breedte met wat speling, greep = hoe hard ze door een bocht durven en rem =
  * hoe hard ze remmen (m/s2), top en trek = hoe hard ze gaan en optrekken, maat = lengte en breedte, rij = meters tussen
- * de rijen bij de start, zij = hoe ver uit het midden ze daar staan
+ * de rijen bij de start, zij = hoe ver uit het midden ze daar staan, vast = na zoveel seconden stilstaan word je teruggezet
  */
 export const RIJDERS = {
-  auto: { half: 1.08, greep: 14, rem: 9, top: 60, trek: 8.5, maat: [4.3, 1.85], rij: 8.5, zij: 1.7 },
+  auto: { half: 1.08, greep: 14, rem: 9, top: 60, trek: 8.5, maat: [4.3, 1.85], rij: 8.5, zij: 1.7, vast: 1.2 },
   trekker: { half: 1.25, greep: 5.5, rem: 5, top: 19.5, trek: 3, maat: [4.4, 2.2], rij: 8.5, zij: 1.6 },
   fiets: { half: 0.5, greep: 5, rem: 4, top: 8.8, trek: 2.4, maat: [1.9, 0.7], rij: 3.4, zij: 0.9 },
 };
@@ -28,7 +28,7 @@ export const BANEN = [
     rond: true,
     ronden: 3,
     start: 0.12,
-    snel: 0.93,
+    snel: 1.1,
     via: [
       [-663, 18],
       [-366, 17],
@@ -41,7 +41,7 @@ export const BANEN = [
     naam: 'Sprint over de Dorpsweg',
     rond: false,
     ronden: 1,
-    snel: 0.8,
+    snel: 0.9,
     via: [
       [-1086, 17],
       [510, 118],
@@ -56,7 +56,7 @@ export const BANEN = [
     rond: true,
     ronden: 2,
     start: 0.03,
-    snel: 0.91,
+    snel: 1.09,
     via: [
       [-733, -330],
       [-416, -377],
@@ -72,7 +72,7 @@ export const BANEN = [
     rond: true,
     ronden: 2,
     start: 0.1,
-    snel: 0.89,
+    snel: 1.07,
     via: [
       [-1086, 17],
       [-118, -2],

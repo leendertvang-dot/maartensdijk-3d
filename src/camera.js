@@ -184,14 +184,21 @@ export class Regie {
       if (this.rust > 2.5) this.dk += dt * 0.16;
       this.volg = v.kijk * 0; // vaste windrichting, de wereld draait niet mee
     } else {
-      const wil = v.kijk;
-      this.volg += hoekje(wil - this.volg) * naar(dt, heli ? 2.1 : 3.2 + snel * 0.05);
+      // in een race kijkt hij waar je heen gaat en al een beetje de bocht in, dus in een drift zie je de zijkant van de auto
+      const race = v.wat?.soepel && s === 'achter',
+        wil = race ? v.kijk - v.glij * 0.75 + v.bocht * 0.1 : v.kijk;
+      this.volg += hoekje(wil - this.volg) * naar(dt, heli ? 2.1 : race ? 5 : 3.2 + snel * 0.05);
     }
     // bij hard optrekken blijft de camera even achter
     this.sleep = (this.sleep || 0) + ((v.naduw || 0) * 5 - (this.sleep || 0)) * naar(dt, 1.6);
+    // in een race rekt de arm mee met optrekken en remmen
+    const soepel = v.wat?.soepel ? 1 : 0;
+    this.rek = (this.rek || 0) + (soepel * klem((v.trekt || 0) * 0.055, -0.7, 0.9) - (this.rek || 0)) * naar(dt, 3);
+    this.leun =
+      (this.leun || 0) + (soepel * klem((v.bocht || 0) * snel * 0.0024, -0.05, 0.05) - (this.leun || 0)) * naar(dt, 4);
     const basis = heli
         ? plek.ver + this.sleep + Math.min(4, snel * 0.07)
-        : plek.ver + Math.min(1.5, snel * 0.03) + (v.druk || 0) * 0.9,
+        : plek.ver + Math.min(1.5, snel * 0.03) + (v.druk || 0) * 0.9 + this.rek,
       ver = basis * this.zoom * (s === 'rondom' ? 1.1 : 1),
       hk = klem((plek.neer ?? (heli ? -0.3 : -0.17)) + this.dh, -1.35, 0.5),
       k = this.volg + this.dk,
@@ -200,7 +207,8 @@ export class Regie {
       dz = Math.cos(k) * Math.cos(hk);
     p.y += plek.op;
     const r = this.ruimte(p, dx, dy, dz, ver, heli ? plek.ruim : 0);
-    this.af = this.af ? (r < this.af ? r : this.af + (r - this.af) * naar(dt, 3)) : r;
+    // een paal of tak langs de weg laat de camera in een race niet verspringen
+    this.af = this.af ? (r < this.af && !soepel ? r : this.af + (r - this.af) * naar(dt, r < this.af ? 9 : 3)) : r;
     const d = Math.min(this.af, ver),
       cx = p.x + dx * d,
       cz = p.z + dz * d,
@@ -218,6 +226,7 @@ export class Regie {
       heli ? undefined : 0.12,
     );
     if (heli && vk) this.uit.o.rol = v.rol * 0.1;
+    if (soepel && vk) this.uit.o.rol = this.leun;
     if (v.tril && s === 'achter') {
       this.uit.kijk += v.tril * 0.0016 * Math.sin(v.tijd * 67);
       this.uit.hoogte += v.tril * 0.0022 * Math.sin(v.tijd * 79 + 1);
