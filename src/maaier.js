@@ -125,7 +125,7 @@ export class Maaier {
   }
   /** staat hij beneden en draaien de messen? */
   get maait() {
-    return this.laag === 1 && this.toeren > 0.7;
+    return !!this.trekker && this.laag === 1 && this.toeren > 0.7;
   }
   /** zo hard mag de trekker, zie boer.js */
   get hooguit() {

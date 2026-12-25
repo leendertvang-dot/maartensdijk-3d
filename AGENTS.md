@@ -62,7 +62,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samen.js`                  | Kamercodes, berichten nakijken en vloeiend volgen; weet niets van internet of beeld                |
 | `verbinding.js`             | De lijn tussen de spelers (WebRTC via PeerJS): kamer maken, meedoen, doorgeven                     |
 | `gasten.js`                 | De andere spelers in beeld, met naambordje en schaduw                                              |
+| `medespeler.js`             | Iemand anders te voet of in een voertuig in beeld, voor samen spelen en de race                    |
 | `samenscherm.js`            | Het venster van samen spelen                                                                       |
+| `samenrace.js`              | Tegen elkaar racen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld   |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                    |
 | `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                                 |
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen                        |
@@ -72,6 +74,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `ringbeeld.js`              | De ringen in beeld                                                                                 |
 | `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                          |
 | `race.js`                   | De race: tegenstanders, ronden, plaats, tijd en schansen; weet niets van beeld                     |
+| `luchtrace.js`              | Race door ringen met de helikopter, Chinook en F-35: parcoursen, tegenstanders en straftijd        |
 | `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                   |
 | `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                       |
 | `racescherm.js`             | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                              |
@@ -113,6 +116,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                                 |
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is                 |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                                  |
+| `motorklank.js`             | Het geluid van je eigen auto: motor, starten, schakelen, turbo en banden                           |
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                          |
 | `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                   |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                              |
@@ -236,6 +240,8 @@ Een huis aanpassen gaat zo:
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.
   `MOB=1` geeft de tweede een telefoon, `BEELD=0` slaat de beelden over. Beelden in `werk/samen_*.png`.
+- `node test/samenrace.mjs` laat twee bezoekers tegen elkaar racen, op trekkers of met `MOB=1` in de helikopter. Eerst rekent
+  hij het uitnodigen en starten na met een slechte lijn. De bezoekers zelf staan in `test/bezoekers.mjs`.
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
   `MOB=1` als telefoon. Beelden in `werk/race_*.png`.

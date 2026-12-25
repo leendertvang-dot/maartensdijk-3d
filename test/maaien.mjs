@@ -289,6 +289,26 @@ await beeld(1);
 assert.ok(await p.evaluate(() => __md.BK.metWagen), 'daarna komt de balenwagen niet');
 assert.match(await p.textContent('#rijhulp'), /kiepen/, 'geen uitleg bij de balenwagen');
 assert.equal(await p.getAttribute('#d_laad', 'aria-label'), 'Baal laden');
+// voor een race moet alles eraf, ook midden in het werk
+await p.evaluate(() => {
+  const { BK } = __md;
+  BK.los();
+  BK.volgende = 'maaier';
+});
+await zet(33.6, 30);
+await p.keyboard.press('b');
+await p.keyboard.press('e');
+await reken(6);
+assert.deepEqual(
+  await p.evaluate(() => {
+    const { BK, R } = __md,
+      was = [BK.metMaaier, BK.MK.W.maait];
+    BK.los();
+    return [...was, BK.hangt, R.v.aan, BK.MK.W.maait];
+  }),
+  [true, true, false, null, false],
+  'de maaier gaat er niet af voor een race',
+);
 assert.deepEqual(fouten, []);
 await b.close();
 s.stop();

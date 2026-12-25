@@ -171,6 +171,14 @@ export class Balenklus {
     );
     return true;
   }
+  /** de wagen of de maaier eraf, voor als je iets anders gaat doen */
+  los() {
+    if (!this.hangt) return;
+    const v = this.trekker;
+    (this.metMaaier ? this.MK.W : this.B).koppel(null);
+    v.zetKar(null);
+    this.toon();
+  }
   laden() {
     if (!this.trekker) return false;
     if (this.metMaaier) this.MK.werk();
