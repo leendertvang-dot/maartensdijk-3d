@@ -136,8 +136,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit met toets O, open de parachute
   met spatie, stuur en rem vlak voor de grond. De Chinook landt daarna zelf bij je in de buurt (Claude). Bestanden:
   `src/parachute.js`, `src/valscherm.js`, `src/rit.js`, `src/camera.js`, `src/app.js`, `test/parachute.mjs`.
-- `Nieuw` **Laadklep van de Chinook.** De klep gaat nog niet open als je springt, want het model heeft geen losse klep.
-  Bestanden: `bouw/chinook.py`, `src/chinook.js`.
+- `Aan het werk` (Claude, branch `claude/laadklep`, sinds 25-12-2026) **Laadklep van de Chinook.** Laat de klep opengaan als je met de parachute springt. Het model heeft nog geen losse
+  klep. Bestanden: `bouw/chinook.py`, `src/chinook.js`.
 
 ## Leven in het dorp
 
