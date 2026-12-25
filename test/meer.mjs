@@ -120,6 +120,8 @@ await p.keyboard.press('r');
 await wacht(() => __md.R.v);
 assert.equal(await soort(), 'auto');
 await stap(2);
+// je begint rustig, in de stand Dorp; daarvan staat alles in test/tempo.mjs. E is vrij rijden
+await p.keyboard.press('KeyE');
 await p.keyboard.down('KeyW');
 await reken(2);
 await p.keyboard.up('KeyW');
