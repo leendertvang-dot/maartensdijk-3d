@@ -94,6 +94,9 @@ een geclaimde taak eruit:
   automatisch wordt gebouwd en gepubliceerd op de bestaande Netlify-site. Controleer de Git-koppeling, buildinstellingen
   en productiebranch; verifieer na een wijziging dat de nieuwe versie daadwerkelijk online staat. Meld eventuele ontbrekende
   Netlify-toegang aan de beheerder. Geen handmatige upload per update.
+  Uitgezocht op 25-12-2026: de site staat stil op een versie van 24 december, van na #25 en voor #28. De proefversies bij
+  pull requests worden wel gebouwd, dus het bouwen lukt. Nog te doen door wie bij Netlify kan: kijken of het automatisch
+  publiceren op slot staat, of een limiet bereikt is en of de productiebranch `main` is.
 
 - `Aan het werk` (Claude, branch `claude/kerktoren`, sinds 24-12-2026) **Dorpskerk: kerktoren verbeteren (hoge prioriteit).** Maak de toren herkenbaar en natuurgetrouw aan de echte
   Dorpskerk van Maartensdijk, met kloppende verhoudingen, spits, ramen en details. Gebruik referentiefoto's.
@@ -111,6 +114,9 @@ een geclaimde taak eruit:
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
+- `Aan het werk` (Claude, branch `claude/driehoeken`, sinds 25-12-2026) **Overal onder de grens voor driehoeken.** Op stand
+  Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420 gemeten blikken zijn het er meer, tot 538.000. Verre bomen worden
+  ook getekend als ze achter je staan. Het beeld blijft gelijk. Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
