@@ -510,6 +510,46 @@ export class Geluid {
     s.connect(F).connect(G).connect(doel);
     s.start(t, Math.random() * 1.4, d + 0.05);
   }
+  /** deurbel van het koffiehuisje: ding-dong */
+  deurbel() {
+    if (!this.c || !this.aan) return;
+    for (const [f, w] of [
+      [659, 0],
+      [523, 0.42],
+    ])
+      for (const [m, g] of [
+        [1, 0.16],
+        [2.76, 0.05],
+        [5.4, 0.018],
+      ])
+        this.toon(f * m, g, 1.3 / m, 'sine', this.uit, w);
+  }
+  /** een houten deur die open en dicht gaat */
+  deur() {
+    if (!this.c || !this.aan) return;
+    this.tikje(1500, 0.16, 0.03, 2);
+    this.tikje(190, 0.6, 0.13, 0.8, this.uit, 0.12, 'lowpass');
+    this.tikje(900, 0.12, 0.05, 1.5, this.uit, 0.14);
+  }
+  /** een kopje op een schoteltje */
+  servies(k) {
+    if (!this.c || !this.aan) return;
+    for (const [f, w] of [
+      [2900, 0],
+      [4150, 0.012],
+      [3300, 0.07],
+    ])
+      this.toon(f, 0.035 * k, 0.16, 'sine', this.uit, w);
+    this.tikje(3600, 0.12 * k, 0.03, 1.2);
+  }
+  /** koffie inschenken: borrelt en klinkt hoger naarmate het kopje voller wordt */
+  schenk(duur) {
+    if (!this.c || !this.aan) return;
+    for (let w = 0.8; w < 0.8 + duur; w += 0.045) {
+      const vol = (w - 0.8) / duur;
+      this.tikje(520 + 900 * vol + Math.random() * 260, 0.11, 0.07, 3.5, this.uit, w);
+    }
+  }
   /** voet tegen de bal */
   schop(k) {
     if (!this.c || !this.aan) return;

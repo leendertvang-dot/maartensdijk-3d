@@ -904,6 +904,7 @@ export class Motor {
       j = Math.floor((-z - y0) / r),
       buiten = this.buitenRand(x, z);
     if (buiten && (!this.buiten || this.buiten.vast(x, z))) return true;
+    if (this.muurBij?.(x, z, hoog)) return true; // een gebouw dat er later bij is gezet
     if (i < 0 || j < 0 || i >= w || j >= h) return !buiten;
     return !!((this.bots[j * Math.ceil(w / 8) + (i >> 3)] >> (i & 7)) & 1);
   }
