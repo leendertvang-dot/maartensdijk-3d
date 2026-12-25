@@ -65,6 +65,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenscherm.js`            | Het venster van samen spelen                                                                       |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                    |
 | `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                                 |
+| `tempo.js`                  | Snelheidsregeling van de auto: stapvoets, dorp of vrij; weet niets van beeld of knoppen            |
+| `temposcherm.js`            | Het bord met de doelsnelheid, de toetsen erbij, en gas en rem onder je duim                        |
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen                        |
 | `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                                         |
 | `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                                    |
@@ -227,6 +229,8 @@ Een huis aanpassen gaat zo:
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
+- `node test/tempo.mjs` rijdt met de snelheidsregeling: optrekken, stoppen, tikken, parkeren en vier rondes door het dorp met het
+  gas ingedrukt. `BEELD=0` rekent alleen, `MOB=1` als telefoon. Beelden in `werk/tempo_*.png`.
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.
