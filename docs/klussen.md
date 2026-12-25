@@ -30,8 +30,12 @@ een geclaimde taak eruit:
 - `Nieuw` **Race over de A27.** Hoort bij Race 1. Kan pas als je zelf over de snelweg kunt rijden, zie De A27 groot.
 - `Nieuw` **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
   een eigen parcours. Na Race 1.
-- `Aan het werk` (Claude, branch `claude/auto-echter`, sinds 25-12-2026) **De auto nog echter (hoge prioriteit).** Wens van Wim. Vorm, lak, lampen, banden en interieur, en hoe hij veert, stuurt en
-  klinkt. Bestanden: `bouw/sportwagen.py`, `src/voertuig.js`, `src/auto.js`.
+- `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
+  flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
+  lak en een rustiger spiegeling. Hij veert nu door bij gas, remmen en bochten (Claude). Bestanden: `bouw/sportwagen.py`,
+  `src/voertuig.js`, `src/auto.js`.
+- `Nieuw` **Geluid en interieur van de auto echter.** Hoort bij De auto nog echter. De motor klinkt nog vlak, en het dashboard is
+  kaal: knoppen, roosters en pedalen. Bestanden: `src/geluid.js`, `bouw/sportwagen.py`.
 - `Aan het werk` (Claude, branch `claude/a27-groot`, sinds 25-12-2026) **De A27 groot (hoge prioriteit).** Wens van Wim. Zelf over de snelweg rijden, met op- en afritten en kilometers weg naar
   het noorden en het zuiden. Heeft open data nodig van een grotere strook, zie `bouw/uitbreiden.py`.
 - `Aan het werk` (Claude, branch `claude/land-rondom`, sinds 25-12-2026) **Het land rond Maartensdijk (hoge prioriteit).** Wens van Wim. Rondom het dorp nu alleen een foto op de grond, maak daar echte

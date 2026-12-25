@@ -67,7 +67,7 @@ export class Auto extends Voertuig {
     this.bouw(model);
     this.x = this.z = this.kijk = 0;
     this.v = this.vz = this.draai = this.stuur = 0;
-    this.duik = this.hel = this.deining = 0;
+    this.duik = this.hel = this.duikV = this.helV = this.deining = 0;
     this.toeren = 900;
     this.pedaal = this.terug = 0; // gas vooruit en achteruit, loopt geleidelijk op
     this.versnelling = 1;
@@ -238,8 +238,14 @@ export class Auto extends Voertuig {
         );
     this.toeren += (t - this.toeren) * naar(dt, this.schakel > 0 ? 14 : 9);
     // veren: neus omhoog bij gas, omlaag bij remmen, overhellen in de bocht
-    this.duik += (klem(lang, -11, 9) * 0.0032 - this.duik) * naar(dt, 7);
-    this.hel += (klem(uit, -11, 11) * -0.0052 - this.hel) * naar(dt, 7);
+    // als een echte veer, dus hij schiet een beetje door en zakt dan terug
+    const veer = (n, doel) => {
+      const s = `${n}V`;
+      this[s] += ((doel - this[n]) * 130 - this[s] * 11) * dt;
+      this[n] += this[s] * dt;
+    };
+    veer('duik', klem(lang, -11, 9) * 0.0036);
+    veer('hel', klem(uit, -11, 11) * -0.0058);
     const ruw = (o === 'weg' ? 0.0011 : 0.0055) * Math.min(1, av / 9);
     this.deining = (Math.sin(this.tijd * 31) + Math.sin(this.tijd * 47 + 1)) * ruw;
     this.schok *= Math.exp(-dt * 6);
