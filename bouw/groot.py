@@ -268,6 +268,15 @@ def daklicht(p, vlakken, k):
     n = 0
     licht = ABS("stuc", 0.60, 0.62, 0.62)
     for q in vlakken:
+        if getattr(q, "schuur", None):
+            for x, y, b, h in q.schuur[1]:
+                # een lichtstraat in de nok steekt iets uit, een plaat ligt gelijk met het dak
+                o = 0.10 if b > 6 else 0.03
+                f = lambda u, v, z: q.m + q.e1 * (x + u * b / 2) + q.e2 * (y + v * h / 2) + q.n * z
+                P = [f(u, v, o) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                BK.quad(P, ((0, 0), (b, 0), (b, h), (0, h)), LI["stuc"], licht, n=tuple(q.n), k=k)
+                n += 1
+            continue
         if q.pitch < 8 or q.pitch > 35 or q.a < 90:
             continue
         R_ = q.o - q.m

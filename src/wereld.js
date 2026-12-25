@@ -88,9 +88,10 @@ export const wereldFrag =
           alb*=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35);
         } else if(N.y>.9&&li>15)alb*=.78+.44*(g1*.55+g2*.45);
         else alb*=.88+.24*g2;
+        vec3 los=alb;
         if(door>0.)alb=echtgroen(alb);
         // weilanden krijgen per perceel de kleur van de luchtfoto, zodat ze doorlopen in het land buiten het dorp
-        vec3 perceel=li==22&&uFoto>.5&&N.y>.9?texture(tFotoB,fotob(vP.xz)).rgb*vec3(8.2,5.5,30.):vec3(0.);
+        vec3 perceel=li==22&&uFoto>.5&&N.y>.9?texture(tFotoB,fotob(vP.xz)).rgb:vec3(0.);
         if(li==15){
           // riet: vegen omlaag van de regen, en mos dat op het noorden dikker is
           float veeg=texture(tRuis,vec2(vU.x*.21,vU.y*.03+.2)).r,mos=smoothstep(.44,.74,g1*.5+g2*.3+veeg*.2-.16*N.z);
@@ -107,7 +108,11 @@ export const wereldFrag =
           alb*=1.-.26*smoothstep(.58,.82,vlek);
           alb=mix(alb,alb*vec3(.70,.86,.46),mos*(1.-smoothstep(.45,.85,hol))*.8);
         }
-        alb*=perceel.g>0.?mix(vK,perceel,.8):vK;
+        if(perceel.g>0.){
+          // net zo gemengd als in omgeving.js: groen wordt grijzer, kale grond niet
+          float gr=smoothstep(0.,.25,(perceel.g-max(perceel.r,perceel.b))/perceel.g);
+          alb=los/vec3(.100,.150,.029)*mix(perceel,echtgroen(perceel)*.95,gr);
+        } else alb*=vK;
       } else{
         float cel=vL-64.,lg=32.+cel;
         bool rt=abs(cel-20.)<.5,ruit=vL>119.5;
