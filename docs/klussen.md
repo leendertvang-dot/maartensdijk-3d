@@ -114,9 +114,9 @@ een geclaimde taak eruit:
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
-- `Aan het werk` (Claude, branch `claude/driehoeken`, sinds 25-12-2026) **Overal onder de grens voor driehoeken.** Op stand
-  Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420 gemeten blikken zijn het er meer, tot 538.000. Verre bomen worden
-  ook getekend als ze achter je staan. Het beeld blijft gelijk. Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
+- `Afgerond` **Overal onder de grens voor driehoeken.** Op stand Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420
+  gemeten blikken waren het er meer. Bomen die niet in beeld vallen worden niet meer getekend, het beeld is gelijk (Claude).
+  Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
