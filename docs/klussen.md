@@ -241,6 +241,9 @@ een geclaimde taak eruit:
   zijn van bovenaf niet meer paars (Claude). Bestanden: `bouw/bodem.py`, `bouw/tuin.py`, `src/groen.js`.
 - `Afgerond` **Bloesembomen waar ze echt staan.** Wit, magnolia, roze en donkerrood blad, met de hand afgelezen van de
   luchtfoto; de geraden bloesem is weg (Claude). Bestanden: `bouw/bloesem.py`, `bouw/ding.py`, `src/groen.js`.
+- `Aan het werk` (Claude, branch `claude/werf`, sinds 25-12-2026) **De werf langs het spoor.** Het opslagterrein bij de
+  Tolakkerweg is nu een lege grindvlakte en het land ernaast een beige vlak. Zandhopen, betonnen vakken, afvalbakken en
+  gras. Bestanden: `bouw/werf.py`, `bouw/bodem.py`, `bouw/tuin.py`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
