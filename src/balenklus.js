@@ -131,6 +131,14 @@ export class Balenklus {
     );
     return true;
   }
+  /** de wagen eraf, voor als je iets anders gaat doen dan balen halen */
+  los() {
+    if (!this.hangt) return;
+    const v = this.trekker;
+    this.B.koppel(null);
+    v.zetKar(null);
+    this.toon();
+  }
   laden() {
     if (!this.trekker) return false;
     this.B.laden();

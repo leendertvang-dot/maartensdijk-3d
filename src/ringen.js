@@ -149,6 +149,11 @@ export class Ringen {
     for (let d = 0; hoogte && d < terug; d += 10) y = Math.max(y, hoogte(x + a.nx * d, z + a.nz * d) + 15);
     return { x, y, z, kijk: Math.atan2(-a.nx, -a.nz), vaart: VAART };
   }
+  /** alleen ringen om doorheen te vliegen, zonder punten en tijd: voor luchtrace.js */
+  zet(ringen) {
+    Object.assign(this, { ringen, i: 0, punten: 0, goed: 0, reeks: 0, vorig: null, fase: 'spel' });
+    this.beeld?.begin(ringen);
+  }
   stop() {
     this.fase = 'uit';
     this.ringen = [];
