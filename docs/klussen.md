@@ -47,7 +47,7 @@ een geclaimde taak eruit:
   Getest met twee browsers op een computer, nog niet door mensen gespeeld.
 - `Aan het werk` (Claude, branch `claude/samen-ringen`, sinds 25-12-2026) **Samen spelen via internet 3: het ringenspel.** Wens
   van Wim. Met iedereen in de kamer hetzelfde level, tegelijk beginnen, en samen een uitslag met punten.
-- `Nieuw` **Samen spelen via internet 4: voetballen.** Wens van Wim. Een wedstrijd op het schoolplein tegen elkaar. Na Samen
+- `Aan het werk` (Claude, branch `claude/samen-voetbal`, sinds 25-12-2026) **Samen spelen via internet 4: voetballen.** Wens van Wim. Een wedstrijd op het schoolplein tegen elkaar. Na Samen
   spelen 3.
 - `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
   balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
@@ -181,7 +181,7 @@ een geclaimde taak eruit:
   browser dat toelaat. Staat hij daarna nog rechtop, dan vraagt een blokje om hem te draaien, dat je kunt wegtikken
   (Claude). Bestanden: `src/liggend.js`, `public/index.html`, `public/stijl.css`. Alleen nagebootst getest, nog niet op
   een echte iPhone of Android.
-- `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
+- `Aan het werk` (Claude, branch `claude/grote-trekker`, sinds 25-12-2026) **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
 - `Afgerond` **Balen halen met de trekker.** In het land en op de erven liggen honderd ronde balen hooi en stro, op de kaart
   zijn het gele stippen. Koppel achter de trekker de balenwagen aan, laad met de kraan tot acht balen, rijd ze naar de
@@ -212,6 +212,10 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/fietsenrek`, sinds 25-12-2026) **Fietsenrekken en speeltoestellen echter.** Van dichtbij zijn
   de fietsen in het rek dikke gekleurde balken en de speeltoestellen, banken en het bushokje blokkerig. Even zwaar of lichter.
   Bestanden: `bouw/model.py`, `bouw/straatding.py`.
+- `Afgerond` (Claude, 25-12-2026) **Op een trage laptop meteen soepel (hoge prioriteit).** Wens van Wim. Op Automatisch schakelt een
+  trage computer nu na ruim drie seconden terug in plaats van na vijftien, en ook onder vijf beelden per seconde. Wat lukte, onthoudt
+  hij een week. De standaard blijft Zeer hoog en een eigen keuze blijft staan. In `src/soepel.js`, `src/app.js` en `test/ui.mjs`. Nog
+  niet gemeten op een echte trage laptop.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.

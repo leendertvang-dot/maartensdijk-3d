@@ -304,29 +304,36 @@ await c.close();
       : { viewport: { width: 1200, height: 675 } },
   );
   let q;
-  const begin = async (keuze) => {
+  const begin = async (keuze, terug) => {
     // steeds een verse pagina: weggaan terwijl het dorp nog binnenkomt duurt op de testmachine soms te lang
     await q?.close();
     q = await c2.newPage();
     q.on('pageerror', () => fouten++);
-    await q.addInitScript((k) => {
-      window.requestAnimationFrame = () => 1; // alleen de start, niet tekenen
-      if (k) localStorage.setItem('md_kw', JSON.stringify(k));
-      else localStorage.clear();
-    }, keuze);
+    await q.addInitScript(
+      ([k, terug]) => {
+        window.requestAnimationFrame = () => 1; // alleen de start, niet tekenen
+        if (!terug) localStorage.clear();
+        if (k) localStorage.setItem('md_kw', JSON.stringify(k));
+      },
+      [keuze, terug],
+    );
     await q.goto(s.url);
     await q.waitForFunction(() => window.__md, null, { timeout: 120000, polling: 200 });
     return q.evaluate(() => __md.M.stand);
   };
   // zeventig beelden van zoveel milliseconden aan de meter voeren
-  const traag = (ms) =>
-    q.evaluate((ms) => {
-      const { meet, M } = __md,
-        nu = performance.now() + 60000;
-      meet.t.length = 0;
-      for (let i = 0; i < 70; i++) meet.voeg(ms, nu);
-      return M.stand;
-    }, ms);
+  const traag = (ms, aantal = 70) =>
+    q.evaluate(
+      ([ms, aantal]) => {
+        const { meet, M } = __md,
+          nu = performance.now() + 60000;
+        meet.t.length = 0;
+        meet.wacht = 0;
+        for (let i = 0; i < aantal; i++) meet.voeg(ms, nu);
+        return M.stand;
+      },
+      [ms, aantal],
+    );
   if (mob) assert.equal(await begin(), 'laag', 'De telefoon hoort op licht te beginnen');
   else {
     assert.equal(await begin(), 'ultra', 'Een nieuwe speler op de computer hoort op zeer hoog te beginnen');
@@ -335,6 +342,17 @@ await c.close();
     assert.equal(await traag(28), 'hoog', 'Een iets te trage computer gaat een stap terug');
     assert.equal(await begin(), 'ultra');
     assert.equal(await traag(60), 'midden', 'Een trage computer gaat terug naar normaal');
+    // een echt trage laptop: twee seconden kijken, en dan meteen genoeg eraf
+    assert.equal(await begin(), 'ultra');
+    assert.equal(await traag(300, 8), 'laag', 'Een hele trage computer gaat meteen naar licht');
+    assert.equal(await begin(), 'ultra');
+    assert.equal(await traag(100, 21), 'midden', 'Een trage computer wacht te lang met terugschakelen');
+    // ook onder vijf beelden per seconde gaat hij verder omlaag
+    assert.equal(await traag(300, 6), 'midden');
+    assert.ok(await q.evaluate(() => __md.M.B.schaal < 0.5), 'de resolutie gaat niet omlaag');
+    assert.equal(await traag(300, 6), 'laag');
+    assert.equal(await begin(null, true), 'laag', 'Een volgend bezoek begint weer te zwaar');
+    assert.equal(await q.isChecked('#kwal input[value=auto]'), true);
     assert.equal(await begin('midden'), 'midden', 'Een eigen keuze blijft staan');
     assert.equal(await begin('auto'), 'midden', 'Wie zelf Automatisch koos begint als vanouds');
     assert.equal(await begin('ultra'), 'ultra');
