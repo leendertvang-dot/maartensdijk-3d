@@ -459,11 +459,11 @@ export class Motor {
     this.laatst[0] = 1e9;
     this.compleet = true;
   }
-  /** lantaarns, borden, paaltjes en heggen buiten het dorp, zie bouw/buitendingen.py */
+  /** lantaarns, allerlei borden, paaltjes en heggen buiten het dorp, zie bouw/buitendingen.py */
   zetBuiten(d) {
     if (!d) return;
     const per = (l, n) => Array.from({ length: l.length / n }, (_, i) => l.slice(i * n, i * n + n));
-    for (const n of ['lamp', 'bord', 'paaltje'])
+    for (const n of ['lamp', 'bord', 'paaltje', 'naambord', 'kombord'])
       this.D.erbij(
         n,
         per(d[n], 4).map(([x, y, r, k]) => [x / 10, -y / 10, (r / 256) * 2 * Math.PI, 1, k, 0]),

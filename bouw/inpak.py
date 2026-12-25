@@ -13,7 +13,7 @@ cv2.imwrite(
 )
 cv2.imwrite(
     P + "namen.webp",
-    cv2.resize(cv2.imread(B + "namen.png"), (1024, 1280), interpolation=cv2.INTER_AREA),
+    cv2.resize(cv2.imread(B + "namen.png"), None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA),
     [cv2.IMWRITE_WEBP_QUALITY, 88],
 )
 J = json.load(open(B + "dorp/dorp.json"))
