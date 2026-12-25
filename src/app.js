@@ -17,6 +17,10 @@ import { Pad } from './pad.js';
 import { inStappen, LANGSTE } from './stappen.js';
 import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
+import { Kerk } from './kerk.js';
+import { KerkBeeld } from './kerkbeeld.js';
+import { OrgelScherm } from './orgelscherm.js';
+import { frequentie } from './orgel.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
@@ -61,6 +65,7 @@ let M,
   RS, // en zijn vensters
   F, // fotostand
   RL, // rondleiding
+  OS, // het klavier van het orgel
   MT, // snelheid meten
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
@@ -161,6 +166,7 @@ function spring(p, vlot) {
   ringStop();
   setTimeout(
     () => {
+      kerkUit();
       if (R?.v) R.breng(p.x, -p.y);
       else S.zet(p.x, -p.y, -p.k * graad);
       M.belVers = true;
@@ -441,6 +447,7 @@ async function springUit() {
   }
 }
 async function rijd(soort) {
+  if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
   if (staat !== 'lopen' || R.wacht) return;
   ringStop();
   if (R.v) {
@@ -546,12 +553,13 @@ function rondleiding(soort) {
   $('#melding').classList.remove('aan');
   if (staat === 'begin') return begin(P.plekken[0], false, soort === 'vlucht' ? 'rond' : 'gids');
   RL.stop();
+  kerkUit();
   if (soort === 'lopend' && R.v) R.klaar();
   RL.begin(soort);
 }
 // ---- fotostand ----
 function foto(a) {
-  if (staat !== 'lopen' || a === F.aan || F.bezig) return;
+  if (staat !== 'lopen' || a === F.aan || F.bezig || (a && kerkEerst())) return;
   body.classList.toggle('foto', a);
   $('#fotobalk').hidden = !a;
   S.stop();
@@ -655,6 +663,7 @@ function waas() {
 let EF = null, // je eigen fiets, geladen als je voor het eerst opstapt
   efLaadt = null;
 function fiets(a) {
+  if (a && kerkEerst()) return;
   if (a && R?.v) return rijd(R.v.soort);
   S.fiets = a;
   S.koers = S.kijk;
@@ -684,7 +693,7 @@ function werkGeluidBij() {
   const c = M.cam.position,
     v = R?.v,
     { heli: h, f35: j, chinook: n, auto: a, trekker: b } = R?.vloot || {},
-    binnen = v?.U.uBinnen.value && !F.aan ? 1 : 0,
+    binnen = KB.binnen || (v?.U.uBinnen.value && !F.aan) ? 1 : 0,
     leeft = V?.klaar && V.aan,
     q = leeft && V.verkeer.dichtbij(c.x, c.z);
   G.tik({
@@ -735,10 +744,88 @@ function openVenster(d) {
 function openMenu() {
   if (!$('dialog[open]')) openVenster($('#menu'));
 }
+// ---- de Dorpskerk en het orgel ----
+const KB = new Kerk();
+let kerkBeeld = null, // de binnenkant, gemaakt als je voor het eerst naar binnen gaat
+  kerkGezien = false;
+/** binnen in de kerk kan dit niet; geeft of dat zo is */
+function kerkEerst() {
+  if (KB.binnen) melding(t('Loop eerst de kerk uit.'), 1800);
+  return KB.binnen;
+}
+function kerkIn() {
+  try {
+    kerkBeeld ||= new KerkBeeld(M);
+  } catch (e) {
+    // lukt de binnenkant niet, dan blijft de deur gewoon dicht
+    console.error(e);
+    return;
+  }
+  if (S.fiets) fiets(false);
+  KB.binnen = true;
+  M.zaal = kerkBeeld;
+  S.zaal = KB.vast;
+  kerkDeur(true);
+  body.classList.add('kerk');
+  melding(t('De Dorpskerk van binnen. Voorin staat het orgel.'), 3600);
+}
+function kerkUit() {
+  if (!KB.binnen) return;
+  orgelStop();
+  KB.binnen = false;
+  M.zaal = S.zaal = null;
+  M.belVers = true;
+  body.classList.remove('kerk');
+  $('#k_orgel').hidden = true;
+}
+/** zet je vlak achter of voor de deur */
+function kerkDeur(binnen) {
+  const p = KB.bijDeur(binnen);
+  waas();
+  M.B.leeg = true;
+  S.zet(p.x, p.z, p.kijk);
+  S.hoogte = 0;
+}
+function kerkBij(dt) {
+  if (OS.open) return OS.tik(dt);
+  const w = KB.tik(S);
+  if (w === 'in' && !R.wacht) kerkIn();
+  else if (w === 'uit') {
+    kerkUit();
+    kerkDeur(false);
+  }
+  $('#k_orgel').hidden = !KB.bijOrgel(S.x, S.z);
+  if (!kerkGezien && KB.dichtbij(S.x, S.z)) {
+    kerkGezien = true;
+    melding(t('Loop door de groene deur de kerk in.'), 4200);
+  }
+}
+function orgelBegin() {
+  if (staat !== 'lopen' || OS.open || !KB.bijOrgel(S.x, S.z)) return false;
+  RL.stop();
+  S.stop();
+  document.exitPointerLock?.();
+  $('#melding').classList.remove('aan');
+  $('#k_orgel').hidden = true;
+  body.classList.add('orgelt');
+  if (G.c?.state === 'suspended') G.start();
+  OS.begin();
+  if (!G.aan) melding(t('Het geluid staat uit. Zet het bovenin aan om het orgel te horen.'), 5000);
+  return true;
+}
+function orgelStop() {
+  if (!OS?.open) return;
+  OS.eind();
+  body.classList.remove('orgelt');
+  S.stop();
+  doek.focus();
+}
+$('#k_orgel').onclick = orgelBegin;
 // ---- ringenspel ----
 /** kies een level; dat kan overal, de F-35 komt vanzelf */
 function ringspel() {
-  if (staat !== 'lopen' || F.aan || R.wacht || W || R.v?.soort === 'parachute' || $('dialog[open]')) return;
+  if (staat !== 'lopen' || F.aan || R.wacht || W || R.v?.soort === 'parachute' || $('dialog[open]') || kerkEerst())
+    return;
   ringStop();
   RS.kiezen();
 }
@@ -1076,12 +1163,18 @@ addEventListener('keydown', (e) => {
     else if (e.code === 'Enter' && e.target.tagName !== 'BUTTON') maakFoto();
     return;
   }
+  if (OS?.open) {
+    if (e.code === 'Escape') orgelStop();
+    else if (e.target.tagName !== 'SELECT' && OS.toetsIn(e.code)) e.preventDefault();
+    return;
+  }
   if (W) {
     // tijdens een wedstrijd doen alleen deze toetsen iets
     if (e.code === 'KeyV' || e.code === 'Escape') wedstrijdStop();
     else if (e.code === 'KeyG') geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
     return;
   }
+  if (e.code === 'KeyE' && orgelBegin()) return;
   if (RG.aan) {
     if (e.code === 'KeyI' || e.code === 'Escape') return ringStop();
     // een toets ernaast mag je niet uit het spel halen
@@ -1106,8 +1199,14 @@ addEventListener('keydown', (e) => {
   else if (/^Digit[1-9]$/.test(e.code) && R?.v && +e.code[5] <= STANDEN[R.v.soort].length) camera(+e.code[5] - 1);
   else if (e.code === 'KeyG') geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
 });
-addEventListener('keyup', (e) => e.code === 'KeyT' && toeter(false));
-addEventListener('blur', () => toeter(false));
+addEventListener('keyup', (e) => {
+  if (e.code === 'KeyT') toeter(false);
+  OS?.toetsUit(e.code);
+});
+addEventListener('blur', () => {
+  toeter(false);
+  OS?.losAlles();
+});
 // een tabblad op de achtergrond hoort stil te zijn, anders blijft de rotor doordraaien
 document.addEventListener('visibilitychange', () => (document.hidden ? G.c?.suspend() : G.c?.resume()));
 // ---- voetballen ----
@@ -1172,7 +1271,7 @@ function roep(tekst, ms = 900) {
 }
 /** nieuwe wedstrijd, vanaf elke plek in het dorp; zonder niveau vraagt hij er eerst om */
 async function wedstrijd(niveau) {
-  if (staat !== 'lopen' || F.aan || R.wacht) return;
+  if (staat !== 'lopen' || F.aan || R.wacht || kerkEerst()) return;
   if (S.fiets) fiets(false);
   RL.stop();
   R.wacht = true;
@@ -1401,10 +1500,12 @@ function speelWedstrijd(dt) {
 const ALS = {
   // in een venster of op het startscherm loop je met het kruisje langs de knoppen
   loop(stap) {
-    const d = $('dialog[open]') || (staat === 'begin' ? $('#begin') : W && !$('#vooraf').hidden ? $('#vooraf') : null);
+    const d =
+      $('dialog[open]') ||
+      (staat === 'begin' ? $('#begin') : OS?.open ? $('#orgel') : W && !$('#vooraf').hidden ? $('#vooraf') : null);
     if (!d) return false;
     // alles wat te zien is; offsetParent is leeg bij een vaste knop zoals de taalknop
-    const l = [...d.querySelectorAll('button,input,a,summary')].filter(
+    const l = [...d.querySelectorAll('button,input,a,summary,select')].filter(
         (e) => !e.disabled && e.getClientRects().length && e.tabIndex >= 0,
       ),
       i = l.indexOf(document.activeElement);
@@ -1421,10 +1522,11 @@ const PAD = new Pad({
       schopPad = in_;
       return;
     }
-    schopPad = in_ && staat === 'lopen' && !F?.aan && !R?.v && !RL?.aan && !$('dialog[open]');
+    schopPad = in_ && staat === 'lopen' && !F?.aan && !R?.v && !RL?.aan && !$('dialog[open]') && !KB.binnen;
     if (!in_) return;
     const e = document.activeElement;
-    if ($('dialog[open]')) e?.click?.();
+    if ($('dialog[open]') || OS?.open) e?.click?.();
+    else if (KB.binnen && orgelBegin()) return;
     else if (staat === 'begin') (e?.tagName === 'BUTTON' ? e : $('#loop')).click();
     else if (F?.aan) maakFoto();
     else if (RL?.aan) RL.ga(RL.i + 1);
@@ -1437,6 +1539,7 @@ const PAD = new Pad({
     if (!in_) return;
     const d = $('dialog[open]');
     if (d) d.close();
+    else if (OS?.open) orgelStop();
     else if (F?.aan) foto(false);
     else if (staat === 'lopen') parachute() || scheer();
   },
@@ -1557,6 +1660,13 @@ const TOETSEN = [
     ['I', 'ringenspel beginnen en stoppen'],
   ],
   [
+    'Dorpskerk',
+    ['Groene deur', 'erdoorheen lopen, naar binnen en naar buiten'],
+    ['E', 'bij het orgel: spelen'],
+    ['Z tot M, Q tot R', 'de toetsen van het orgel'],
+    ['Esc', 'stoppen met spelen'],
+  ],
+  [
     'Camera en scherm',
     ['C, 1 tot 7', 'andere camera'],
     ['Wiel', 'dichterbij en verder weg'],
@@ -1587,6 +1697,10 @@ $('#meetknop').onclick = () => {
   ringStop();
   if (R.v) R.klaar();
   RL.stop();
+  if (KB.binnen) {
+    kerkUit();
+    kerkDeur(false);
+  }
   S.stop();
   staat = 'meten';
   body.classList.add('meten');
@@ -1734,13 +1848,18 @@ function lus(nu) {
   R.stil(dt);
   if (!S.fiets) EF?.tik(dt);
   leef(dt);
-  if (!W) voetbal(dt);
+  if (!W && !KB.binnen) voetbal(dt);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   ringBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
-  else {
+  else if (OS.open) {
+    kerkBij(dt);
+    const q = KB.opBank();
+    M.teken(q.x, q.y, q.z, q.kijk, q.hoogte, dt);
+  } else {
     S.tik(dt);
+    kerkBij(dt);
     const c = Math.cos(S.kijk),
       s = Math.sin(S.kijk),
       f = S.fiets && EF?.tik(dt, S, (...a) => R.R.ruimte(...a));
@@ -1825,7 +1944,7 @@ function leef(dt) {
     S = new Speler(M.bots, M.I.h, doek);
     S.gevoel = +$('#gevoel').value;
     S.bob = $('#bob').checked;
-    S.opStap = () => G.stap(V.grond(S.x, S.z));
+    S.opStap = () => G.stap(KB.binnen ? 2 : V.grond(S.x, S.z));
     S.opHinder = (x, z) => M.hinder(x, z);
     const jo = $('#joy');
     S.opJoy = (x, y, dx, dy, ren) => {
@@ -1883,6 +2002,16 @@ function leef(dt) {
     );
     RS = new RingScherm({ levels: LEVELS, bewaar, open: openVenster, kies: ringBegin, stop: ringStop });
     F = new Foto({ M, S });
+    OS = new OrgelScherm(
+      $('#orgel'),
+      {
+        aan: (id, n, registers) => G.orgelAan(id, frequentie(n), registers),
+        uit: (id) => G.orgelUit(id),
+        stil: () => G.orgelStil(),
+        klaar: orgelStop,
+      },
+      bewaar,
+    );
     MT = new Meting(M);
     RL = new Rondleiding($('#gids'), {
       vlieg,
@@ -1904,7 +2033,7 @@ function leef(dt) {
         F.draai(dk, dh);
         return true;
       }
-      if (W) return true;
+      if (W || OS.open) return true;
       if (!R.v) return false;
       R.R.draai(dk, dh);
       return true;
@@ -1969,7 +2098,7 @@ function leef(dt) {
       },
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
-    window.__md = { M, S, meet, R, V, VB, RG, RS, wedstrijd: () => [W, SP], F, RL, MT, G, fiets: () => EF };
+    window.__md = { M, S, meet, R, V, VB, wedstrijd: () => [W, SP], F, RL, MT, G, KB, OS, fiets: () => EF, RG, RS };
   } catch (e) {
     console.error(e);
     fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'));

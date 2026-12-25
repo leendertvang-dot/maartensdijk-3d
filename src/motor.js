@@ -669,7 +669,33 @@ export class Motor {
       v.U.uKubus.value = 1;
     }
   }
+  /** binnen in een gebouw met een eigen wereld: alleen die tekenen. zaal = { sc, bij(oog) } */
+  tekenZaal(x, y, z, kijk, hoogte, dt, o) {
+    const { cam, U, B, R } = this;
+    this.tijd += dt;
+    U.uTijd.value = this.tijd;
+    this.kijk = kijk;
+    cam.position.set(x, y, z);
+    cam.rotation.set(hoogte, kijk, 0, 'YXZ');
+    cam.updateMatrixWorld();
+    if (!this.eigenFov) cam.fov = o.fov || this.fov;
+    cam.near = 0.08;
+    cam.far = 120;
+    cam.updateProjectionMatrix();
+    U.uOog.value.copy(cam.position);
+    U.uBel.value.set(1, 1);
+    U.uRuis.value = B.n % 64;
+    this.zaal.bij(cam.position);
+    B.dingen = [];
+    R.info.reset();
+    R.setRenderTarget(B.begin(cam));
+    R.clear(true, true, false);
+    R.render(this.zaal.sc, cam);
+    B.eind(cam);
+    cam.updateProjectionMatrix();
+  }
   teken(x, y, z, kijk, hoogte, dt, o = {}) {
+    if (this.zaal) return this.tekenZaal(x, y, z, kijk, hoogte, dt, o);
     const { cam, U } = this;
     this.tijd += dt;
     U.uTijd.value = this.tijd;

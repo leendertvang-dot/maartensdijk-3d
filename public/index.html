@@ -313,6 +313,21 @@
         <button id="f_klaar" class="kaal">Terug</button>
         <p id="f_hulp"></p>
       </div>
+      <button id="k_orgel" aria-keyshortcuts="E" hidden><span>Speel orgel</span> <kbd>E</kbd></button>
+      <section id="orgel" aria-label="Orgel" hidden>
+        <div class="rij">
+          <div class="registers" role="group" aria-label="Registers"></div>
+          <div class="wijsjes" role="group" aria-label="Wijsjes">
+            <select aria-label="Wijsje kiezen"></select>
+            <button class="voor">Voorspelen</button>
+            <button class="mee">Meespelen</button>
+            <button class="af">Stoppen</button>
+          </div>
+        </div>
+        <p class="uitslag" role="status"></p>
+        <div class="deel" aria-hidden="true"><i></i></div>
+        <div class="klavier" role="group" aria-label="Klavier"></div>
+      </section>
       <div id="melding" role="status"></div>
       <div id="joy" aria-hidden="true"><i></i></div>
       <div id="draai" role="status">

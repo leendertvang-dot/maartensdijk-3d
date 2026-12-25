@@ -193,8 +193,12 @@ een geclaimde taak eruit:
   (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
 - `Nieuw` **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
   uitleg en een teller voor het werk. Stem af met de taak voor de kipper. Na Boerderij 2.
-- `Aan het werk` (Claude, branch `claude/orgel`, sinds 25-12-2026) **Orgel spelen in de dorpskerk.** Idee van Wim: loop de kerk in naar het orgel en bespeel het zelf. Daarvoor moet de
-  kerk ook een binnenkant krijgen. Stem af met de lopende taak voor de kerktoren (`claude/kerktoren`).
+- `Afgerond` (Claude) **Orgel spelen in de dorpskerk.** Idee van Wim: loop door de groene deur in de toren naar binnen en speel op het
+  orgel, met vijf registers en vier wijsjes om te horen of mee te spelen. De buitenkant en de toren zijn niet veranderd.
+  Bestanden: `src/kerk.js`, `src/kerkbeeld.js`, `src/orgel.js`, `src/orgelscherm.js`.
+- `Nieuw` **De Dorpskerk van binnen nakijken.** De preekstoel, het koorhek en de dwarsarmen staan in een oude monumentenlijst.
+  De rest is een aanname: banken, gewelf, ramen, en waar het orgel staat en hoe het eruitziet. Wie de kerk van binnen kent, kan
+  zeggen wat er niet klopt. Bestand: `src/kerkbeeld.js`.
 
 ## Gebruik
 
