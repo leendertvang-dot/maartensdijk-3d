@@ -208,6 +208,25 @@ await foto('chinook');
 await p.keyboard.up('KeyW');
 console.log('Chinook vliegt', zwaar.v.toFixed(0), 'km/u op', zwaar.y.toFixed(0), 'm');
 assert.ok(zwaar.y > 10 && zwaar.v > 90, 'De Chinook vliegt niet: ' + JSON.stringify(zwaar));
+// het land rond het dorp: huizen, wegen en sloten, en een schuur waar je niet doorheen vliegt
+await p.waitForFunction(() => __md.M.compleet, null, { timeout: 90000, polling: 200 });
+const buiten = await p.evaluate(() => {
+  const { M } = __md,
+    B = M.buiten,
+    zicht = (x, z, ver) => (B.bij({ x, z }, ver), B.g.children.filter((m) => m.visible).length);
+  return {
+    aan: M.U.uBuiten.value,
+    schuur: M.hoogte(-1098, -478),
+    dorp: B.hoogte(-90, 0),
+    ver: B.hoogte(9000, 0),
+    dichtbij: zicht(-90, 0, 400),
+    alles: zicht(-90, 0, 9000),
+  };
+});
+assert.equal(buiten.aan, 1, 'De wegen en sloten buiten het dorp ontbreken');
+assert.ok(buiten.schuur > 3, 'Je vliegt dwars door een schuur buiten het dorp: ' + JSON.stringify(buiten));
+assert.deepEqual([buiten.dorp, buiten.ver], [0, 0]);
+assert.ok(buiten.dichtbij < buiten.alles / 2, 'Verre huizen worden altijd getekend: ' + JSON.stringify(buiten));
 const ogen = new Set();
 for (let i = 0; i < 6; i++) {
   await p.keyboard.press('c');

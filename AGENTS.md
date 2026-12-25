@@ -51,6 +51,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `glsl.js`                   | Gedeelde shadercode voor licht, schaduw en nevel                                         |
 | `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                          |
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                |
+| `buiten.js`                 | Huizen rond het dorp, en de kaarten met wegen, sloten en schaduwen voor `omgeving.js`    |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                 |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                            |
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                      |
@@ -140,6 +141,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bakens.py`                          | Plek van hoogspanningsmasten, zendmasten en de Domtoren                               |
 | `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                            |
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                 |
+| `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG             |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)     |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                |
 | `trekker.py`                         | De trekker en de kipper                                                               |

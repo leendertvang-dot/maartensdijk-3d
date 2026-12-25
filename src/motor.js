@@ -6,6 +6,7 @@ import { Groen } from './groen.js';
 import { Bakens } from './bakens.js';
 import { Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
+import { Buiten } from './buiten.js';
 import { Kubus } from './voertuig.js';
 import { Beeld } from './beeld.js';
 // uit: beeldpunten op het scherm (miljoen), in: aandeel dat echt berekend wordt
@@ -450,6 +451,8 @@ export class Motor {
       this.laatst[0] = 1e9;
     }
     await this.O.laad(this.L, this.G, { klein: this.klein, an: this.ad });
+    // huizen, wegen en sloten buiten het dorp; lukt dat niet, dan blijft de luchtfoto liggen
+    this.buiten = await new Buiten(this.sc, this.U).laad(this.L, this.klein, this.ad).catch(() => null);
     this.bakens = new Bakens(this, await this.L.json('bakens.json'));
     this.laatst[0] = 1e9;
     this.compleet = true;
@@ -716,6 +719,7 @@ export class Motor {
       if (y < 45) this.tekenSchaduw();
     }
     for (const q of this.leven) q.bij(cam.position, this.s.kr);
+    this.buiten?.bij(cam.position, this.verBlok);
     this.tekenVoertuig();
     const l = this.laatst,
       vh = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect);
@@ -889,7 +893,12 @@ export class Motor {
   }
   /** daken, boomkronen en masten samen */
   hoogte(x, z) {
-    return Math.max(this.dakhoogte(x, z), this.G.kroonhoogte(x, z), this.bakens?.hoogte(x, z) || 0);
+    return Math.max(
+      this.dakhoogte(x, z),
+      this.G.kroonhoogte(x, z),
+      this.bakens?.hoogte(x, z) || 0,
+      this.buiten?.hoogte(x, z) || 0,
+    );
   }
   bodem(x, z) {
     const [x0, y0] = this.I.rand,

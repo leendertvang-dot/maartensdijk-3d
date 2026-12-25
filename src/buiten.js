@@ -1,0 +1,181 @@
+// Huizen en schuren rond het dorp, met hun echte vorm, en de kaarten met wegen, sloten en schaduwen voor omgeving.js.
+import * as T from 'three';
+import { KOP, LICHT } from './glsl.js';
+
+// zelfde indeling als in bouw/buiten.py: west, noord, breedte en vak in meters
+const WEST = -2324,
+  NOORD = 1770,
+  MAAT = 4096,
+  VAK = 512,
+  GROF = 4,
+  PUNT = 24; // bytes per hoekpunt
+const vert =
+  KOP +
+  `
+    in vec4 a_p,a_n,a_k,a_u;
+    uniform mat4 projectionMatrix,viewMatrix;
+    out vec3 vP,vN,vK;
+    out vec2 vU;
+    flat out vec2 vM;
+    flat out float vS,vZ;
+    void main(){
+      vP=vec3(a_p.x/15.9+(${WEST + MAAT / 2}.),a_p.y*.01-.02,a_p.z/15.9-(${NOORD - MAAT / 2}.));
+      vN=a_n.xyz;
+      vK=a_k.rgb*a_k.rgb;
+      vS=a_p.w;
+      vZ=a_k.a;
+      vU=a_u.xy*.01;
+      vM=a_u.zw*.01;
+      gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
+    }
+  `;
+const frag =
+  KOP +
+  LICHT +
+  `
+    in vec3 vP,vN,vK;
+    in vec2 vU;
+    flat in vec2 vM; // lengte en hoogte van de muur
+    flat in float vS,vZ;
+    uniform sampler2DArray tLaag;
+    out vec4 o;
+    // tekening van een materiaal uit het dorp, zonder zijn kleur
+    vec3 stof(vec2 u,float l){
+      return texture(tLaag,vec3(u,l),LB).rgb/max(textureLod(tLaag,vec3(u,l),12.).rgb,vec3(.004));
+    }
+    // 1 binnen een rechthoek om het midden, met een rand zo breed als een beeldpunt
+    float blok(vec2 p,vec2 h,vec2 w){
+      vec2 d=clamp((h-abs(p))/w+.5,0.,1.);
+      return d.x*d.y;
+    }
+    void main(){
+      vec3 N=normalize(vN),V=normalize(uOog-vP),a=vK;
+      vec2 w=max(fwidth(vU),vec2(.004));
+      float ao=1.,glas=0.,vlek=texture(tRuis,vP.xz*.09+vP.y*.13).r;
+      if(vS<.5)a*=mix(vec3(1.),stof(vU*vec2(.5,.5),10.),.8)*(.82+.36*vlek);
+      else if(vS<1.5)a*=.84+.32*vlek;
+      else{
+        ao=mix(.55,1.,smoothstep(-.2,2.6,vP.y))*mix(1.,.72,smoothstep(.5,.0,vM.y-vU.y));
+        a*=.86+.28*vlek;
+        float n=floor((vM.x-.7)/2.7),x=vU.x-.5*vM.x+n*1.35,i=floor(x/2.7),e=floor(vU.y/2.75);
+        if(vS<2.5){
+          a*=mix(vec3(1.),stof(vU*.45,0.),.8);
+          if(n>.5&&i>=0.&&i<n&&(e+1.)*2.75<vM.y+.45&&e<4.){
+            vec2 q=vec2(x-(i+.5)*2.7,vU.y-e*2.75-1.50);
+            float h=fract(vZ*7.31+i*.37+e*.59+vM.x*.13),deur=step(e,.5)*step(abs(i-floor(vZ*n)),.1);
+            if(deur>.5){
+              q.y+=.42;
+              a=mix(a,vec3(.62),blok(q,vec2(.58,1.12),w));
+              a=mix(a,h>.5?vec3(.03,.06,.045):vec3(.10,.035,.025),blok(q,vec2(.47,1.03),w));
+            } else if(h>.12){
+              vec2 m=vec2(h>.55?.92:.62,.66);
+              a=mix(a,vec3(.62),blok(q,m,w));
+              glas=blok(q,m-.09,w)*(1.-blok(vec2(q.x,0.),vec2(.035,1.),w)*step(.55,h));
+            }
+          }
+          // boeideel en goot
+          a=mix(a,vZ>.4?vec3(.55):vec3(.07,.065,.06),clamp((vU.y-vM.y+.2)/w.y+.5,0.,1.));
+        } else{
+          a*=1.-.22*clamp(1.-w.x*5.,0.,1.)*smoothstep(.40,.47,abs(fract(vU.x*4.)-.5));
+          // een grote deur in een lange wand
+          if(vM.x>7.&&vM.y>2.7&&vZ>.35)a=mix(a,a*.42+.012,blok(vU-vec2(vM.x*.5,.0),vec2(1.9,min(3.3,vM.y-.4)),w));
+        }
+      }
+      vec3 c=a*(EZ*max(dot(N,uZon),0.)+omgeving(N)*ao)*PI1;
+      if(glas>0.){
+        vec3 R=reflect(-V,N);
+        float f=.06+.94*pow(1.-max(dot(N,V),0.),5.);
+        c=mix(c,vec3(.018,.02,.022)+lin(lucht(vec3(R.x,max(R.y,.04),R.z),3.))*f*(R.y<0.?.35:1.),glas);
+      }
+      o=vec4(horizon(afwerking(nevel(c,vP)),vP),1.);
+    }
+  `;
+
+export class Buiten {
+  constructor(sc, U) {
+    this.U = U;
+    this.g = new T.Group();
+    this.hoog = null;
+    sc.add(this.g);
+  }
+  async laad(L, klein, scherp) {
+    const [buf, ...kaarten] = await Promise.all([
+      L.bin('buiten.bin'),
+      L.beeld('buiten_vlak.webp', klein),
+      L.beeld('buiten_zon.webp', klein),
+    ]);
+    ['tVlak', 'tZonB'].forEach((naam, i) => {
+      const t = new T.Texture(kaarten[i]);
+      Object.assign(t, {
+        format: T.RedFormat,
+        flipY: false,
+        premultiplyAlpha: false,
+        minFilter: T.LinearMipmapLinearFilter,
+        anisotropy: scherp,
+        needsUpdate: true,
+        onUpdate: () => kaarten[i].close?.(),
+      });
+      this.U[naam].value = t;
+    });
+    this.huizen(buf);
+    this.U.uBuiten.value = 1;
+    return this;
+  }
+  huizen(buf) {
+    const [n] = new Uint32Array(buf, 0, 1),
+      kop = new Uint32Array(buf, 4, n * 4),
+      mat = new T.RawShaderMaterial({
+        glslVersion: T.GLSL3,
+        vertexShader: vert,
+        fragmentShader: frag,
+        uniforms: this.U,
+      }),
+      alle = (i) => Array.from({ length: n }, (_, j) => kop[j * 4 + i]).reduce((a, b) => a + b, 0),
+      rij = MAAT / GROF;
+    let v = 4 + n * 16,
+      i = v + alle(2) * PUNT + rij * rij;
+    this.hoog = new Uint8Array(buf, i - rij * rij, rij * rij);
+    for (let j = 0; j < n; j++) {
+      const [a, b, nv, ni] = kop.subarray(j * 4, j * 4 + 4),
+        g = new T.BufferGeometry(),
+        zet = (naam, A, bytes, van, norm) =>
+          g.setAttribute(
+            naam,
+            new T.InterleavedBufferAttribute(
+              new T.InterleavedBuffer(new A(buf, v, (nv * PUNT) / bytes), PUNT / bytes),
+              4,
+              van / bytes,
+              norm,
+            ),
+          );
+      zet('a_p', Int16Array, 2, 0, false);
+      zet('a_n', Int8Array, 1, 8, true);
+      zet('a_k', Uint8Array, 1, 12, true);
+      zet('a_u', Uint16Array, 2, 16, false);
+      g.setIndex(new T.BufferAttribute(new Uint16Array(buf, i, ni), 1));
+      g.boundingSphere = new T.Sphere(
+        new T.Vector3(WEST + (a + 0.5) * VAK, 6, (b + 0.5) * VAK - NOORD),
+        VAK * 0.71 + 60,
+      );
+      const m = new T.Mesh(g, mat);
+      m.matrixAutoUpdate = false;
+      this.g.add(m);
+      v += nv * PUNT;
+      i += ni * 2;
+    }
+  }
+  /** wat verder weg is dan je kunt zien, hoeft niet getekend te worden */
+  bij(oog, ver) {
+    for (const m of this.g.children) {
+      const b = m.geometry.boundingSphere;
+      m.visible = Math.hypot(b.center.x - oog.x, b.center.z - oog.z) < ver + b.radius;
+    }
+  }
+  /** hoogte van een huis op deze plek, per vier meter; in het dorp zelf weet dak.webp het beter */
+  hoogte(x, z) {
+    const i = Math.floor((x - WEST) / GROF),
+      j = Math.floor((NOORD + z) / GROF),
+      n = MAAT / GROF;
+    return i < 0 || j < 0 || i >= n || j >= n ? 0 : this.hoog[j * n + i] / 4;
+  }
+}
