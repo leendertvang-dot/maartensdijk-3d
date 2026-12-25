@@ -28,21 +28,26 @@ const UITLEG = {
 };
 
 export class RaceScherm {
-  /** banen = alle parcoursen, met hun soort voertuig, bewaar = lees en zet, open = venster openen, kies(n) en stop() = wat je wilt */
-  constructor({ banen, bewaar, open, kies, stop }) {
-    Object.assign(this, { banen, bewaar, open });
+  /** banen = alle parcoursen, met hun soort voertuig, bewaar = lees en zet, open = venster openen, kies(n) en stop() = wat je wilt,
+   * kamer() = er zijn anderen in de kamer. kies(n, samen) krijgt erbij of je met hen wilt racen */
+  constructor({ banen, bewaar, open, kies, stop, kamer = () => false }) {
+    Object.assign(this, { banen, bewaar, open, kamer });
     this.soort = 'auto';
     const b = bewaar.lees('race', []);
     this.beste = Array.isArray(b) ? b : [];
     this.kiesDoe = (n) => {
       this.sluit();
-      kies(n);
+      kies(n, this.samen);
     };
+    $('#ck_samen input').onchange = () => this.lijst();
     $('#ck_stop').onclick = stop;
     $('#cu_weer').onclick = () => this.kiesDoe(this.n);
     $('#cu_verder').onclick = () => this.kiesDoe(this.na(this.n));
     $('#cu_lijst').onclick = () => this.kiezen();
     bijTaal(() => this.lijst());
+  }
+  get samen() {
+    return this.kamer() && $('#ck_samen input').checked;
   }
   /** de nummers van de parcoursen voor een voertuig */
   van(soort) {
@@ -56,6 +61,8 @@ export class RaceScherm {
   /** een parcours gaat open als je bij het vorige bij de eerste drie was */
   mag(n) {
     if (n === undefined) return false;
+    // met een ander erbij mag alles
+    if (this.samen) return true;
     const L = this.van(this.banen[n].soort || 'auto'),
       i = L.indexOf(n);
     return i === 0 || this.beste[L[i - 1]]?.plaats <= 3;
@@ -64,6 +71,7 @@ export class RaceScherm {
     for (const d of ['#racekies', '#raceuit']) if ($(d).open) $(d).close();
   }
   lijst() {
+    $('#ck_samen').hidden = !this.kamer();
     $('#ck_soort').replaceChildren(
       ...SOORTEN.map(([soort, naam]) => {
         const b = maak('button', '', t(naam));
@@ -76,7 +84,9 @@ export class RaceScherm {
         return b;
       }),
     );
-    $('#ck_uitleg').textContent = t(UITLEG[this.soort] || UITLEG.lucht);
+    $('#ck_uitleg').textContent = this.samen
+      ? t('Iedereen in de kamer krijgt een uitnodiging. De race begint als wie meedoet klaarstaat.')
+      : t(UITLEG[this.soort] || UITLEG.lucht);
     $('#ck_lijst').replaceChildren(
       ...this.van(this.soort).map((n, i) => {
         const { naam, ronden } = this.banen[n],
@@ -123,6 +133,12 @@ export class RaceScherm {
     if (race.lucht)
       zet($('#ck_ronde'), t('Ring {0} van {1}', Math.min(race.R.i + 1, race.R.ringen.length), race.R.ringen.length));
     $('#ck_ronde').hidden = race.ronden < 2 && !race.lucht;
+    // voor de start zegt je plaats nog niets
+    $('#ck_plaats').hidden = !!race.samen && race.fase === 'aftellen';
+    if (race.samen && race.tel === null) {
+      zet($('#ck_ronde'), t('Wacht op de anderen, {0} van {1} klaar', ...race.samen.opkomst()));
+      $('#ck_ronde').hidden = false;
+    }
     zet($('#ck_tijd'), tijd(race.tijd + (race.straf || 0)));
   }
   eind() {
@@ -130,6 +146,10 @@ export class RaceScherm {
     $('#racestand').hidden = true;
   }
   uitslag(u) {
+    this.u = u;
+    if (u.samen) return this.samenUitslag(u);
+    $('#cu_samen').hidden = true;
+    $('#cu_ster').hidden = false;
     const oud = this.beste[u.n],
       record = !!oud && u.tijd < oud.tijd;
     this.n = u.n;
@@ -155,5 +175,38 @@ export class RaceScherm {
     $('#cu_verder').hidden = !verder;
     this.open($('#raceuit'));
     (verder && u.plaats <= 3 ? $('#cu_verder') : $('#cu_weer')).focus();
+  }
+  /** na een race via internet: wie er binnen is, en wie nog onderweg. Je beste tijden blijven die van je eigen races */
+  samenUitslag(u) {
+    this.n = u.n;
+    $('#cu_ster').hidden = $('#cu_verder').hidden = true;
+    $('#cu_samen').hidden = false;
+    $('#cu_tijd').textContent = tijd(u.tijd);
+    $('#cu_uitleg').textContent = u.gemist > 0 ? t('Ringen gemist: {0}.', u.gemist) : '';
+    this.stand(u.wie());
+    this.open($('#raceuit'));
+    $('#cu_weer').focus();
+  }
+  /** rijen = [{ naam, kleur, tijd, ik }], de snelste eerst; tijd 0 = nog onderweg */
+  stand(rijen) {
+    const plaats = rijen.findIndex((r) => r.ik) + 1;
+    zet($('#cu_kop'), plaats === 1 ? t('Gewonnen!') : t('{0} geworden', plaatsNaam(plaats || 1)));
+    const lijst = $('#cu_samen');
+    while (lijst.children.length > rijen.length) lijst.lastChild.remove();
+    rijen.forEach((r, i) => {
+      if (!lijst.children[i]) {
+        const li = document.createElement('li');
+        li.append(maak('b', '', ''), maak('span', '', ''));
+        lijst.append(li);
+      }
+      const li = lijst.children[i];
+      li.style.setProperty('--k', r.kleur);
+      zet(li.children[0], r.ik ? t('{0} (jij)', t(r.naam)) : t(r.naam));
+      zet(li.children[1], r.tijd ? tijd(r.tijd) : t('Nog onderweg'));
+    });
+  }
+  /** elk beeld: wie na jou binnenkomt, schuift erbij */
+  bij() {
+    if (this.u?.samen && $('#raceuit').open) this.stand(this.u.wie());
   }
 }

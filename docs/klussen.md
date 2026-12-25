@@ -24,8 +24,10 @@ een geclaimde taak eruit:
   browsers op een computer, nog niet tussen twee huizen.
 - `Nieuw` **Samen spelen proberen tussen twee huizen.** Een op wifi en een op mobiel internet. Sommige netwerken laten geen
   rechtstreekse verbinding toe. Gebeurt dat vaak, dan is een eigen doorgeefserver nodig, en die kost geld.
-- `Aan het werk` (Claude, branch `claude/samen-racen`, sinds 25-12-2026) **Samen spelen via internet 2: tegen elkaar racen.** Wens
-  van Wim. Met iedereen in de kamer hetzelfde parcours, tegelijk starten, en samen een uitslag.
+- `Afgerond` **Samen spelen via internet 2: tegen elkaar racen.** Wens van Wim. Kies in een kamer een race, en iedereen krijgt een
+  uitnodiging. Wie meedoet start tegelijk op hetzelfde parcours, met elk voertuig, en daarna zie je samen een uitslag
+  (Claude). Bestanden: `src/samenrace.js`, `src/race.js`, `src/luchtrace.js`, `src/racescherm.js`, `test/samenrace.mjs`.
+  Getest met twee browsers op een computer, nog niet door mensen gespeeld.
 - `Nieuw` **Samen spelen via internet 3: voetballen en het ringenspel.** Wens van Wim. Na Samen spelen 2.
 - `Afgerond` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim. Knop Race, toets Z in de auto of vanaf het
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
@@ -36,8 +38,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Race 2: racen met alle voertuigen.** Wens van Wim. Je kiest eerst een voertuig: auto, trekker, fiets, helikopter,
   Chinook of F-35, elk met eigen parcoursen. In de lucht vlieg je door ringen, en een gemiste ring kost drie seconden (Claude).
   Bestanden: `src/luchtrace.js`, `src/race.js`, `src/racebeeld.js`, `src/medespeler.js`, `test/race2.mjs`.
-- `Nieuw` **Race 3: racen tegen elkaar.** Hoort bij Race 2 en Samen spelen. Met vrienden via internet hetzelfde parcours rijden,
-  met een gezamenlijke start en uitslag. De tegenstanders toeteren en maken motorgeluid.
+- `Nieuw` **Race 3: tegenstanders die je hoort.** Hoort bij Race 2. De tegenstanders en de andere spelers toeteren en maken
+  motorgeluid. Racen tegen elkaar via internet zit in Samen spelen 2.
 - `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
   flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
   lak en een rustiger spiegeling. Hij veert nu door bij gas, remmen en bochten (Claude). Bestanden: `bouw/sportwagen.py`,

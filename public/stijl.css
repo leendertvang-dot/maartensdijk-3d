@@ -1943,6 +1943,90 @@ summary {
   }
 }
 
+/* een ander in de kamer wil racen */
+#uitnodiging {
+  position: fixed;
+  left: 50%;
+  top: max(150px, 22%);
+  translate: -50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 12px 14px;
+  background: var(--wit);
+  border-radius: 12px;
+  box-shadow: 0 8px 26px #0c1f2e4d;
+  z-index: 4;
+}
+:is(#uitnodiging, .foto #uitnodiging)[hidden],
+.foto #uitnodiging {
+  display: none;
+}
+#uitnodiging p {
+  flex: 1 0 100%;
+  text-align: center;
+  font-weight: 650;
+}
+#uitnodiging button {
+  border-radius: 8px;
+  padding: 12px 16px 9px;
+  font-weight: 650;
+  background: #e0e6e9;
+}
+#uitnodiging #un_ja {
+  background: var(--bord);
+  color: var(--wit);
+}
+#uitnodiging kbd {
+  margin-left: 5px;
+  font: inherit;
+  opacity: 0.7;
+}
+@media (pointer: coarse) {
+  #uitnodiging {
+    top: max(74px, 16%);
+  }
+  #uitnodiging kbd {
+    display: none;
+  }
+}
+#ck_samen {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: 6px;
+  font-weight: 650;
+}
+#ck_samen[hidden] {
+  display: none;
+}
+#ck_samen input {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--bord);
+}
+#cu_samen {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+#cu_samen li {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 13px 6px;
+  border-radius: 8px;
+  border-left: 7px solid var(--k);
+  background: #eef2f4;
+  font-variant-numeric: tabular-nums;
+}
+
 /* samen spelen: naambordjes boven de anderen, en het venster */
 #bordjes {
   position: fixed;

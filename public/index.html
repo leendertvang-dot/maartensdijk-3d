@@ -334,6 +334,11 @@
         <button id="ck_stop">Stoppen</button>
       </section>
       <p id="roep" aria-live="assertive" hidden></p>
+      <section id="uitnodiging" aria-label="Uitnodiging" hidden>
+        <p id="un_tekst" role="alert"></p>
+        <button id="un_ja">Meedoen <kbd>Enter</kbd></button>
+        <button id="un_nee" class="kaal">Nee <kbd>N</kbd></button>
+      </section>
       <section id="vooraf" aria-label="Niveau kiezen" hidden>
         <h2>Hoe goed is Rood?</h2>
         <button data-niveau="makkelijk">Makkelijk</button>
@@ -498,6 +503,7 @@
         </button>
       </header>
       <div id="ck_soort" role="group" aria-label="Voertuig"></div>
+      <label id="ck_samen" hidden><input type="checkbox" checked /> Samen met iedereen in de kamer</label>
       <p id="ck_uitleg"></p>
       <ol id="ck_lijst"></ol>
     </dialog>
@@ -505,6 +511,7 @@
       <h2 id="cu_kop"></h2>
       <p id="cu_ster" class="ster" role="img"></p>
       <p id="cu_tijd"></p>
+      <ol id="cu_samen" hidden></ol>
       <p id="cu_uitleg"></p>
       <div class="rij">
         <button id="cu_verder">Volgend parcours</button>

@@ -39,6 +39,9 @@ jobs:
           - naam: Race met alle voertuigen
             bestand: race2
             tests: node test/race2.mjs
+          - naam: Tegen elkaar racen
+            bestand: samenrace
+            tests: node test/samenrace.mjs && MOB=1 node test/samenrace.mjs
     steps:
       - name: Code ophalen
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
