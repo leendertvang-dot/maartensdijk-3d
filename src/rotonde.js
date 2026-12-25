@@ -223,6 +223,17 @@ export class Rotonde {
         Math.min(Math.abs(o - a.o), Math.abs(o - (a.wijk ?? 0))) < breed + (ver(b.x, b.z) < 18.5 ? 1.8 : 0.35)
       )
         voor(ds - lang, b.vx * this.u.dx + b.vz * this.u.dz, b);
+      // een fietser die verderop vanaf het fietspad de Dorpsweg op komt: erachter blijven, niet ernaast gaan rijden
+      else if (
+        b.fiets &&
+        !a.fiets &&
+        b.route?.tot === 'dorp' &&
+        ik.tot === 'dorp' &&
+        b.x > -1332 &&
+        ds - lang > 1 &&
+        Math.abs(o - a.o) < breed + 2.6
+      )
+        voor(ds - lang, b.vx * this.u.dx + b.vz * this.u.dz, b);
       // voorrang voor wie op de ring van links komt, tenzij hij er voor mij al af gaat
       if (a.s < haai && ver(b.x, b.z) < 17.5 + (b.route && b.s > b.route.haai - b.maat[0] / 2 ? 3 : 0)) {
         const nog = om(ik.in - hoek(b.x, b.z));

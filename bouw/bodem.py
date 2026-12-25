@@ -557,13 +557,14 @@ BIN = unie(
     + [g for g, _ in BAD],
     0.02,
 )
-BU = box(BX, BY, BX + NBX * S, BY + NBY * S)
+# alleen binnen het dorp: verder naar buiten ligt de grond van omgeving.js, twee lagen over elkaar gaven strepen en een naad
+BU = box(X0 - 0.5, Y0 - 0.5, X1 + 0.5, Y1 + 0.5)
 LT = {
     "grasland": ("weide", (1, 1, 1)),
     "bos: loofbos": ("aarde", (0.8, 0.86, 0.62)),
     "bos: gemengd bos": ("aarde", (0.8, 0.86, 0.62)),
     "bos: naaldbos": ("aarde", (0.8, 0.86, 0.62)),
-    "akkerland": ("aarde", (1.1, 1.05, 0.95)),
+    "akkerland": ("weide", (1, 1, 1)),
     "fruitkwekerij": ("weide", (1, 1, 1)),
     "boomkwekerij": ("weide", (1, 1, 1)),
 }
