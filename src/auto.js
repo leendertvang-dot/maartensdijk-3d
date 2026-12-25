@@ -66,6 +66,7 @@ export class Auto extends Voertuig {
     this.wielen = [];
     this.bouw(model);
     this.x = this.z = this.kijk = 0;
+    this.h = 0; // hoogte van de weg waar hij op staat
     this.v = this.vz = this.draai = this.stuur = 0;
     this.duik = this.hel = this.duikV = this.helV = this.deining = 0;
     this.toeren = 900;
@@ -108,7 +109,8 @@ export class Auto extends Voertuig {
         this.wielen.push({ n, w: this.deel('wiel', kant), s, voor: !i, straal: model.straal });
       }
   }
-  neerzetten(x, z, kijk) {
+  neerzetten(x, z, kijk, h = 0) {
+    this.h = this.M.ophoging?.(x, z, h) || 0;
     Object.assign(this, { x, z, kijk, v: 0, vz: 0, draai: 0, stuur: 0, slip: 0, pedaal: 0, terug: 0, sprong: true });
     Object.assign(this, { hop: 0, op: 0, zweeft: false, turboAan: false, druk: 0 });
     this.plaats(0);
@@ -125,7 +127,7 @@ export class Auto extends Voertuig {
       const e = 1 + ruim,
         X = x + c * a * e + s * b * e,
         Z = z - s * a * e + c * b * e;
-      if (this.M.vast(X, Z) || this.M.hinder(X, Z, this)) r.push([a, b]);
+      if (this.M.vast(X, Z, this.h) || this.M.hinder(X, Z, this)) r.push([a, b]);
     }
     return r;
   }
@@ -138,12 +140,12 @@ export class Auto extends Voertuig {
     const [hb, hl] = this.voet;
     for (let b = 0.17 - hl; b < hl - 0.02; b += 0.17)
       for (let a = 0.2 - hb; a < hb - 0.16; a += 0.17)
-        if (this.M.vast(x + c * a + s * b, z - s * a + c * b)) return false;
+        if (this.M.vast(x + c * a + s * b, z - s * a + c * b, this.h)) return false;
     return true;
   }
   /** staat er gras, grind of straat onder de wielen */
   ondergrond() {
-    const g = this.M.bodem(this.x, this.z);
+    const g = this.M.bodem(this.x, this.z, this.h);
     return g === 1 || g === 0 ? 'weg' : g === 7 || g === 8 ? 'los' : 'gras';
   }
   tik(dt) {
@@ -304,9 +306,7 @@ export class Auto extends Voertuig {
         z = this.z + (-c * this.v - s * this.vz) * d,
         raak = this.vast(x, z, kijk);
       if (!raak.length) {
-        this.x = x;
-        this.z = z;
-        this.kijk = kijk;
+        this.verzet(x, z, kijk);
         continue;
       }
       if (Math.abs(this.v) < 1.5 && this.wring(dt)) return;
@@ -344,8 +344,7 @@ export class Auto extends Voertuig {
       }
       for (const m of [0.05, 0.12, 0.25])
         if (!this.vast(this.x + nx * m, this.z + nz * m, this.kijk).length) {
-          this.x += nx * m;
-          this.z += nz * m;
+          this.verzet(this.x + nx * m, this.z + nz * m, this.kijk);
           return;
         }
       // echt klem: dan loopt de snelheid niet op, en kan hij zich eruit wringen
@@ -362,10 +361,18 @@ export class Auto extends Voertuig {
         x = this.x - Math.sin(kijk) * stap,
         z = this.z - Math.cos(kijk) * stap;
       if (this.vast(x, z, kijk).length) continue;
-      Object.assign(this, { x, z, kijk, vz: 0, draai: 0 });
+      this.verzet(x, z, kijk);
+      this.vz = this.draai = 0;
       return true;
     }
     return false;
+  }
+  /** naar een plek waar vast() net niets vond; de trekker neemt hier zijn kar mee */
+  verzet(x, z, kijk) {
+    this.x = x;
+    this.z = z;
+    this.kijk = kijk;
+    this.h = this.M.ophoging?.(x, z, this.h) || 0;
   }
   plaats(dt) {
     const weg = this.v * dt,
@@ -385,7 +392,8 @@ export class Auto extends Voertuig {
       Math.abs(this.stuur) > 0.2 && Math.abs(this.v) < 9 && this.tijd % 0.8 < 0.42 ? 1 : 0,
     );
     // op de overweg loopt de weg iets omhoog
-    const op = (b) => this.M.ophoging?.(this.x + Math.sin(this.kijk) * b, this.z + Math.cos(this.kijk) * b) || 0,
+    const op = (b) =>
+        this.M.ophoging?.(this.x + Math.sin(this.kijk) * b, this.z + Math.cos(this.kijk) * b, this.h) || 0,
       voor = op(-basis / 2),
       achter = op(basis / 2),
       y = (voor + achter) / 2 + this.hop,

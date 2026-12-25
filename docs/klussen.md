@@ -17,6 +17,20 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Nieuw` **Easter egg: op de koffie bij familie Van Ginkel (prio 1, hoogste prioriteit).** Laat de speler aanbellen bij een woning, gastvrij binnenkomen, een kop koffie en een slagroomgebakje krijgen en gezellig aan tafel zitten. Voeg een korte grappige begroeting en passende animaties toe. Laat de beheerder de locatie privé bepalen; publiceer geen echt privéadres of herleidbare locatie in de repository of speldata. Gebruik zo nodig een fictieve woning.
+
+- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies.
+
+- `Aan het werk` (Claude, branch `claude/missies`, sinds 25-12-2026: eerst missie 1, daarna missie 2) **Boerderijmissies met vrij te spelen trekkers (hoge prioriteit).** Bouw voort op de bestaande balen- en kipperklus. Missie 1: haal zichtbare hooi- of strobalen op, vervoer ze naar de boerderij en los ze daadwerkelijk binnen in een toegankelijke schuur; de balen blijven zichtbaar op hun losplek. Na succesvolle aflevering ontgrendel je een mooie, gedetailleerde bestuurbare CLAAS-trekker. Missie 2: koppel een VGM-kipper aan de CLAAS, rijd naast een werkende maïshakselaar/kneuzer op het land en vang zichtbaar maïshaksel uit de uitwerppijp op; toon de oplopende vulling van de kipper. Vervoer het haksel naar een kuilplaat en kiep het daar daadwerkelijk uit, met zichtbare groei van de maïskuil. Na succesvolle afronding ontgrendel je een exclusieve ultra-trekker als cadeau (exact model nog te bepalen). Voeg duidelijke missiedoelen, voortgang, beloningsschermen en opgeslagen unlocks toe. Test de volledige keten op desktop en mobiel en stem af met de bestaande landbouwtaken.
+
+- `Aan het werk` (Claude, branch `claude/snelheidsregeling`, sinds 25-12-2026) **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto gaat volgens de speler nog te snel te hard. Voeg een optionele slimme snelheidsassistent toe: standaard dorpsmodus met een geleidelijk bereikbare doelsnelheid (bijvoorbeeld 30 km/u), een manoeuvreermodus van circa 5–10 km/u en een vrije rijmodus voor hogere snelheden. Op mobiel een proportioneel gaspedaal met fijne regeling bij lage snelheden; op toetsenbord kort drukken voor kleine snelheidsstappen en vasthouden voor geleidelijke acceleratie. Laat de speler de doelsnelheid duidelijk zien en aanpassen, rem voorspelbaar af bij loslaten en behoud handmatige controle. Test stoppen, parkeren, bochten en smalle straten op echte telefoons en desktop; stem af met de eerdere gas-doseerklus.
+
+- `Nieuw` **Gedetailleerde 3D-wereld verbeteren met Street View en Blender op Leenderts computer (hoogste prioriteit).** Open opnieuw Google Maps Street View en maak waar toegestaan referentiescreenshots van straten, gevels, bijzondere gebouwen en straatmeubilair. Gebruik deze als visuele referentie, binnen de toepasselijke gebruiksvoorwaarden; gebruik eigen foto's of open beeldmateriaal wanneer nodig. Werk lokaal op Leenderts computer met Blender aan gedetailleerde geometrie, realistische materialen, geveldetails, begroeiing en straatobjecten. Gebruik HDRI-belichting met passende schaduwen en omgevingslicht, en vertaal dit naar de game-engine waar mogelijk. Exporteer geoptimaliseerde modellen naar de speelwereld, behoud herkenbaarheid en test beeldkwaliteit en prestaties op desktop en mobiel. Stem overlappende bestanden af met de bestaande gebouwenklussen; meld ontbrekende toegang tot de computer, Blender of browser.
+
+- `Aan het werk` (Claude, branch `claude/landhuizen`, sinds 25-12-2026) **Landhuizen Eyckenstein en Rustenhoven toevoegen (hoge prioriteit).** Neem beide historische landhuizen bij Maartensdijk op in de speelwereld, op hun werkelijke locatie, met herkenbare gevels, daken, ramen, kleuren en verhoudingen op basis van referentiefoto's. Modelleer ook de karakteristieke oprijlanen en directe omgeving; breid de kaart uit waar nodig en maak de locaties bereikbaar voor de speler.
+
+- `Aan het werk` (Claude, branch `claude/kwaliteit-overal`, sinds 25-12-2026) **Beeldkwaliteit standaard altijd Zeer hoog (hoge prioriteit).** Stel op alle apparaten, inclusief telefoons en desktops, de standaardkwaliteit in op Zeer hoog. Dit vervangt de eerdere desktop-only standaard. Behoud de mogelijkheid om de kwaliteit handmatig te verlagen en respecteer een expliciet opgeslagen gebruikerskeuze.
+
 - `Afgerond` **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. Knop Samen, toets U: maak een kamer en
   geef de code of de link door. Tot zes spelers zien elkaar lopen, fietsen, rijden, vliegen en springen, elk in een eigen kleur
   met een bordje erboven, en op het kaartje. Verkeer en dieren zijn bij ieder anders, en je kunt door elkaar heen (Claude).
@@ -24,24 +38,47 @@ een geclaimde taak eruit:
   browsers op een computer, nog niet tussen twee huizen.
 - `Nieuw` **Samen spelen proberen tussen twee huizen.** Een op wifi en een op mobiel internet. Sommige netwerken laten geen
   rechtstreekse verbinding toe. Gebeurt dat vaak, dan is een eigen doorgeefserver nodig, en die kost geld.
-- `Aan het werk` (Claude, branch `claude/samen-racen`, sinds 25-12-2026) **Samen spelen via internet 2: tegen elkaar racen.** Wens
-  van Wim. Met iedereen in de kamer hetzelfde parcours, tegelijk starten, en samen een uitslag.
-- `Nieuw` **Samen spelen via internet 3: voetballen en het ringenspel.** Wens van Wim. Na Samen spelen 2.
+- `Afgerond` **De test van samen spelen haperde soms.** `test/samen.mjs` vroeg veel meer beelden dan de computer aankan, die
+  stapelden zich op en dan raakten de spelers elkaar kwijt. Hij wacht nu na elk beeld tot het klaar is, met `readPixels`, want
+  `finish()` doet dat in Chrome niet. Hij is ook twee keer zo snel klaar (Claude).
+- `Afgerond` **Samen spelen via internet 2: tegen elkaar racen.** Wens van Wim. Kies in een kamer een race, en iedereen krijgt een
+  uitnodiging. Wie meedoet start tegelijk op hetzelfde parcours, met elk voertuig, en daarna zie je samen een uitslag
+  (Claude). Bestanden: `src/samenrace.js`, `src/race.js`, `src/luchtrace.js`, `src/racescherm.js`, `test/samenrace.mjs`.
+  Getest met twee browsers op een computer, nog niet door mensen gespeeld.
+- `Aan het werk` (Claude, branch `claude/samen-ringen`, sinds 25-12-2026) **Samen spelen via internet 3: het ringenspel.** Wens
+  van Wim. Met iedereen in de kamer hetzelfde level, tegelijk beginnen, en samen een uitslag met punten.
+- `Nieuw` **Samen spelen via internet 4: voetballen.** Wens van Wim. Een wedstrijd op het schoolplein tegen elkaar. Na Samen
+  spelen 3.
+- `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
+  balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
+  `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
 - `Afgerond` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim. Knop Race, toets Z in de auto of vanaf het
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
   `src/racebaan.js`, `src/racebeeld.js`, `src/racescherm.js`, `src/auto.js`.
-- `Aan het werk` (Claude, branch `claude/race-2`, sinds 25-12-2026) **Race over de A27.** Hoort bij Race 1. Kan pas als je zelf over de snelweg kunt rijden, zie De A27 groot.
-- `Aan het werk` (Claude, branch `claude/race-2`, sinds 25-12-2026) **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
-  een eigen parcours. Na Race 1.
+- `Afgerond` **Race over de A27.** Hoort bij Race 1. Vanaf de oprit bij Maartensdijk zeven kilometer over de snelweg naar
+  Hilversum, tussen het gewone verkeer door (Claude). Bestanden: `src/racebaan.js`, `src/race.js`.
+- `Afgerond` **Race 2: racen met alle voertuigen.** Wens van Wim. Je kiest eerst een voertuig: auto, trekker, fiets, helikopter,
+  Chinook of F-35, elk met eigen parcoursen. In de lucht vlieg je door ringen, en een gemiste ring kost drie seconden (Claude).
+  Bestanden: `src/luchtrace.js`, `src/race.js`, `src/racebeeld.js`, `src/medespeler.js`, `test/race2.mjs`.
+- `Aan het werk` (Claude, branch `claude/race-horen`, sinds 25-12-2026) **Race 3: tegenstanders die je hoort.** Hoort bij Race 2. De tegenstanders en de andere spelers toeteren en maken
+  motorgeluid. Racen tegen elkaar via internet zit in Samen spelen 2.
 - `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
   flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
   lak en een rustiger spiegeling. Hij veert nu door bij gas, remmen en bochten (Claude). Bestanden: `bouw/sportwagen.py`,
   `src/voertuig.js`, `src/auto.js`.
-- `Aan het werk` (Claude, branch `claude/autogeluid`, sinds 25-12-2026) **Geluid en interieur van de auto echter.** Hoort bij De auto nog echter. De motor klinkt nog vlak, en het dashboard is
-  kaal: knoppen, roosters en pedalen. Bestanden: `src/geluid.js`, `bouw/sportwagen.py`.
-- `Aan het werk` (Claude, branch `claude/a27-groot`, sinds 25-12-2026) **De A27 groot (hoge prioriteit).** Wens van Wim. Zelf over de snelweg rijden, met op- en afritten en kilometers weg naar
-  het noorden en het zuiden. Heeft open data nodig van een grotere strook, zie `bouw/uitbreiden.py`.
+- `Afgerond` **Geluid en interieur van de auto echter.** De motor bestaat nu uit losse ontploffingen van acht cilinders, met
+  een startmotor, een turbo die afblaast en knallen als je het gas loslaat. Binnen zitten luchtroosters, knoppen, pedalen,
+  matten, luidsprekers en flippers achter het stuur (Claude). Bestanden: `src/motorklank.js`, `src/geluid.js`,
+  `bouw/sportwagen.py`, `test/autogeluid.mjs`.
+- `Afgerond` **De A27 groot (hoge prioriteit).** Wens van Wim. Je rijdt nu zelf over ruim tien kilometer A27, van Utrecht tot
+  voorbij Hilversum. Bij afslag Bilthoven (32) en Hilversum (33) kun je eraf, over het viaduct en weer terug. Met rotonde,
+  natuurbrug, bos, vangrails, borden en verkeer dat voor je remt. Op de kaart staat Oprit A27 in de lijst (Claude). Bestanden:
+  `bouw/a27.py`, `src/rijdek.js`, `src/rijdekbeeld.js`, `src/snelweg.js`, `test/a27.mjs`.
+- `Aan het werk` (Claude, branch `claude/a27-verkeer`, sinds 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
+  snelweg over de hele lengte. Bestanden: `src/snelweg.js`, `test/a27.mjs`; in `src/app.js` alleen de afstand voor het geluid.
+- `Nieuw` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Scherpere grond ten noorden van Hollandsche Rading en
+  huizen van Hilversum in de verte.
 - `Afgerond` **Het land rond Maartensdijk.** Wens van Wim. In een vierkant van vier kilometer staan nu ruim 1500 echte huizen en
   schuren, met wegen, sloten en schaduwen op de grond, en de kleurnaad langs de dorpsrand is weg (Claude). Bestanden:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
@@ -56,7 +93,8 @@ een geclaimde taak eruit:
   Bestanden: `bouw/buitendingen.py`, `src/dingen.js`, `src/groen.js`.
 - `Afgerond` **Hekken, landhekken op de dammen en borden voor zone 60 in het land rond Maartensdijk.** (Claude). Bestanden:
   `bouw/buitendingen.py`, `src/buiten.js`, `bouw/model.py`.
-- `Nieuw` **Straatnaamborden en komborden in het land rond Maartensdijk.** De plekken staan voor een deel in de BGT.
+- `Aan het werk` (Claude, branch `claude/buiten-namen`, sinds 25-12-2026) **Straatnaamborden en komborden in het land rond
+  Maartensdijk.** De plekken staan voor een deel in de BGT.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -129,10 +167,13 @@ een geclaimde taak eruit:
   een echte iPhone of Android.
 - `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
-- `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Zichtbare balen en balen ophalen bij boerderijen (hoge prioriteit).** De trekker is volgens de speler al
-  zichtbaar, maar balen en het ophalen nog niet. Plaats herkenbare ronde of rechthoekige hooi- en strobalen op erven en
-  weilanden. Koppel een geschikte kar aan de Fendt, laad de zichtbare balen daadwerkelijk op, vervoer en los ze; toon de
-  lading op de kar. Maak de hele cyclus speelbaar, ook op de telefoon, en controleer de gepubliceerde Netlify-versie.
+- `Afgerond` **Balen halen met de trekker.** In het land en op de erven liggen honderd ronde balen hooi en stro, op de kaart
+  zijn het gele stippen. Koppel achter de trekker de balenwagen aan, laad met de kraan tot acht balen, rijd ze naar de
+  groene schuur en kiep ze daar. De lading ligt op de wagen, rolt eraf en blijft liggen, en een losse baal duw je weg.
+  Met toetsen, met knoppen op de telefoon en met de controller. Op de kaart staat een nieuwe plek, Hooiland (Claude).
+  Bestanden: `src/balen.js`, `src/balenwagen.js`, `src/kraan.js`, `src/kar.js`, `src/baalbeeld.js`, `src/balenklus.js`,
+  `src/boer.js`, `bouw/balen.py`, `test/balen.mjs`. Alleen nagebootst getest: niet op een echte telefoon, en het geluid is
+  nog niet beluisterd. De wagen hangt achter de gewone trekker, de Fendt is er nog niet.
 
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
@@ -163,6 +204,8 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
+- `Nieuw` **Verborgen grapjes en Easter eggs.** Verstop enkele originele, vriendelijke verrassingen in Maartensdijk die spelers zelf kunnen ontdekken, bijvoorbeeld een geheime interactie met een koe, een grappig bord op een afgelegen erf of een verborgen mini-uitdaging met een onverwachte beloning. Houd de locaties en triggers geheim voor spelers, behoud de realistische sfeer en zorg dat de verrassingen ook op mobiel werken.
+
 - `Afgerond` **Controller in elk scherm.** Hij werkt nu ook op het startscherm en op de kaart: met het kruisje en A kies
   je een knop of een plek, B sluit de kaart (Claude). Bestand: `src/app.js`. Alleen nagebootst getest.
 - `Afgerond` **Rennen op de telefoon.** Sleep de duim voorbij de rand van de joystick; op de fiets trap je dan door (Claude).
@@ -177,7 +220,9 @@ een geclaimde taak eruit:
   `src/geluid.js`, `src/app.js`.
 - `Afgerond` **Zelf rijden met de trekker.** Een knop naast de auto, of toets X, met zeven camera's (Claude). Bestanden:
   `src/boer.js`, `src/auto.js`, `src/rit.js`, `src/camera.js`, `src/app.js`.
-- `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Kipper achter je eigen trekker.** Aankoppelen, meesturen en ermee achteruit rijden. Bestand: `src/boer.js`.
+- `Nieuw` **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
+  balenwagen (`src/kar.js`, `src/boer.js`). Open: de kipper van de trekker op de Dorpsweg er ook achter kunnen hangen, en
+  kiezen welke van de twee je wilt.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
@@ -245,7 +290,7 @@ een geclaimde taak eruit:
   landbouwsimulator. In een weiland ten noorden van de Dorpsweg staat een deel van het gras hoog, een deel is gemaaid en een
   deel ligt op rijen. Het land onthoudt dat per halve meter. Maaien, harken, oprapen en teruggroeien werkt in de code, de
   machines die het doen komen in de volgende taken (Claude). Bestanden: `src/land.js`, `src/landbeeld.js`, `src/groen.js`.
-- `Nieuw` **Boerderij 2: maaier.** Achter je eigen trekker, maait het hoge gras van Boerderij 1. Gebruik `src/kar.js` uit
+- `Aan het werk` (Claude, branch `claude/maaier`, sinds 25-12-2026) **Boerderij 2: maaier.** Achter je eigen trekker, maait het hoge gras van Boerderij 1. Gebruik `src/kar.js` uit
   `claude/balen` voor het aankoppelen en meelopen; begin dus pas als die op `main` staat.
 - `Nieuw` **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Na Boerderij 2.
 - `Nieuw` **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt

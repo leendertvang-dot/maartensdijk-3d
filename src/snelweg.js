@@ -1,7 +1,7 @@
-// De A27: rijstroken op het dijklichaam en verder het land in, met doorgaand verkeer en vrachtwagens.
+// Het verkeer op de A27: auto's en vrachtwagens die doorrijden, en voor je remmen als je er zelf rijdt. De weg: rijdek.js.
 import * as T from 'three';
 import { KOP, LICHT } from './glsl.js';
-import { Lijn } from './weg.js';
+import { volg } from './weg.js';
 import { LAK as LAKKEN } from './dingen.js';
 
 // rijstroken vanaf de middenberm, midden van elke strook in meters, met snelheid
@@ -11,105 +11,18 @@ const STROOK = [
   [9.75, 24.5],
 ];
 export class Snelweg {
-  constructor(M, banen) {
+  constructor(M, dek) {
     this.M = M;
     this.g = new T.Group();
     M.voertuigen.add(this.g);
-    this.lijn = banen.map((b) => {
-      const P = [];
-      for (let i = 0; i < b.length; i += 4) P.push([b[i], -b[i + 1], b[i + 2], b[i + 3]]);
-      return new Lijn(P, 10, 2);
-    });
-    for (const l of this.lijn) {
-      this.wegdek(l);
-      this.scherm(l);
-    }
+    this.dek = dek;
+    this.lijn = dek.lijnen();
+    for (const l of this.lijn) this.scherm(l);
     this.maakVerkeer();
     this.nul = new T.Matrix4();
     this.terug = Array.from({ length: 6 }, () => new T.Matrix4());
     this.oog = new T.Vector3();
     this.tijd = 0;
-  }
-  wegdek(l) {
-    const P = [],
-      Q = [],
-      I = [],
-      u = {},
-      n = Math.round(l.lang / 10);
-    for (let i = 0; i <= n; i++) {
-      const s = (i / n) * l.lang;
-      l.op(s, 0, u);
-      // de breedte is langs een oost-westlijn gemeten, de weg loopt schuin
-      const h = u.b * Math.abs(u.dz);
-      for (const k of [-1, 1]) {
-        P.push(u.x - u.dz * h * k, u.y + 0.045, u.z + u.dx * h * k);
-        Q.push(h * (1 + k), s, 2 * h);
-      }
-      if (i) I.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
-    }
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
-    g.setAttribute('a_q', new T.BufferAttribute(new Float32Array(Q), 3));
-    g.setIndex(I);
-    g.boundingSphere = new T.Sphere();
-    const m = new T.RawShaderMaterial({
-      glslVersion: T.GLSL3,
-      uniforms: this.M.U,
-      side: T.DoubleSide,
-      vertexShader:
-        KOP +
-        `
-          in vec3 position,a_q;
-          uniform mat4 viewMatrix,projectionMatrix;
-          out vec3 vP,vQ;
-          void main(){
-            vP=position;
-            vQ=a_q;
-            gl_Position=projectionMatrix*(viewMatrix*vec4(position,1.));
-            gl_Position.z-=.00003*gl_Position.w;
-          }
-        `,
-      fragmentShader:
-        KOP +
-        LICHT +
-        `
-          in vec3 vP,vQ;
-          out vec4 o;
-          float lijn(float q,float m,float b){
-            float f=fwidth(vQ.x)*.7+.004;
-            return smoothstep(b+f,b-f,abs(q-m))*min(1.,b*2./f);
-          }
-          void main(){
-            float q=vQ.x,s=vQ.y,af=distance(vP,uOog);
-            vec4 r=texture(tRuis,vP.xz*1.9),r2=texture(tRuis,vP.xz*.021);
-            // open asfalt, iets lichter in de rijsporen
-            vec3 a=vec3(.071,.075,.078)*(.88+.24*mix(r.g,.5,smoothstep(8.,45.,af)))*(.93+.14*r2.g);
-            float spoor=0.;
-            for(int i=0;i<3;i++){
-              float m=2.75+3.5*float(i);
-              spoor+=smoothstep(.5,.1,abs(abs(q-m)-.85));
-            }
-            a*=1.-.16*spoor;
-            float d=fract(s/12.),fs=fwidth(s)/12.;
-            float streep=smoothstep(.25+fs,.25-fs,abs(d-.5)*2.);
-            streep=mix(streep,.25,smoothstep(.2,.6,fs));
-            float w=max(max(lijn(q,.90,.10),lijn(q,11.6,.10)),max(lijn(q,4.5,.075),lijn(q,8.,.075))*streep);
-            a=mix(a,vec3(.62,.62,.60),w*.9);
-            // naast de vluchtstrook: berm
-            float berm=smoothstep(14.8,15.1,q)*step(16.,vQ.z);
-            a=mix(a,vec3(.060,.088,.026)*(.7+.6*r.b)*(.8+.4*r2.r),berm);
-            vec3 E=EZ*uZon.y+omgeving(vec3(0.,1.,0.));
-            vec3 V=normalize(uOog-vP),H=normalize(V+uZon);
-            vec3 c=a*E*PI1+EZ*pow(max(H.y,0.),24.)*.035*(1.-berm);
-            o=vec4(klaar(c,vP),1.);
-          }
-        `,
-    });
-    const o = new T.Mesh(g, m);
-    o.frustumCulled = false;
-    o.matrixAutoUpdate = false;
-    o.renderOrder = 5;
-    this.g.add(o);
   }
   /** glazen geluidsscherm langs de buitenrand van het viaduct over de Dorpsweg */
   scherm(l) {
@@ -122,7 +35,7 @@ export class Snelweg {
     for (let s = 0; s < l.lang; s += 1.5) {
       l.op(s, 0, u);
       if (Math.abs(-u.z - 22) > 29.4) continue;
-      const h = u.b * Math.abs(u.dz);
+      const h = u.b;
       R.push([u.x - u.dz * h, u.z + u.dx * h, -u.dz, u.dx, s]);
     }
     // buitenkant, bovenkant en binnenkant van een dun, hol scherm
@@ -211,12 +124,15 @@ export class Snelweg {
             q,
             s,
             v: v * (b ? 1 : 0.985),
+            wens: v * (b ? 1 : 0.985),
+            wacht: 0,
             vracht: k === 2 && r() < 0.32,
             soort: [0, 1, 2, 0, 1, 3][Math.floor(r() * 6)],
             lak: Math.floor(r() * 12),
           });
       }),
     );
+    this.rijen = [0, 1].flatMap((b) => [0, 1, 2].map((k) => this.A.filter((a) => a.b === b && a.k === k)));
     // zes stroken: elk een eigen nummer voor de bewegingsvector, want binnen een strook rijdt alles gelijk op
     this.sets = [];
     for (let b = 0; b < 2; b++)
@@ -241,8 +157,10 @@ export class Snelweg {
   toon(a) {
     this.g.visible = a;
   }
-  tik(dt) {
+  /** jij = {x, z, vx, vz, maat, h}: wie achter je rijdt, remt */
+  tik(dt, jij) {
     this.tijd += dt;
+    this.rem(dt, jij);
     const u = {},
       { x: ox, z: oz } = this.oog;
     for (const a of this.A) {
@@ -250,7 +168,7 @@ export class Snelweg {
       if (a.s > a.l.lang) a.s -= a.l.lang;
       // alleen uitrekenen wat in de buurt is, de rest om de beurt
       a.l.op(a.s, 0, u);
-      const o = a.q - u.b * Math.abs(u.dz);
+      const o = a.q - u.b;
       a.x = u.x - u.dz * o;
       a.z = u.z + u.dx * o;
       a.y = u.y + 0.05;
@@ -264,6 +182,59 @@ export class Snelweg {
       l.op(s, 0, u);
       this.terug[i].makeTranslation(-u.dx * v, 0, -u.dz * v);
     }
+  }
+  rem(dt, jij) {
+    const p = jij && this.dek.op(jij.x, jij.z, jij.h),
+      b = p ? this.dek.banen.indexOf(p.q) : -1;
+    let op = null;
+    if (b >= 0) {
+      const l = this.lijn[b],
+        [s, o] = l.bij(jij.x, jij.z),
+        u = l.op(s);
+      op = { s, q: o + u.b, v: jij.vx * u.dx + jij.vz * u.dz, half: jij.maat[0] / 2, breed: jij.maat[1] / 2 };
+    }
+    for (const rij of this.rijen) {
+      for (let i = 0; i < rij.length; i++) {
+        const a = rij[i],
+          voor = rij[(i + 1) % rij.length],
+          neus = a.vracht ? 3.2 : 2.2;
+        let kop = null;
+        // wie voor hem rijdt telt pas mee als die langzamer gaat, anders houdt iedereen gewoon zijn plek
+        if (voor !== a && voor.v < voor.wens - 0.3) {
+          const gat = (voor.s - a.s + a.l.lang) % a.l.lang;
+          if (gat < 160) kop = { gat: gat - neus - (voor.vracht ? 13.5 : 2.2), v: voor.v };
+        }
+        if (op && a.b === b && Math.abs(op.q - a.q) < 1.1 + op.breed) {
+          const gat = op.s - a.s;
+          if (gat > 0 && gat < 160 && (!kop || gat - neus - op.half < kop.gat))
+            kop = { gat: gat - neus - op.half, v: Math.max(0, op.v) };
+        }
+        if (kop || a.v < a.wens - 0.02) {
+          volg(a, kop, dt, a.wens, 1.6, 8);
+          if (!kop && a.v > a.wens - 0.4) a.v = a.wens;
+        }
+      }
+    }
+  }
+  /** rijdt hier een auto of vrachtwagen, voor wie op hoogte h is */
+  raak(x, z, h = 0) {
+    if (!this.g.visible || h < 0.04) return null;
+    for (const a of this.A) {
+      const dx = x - a.x,
+        dz = z - a.z;
+      if (dx * dx + dz * dz > (a.vracht ? 200 : 9) || Math.abs(a.y - h) > 2) continue;
+      const c = Math.cos(a.r),
+        s = Math.sin(a.r),
+        lang = dx * c - dz * s,
+        dwars = dx * s + dz * c;
+      if (
+        a.vracht
+          ? lang > -13.4 && lang < 2.95 && Math.abs(dwars) < 1.27
+          : Math.abs(lang) < 2.15 && Math.abs(dwars) < 0.9
+      )
+        return a;
+    }
+    return null;
   }
   bij(oog, f) {
     this.oog.copy(oog);

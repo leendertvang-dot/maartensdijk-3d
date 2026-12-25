@@ -367,8 +367,8 @@ export class Verkeer {
     return this.aan ? this.stukken.map((a) => [a.nr, a.nu, a.vorig]) : [];
   }
   /** staat hier een rijdende auto, fietser of trekker? */
-  raak(x, z) {
-    if (!this.aan) return null;
+  raak(x, z, h) {
+    if (!this.aan || h > 2) return null;
     return raakt(this.stukken, x, z);
   }
   /** de trekker, voor het motorgeluid */
@@ -397,7 +397,9 @@ export class Schaduwen {
     this.A = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage);
     this.B = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage);
     g.setAttribute('i_a', this.A);
+    this.Y = new T.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(T.DynamicDrawUsage);
     g.setAttribute('i_b', this.B);
+    g.setAttribute('i_y', this.Y); // hoogte van de weg eronder
     g.instanceCount = 0;
     g.boundingSphere = new T.Sphere();
     const m = new T.RawShaderMaterial({
@@ -417,6 +419,7 @@ export class Schaduwen {
         `
           in vec2 position;
           in vec4 i_a,i_b;
+          in float i_y;
           uniform mat4 viewMatrix,projectionMatrix;
           uniform vec3 uZon;
           out vec2 vL;
@@ -429,7 +432,7 @@ export class Schaduwen {
             vec2 z=-normalize(uZon.xz),q=vec2(-z.y,z.x);
             float r=length(i_b.xy)*.5+.35+i_a.w*.06,l=i_b.z/uZon.y*length(uZon.xz)+.4;
             vec2 w=q*position.x*r+z*(position.y>0.?r+l:-r);
-            vP=vec3(i_a.x+w.x,${hoog.toFixed(3)},i_a.y+w.y);
+            vP=vec3(i_a.x+w.x,${hoog.toFixed(3)}+i_y,i_a.y+w.y);
             float c=cos(i_a.z),s=sin(i_a.z);
             mat2 R=mat2(c,s,-s,c);
             vL=R*w;
@@ -485,10 +488,11 @@ export class Schaduwen {
       if (Math.hypot(a.x - oog.x, a.z - oog.z) > 420) continue;
       this.A.setXYZW(n, a.x, a.z, a.kijk, a.v);
       this.B.setXYZW(n, a.maat[1], a.maat[0], a.maat[2], a.fiets ? 1 : 0);
+      this.Y.setX(n, a.y || 0);
       n++;
     }
     this.gg.instanceCount = n;
     this.o.visible = n > 0;
-    this.A.needsUpdate = this.B.needsUpdate = true;
+    this.A.needsUpdate = this.B.needsUpdate = this.Y.needsUpdate = true;
   }
 }

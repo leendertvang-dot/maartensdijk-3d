@@ -46,11 +46,12 @@ def omwenteling(M, deel, P, n, mat, ao=0.9):
 
 def wiel(M, deel, r, b, noppen, rand):
     """band met schuine noppen; de buitenkant van de velg wijst naar +y"""
+    # van binnen naar buiten opgeven: dan wijst de richting naar buiten en kijk je niet door de band heen
     omwenteling(
         M,
         deel,
-        [(rand, b * 0.86), (r * 0.86, b), (r - 0.045, b * 0.93), (r - 0.03, 0), (r - 0.045, -b * 0.93)]
-        + [(r * 0.86, -b), (rand, -b * 0.86)],
+        [(rand, -b * 0.86), (r * 0.86, -b), (r - 0.045, -b * 0.93), (r - 0.03, 0), (r - 0.045, b * 0.93)]
+        + [(r * 0.86, b), (rand, b * 0.86)],
         28,
         "rubber",
     )
@@ -77,7 +78,7 @@ def wiel(M, deel, r, b, noppen, rand):
     omwenteling(M, deel, [(rand + 0.01, b * 0.86), (rand - 0.03, b * 0.80), (rand - 0.05, b * 0.15)], 20, "lak2", 0.8)
     omwenteling(M, deel, [(rand - 0.05, b * 0.15), (rand * 0.55, b * 0.42), (0.13, b * 0.42)], 20, "lak2", 0.85)
     omwenteling(M, deel, [(0.13, b * 0.42), (0.12, b * 0.75), (0.0, b * 0.80)], 14, "lak2")
-    omwenteling(M, deel, [(rand - 0.02, -b * 0.80), (0.0, -b * 0.40)], 12, "kunststof", 0.5)
+    omwenteling(M, deel, [(0.0, -b * 0.40), (rand + 0.015, -b * 0.84)], 20, "kunststof", 0.5)  # achterkant
     for i in range(8):
         a = i * np.pi / 4
         c, s = np.cos(a) * 0.19, np.sin(a) * 0.19

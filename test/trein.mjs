@@ -84,7 +84,15 @@ if (beelden) {
       lijn = V.verkeer.lijn;
     u.bogen = {
       aantal: P.length,
-      gat: Math.round(Math.max(...P.slice(1).map((p, i) => p.s - P[i].s))),
+      // onder een viaduct staat er geen
+      gat: Math.round(
+        Math.max(
+          ...P.slice(1).map((p, i) => {
+            const q = T.lijn[0].op((p.s + P[i].s) / 2);
+            return T.leiding.onder(q.x, q.z).length ? 0 : p.s - P[i].s;
+          }),
+        ),
+      ),
       opWeg: P.filter((p) => [-4.9, 4.9].some((k) => lijn.bij(p.x + p.kx * k, p.z + p.kz * k)[2] < 5)).length,
       voet: P.every((p) => T.leiding.raak(p.x + p.kx * 4.9, p.z + p.kz * 4.9)),
       midden: P.some((p) => T.leiding.raak(p.x, p.z)),

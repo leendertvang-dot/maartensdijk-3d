@@ -248,6 +248,8 @@
         <p><b id="m_snel">0</b><small>km/u</small></p>
         <p id="m_turbovak" hidden><small>Turbo</small><i id="m_turbo"></i></p>
         <p id="m_hoogvak"><b id="m_hoog">0</b><small>m hoog</small></p>
+        <p id="m_baalvak" hidden><b id="m_baal">0</b><small>van 8 balen</small></p>
+        <p id="m_kan" hidden><kbd>E</kbd><small>laden</small></p>
       </div>
       <canvas id="helm" aria-hidden="true" hidden></canvas>
       <div id="rijhulp" hidden></div>
@@ -265,6 +267,26 @@
         </button>
         <button id="d_laag" aria-label="Laagvliegen" aria-pressed="false">
           <svg viewBox="0 0 24 24"><path d="M3 19h4l2.500-5h5l2.500 5h4M4 8h13M13 4.500l4 3.500-4 3.500" /></svg>
+        </button>
+        <button id="d_kar" aria-label="Balenwagen aan- en afkoppelen" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <circle cx="7" cy="17" r="2.400" />
+            <circle cx="13" cy="17" r="2.400" />
+            <path d="M3 13h14v-6M3 13V9M17 13h4.500" />
+          </svg>
+        </button>
+        <button id="d_los" aria-label="Kiepen en lossen">
+          <svg viewBox="0 0 24 24">
+            <circle cx="18" cy="17" r="3.200" />
+            <circle cx="6.500" cy="18" r="2.200" />
+            <path d="M3 4.500l12 7.500M3 14.500h8.500" />
+          </svg>
+        </button>
+        <button id="d_laad" aria-label="Baal laden">
+          <svg viewBox="0 0 24 24">
+            <circle cx="17" cy="17.500" r="3.200" />
+            <path d="M5 21V8l8-4.500L17 8v2.500M12.500 14.500c0-2.500 2-4 4.500-4s4.500 1.500 4.500 4M3 21h4" />
+          </svg>
         </button>
         <button id="d_spring" aria-label="Springen met parachute" hidden>
           <svg viewBox="0 0 24 24">
@@ -334,6 +356,11 @@
         <button id="ck_stop">Stoppen</button>
       </section>
       <p id="roep" aria-live="assertive" hidden></p>
+      <section id="uitnodiging" aria-label="Uitnodiging" hidden>
+        <p id="un_tekst" role="alert"></p>
+        <button id="un_ja">Meedoen <kbd>Enter</kbd></button>
+        <button id="un_nee" class="kaal">Nee <kbd>N</kbd></button>
+      </section>
       <section id="vooraf" aria-label="Niveau kiezen" hidden>
         <h2>Hoe goed is Rood?</h2>
         <button data-niveau="makkelijk">Makkelijk</button>
@@ -492,21 +519,21 @@
 
     <dialog id="racekies" class="ringen" aria-labelledby="ck_kop">
       <header>
-        <h2 id="ck_kop">Race door het dorp</h2>
+        <h2 id="ck_kop">Race</h2>
         <button class="dicht" aria-label="Sluiten">
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </header>
-      <p>
-        Jij begint achteraan. Driften met de handrem en springen over een schans vullen je turbo. Alle straten zijn
-        afgezet.
-      </p>
+      <div id="ck_soort" role="group" aria-label="Voertuig"></div>
+      <label id="ck_samen" hidden><input type="checkbox" checked /> Samen met iedereen in de kamer</label>
+      <p id="ck_uitleg"></p>
       <ol id="ck_lijst"></ol>
     </dialog>
     <dialog id="raceuit" class="ringen" aria-labelledby="cu_kop">
       <h2 id="cu_kop"></h2>
       <p id="cu_ster" class="ster" role="img"></p>
       <p id="cu_tijd"></p>
+      <ol id="cu_samen" hidden></ol>
       <p id="cu_uitleg"></p>
       <div class="rij">
         <button id="cu_verder">Volgend parcours</button>
