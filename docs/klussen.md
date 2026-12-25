@@ -52,6 +52,9 @@ een geclaimde taak eruit:
 - `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
   balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
   `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
+- `Afgerond` **De auto stuurt goed door de bocht (hoge prioriteit).** Wens van Wim. Meer grip, het stuur reageert vlotter en te
+  hard insturen kost vaart. In de race is er rijhulp, met een vinkje om hem uit te zetten (Claude). Bestanden: `src/auto.js`,
+  `src/race.js`, `src/rit.js`, `test/coureur.mjs`.
 - `Afgerond` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim. Knop Race, toets Z in de auto of vanaf het
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,

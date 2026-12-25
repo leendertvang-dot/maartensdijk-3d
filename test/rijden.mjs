@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { Auto, SPORT } from '../src/auto.js';
 import { GROOT, WAT as TREKKER } from '../src/boer.js';
-import { Rit } from '../src/rit.js';
+import { inloop, Rit } from '../src/rit.js';
 
 /** alleen het rijgedrag: vlakke weg, niets om tegenaan te botsen, geen model */
 function voertuig(wat) {
@@ -42,6 +42,28 @@ function rij(v, tellen, pedalen = {}) {
   Object.assign(v.in, { gas: 0, rem: 0 }, pedalen);
   for (let t = 0; t < tellen - 1e-9; t += 1 / 60) v.tik(1 / 60);
   return v.v * 3.6;
+}
+// een haakse bocht met de toetsen, vol gas: dat moet passen op een kruispunt
+for (const [kmu, ver] of [
+  [30, 9],
+  [50, 20],
+  [80, 42],
+]) {
+  const v = voertuig(SPORT);
+  v.v = kmu / 3.6;
+  v.versnelling = 2;
+  v.pedaal = 0.5;
+  v.rijden = function (dt) {
+    this.kijk += this.draai * dt;
+    this.z -= this.v * Math.cos(this.kijk) * dt;
+  };
+  v.in.gas = 1;
+  for (let t = 0; t < 8 && Math.abs(v.kijk) < Math.PI / 2; t += 1 / 60) {
+    v.in.stuur = inloop(v.in.stuur, 1, 1 / 60);
+    v.tik(1 / 60);
+  }
+  console.log(`haakse bocht bij ${kmu} km/u: ${-v.z.toFixed(1)} m vooruit`);
+  assert.ok(Math.abs(v.kijk) >= Math.PI / 2 && -v.z < ver, `De auto stuurt slecht bij ${kmu} km/u: ${-v.z} m`);
 }
 const tussen = (waarde, a, b, wat) => assert.ok(waarde >= a && waarde <= b, `${wat}: ${waarde.toFixed(1)} km/u`);
 

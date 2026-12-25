@@ -2058,7 +2058,8 @@ summary {
     display: none;
   }
 }
-#ck_samen {
+#ck_samen,
+#ck_hulp {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -2066,10 +2067,12 @@ summary {
   margin-top: 6px;
   font-weight: 650;
 }
-#ck_samen[hidden] {
+#ck_samen[hidden],
+#ck_hulp[hidden] {
   display: none;
 }
-#ck_samen input {
+#ck_samen input,
+#ck_hulp input {
   width: 21px;
   height: 21px;
   accent-color: var(--bord);

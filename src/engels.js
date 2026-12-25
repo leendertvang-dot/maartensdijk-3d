@@ -33,6 +33,7 @@ export const EN = {
   'andere trekker': 'other tractor',
   'Andere trekker': 'Other tractor',
   Pijltjes: 'Arrows',
+  'Rijhulp: remt voor de bocht en stuurt een beetje mee': 'Driving aid: brakes for corners and helps you steer',
   'Samen met iedereen in de kamer': 'With everyone in the room',
   Uitnodiging: 'Invitation',
   Nee: 'No',

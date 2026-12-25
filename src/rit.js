@@ -84,6 +84,12 @@ export async function maakToestel(M, soort, nr, vorm = 'klein') {
   return v;
 }
 
+/** toetsen zijn aan of uit: sturen komt vlot op en gaat nog vlotter terug naar het midden */
+export const inloop = (nu, wil, dt) => {
+  const vlot = dt * (Math.abs(wil) < Math.abs(nu) || wil * nu < 0 ? 12 : 8);
+  return nu + klem(wil - nu, -vlot, vlot);
+};
+
 export class Rit {
   constructor({ M, S, kaart, naam }) {
     Object.assign(this, { M, S, kaart, naam });
@@ -363,7 +369,7 @@ export class Rit {
         // een klein stukje naar achter is nog sturen, daarna rem je zo hard als je trekt
         r = klem((t.a || 0) + Math.max(0, S.joy[1] - 0.2) * 1.4 + (p?.lt || 0), 0, 1);
       // toetsen zijn aan of uit; een klein beetje inloop maakt sturen rustig
-      i.stuur += klem(x - i.stuur, -dt * 5, dt * 5);
+      i.stuur = inloop(i.stuur, x, dt);
       i.gas = this.uit ? 0 : g;
       i.rem = this.uit ? 1 : r;
       i.hand = t.op || d.hand || p?.b ? 1 : 0;
