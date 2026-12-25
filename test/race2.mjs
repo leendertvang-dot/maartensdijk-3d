@@ -139,10 +139,15 @@ for (const [soort, n, naam] of [
   assert.equal(c[0], 'aftellen');
   assert.ok(Math.hypot(a[0] - c[1], a[1] - c[2]) < 0.3, `${naam} rijdt al weg tijdens het aftellen: ${a} ${c}`);
   await p.evaluate(() => (__md.RC.tel = 0.1));
-  await stap(naam === 'a27' ? 34 : 26);
+  // hoe lang een beeld duurt verschilt per computer: wacht tot hij rijdt, hooguit vier tellen
+  let weg = 0;
+  for (let i = 0; i < 60 && weg < 2.2; i++) {
+    await stap(2);
+    const d = await plek();
+    weg = Math.hypot(a[0] - d[0], a[1] - d[1]);
+  }
   await p.keyboard.up('w');
-  const d = await plek();
-  assert.ok(Math.hypot(a[0] - d[0], a[1] - d[1]) > 2, `${naam} komt niet van zijn plek`);
+  assert.ok(weg > 2, `${naam} komt niet van zijn plek`);
   await foto(naam + '_weg');
   await p.click('#ck_stop');
   assert.equal(await p.evaluate(() => __md.RC.aan), false);
