@@ -175,6 +175,20 @@ export const EN = {
   Groen: 'Green',
   Paars: 'Purple',
   Oranje: 'Orange',
+  // de groene schuur
+  'Geef hooi': 'Give hay',
+  'Aai de koe': 'Pet the cow',
+  Radio: 'Radio',
+  'Aai de poes': 'Pet the cat',
+  'Ze vindt het prima. Je hand ruikt nu wel naar koe.': 'She likes it. Your hand does smell of cow now.',
+  'Prrrr. De baas van de schuur keurt je goed.': 'Purrrr. The boss of the barn approves of you.',
+  'De koeien houden van een walsje.': 'The cows love a little waltz.',
+  'Radio uit.': 'Radio off.',
+  'De schuur van binnen. Je eigen balen liggen vooraan: {0}.':
+    'Inside the barn. The bales you brought are at the front: {0}.',
+  'De schuur van binnen. De koeien hebben trek in hooi.': 'Inside the barn. The cows fancy some hay.',
+  'Aanvallen! Dit gaat er wel in.': 'Dig in! This will go down well.',
+  'Loop door de grote groene deuren de schuur in.': 'Walk through the big green doors into the barn.',
   // op de koffie
   Aanbellen: 'Ring the bell',
   'Ga aan tafel': 'Sit down',
