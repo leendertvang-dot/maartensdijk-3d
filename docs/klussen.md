@@ -179,9 +179,16 @@ een geclaimde taak eruit:
   doeltrappen (Claude). Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `bouw/voetbal.py`, `bouw/schoolplein.py`.
 - `Afgerond` **Andere toetsen bij voetbal.** Wens van Wim: X is passen, en zonder bal vasthouden om hem af te pakken; C is
   schieten, Z is rennen. De oude toetsen werken ook nog (Claude). Bestanden: `src/app.js`, `src/wedstrijd.js`.
-- `Nieuw` **Boerderij met werkende machines (grote taak).** Idee van Wim: een boerderij waar je zelf het land bewerkt, zoals in een
-  landbouwsimulator, met onder meer een maaier, een hark en een balenpers. Splits dit in kleinere taken voordat je begint
-  en stem af met de lopende taken voor de balen en de kipper (`claude/balen`).
+- `Aan het werk` (Claude, branch `claude/boerderij-gras`, sinds 25-12-2026) **Boerderij 1: gras dat verandert.** Idee van Wim: een boerderij waar je zelf het land bewerkt, zoals in een
+  landbouwsimulator. Begin met één weiland dat per plek onthoudt of het gras hoog staat, gemaaid is of op een rij ligt, en
+  dat ook laat zien. Rekenen apart van beeld, in eigen bestanden. Kan los van de machines.
+- `Nieuw` **Boerderij 2: maaier.** Achter je eigen trekker, maait het hoge gras van Boerderij 1. Gebruik `src/kar.js` uit
+  `claude/balen` voor het aankoppelen en meelopen; begin dus pas als die op `main` staat.
+- `Nieuw` **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Na Boerderij 2.
+- `Nieuw` **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
+  (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
+- `Nieuw` **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
+  uitleg en een teller voor het werk. Stem af met de taak voor de kipper. Na Boerderij 2.
 - `Aan het werk` (Claude, branch `claude/orgel`, sinds 25-12-2026) **Orgel spelen in de dorpskerk.** Idee van Wim: loop de kerk in naar het orgel en bespeel het zelf. Daarvoor moet de
   kerk ook een binnenkant krijgen. Stem af met de lopende taak voor de kerktoren (`claude/kerktoren`).
 
