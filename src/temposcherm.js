@@ -10,13 +10,13 @@ const $ = (s) => document.querySelector(s),
     dorp: ['Dorp', 'Dorp: rustig rijden, hooguit {0} km/u.'],
     vrij: ['Vrij', 'Vrij: zo hard als je wilt, en met turbo.'],
   },
-  // korte tikken op deze toetsen tellen als een stapje erbij of eraf
+  // korte tikken op deze toetsen geven een duwtje van een halve meter
   DUW = { KeyW: 1, ArrowUp: 1, KeyS: -1, ArrowDown: -1 };
 
 /** uitleg onderin, zelfde vorm als HULP in app.js */
 export const HULP = {
   toetsen: [
-    ['W S', 'gas en rem, kort tikken is 5 km/u erbij of eraf'],
+    ['W S', 'gas en rem, kort tikken is een halve meter'],
     ['A D', 'sturen'],
     ['Q E', 'rustiger of vlotter: stapvoets, dorp, vrij'],
     ['− +', 'doelsnelheid lager of hoger'],
@@ -78,7 +78,7 @@ export class TempoScherm {
       const s = sinds[e.code];
       delete sinds[e.code];
       if (s === undefined || !this.mag() || e.timeStamp - s > TIK * 1000) return;
-      if (this.T.tik(DUW[e.code], this.R.v.v)) this.bij();
+      this.T.tik(DUW[e.code], this.R.v.v);
     });
     bijTaal(() => this.toon());
   }
@@ -164,18 +164,13 @@ export class TempoScherm {
     $('#t_plus').disabled = T.max >= T.wat.hoogst;
     this.bij();
   }
-  /** een paar keer per tel: houdt hij een snelheid vast, en mag het hier vlotter */
+  /** een paar keer per tel: mag het hier vlotter */
   bij() {
     if (!this.in || this.R.tempo !== this.T) return;
     const { T, M, in: v } = this,
       s = $('#t_stand small'),
-      tekst = T.vast
-        ? t(T.vast < 0 ? 'achteruit {0}' : 'houdt {0} vast', Math.abs(T.vast))
-        : this.tik
-          ? t('tik wisselt')
-          : 'Q  E';
+      tekst = this.tik ? t('tik wisselt') : 'Q  E';
     if (s.textContent !== tekst) s.textContent = tekst;
-    s.classList.toggle('vast', !!T.vast);
     if (!this.gewezen && T.wat.grens && M.dek?.naam(v.x, v.z, v.h) === 'A27') {
       this.gewezen = true;
       this.melding(

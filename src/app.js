@@ -16,12 +16,12 @@ import { Ringen, LEVELS } from './ringen.js';
 import { RingBeeld } from './ringbeeld.js';
 import { RingScherm } from './ringscherm.js';
 import { Race, RACEAUTO, RACETREKKER } from './race.js';
+import { VORMEN } from './boer.js';
 import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
 import { RaceScherm, plaatsNaam, tijd as raceTijd } from './racescherm.js';
 import { SPORT } from './auto.js';
-import { WAT as TREKKER } from './boer.js';
 import { laadWegen } from './weg.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
@@ -36,8 +36,9 @@ import { KerkBeeld } from './kerkbeeld.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
-import { FASE } from './samenrace.js';
+import { FASE, RINGEN } from './samenrace.js';
 import { SamenScherm } from './samenscherm.js';
+import { geheugen, klaar, kleiner, terug } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
@@ -128,8 +129,13 @@ function stand(n) {
   meet.reset();
 }
 /** de stand waarmee je begint bij deze keuze */
-const beginStand = () => (kwal !== 'auto' ? kwal : hoogste ? 'ultra' : tik ? 'laag' : 'midden');
+const beginStand = () => (kwal !== 'auto' ? kwal : (lukte.lees() ?? (hoogste ? 'ultra' : tik ? 'laag' : 'midden')));
 // ---- automatische kwaliteit ----
+const lukte = geheugen(bewaar), // wat deze computer de vorige keer aankon
+  wissel = (n) => {
+    stand(n);
+    lukte.zet(n);
+  };
 const meet = {
   t: [],
   slot: 0,
@@ -142,10 +148,10 @@ const meet = {
   voeg(dt, nu) {
     if (nu < this.wacht || document.hidden) return;
     this.t.push(dt);
-    if (this.t.length < 70) return;
+    if (!klaar(this.t, M.stand)) return;
     const s = [...this.t].sort((a, b) => a - b),
-      m = s[35],
-      z = s[60];
+      m = s[s.length >> 1],
+      z = s[Math.floor(s.length * 0.86)];
     this.t.length = 0;
     this.ms = m;
     const el = $('#meting');
@@ -167,13 +173,13 @@ const meet = {
       // zeer hoog is vooral zwaar in driehoeken, daar helpt een lagere resolutie niet: meteen terug
       this.hoger = false;
       this.slot = 0;
-      stand(m > 34 ? 'midden' : 'hoog');
+      wissel(terug(m));
     } else if (m > 24) {
       const bodem = m > 34 ? 0.46 : 0.56;
-      if (B.schaal > bodem) B.schaal = Math.max(bodem, B.schaal * (m > 34 ? 0.86 : 0.93));
+      if (B.schaal > bodem) B.schaal = kleiner(B.schaal, m, bodem);
       else if (i > 0 && m > 42) {
         this.hoger = false;
-        stand(r[i - 1]);
+        wissel(r[i - 1]);
       }
       this.slot = 0;
       this.wacht = nu + 500;
@@ -181,7 +187,7 @@ const meet = {
       if (++this.slot >= 2) {
         this.slot = 0;
         if (B.schaal < top - 0.01) B.schaal = Math.min(top, B.schaal * 1.07);
-        else if (this.hoger && i < 2 && !(tik && i > 0)) stand(r[i + 1]);
+        else if (this.hoger && i < 2 && !(tik && i > 0)) wissel(r[i + 1]);
         this.wacht = nu + 500;
       }
     } else this.slot = 0;
@@ -330,9 +336,14 @@ const HULP = {
 const alleenAuto = ['turbo', 'race'],
   zonderRace = (L) => L.filter(([, w]) => !alleenAuto.includes(w));
 HULP.trekker = tik
-  ? [...zonderRace(HULP.auto), ['Wagen', 'balenwagen aankoppelen']]
-  : [...zonderRace(HULP.auto).slice(0, -1), ['B', 'balenwagen aankoppelen'], ['X', 'uitstappen']];
-HULP.trekkerPad = [...zonderRace(HULP.autoPad), ['Kruisje rechts', 'balenwagen aankoppelen']];
+  ? [...zonderRace(HULP.auto), ['Wagen', 'balenwagen aankoppelen'], ['Pijltjes', 'andere trekker']]
+  : [
+      ...zonderRace(HULP.auto).slice(0, -1),
+      ['B', 'balenwagen aankoppelen'],
+      ['Y', 'andere trekker'],
+      ['X', 'uitstappen'],
+    ];
+HULP.trekkerPad = [...zonderRace(HULP.autoPad), ['Kruisje rechts', 'balenwagen aankoppelen'], ['LB', 'andere trekker']];
 HULP.balen = BALENHULP[tik ? 'tik' : 'toetsen'];
 HULP.balenPad = BALENHULP.pad;
 HULP.auto = TEMPOHULP[tik ? 'tik' : 'toetsen'];
@@ -461,6 +472,7 @@ function toonRit() {
   $('#k_race').hidden = $('#d_turbo').hidden = $('#m_turbovak').hidden = s !== 'auto';
   // de F-35 heeft zijn eigen meters, in de helm
   $('#meter').hidden = !s || s === 'f35';
+  $('#d_vorm').hidden = s !== 'trekker' || !!RC?.aan;
   $('#d_flare').hidden = $('#d_laag').hidden = s !== 'f35';
   body.classList.toggle('straalt', s === 'f35');
   $('#m_hoogvak').hidden = !lucht;
@@ -581,6 +593,29 @@ const komt = (soort) =>
     f35: t('De F-35 komt eraan'),
     chinook: t('De Chinook komt eraan'),
   })[soort];
+/** overstappen op de andere trekker, op dezelfde plek; je keuze blijft bewaard */
+async function wisselTrekker() {
+  const { v } = R;
+  if (v?.soort !== 'trekker' || R.wacht || RC?.aan) return;
+  if (BK.hangt) return melding(t('Koppel eerst de wagen af.'), 2600);
+  if (Math.abs(v.v) > 0.8) return melding(t('Zet de trekker eerst stil.'), 2000);
+  const vorm = v.vorm === 'groot' ? 'klein' : 'groot';
+  R.wacht = true;
+  try {
+    if (!(await R.wissel(vorm))) return melding(t('Hier is te weinig ruimte. Rijd een stukje verder.'), 2600);
+    bewaar.zet('trekker', vorm);
+    R.R.begin(v);
+    waas();
+    M.belVers = true;
+    melding(t(vorm === 'groot' ? 'De grote trekker' : 'De oude trekker'), 1800);
+  } catch (e) {
+    console.error(e);
+    melding(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'), 4500);
+  } finally {
+    R.wacht = false;
+  }
+}
+$('#d_vorm').onclick = wisselTrekker;
 async function stapIn(soort) {
   if (S.fiets) fiets(false);
   R.wacht = true;
@@ -958,7 +993,13 @@ function ringspel() {
   ringStop();
   RS.kiezen();
 }
-async function ringBegin(n) {
+/** samen: ook de anderen in de kamer uitnodigen */
+async function ringBegin(n, samen = false) {
+  if (!samen) return ringNaar(n);
+  SM.race.roep(SM.id, RINGEN + n, performance.now());
+  await samenNaar(RINGEN + n);
+}
+async function ringNaar(n, samen = null) {
   RL.stop();
   if (R.v?.soort !== 'f35') {
     if (R.v) R.klaar();
@@ -967,8 +1008,10 @@ async function ringBegin(n) {
     S.zet(p.x, -p.y, 0);
     if (!(await stapIn('f35'))) return;
   }
+  // de anderen kunnen het intussen hebben afgezegd
+  if (samen && !SM.race.bezig) return;
   R.uit = false;
-  R.v.inLucht(RG.begin(n, (x, z) => M.hoogte(x, z)));
+  R.v.inLucht(RG.begin(n, (x, z) => M.hoogte(x, z), samen));
   R.R.begin(R.v);
   S.stop();
   waas();
@@ -978,15 +1021,22 @@ async function ringBegin(n) {
 }
 function ringStop() {
   if (!RG?.aan) return;
+  if (RG.samen) SM.race.stop();
   RG.stop();
   RS.eind();
 }
 /** een beeld van het ringenspel, nadat het toestel bewogen is */
 function ringBij(dt) {
+  RS.bij();
   if (!RG.aan) return;
   const { v } = R;
   if (v?.soort !== 'f35' || v.landt) return ringStop();
   RG.tik(dt, v.midden);
+  if (RG.aan && RG.samen) {
+    // tot de start vliegt iedereen even hard, naast elkaar
+    if (RG.fase === 'aftellen') v.volg(RG.startplek);
+    SM.race.ver(RG.punten);
+  }
   if (RG.aan) RS.toon(RG);
 }
 // ---- race ----
@@ -1003,15 +1053,17 @@ function racen() {
 async function raceBegin(n, samen = false) {
   if (!samen) return raceNaar(n);
   SM.race.roep(SM.id, n, performance.now());
-  await raceSamen(n);
+  await samenNaar(n);
 }
-/** naar de start van een race via internet; lukt dat niet, dan hoeven de anderen niet te wachten */
-async function raceSamen(n) {
-  const { race } = SM;
-  await raceNaar(n, {
+/** naar de start van een race of ringenspel via internet; lukt dat niet, dan hoeven de anderen niet te wachten */
+async function samenNaar(n) {
+  const { race } = SM,
+    ring = n >= RINGEN;
+  await (ring ? ringNaar : raceNaar)(ring ? n - RINGEN : n, {
     plek: (SM.id + n) % 6,
     tel: () => race.tel(performance.now()),
     opkomst: () => race.opkomst,
+    plaats: () => `${race.uitslag.findIndex((a) => a.ik) + 1}/${race.uitslag.length}`,
     anderen: () =>
       race.anderen
         .filter((a) => a.fase >= FASE.klaar)
@@ -1020,12 +1072,19 @@ async function raceSamen(n) {
           return { s: a.ver, klaar: a.tijd, x: g?.x ?? 1e6, z: g?.z ?? 1e6 };
         }),
   });
-  if (RC.aan && RC.samen) race.staat();
+  if (ring ? RG.aan && RG.samen : RC.aan && RC.samen) race.staat();
   else race.stop();
 }
 /** wie er meedeed, op volgorde, voor de uitslag */
 const raceRijen = () => {
-  const L = SM.race.uitslag.map(({ id, tijd, ik }) => ({ naam: KLEUREN[id][0], kleur: KLEUREN[id][1], tijd, ik }));
+  const L = SM.race.uitslag.map(({ id, fase, tijd, ver, ik }) => ({
+    naam: KLEUREN[id][0],
+    kleur: KLEUREN[id][1],
+    klaar: fase === FASE.binnen,
+    tijd,
+    punten: ver,
+    ik,
+  }));
   // is de kamer dicht, dan blijft staan wat je het laatst wist
   return (raceRijen.laatst = L.length ? L : raceRijen.laatst || []);
 };
@@ -1036,11 +1095,16 @@ function uitnodigingPlek() {
   if (el.parentNode !== waar) waar.append(el);
 }
 function nodigUit(id, n) {
-  const mag = id !== null && !!RACES[n];
+  const wat = n >= RINGEN ? LEVELS[n - RINGEN] : RACES[n],
+    mag = id !== null && !!wat;
   $('#uitnodiging').hidden = !mag;
   uitnodigingPlek();
   if (!mag) return;
-  $('#un_tekst').textContent = t('{0} wil racen: {1}', t(KLEUREN[id][0]), t(RACES[n].naam));
+  $('#un_tekst').textContent = t(
+    n >= RINGEN ? '{0} wil ringen vliegen: {1}' : '{0} wil racen: {1}',
+    t(KLEUREN[id][0]),
+    t(wat.naam),
+  );
   G.raceTel(2);
 }
 function uitnodiging(ja) {
@@ -1055,7 +1119,7 @@ function uitnodiging(ja) {
   ringStop();
   raceStop();
   const n = SM.race.ja(SM.id, performance.now());
-  if (n !== null) raceSamen(n);
+  if (n !== null) samenNaar(n);
 }
 async function raceNaar(n, samen = null) {
   const wat = RACES[n],
@@ -1089,9 +1153,10 @@ async function raceNaar(n, samen = null) {
   if (lucht) v.inLucht(p);
   else {
     if (soort === 'auto') v.wat = { ...SPORT, ...RACEAUTO };
-    if (soort === 'trekker') v.wat = { ...TREKKER, ...RACETREKKER };
+    if (soort === 'trekker') v.wat = { ...v.eigen, ...RACETREKKER };
     if (v) {
       v.turbo = 0.5;
+      v.hulp = $('#ck_hulp input').checked ? (a) => RC.hulp(a) : null;
       v.neerzetten(p.x, p.z, p.kijk, p.y);
     } else S.zet(p.x, p.z, p.kijk, p.y);
     R.wachten = S.wachten = true;
@@ -1114,8 +1179,8 @@ function raceOp() {
   RZ.eind();
   M.schans = null;
   TS.zet(true);
-  if (R.vloot.auto) R.vloot.auto.wat = SPORT;
-  if (R.vloot.trekker) R.vloot.trekker.wat = TREKKER;
+  if (R.vloot.auto) Object.assign(R.vloot.auto, { wat: SPORT, hulp: null });
+  if (R.vloot.trekker) Object.assign(R.vloot.trekker, { wat: R.vloot.trekker.eigen, hulp: null });
   if (V.klaar) V.verkeer.toon(V.aan);
 }
 function raceStop() {
@@ -1124,6 +1189,8 @@ function raceStop() {
   RC.stop();
   raceOp();
 }
+$('#ck_hulp input').checked = bewaar.lees('rijhulp', true);
+$('#ck_hulp input').onchange = (e) => bewaar.zet('rijhulp', e.target.checked);
 /** een beeld van de race, nadat je voertuig bewogen is */
 function raceBij(dt) {
   VL?.tik(dt);
@@ -1508,6 +1575,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyF') fiets(!S.fiets);
   else if (e.code === 'KeyR') rijd('auto');
   else if (e.code === 'KeyX') rijd('trekker');
+  else if (e.code === 'KeyY') wisselTrekker();
   else if (e.code === 'KeyH') rijd('heli');
   else if (e.code === 'KeyJ') rijd('f35');
   else if (e.code === 'KeyK') rijd('chinook');
@@ -1921,7 +1989,7 @@ const PAD = new Pad({
     !RG.aan &&
     !RC.aan &&
     !$('dialog[open]') &&
-    (BK?.toets('KeyQ') || TS?.toets('KeyQ')),
+    (BK?.toets('KeyQ') || TS?.toets('KeyQ') || wisselTrekker()),
 });
 document.querySelectorAll('[name=kw]').forEach((r) => {
   r.checked = r.value === kwal;
@@ -1998,7 +2066,7 @@ const TOETSEN = [
     'Auto',
     ['R', 'instappen en uitstappen'],
     ['W S, A D', 'gas en rem, sturen'],
-    ['W of S kort', '5 km/u erbij of eraf, en die snelheid vasthouden'],
+    ['W of S kort', 'een halve meter vooruit of achteruit'],
     ['Q E', 'rustiger of vlotter: stapvoets, dorp, vrij'],
     ['− +', 'doelsnelheid lager of hoger'],
     ['Spatie', 'handrem en driften'],
@@ -2231,8 +2299,8 @@ function lus(nu) {
   const ruw = nu - vorig,
     dt = ruw > 1000 ? 0.05 : Math.max(0, Math.min(LANGSTE, ruw / 1000));
   vorig = nu;
-  // op zeer hoog tellen ook hele trage beelden mee, anders komt een zwakke computer daar niet meer vanaf
-  if (ruw < (M.stand === 'ultra' ? 1000 : 200)) meet.voeg(ruw, nu);
+  // ook hele trage beelden tellen mee, anders komt een zwakke computer nooit op een lichtere stand
+  if (ruw < 1000) meet.voeg(ruw, nu);
   if (staat === 'begin') {
     PAD.lees();
     if (!rustig) rs = (rs + dt * 0.9) % 190;
@@ -2350,9 +2418,7 @@ function leef(dt) {
     k = v ? v.kijk : S.kijk,
     vaart = v && !v.lucht ? v.v : 0,
     maat = (q) =>
-      ({ auto: [4.5, 2, 1.3], trekker: [4.3, 2.2, 2.7], f35: [15.6, 10.7, 4.4], chinook: [15.5, 3.8, 5.7] })[
-        q.soort
-      ] || [9, 3, 3],
+      q.maten || { auto: [4.5, 2, 1.3], f35: [15.6, 10.7, 4.4], chinook: [15.5, 3.8, 5.7] }[q.soort] || [9, 3, 3],
     stil = M.vloot
       .filter((q) => q !== v && q.g.visible && q.staat !== false)
       .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }))
@@ -2420,6 +2486,7 @@ function leef(dt) {
       jo.firstElementChild.style.translate = `${dx * 33}px ${dy * 33}px`;
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
+    if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
     BK = new Balenklus({ M, R, G, tik, melding, hulp: rijhulp, pad: () => pad });
     TS = new TempoScherm({
       M,
@@ -2465,12 +2532,17 @@ function leef(dt) {
         },
         klaar(uitslag) {
           RS.eind();
+          if (uitslag.samen) {
+            SM.race.binnen(uitslag.duur, uitslag.punten);
+            uitslag.wie = raceRijen;
+          }
           RS.uitslag(uitslag);
         },
       },
       new RingBeeld(M),
     );
-    RS = new RingScherm({ levels: LEVELS, bewaar, open: openVenster, kies: ringBegin, stop: ringStop });
+    const inKamer = () => SM?.aan && SM.spelers.length > 1;
+    RS = new RingScherm({ levels: LEVELS, bewaar, open: openVenster, kies: ringBegin, stop: ringStop, kamer: inKamer });
     const seinen = {
       tel(n) {
         roep(n || t('Start!'), 800);
@@ -2530,7 +2602,7 @@ function leef(dt) {
       open: openVenster,
       kies: raceBegin,
       stop: raceStop,
-      kamer: () => SM?.aan && SM.spelers.length > 1,
+      kamer: inKamer,
     });
     $('#un_ja').onclick = () => uitnodiging(true);
     $('#un_nee').onclick = () => uitnodiging(false);
@@ -2584,12 +2656,13 @@ function leef(dt) {
           nodig: nodigUit,
           af(reden) {
             raceStop();
+            ringStop();
             melding(
               reden === 'niemand'
-                ? t('Niemand doet mee. Je kunt wel alleen racen.')
+                ? t('Niemand doet mee. Je kunt het wel alleen spelen.')
                 : reden === 'telaat'
-                  ? t('Het laden duurde te lang. De race is al begonnen.')
-                  : t('De race gaat niet door.'),
+                  ? t('Het laden duurde te lang. Ze zijn al begonnen.')
+                  : t('Het gaat niet door.'),
               4500,
             );
           },

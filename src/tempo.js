@@ -8,12 +8,14 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   KLEM = 1.2, // zoveel tellen tegen een muur duwen is genoeg
   KIJK = 0.6, // om de zoveel meter kijkt hij of de weg vrij is
   KRUIP = 1.1; // zo hard mag hij altijd, in m/s, ook met zijn neus tegen een heg
-export const TIK = 0.24; // korter dan dit is een tik, langer is vasthouden
+export const TIK = 0.24, // korter dan dit is een tik, langer is vasthouden
+  DUWTJE = 0.5; // zoveel meter rolt hij na een tik
+const VER = 2; // zoveel meter tikken telt hooguit op
 
 /** grens: hoe hard hooguit, en dat stel je bij van laagst tot hoogst. Snelheden in km/u, optrekken (op) en afremmen (af) in m/s² */
 export const STANDEN = {
-  stap: { grens: 8, laagst: 5, hoogst: 10, per: 1, tik: 2, achteruit: 5, op: 1, af: 1.8 },
-  dorp: { grens: 30, laagst: 15, hoogst: 50, per: 5, tik: 5, achteruit: 10, op: 2, af: 2.6 },
+  stap: { grens: 8, laagst: 5, hoogst: 10, per: 1, achteruit: 5, op: 1, af: 1.8 },
+  dorp: { grens: 30, laagst: 15, hoogst: 50, per: 5, achteruit: 10, op: 2, af: 2.6 },
   vrij: {}, // geen regeling: het pedaal en de motor doen de rest
 };
 const VOLGORDE = Object.keys(STANDEN);
@@ -32,10 +34,10 @@ export class Tempo {
   }
   /** instappen: hij staat stil tot je iets doet */
   begin() {
-    this.vast = 0; // km/u die hij zonder pedaal vasthoudt, na een tik; achteruit is min
+    this.duw = 0; // meters die hij na een tik nog rolt; achteruit is min
     this.stil = 0; // zo lang komt hij al niet van zijn plek, stil of tegen een muur
     this.x = this.z = Infinity; // en waar was dat
-    this.remt = 0; // zo lang rem je al
+    this.remt = this.geeft = 0; // zo lang rem je al, of geef je gas
     this.wilTurbo = false;
   }
   bewaar() {
@@ -55,7 +57,7 @@ export class Tempo {
       s = VOLGORDE[rond ? (i + n) % n : klem(i, 0, n - 1)];
     if (s === this.stand) return false;
     this.stand = s;
-    this.pasVast();
+    this.los();
     return true;
   }
   /** de doelsnelheid lager (-1) of hoger (1). Geeft of er iets veranderde */
@@ -64,33 +66,23 @@ export class Tempo {
     if (!wat.grens) return false;
     const was = this.grens[stand];
     this.grens[stand] = klem(was + richting * wat.per, wat.laagst, wat.hoogst);
-    this.pasVast();
     return this.grens[stand] !== was;
   }
-  pasVast() {
-    const { wat } = this;
-    this.vast = wat.grens ? klem(this.vast, -wat.achteruit, this.max) : 0;
-  }
-  /** een korte tik op gas (1) of rem (-1): een stapje erbij of eraf, en dat houdt hij vast. v is hoe hard je nu gaat, in m/s */
+  /**
+   * Een korte tik op gas (1) of rem (-1) als je stilstaat: een duwtje, en dan staat hij weer. Zo zet je hem precies neer. Een tik
+   * de andere kant op houdt hem tegen. v is hoe hard je nu gaat, in m/s; rijd je al, dan is een tik gewoon even gas of rem.
+   */
   tik(richting, v) {
-    const { wat } = this;
-    if (!wat.grens) return false;
-    const stap = wat.tik,
-      nu = this.vast || v * KMU,
-      q = nu / stap;
-    // na een echt stapje: van 9 ga je naar 15 en niet naar 10
-    let naar = richting > 0 ? (Math.floor(q + 0.4) + 1) * stap : (Math.ceil(q - 0.4) - 1) * stap;
+    if (!this.wat.grens || Math.abs(v) > KRUIP + 0.2) return false;
     // langs nul hoort een pauze: wie een paar keer remt, wil stilstaan en niet achteruit
-    const staat = Math.abs(nu) < 0.5 && !this.vast && this.stil > 0.6;
-    if (richting > 0) naar = nu < -0.5 ? Math.min(naar, 0) : naar;
-    else if (nu > -0.5 && !staat) naar = Math.max(naar, 0);
-    this.vast = klem(naar, -wat.achteruit, this.max) || 0;
+    if (this.duw * richting < 0 || v * richting < -0.1 || (richting < 0 && !this.duw && this.stil < 0.6)) this.duw = 0;
+    else this.duw = klem(this.duw + richting * DUWTJE, -VER, VER);
     this.stil = 0;
     return true;
   }
-  /** niets meer vasthouden: hij remt af tot hij stilstaat */
+  /** geen duwtje meer: hij remt af tot hij stilstaat */
   los() {
-    this.vast = 0;
+    this.duw = 0;
   }
   /**
    * Van jouw pedalen naar een doelsnelheid. Zet i.tempo = { doel, op, af } voor Auto; laat dat leeg als je zelf remt of vrij
@@ -108,13 +100,16 @@ export class Tempo {
     if (Math.hypot(auto.x - this.x, auto.z - this.z) > 0.2) [this.x, this.z, this.stil] = [auto.x, auto.z, 0];
     else this.stil += dt;
     this.remt = i.rem > 0 ? this.remt + dt : 0;
-    if (i.hand || this.remt > TIK || this.stil > KLEM) this.vast = 0;
+    this.geeft = i.gas > 0 ? this.geeft + dt : 0;
+    this.duw -= Math.abs(v * dt) < Math.abs(this.duw) ? v * dt * (v * this.duw > 0) : this.duw;
+    if (Math.abs(this.duw) < 0.03 || i.hand || this.remt > TIK || this.geeft > TIK || this.stil > KLEM) this.duw = 0;
     if (i.hand || (i.rem > 0 && v > 0.4) || (i.gas > 0 && v < -0.4)) {
       // zelf remmen gaat voor. Een toets is meteen vol, dus de rem komt in een kwart tel op: een tik is geen schok
       i.rem = Math.min(i.rem, 0.3 + this.remt * 3);
       return;
     }
-    let doel = this.vast / KMU,
+    // naar het eind van een duwtje toe steeds langzamer
+    let doel = klem(this.duw * 1.3, -KRUIP, KRUIP),
       { op } = wat;
     if (i.gas > 0) {
       doel = Math.max(doel, (this.max / KMU) * i.gas ** MACHT);

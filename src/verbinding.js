@@ -5,7 +5,7 @@ import { Peer } from 'peerjs';
 import { PLEK, keurStand, nieuweCode } from './samen.js';
 import { keurBriefje } from './samenrace.js';
 
-const VOOR = 'maartensdijk3d-2-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
+const VOOR = 'maartensdijk3d-3-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
   HART = 1000, // elke zoveel ms een levensteken, ook als het tabblad op de achtergrond staat
   STIL = 40000, // zo lang niets gehoord: weg. Wie netjes stopt, is meteen weg
   ZOEK = 15000,

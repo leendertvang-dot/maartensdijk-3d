@@ -50,8 +50,8 @@ assert.ok(meest <= GRENS, `te veel driehoeken: ${meest}`);
 const uitslag = await p.evaluate(async (zwaar) => {
   const G = M.G,
     R = M.R,
-    BR = 640,
-    HO = 360,
+    BR = 480,
+    HO = 270,
     doel = R.getRenderTarget(),
     rt = new M.B.rv.constructor(BR, HO),
     teken = () => {
@@ -88,7 +88,8 @@ const uitslag = await p.evaluate(async (zwaar) => {
       straatbeeld([x, -y, k, h, eerst], 1);
       straatbeeld([x + stap * Math.cos(k), -y - stap * Math.sin(k), k + draai, h + op, oog], 1);
       const zuinig = teken(),
-        nog = teken(),
+        // een keer per plek nakijken of hetzelfde beeld er echt hetzelfde uitkomt
+        nog = naam === 'stil' ? teken() : zuinig,
         was = [G.rand, G.S];
       // nu alles; de lijsten van gras en heggen blijven zoals ze zijn, die van struiken en dingen worden weer heel
       G.snij = () => {};
@@ -111,7 +112,7 @@ const uitslag = await p.evaluate(async (zwaar) => {
 for (const [naam, plek, d, ruis] of uitslag) {
   assert.equal(ruis, 0, `${naam} op ${plek}: twee keer hetzelfde tekenen geeft niet hetzelfde beeld`);
   // waar twee blaadjes precies even ver weg staan, beslist de volgorde: dat scheelt hooguit een enkel punt
-  assert.ok(d <= 3, `${naam} op ${plek}: ${d} beeldpunten anders dan met alle bomen`);
+  assert.ok(d <= 2, `${naam} op ${plek}: ${d} beeldpunten anders dan met alle bomen`);
 }
 console.log(`${uitslag.length} beelden gelijk aan het beeld met alles erin`);
 // Van huizen heel ver weg blijft alleen het grofste over. Dat mag je op de grond niet zien.
@@ -119,17 +120,21 @@ const verte = await p.evaluate((L) => {
   const R = M.R,
     BR = 960,
     HO = 540,
+    // huizen ver weg staan rond de horizon, dus alleen die strook tekenen en vergelijken
+    [LAAG, HOOG] = [170, 370],
     doel = R.getRenderTarget(),
     rt = new M.B.rv.constructor(BR, HO),
     teken = () => {
-      const A = new Uint8Array(BR * HO * 4);
+      const A = new Uint8Array(BR * (HOOG - LAAG) * 4);
       R.setRenderTarget(rt);
       R.clear();
       R.render(M.sc, M.cam);
-      R.readRenderTargetPixels(rt, 0, 0, BR, HO, A);
+      R.readRenderTargetPixels(rt, 0, LAAG, BR, HOOG - LAAG, A);
       R.setRenderTarget(doel);
       return A;
     };
+  rt.scissor.set(0, LAAG, BR, HOOG - LAAG);
+  rt.scissorTest = true;
   return L.map(([x, y, g]) => {
     M.laatst[0] = 1e9;
     straatbeeld([x, -y, (-g * Math.PI) / 180, 0.035, 1.68], 1);

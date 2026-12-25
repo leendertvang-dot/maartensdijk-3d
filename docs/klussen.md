@@ -25,8 +25,7 @@ een geclaimde taak eruit:
 
 - `Afgerond` **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto begint nu in de stand
   Dorp: hij trekt rustig op tot 30 km/u, en laat je los, dan staat hij na een meter of veertien vanzelf stil. Stapvoets (8 km/u) is
-  om te parkeren, Vrij is zoals het was, met turbo. Wisselen met Q en E, of tik op het bord naast de teller; met − en + stel je de
-  doelsnelheid bij. Een korte tik op W of S is 5 km/u erbij of eraf, en die snelheid houdt hij vast. Op de telefoon zitten rechts een
+  om te parkeren, Vrij is zoals het was, met turbo. Wisselen met Q en E, of tik op het bord naast de teller; met − en + stel je de doelsnelheid bij. Een korte tik op W of S is een halve meter, daarna staat hij stil (wens van Wim). Op de telefoon zitten rechts een
   gas- en rempedaal: hoe hoger je duim, hoe harder. In Dorp en Stapvoets houdt hij zelf in voor een scherpe bocht en voor wat er in
   de weg staat, zelf remmen gaat altijd voor (Claude). Bestanden: `src/tempo.js`, `src/temposcherm.js`, `src/auto.js`, `src/rit.js`,
   `test/tempo.mjs`. Getest met toetsen en met een nagebootste telefoon en controller, nog niet op een echt toestel.
@@ -51,13 +50,18 @@ een geclaimde taak eruit:
   uitnodiging. Wie meedoet start tegelijk op hetzelfde parcours, met elk voertuig, en daarna zie je samen een uitslag
   (Claude). Bestanden: `src/samenrace.js`, `src/race.js`, `src/luchtrace.js`, `src/racescherm.js`, `test/samenrace.mjs`.
   Getest met twee browsers op een computer, nog niet door mensen gespeeld.
-- `Aan het werk` (Claude, branch `claude/samen-ringen`, sinds 25-12-2026) **Samen spelen via internet 3: het ringenspel.** Wens
-  van Wim. Met iedereen in de kamer hetzelfde level, tegelijk beginnen, en samen een uitslag met punten.
-- `Nieuw` **Samen spelen via internet 4: voetballen.** Wens van Wim. Een wedstrijd op het schoolplein tegen elkaar. Na Samen
+- `Afgerond` **Samen spelen via internet 3: het ringenspel.** Wens van Wim. Kies in een kamer een level, en iedereen krijgt een
+  uitnodiging. Je vliegt tegelijk hetzelfde level, ziet onderweg je plaats, en wie de meeste punten haalt wint (Claude).
+  Bestanden: `src/samenrace.js`, `src/ringen.js`, `src/ringscherm.js`, `src/samenlijst.js`, `test/samenringen.mjs`. Getest met
+  twee browsers op een computer, nog niet door mensen gespeeld.
+- `Aan het werk` (Claude, branch `claude/samen-voetbal`, sinds 25-12-2026) **Samen spelen via internet 4: voetballen.** Wens van Wim. Een wedstrijd op het schoolplein tegen elkaar. Na Samen
   spelen 3.
 - `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
   balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
   `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
+- `Afgerond` **De auto stuurt goed door de bocht (hoge prioriteit).** Wens van Wim. Meer grip, het stuur reageert vlotter en te
+  hard insturen kost vaart. In de race is er rijhulp, met een vinkje om hem uit te zetten (Claude). Bestanden: `src/auto.js`,
+  `src/race.js`, `src/rit.js`, `test/coureur.mjs`.
 - `Afgerond` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim. Knop Race, toets Z in de auto of vanaf het
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
@@ -118,6 +122,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
   bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
   `bouw/afwerking.py`, `bouw/huis.py`, `bouw/los.py`.
+- `Aan het werk` (Claude, branch `claude/luchtkleur`, sinds 25-12-2026) **De wereld naast de luchtfoto gelegd (hoge prioriteit).**
+  Wens van Wim. Van boven zijn de daken te bruin en grote schuren te licht, weilanden bleek met roze vlekken, en ten noorden
+  van het dorp loopt een rechte naad waar sloten zomaar stoppen. Bestanden: `bouw/dakfoto.py`, `bouw/grond.py`,
+  `bouw/omgeving.py`, `src/glsl.js`.
 - `Afgerond` **Daken zoals ze echt zijn.** Van elk huis zijn de soort dakpan en de zonnepanelen uitgelezen uit de open luchtfoto.
   Zonnepanelen op noordkanten en platte daken worden nog niet herkend (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/huis.py`.
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
@@ -190,8 +198,11 @@ een geclaimde taak eruit:
   browser dat toelaat. Staat hij daarna nog rechtop, dan vraagt een blokje om hem te draaien, dat je kunt wegtikken
   (Claude). Bestanden: `src/liggend.js`, `public/index.html`, `public/stijl.css`. Alleen nagebootst getest, nog niet op
   een echte iPhone of Android.
-- `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
-  met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
+- `Afgerond` **Luxe moderne trekker (hoge prioriteit).** Een grote trekker van 300 pk om zelf mee te rijden, zonder merk: glazen
+  cabine, schermen met meters en kaart, een stuur dat meedraait en 60 km/u. Stap met X in en wissel met Y, of met de knop met
+  de pijltjes, tussen de grote en de oude. Je keuze blijft bewaard. Balen halen, racen en samen spelen werken met allebei
+  (Claude). Bestanden: `bouw/grotetrekker.py`, `src/boer.js`, `src/rit.js`. Een nieuwe trekker erbij is een regel in `VORMEN` in
+  `src/boer.js`. De grote klinkt anders en heeft een turbo die fluit. Met de controller wissel je met LB.
 - `Afgerond` **Balen halen met de trekker.** In het land en op de erven liggen honderd ronde balen hooi en stro, op de kaart
   zijn het gele stippen. Koppel achter de trekker de balenwagen aan, laad met de kraan tot acht balen, rijd ze naar de
   groene schuur en kiep ze daar. De lading ligt op de wagen, rolt eraf en blijft liggen, en een losse baal duw je weg.
@@ -221,10 +232,10 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/fietsenrek`, sinds 25-12-2026) **Fietsenrekken en speeltoestellen echter.** Van dichtbij zijn
   de fietsen in het rek dikke gekleurde balken en de speeltoestellen, banken en het bushokje blokkerig. Even zwaar of lichter.
   Bestanden: `bouw/model.py`, `bouw/straatding.py`.
-- `Aan het werk` (Claude, branch `claude/trage-laptop`, sinds 25-12-2026) **Op een trage laptop meteen soepel (hoge prioriteit).** Wens
-  van Wim, op zijn laptop is het spel heel zwaar. Op Automatisch begint een computer op Zeer hoog en zakt pas na zeventig beelden. Op
-  een trage laptop duurt dat lang, en bij elk bezoek opnieuw. Sneller terugschakelen en onthouden wat lukte. De standaard blijft Zeer
-  hoog en een eigen keuze blijft staan. In `src/app.js` alleen de automatische kwaliteit, afgestemd op `claude/kwaliteit-overal`.
+- `Afgerond` (Claude, 25-12-2026) **Op een trage laptop meteen soepel (hoge prioriteit).** Wens van Wim. Op Automatisch schakelt een
+  trage computer nu na ruim drie seconden terug in plaats van na vijftien, en ook onder vijf beelden per seconde. Wat lukte, onthoudt
+  hij een week. De standaard blijft Zeer hoog en een eigen keuze blijft staan. In `src/soepel.js`, `src/app.js` en `test/ui.mjs`. Nog
+  niet gemeten op een echte trage laptop.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
@@ -258,6 +269,7 @@ een geclaimde taak eruit:
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
+  De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
   Bestand: `.github/workflows/speltests.yml`.
 
 ## Samenwerken
@@ -324,7 +336,8 @@ een geclaimde taak eruit:
   machines die het doen komen in de volgende taken (Claude). Bestanden: `src/land.js`, `src/landbeeld.js`, `src/groen.js`.
 - `Aan het werk` (Claude, branch `claude/maaier`, sinds 25-12-2026) **Boerderij 2: maaier.** Achter je eigen trekker, maait het hoge gras van Boerderij 1. Gebruik `src/kar.js` uit
   `claude/balen` voor het aankoppelen en meelopen; begin dus pas als die op `main` staat.
-- `Nieuw` **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Na Boerderij 2.
+- `Aan het werk` (Claude, branch `claude/hark`, sinds 25-12-2026) **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Bouwt verder op
+  de maaier van #157. Bestanden: `src/hark.js`, `src/maaiklus.js`, `src/balenklus.js`, `bouw/hark.py`, `test/harken.mjs`.
 - `Nieuw` **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
   (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
 - `Nieuw` **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met

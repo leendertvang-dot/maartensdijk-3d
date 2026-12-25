@@ -35,7 +35,7 @@ export function eigenStand(tijd, { M, S, R, weg }) {
       z: v.z,
       kijk: v.kijk,
       vaart: v.v,
-      extra: [v.stuur, v.in.rem > 0 ? 1 : 0, v.in.hand ? 1 : 0],
+      extra: [v.stuur, v.in.rem > 0 ? 1 : 0, v.in.hand ? 1 : 0, v.vorm === 'groot' ? 1 : 0],
     });
   const plek = { x: v.pos.x, y: v.pos.y, z: v.pos.z, kijk: v.kijk, neig: v.neig, rol: v.rol };
   if (soort === 'parachute')

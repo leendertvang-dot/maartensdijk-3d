@@ -82,49 +82,65 @@ console.log('doelsnelheid bij een kwart, half, driekwart en vol pedaal:', pedaal
   rij(r, 4, {}, (a) => a.v < 0);
   assert.equal(r.a.v, 0, 'Achteruit loslaten: hij stopt niet');
 }
-// ---- tikken ----
-{
-  const r = vlakte();
-  for (const [kant, doel] of [
-    [1, 5],
-    [1, 10],
-    [1, 15],
-    [-1, 10],
-    [-1, 5],
-    [-1, 0],
-  ]) {
-    tik(r, kant);
-    assert.equal(r.T.vast, doel);
-    tussen(rij(r, 3), doel - 0.2, doel + 0.2, `Na een tik houdt hij geen ${doel} km/u vast`);
-  }
-  // wie een paar keer remt, wil stilstaan. Pas als hij even staat, is een tik achteruit
-  rij(r, 1);
+// ---- een klein stukje: tikken, en even gas ----
+for (const stand of ['stap', 'dorp']) {
+  let r = vlakte({ stand });
+  const ver = () => -r.a.z;
   tik(r, 1);
-  rij(r, 2);
-  for (let i = 0; i < 3; i++) tik(r, -1);
-  assert.equal(r.T.vast, 0, 'Een paar tikken op de rem gaan niet ineens achteruit');
-  tussen(rij(r, 3), -0.01, 0.01, 'Een paar tikken op de rem');
+  rij(r, 4);
+  tussen(ver(), 0.4, 0.7, `${stand}: een tik`);
+  assert.equal(r.a.v, 0, 'Na een tik staat hij niet stil');
+  tik(r, 1);
+  rij(r, 0.1);
+  tik(r, 1);
+  rij(r, 4);
+  tussen(ver(), 1.3, 1.9, `${stand}: daarna twee tikken, samen een meter`);
+  // en terug
+  const hier = ver();
   tik(r, -1);
-  tussen(rij(r, 3), -5.2, -4.8, 'Een tik achteruit');
+  rij(r, 4);
+  tussen(hier - ver(), 0.4, 0.7, `${stand}: een tik achteruit`);
+  assert.equal(r.a.v, 0, 'Na een tik achteruit staat hij niet stil');
+  // een tik de andere kant op houdt hem tegen
   tik(r, 1);
-  tussen(rij(r, 3), -0.01, 0.01, 'Een tik vooruit stopt de auto');
-  // gas erbij is tijdelijk, daarna zakt hij terug naar wat hij vasthield
+  rij(r, 0.4);
+  tik(r, -1);
+  assert.equal(r.T.duw, 0);
+  // wie rijdt en een paar keer remt, wil stilstaan en niet achteruit
+  r = vlakte({ stand });
+  rij(r, 1.5, { gas: 1 });
+  for (let i = 0; i < 4; i++) {
+    tik(r, -1);
+    rij(r, 0.1);
+  }
+  const daar = ver();
+  rij(r, 4);
+  tussen(ver() - daar, -0.02, 1.5, `${stand}: remmen met tikken`);
+  // onder het rijden doet een tik niets bijzonders: hij rolt uit
+  r = vlakte({ stand: 'dorp' });
+  rij(r, 4, { gas: 1 });
   tik(r, 1);
-  rij(r, 1);
-  tik(r, 1);
-  tussen(rij(r, 6, { gas: 1 }), 29.5, 30.1, 'Gas boven op een vastgehouden snelheid');
-  tussen(rij(r, 6), 9.8, 10.2, 'Daarna weer terug');
-  // lang remmen en de handrem laten hem los
-  rij(r, 0.5, { rem: 1 });
-  assert.equal(r.T.vast, 0, 'Lang remmen laat de snelheid niet los');
-  tik(r, 1);
-  rij(r, 0.1, { hand: 1 });
-  assert.equal(r.T.vast, 0, 'De handrem laat de snelheid niet los');
-  // tegen een muur geeft hij het op, hij blijft niet duwen
-  const m = vlakte({ muur: (x, z) => z < -6 });
-  tik(m, 1);
+  rij(r, 9);
+  assert.equal(r.a.v, 0, 'Hij blijft rijden na een tik');
+  // de klacht: ruim een tel gas en hij schoot twintig meter door
+  for (const [tel, meest] of [
+    [0.3, 0.6],
+    [0.5, 1],
+    [0.8, 2],
+    [1.2, 3.6],
+  ]) {
+    r = vlakte({ stand });
+    rij(r, tel, { gas: 1 });
+    rij(r, 6);
+    tussen(ver(), 0.05, meest, `${stand}: ${tel} tel gas`);
+    assert.equal(r.a.v, 0);
+  }
+}
+{
+  const m = vlakte({ muur: (x, z) => z < -2.6 });
+  for (let i = 0; i < 4; i++) tik(m, 1);
   rij(m, 12);
-  assert.equal(m.T.vast, 0, 'Hij blijft tegen een muur duwen');
+  assert.equal(m.T.duw, 0, 'Hij blijft tegen een muur duwen');
 }
 // ---- standen ----
 {
@@ -347,6 +363,8 @@ if (MOB) {
   assert.deepEqual((await bord()).slice(0, 2), ['9', 'Stapvoets']);
   await foto('stap');
   // staand past alles ook
+  await p.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+  await wacht(() => !document.fullscreenElement);
   await p.setViewportSize({ width: 390, height: 844 });
   await p.evaluate(() => document.querySelector('#draai button').click());
   await stap(3);
@@ -361,18 +379,32 @@ if (MOB) {
   await reken(5);
   assert.equal(await kmu(), 0, 'Na loslaten staat hij niet stil');
   await recht();
-  for (let i = 0; i < 2; i++) await p.keyboard.press('KeyW');
-  await reken(3);
-  tussen(await kmu(), 9.8, 10.2, 'Twee keer tikken');
+  // in een keer in de pagina: op een drukke computer zit er anders te veel tijd tussen indrukken en loslaten
+  const tikje = (code, n = 1) =>
+    p.evaluate(
+      ([code, n]) => {
+        const key = code.slice(-1).toLowerCase();
+        for (let i = 0; i < n; i++)
+          for (const soort of ['keydown', 'keyup'])
+            document.activeElement.dispatchEvent(
+              new KeyboardEvent(soort, { code, key, bubbles: true, cancelable: true }),
+            );
+      },
+      [code, n],
+    );
+  const plek = () => p.evaluate(() => [__md.R.v.x, __md.R.v.z]),
+    van = await plek();
+  await tikje('KeyW', 2);
+  await reken(5);
+  const [x, z] = await plek();
+  tussen(Math.hypot(x - van[0], z - van[1]), 0.8, 1.2, 'Twee keer tikken is een meter');
+  assert.equal(await kmu(), 0, 'Na tikken staat hij niet stil');
   await stap(4);
-  assert.equal((await bord())[2], 'houdt 10 vast');
-  await foto('vast');
-  await p.keyboard.press('KeyS');
-  await reken(2);
-  tussen(await kmu(), 4.8, 5.2, 'Een tik op de rem');
-  await p.keyboard.press('KeyS');
-  await reken(2);
-  assert.equal(await kmu(), 0, 'Nog een tik op de rem');
+  await foto('tik');
+  await tikje('KeyS');
+  await reken(4);
+  const [x2, z2] = await plek();
+  tussen(Math.hypot(x - x2, z - z2), 0.4, 0.6, 'Een tik terug');
   // vlotter, rustiger en een andere doelsnelheid
   await recht();
   await p.keyboard.press('KeyE');
