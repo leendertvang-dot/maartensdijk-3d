@@ -26,6 +26,7 @@ export const EN = {
   'Even laden': 'Loading',
   'Terug naar het begin': 'Back to the start',
   'Bewaar als video': 'Save as video',
+  'De video opslaan is mislukt.': 'Saving the video failed.',
   'Loop er zelf rond': 'Walk around it yourself',
   // knoppen
   Bediening: 'Controls',

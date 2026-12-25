@@ -99,6 +99,7 @@ for (let i = 0; i < SCENES.length; i++) {
       path: path.join(WERK, `film_${mob ? 'mob_' : ''}${i}.jpg`),
       quality: 88,
       type: 'jpeg',
+      timeout: 120000,
     });
   }
 }
@@ -110,7 +111,12 @@ let q = await lees();
 assert.ok(q.af && q.eind, 'de film komt niet aan het eind');
 if (metBeeld) {
   await stap(6, false);
-  await p.screenshot({ path: path.join(WERK, `film_${mob ? 'mob_' : ''}eind.jpg`), quality: 88, type: 'jpeg' });
+  await p.screenshot({
+    path: path.join(WERK, `film_${mob ? 'mob_' : ''}eind.jpg`),
+    quality: 88,
+    type: 'jpeg',
+    timeout: 120000,
+  });
 }
 await p.click('#film .weer');
 await stap(5);
@@ -125,17 +131,16 @@ const soort = await p.evaluate(() => __md.TR.soort);
 if (soort && !mob) {
   await p.click('#b_film');
   await p.waitForFunction(() => __md.TR.aan, null, { polling: 50 });
-  const [d] = await Promise.all([
-    p.waitForEvent('download', { timeout: 20000 }),
-    (async () => {
-      await p.evaluate(() => __md.TR.begin(true));
-      for (let i = 0; i < 6; i++) {
-        await stap(2, false);
-        await p.waitForTimeout(200);
-      }
-      await p.evaluate(() => __md.TR.einde());
-    })(),
-  ]);
+  // eerst tekenen, dan pas op het bestand wachten: op een trage computer duurt tekenen lang
+  const bestand = p.waitForEvent('download', { timeout: 180000 });
+  bestand.catch(() => {});
+  await p.evaluate(() => __md.TR.begin(true));
+  for (let i = 0; i < 6; i++) {
+    await stap(2, false);
+    await p.waitForTimeout(200);
+  }
+  await p.evaluate(() => __md.TR.einde());
+  const d = await bestand;
   assert.match(d.suggestedFilename(), /^maartensdijk\.(mp4|webm)$/);
   console.log('opname', soort);
   await p.click('#film .terug');

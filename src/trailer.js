@@ -344,7 +344,9 @@ export class Trailer {
       o.ondataavailable = (e) => e.data.size && delen.push(e.data);
       o.onstop = () => {
         for (const q of stroom.getTracks()) q.stop();
-        if (o.heel && delen.length) this.geef(new Blob(delen, { type: soort }), soort.includes('mp4') ? 'mp4' : 'webm');
+        if (!o.heel) return;
+        if (delen.length) this.geef(new Blob(delen, { type: soort }), soort.includes('mp4') ? 'mp4' : 'webm');
+        else this.mislukt();
       };
       o.start(1000);
       this.opname = o;
@@ -357,9 +359,14 @@ export class Trailer {
   klaarOpname(heel) {
     const o = this.opname;
     this.opname = null;
-    if (!o || o.state === 'inactive') return;
+    if (!o) return;
+    // de browser is er onderweg zelf mee gestopt
+    if (o.state === 'inactive') return heel && this.mislukt();
     o.heel = heel;
     o.stop();
+  }
+  mislukt() {
+    this.e.onder.textContent = t('De video opslaan is mislukt.');
   }
   geef(blob, eind) {
     const a = document.createElement('a');
