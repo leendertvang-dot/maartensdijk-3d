@@ -751,6 +751,9 @@ def struiken():
     I, J, x, y = I[k], J[k], x[k], y[k]
     laag = EP[J, I] == 0  # in de zomer groen, maar te laag om te meten: vaste planten
     h = np.where(laag, r.uniform(0.25, 0.6, len(I)), EP[J, I])
+    # vlak voor een gevel meet de hoogtekaart ook de dakrand en leilindes: daar blijft het zicht uit de ramen vrij
+    muur = cv2.distanceTransform((GB == 0).astype(np.uint8), cv2.DIST_L2, 5) * RES
+    h = np.minimum(h, 0.45 + 0.5 * np.where((d_ := hs(muur, x, y)) < 4, d_, 99))
     vol = np.zeros(EK.shape, bool)
     n = 0
     for q in np.argsort(-(h + r.uniform(-0.35, 0.35, len(I)))):

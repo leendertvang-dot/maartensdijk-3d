@@ -89,6 +89,8 @@ def deel_in(voor, zomer, H):
     )
     K = cv2.medianBlur(K, 5)
     plant = (H > 0.32) & (H < 3.6) & (groen | zgroen)
+    # de rand van een dak of kroon loopt in de hoogtekaart geleidelijk af en lijkt daar op een struik
+    plant &= cv2.dilate((H > 4.2).astype(np.uint8), np.ones((5, 5), np.uint8)) == 0
     plant = glad(plant, 2, 2) > 0
     return np.where(plant, PLANT + (H / 0.3).round().clip(1, 12) * 3, K).astype(np.uint8)
 
