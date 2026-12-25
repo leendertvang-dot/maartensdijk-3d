@@ -1,4 +1,5 @@
 // Alles is gemaakt met WebAudio: wind, vogels, voetstappen, fiets, auto, helikopter, kerkklok, treinen en het verkeer op de A27.
+import { Andermotoren } from './andermotor.js';
 import { Motorklank } from './motorklank.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -154,6 +155,7 @@ export class Geluid {
     if (o.chinook) this.tikHeli(o.chinook, 'N', 0.61);
     if (o.f35) this.tikJet(o.f35);
     if (o.auto) this.tikAuto(o.auto);
+    if (this.anders || o.anderen?.length) (this.anders ||= new Andermotoren(this)).tik(o.anderen);
     this.tikTrekker(o.trekker);
     this.tikKraan(o.kraan);
     this.tikVerkeer(o.verkeer);
@@ -392,12 +394,21 @@ export class Geluid {
         k.start();
         return k;
       });
+      // de turbo van de grote trekker: een hoge fluittoon die achter het gas aan komt
+      const fluit = c.createOscillator(),
+        fg = c.createGain();
+      fluit.type = 'triangle';
+      fg.gain.value = 0;
+      fluit.connect(fg).connect(P);
+      fluit.start();
       // tikkende verstuivers en banden op de weg
       this.B = {
         uit,
         F,
         P,
         q,
+        fluit,
+        fg,
         tik: this.lus(1900, 1.8, 'bandpass', 0, false, F),
         rol: this.lus(210, 0.8, 'bandpass', 0, false, P),
       };
@@ -405,13 +416,18 @@ export class Geluid {
     const B = this.B,
       zet = (p, w, k = 0.07) => p.setTargetAtTime(w, t, k),
       ver = d > 140 ? 0 : o.zit ? 1 : 1.3 / (1 + (d / 10) ** 1.3),
-      { toeren = 0, gas = 0, v = 0, binnen = 0 } = o || {};
-    if (ver) for (const k of B.q) zet(k.frequency, Math.max(4, toeren / 120));
+      { toeren = 0, gas = 0, v = 0, binnen = 0, groot = false } = o || {};
+    // zes cilinders in plaats van vier: anderhalf keer zoveel klappen, dus rustiger en voller
+    const klap = groot ? 80 : 120,
+      druk = groot ? gas * Math.min(1, toeren / 1700) : 0;
+    if (ver) for (const k of B.q) zet(k.frequency, Math.max(4, toeren / klap));
     zet(B.uit.gain, ver * (0.1 + gas * 0.08) * (toeren > 200 ? 1 : 0));
     zet(B.F.frequency, (520 + gas * 900 + toeren * 0.3) * (binnen ? 0.5 : 1));
     zet(B.tik.G.gain, ver * (0.02 + gas * 0.02));
     zet(B.rol.G.gain, ver * Math.min(0.12, v * 0.011));
     if (B.P.pan) zet(B.P.pan, o?.zit ? 0 : pan);
+    zet(B.fluit.frequency, 2100 + 2600 * druk, 0.5);
+    zet(B.fg.gain, ver * 0.012 * druk * (binnen ? 0.5 : 1), 0.4);
   }
   // ---- balenwagen: zoemende pomp en ruisende olie zolang de kraan of de vloer beweegt ----
   tikKraan(o) {
@@ -673,6 +689,19 @@ export class Geluid {
     const G = this.plek(x, z, 1, 0.5 / (1 + d / 14));
     for (const w of [0, 0.32]) for (const f of [392, 494]) this.toon(f, 0.3, w ? 0.42 : 0.2, 'sawtooth', G, w);
     setTimeout(() => G.disconnect(), 1500);
+  }
+  /** de fietsbel van een ander */
+  belVer(x, z) {
+    if (!this.c || !this.aan) return;
+    const { d } = this.hoor(x, z),
+      G = this.plek(x, z, 1.1, 1 / (1 + d / 8));
+    for (const w of [0, 0.13])
+      for (const [f, g] of [
+        [2350, 0.05],
+        [3920, 0.03],
+      ])
+        this.toon(f, g, 0.5, 'sine', G, w);
+    setTimeout(() => G.disconnect(), 1200);
   }
   // ---- wat voorbijrijdt ----
   tikVerkeer(o) {

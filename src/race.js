@@ -6,6 +6,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k),
   AFTEL = 3,
   NAAST = 11, // zo ver van de baan telt het niet meer als meerijden
+  TOETER = [0.7, 7], // na zoveel seconden achter jou toetert er een, en daarna even niemand
   TERUG = 2.6; // na zoveel seconden naast de baan of vast word je teruggezet
 export const SCHANS = { lang: 8, breed: 3, hoog: 1.5 };
 /** de auto tijdens een race: meer grip en trek, en de handrem laat je glijden zonder veel vaart te verliezen */
@@ -60,6 +61,7 @@ export class Race {
     this.samen = samen;
     this.wie = wie;
     this.V = [];
+    this.toeterT = 0;
     this.ronden = wat.ronden;
     this.schansen = wat.schans.map(([deel, kant]) => {
       const s = deel * B.lang,
@@ -341,6 +343,12 @@ export class Race {
       const d = b.s - a.s - (b.half ? b.half - lang / 2 : 0);
       if (d <= 0.5 || d > 9 + a.v * 0.9 || Math.abs(b.o - a.o) > naast) continue;
       if (!voor || d < voor.d) voor = { d, b };
+    }
+    // jij rijdt in de weg
+    a.wacht = voor?.b === jij && voor.d < 8 + a.v * 0.3 && jij.v < wil - 2 && a.v > 3 ? (a.wacht || 0) + dt : 0;
+    if (a.wacht > TOETER[0] && this.tijd > this.toeterT) {
+      this.toeterT = this.tijd + TOETER[1];
+      a.toetert = this.tijd + 0.5;
     }
     if (voor && voor.b.v < wil) {
       const { b, d } = voor,
