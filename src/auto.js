@@ -23,7 +23,7 @@ const HOEKEN = [
   [-0.93, -1.3],
 ];
 // zo dicht op elkaar dat een lantaarnpaal er niet tussendoor glipt
-const omtrek = (hoeken) =>
+export const omtrek = (hoeken) =>
   hoeken.flatMap(([a, b], i) => {
     const [c, d] = hoeken[(i + 1) % hoeken.length],
       n = Math.ceil(Math.hypot(c - a, d - b) / 0.19);
@@ -43,6 +43,8 @@ export const SPORT = {
   uitslag: 0.56, // van de voorwielen
   greep: { weg: 10.6, los: 6.5, gras: 5.6 },
   stroef: { weg: 0.14, los: 0.9, gras: 1.5 },
+  handrem: 5.2, // zo hard remt die
+  turbo: true,
   breedte: 2.75, // van het vlak waarin zijn schaduw valt
   hoog: 0.6, // midden boven de weg
   voet: [0.86, 2.12], // halve breedte en lengte op de grond
@@ -73,9 +75,14 @@ export class Auto extends Voertuig {
     this.slip = 0;
     this.ruig = false; // naast de weg
     this.schok = 0;
+    this.hop = this.op = 0; // hoogte boven de weg na een schans, en hoe snel hij stijgt
+    this.zweeft = false;
+    this.turbo = 0.5; // wat er in de fles zit
+    this.turboAan = false;
+    this.druk = 0; // loopt met de turbo mee, voor de camera
     this.tijd = 0;
     this.motor = false;
-    this.in = { gas: 0, rem: 0, stuur: 0, hand: 0 };
+    this.in = { gas: 0, rem: 0, stuur: 0, hand: 0, turbo: 0 };
     this.p = new T.Vector3();
     this.q = new T.Quaternion();
     this.e = new T.Euler();
@@ -103,6 +110,7 @@ export class Auto extends Voertuig {
   }
   neerzetten(x, z, kijk) {
     Object.assign(this, { x, z, kijk, v: 0, vz: 0, draai: 0, stuur: 0, slip: 0, pedaal: 0, terug: 0, sprong: true });
+    Object.assign(this, { hop: 0, op: 0, zweeft: false, turboAan: false, druk: 0 });
     this.plaats(0);
   }
   get snelheid() {
@@ -151,6 +159,7 @@ export class Auto extends Voertuig {
       greep = wat.greep[o],
       av = Math.abs(this.v);
     this.ruig = o !== 'weg';
+    this.spuit(dt);
     // sturen: bij hoge snelheid minder uitslag
     const maxS = wat.uitslag / (1 + (av / 11) ** 1.35),
       doel = -i.stuur * maxS;
@@ -163,7 +172,10 @@ export class Auto extends Voertuig {
     let a = 0,
       rem = 0,
       opMotor = 0; // minder gas dan je snelheid vraagt: de motor remt mee
-    if (i.gas > 0) {
+    // in de lucht grijpen de wielen niet
+    if (this.zweeft) opMotor = 0;
+    else if (this.turboAan) a = 6 + 14 * klem(1 - this.v / (wat.top * 1.3), -0.4, 0.6);
+    else if (i.gas > 0) {
       if (this.v < -0.4) rem = i.gas;
       else {
         const n = klem(this.versnelling - 1, 0, versn.length - 1),
@@ -174,7 +186,7 @@ export class Auto extends Voertuig {
         opMotor = klem((this.v - hooguit - 1) * 0.35, 0, 2);
       }
     }
-    if (i.rem > 0) {
+    if (i.rem > 0 && !this.zweeft) {
       if (this.v > 0.4) rem = i.rem;
       else {
         const g = this.terug;
@@ -182,9 +194,10 @@ export class Auto extends Voertuig {
       }
     }
     const weer = 0.0009 * this.v * av + wat.stroef[o] * klem(this.v, -1, 1);
-    let rem_ = rem * greep * 0.98 + (i.hand ? 5.2 : 0) + opMotor;
+    let rem_ = rem * greep * 0.98 + (i.hand ? wat.handrem || 5.2 : 0) + opMotor;
     if (!i.gas && !rem && !i.rem) rem_ += 0.55; // motorrem
     if (!this.motor) rem_ += 3;
+    if (this.zweeft) rem_ = 0;
     const voor = this.v;
     this.v += (a - weer) * dt;
     if (rem_) this.v = Math.abs(this.v) <= rem_ * dt ? (a ? this.v : 0) : this.v - Math.sign(this.v) * rem_ * dt;
@@ -192,7 +205,7 @@ export class Auto extends Voertuig {
     // draaien om de achteras, begrensd door de grip; handrem laat de achterkant los
     const grens = (greep * (i.hand ? 1.35 : 1)) / Math.max(av, 1.5),
       wil = klem((this.v * Math.tan(this.stuur)) / wat.basis, -grens, grens) * (i.hand && av > 5 ? 1.7 : 1);
-    this.draai += (wil - this.draai) * naar(dt, i.hand ? 4.5 : 10);
+    this.draai += ((this.zweeft ? this.draai * 0.6 : wil) - this.draai) * naar(dt, i.hand ? 4.5 : 10);
     // dwars wegglijden (vz: snelheid opzij, naar rechts)
     const uit = this.draai * this.v,
       houd = i.hand ? 2.2 : o === 'weg' ? 11 : 5;
@@ -201,6 +214,7 @@ export class Auto extends Voertuig {
     this.slip =
       klem((Math.abs(this.vz) - 0.9) / 3.2 + (rem_ > 9 && av > 6 ? 0.25 : 0), 0, 1) * (o === 'weg' ? 1 : 0.35);
     this.rijden(dt);
+    this.veer(dt);
     // versnellingen en toeren
     this.schakel -= dt;
     const n = this.versnelling;
@@ -230,6 +244,45 @@ export class Auto extends Voertuig {
     this.deining = (Math.sin(this.tijd * 31) + Math.sin(this.tijd * 47 + 1)) * ruw;
     this.schok *= Math.exp(-dt * 6);
   }
+  /** turbo: knijpt de fles leeg; driften en springen vullen hem weer */
+  spuit(dt) {
+    const i = this.in;
+    if (!this.wat.turbo) return;
+    const was = this.turboAan;
+    // hij begint pas als er weer een beetje in zit, anders stottert hij
+    this.turboAan = !!i.turbo && this.motor && this.v > -0.4 && this.turbo > (was ? 0 : 0.1);
+    if (this.turboAan) this.turbo -= dt / 3;
+    else this.turbo += dt * (this.zweeft ? 0.45 : this.slip > 0.25 && Math.abs(this.v) > 7 ? 0.24 : 0.02);
+    this.turbo = klem(this.turbo, 0, 1);
+    this.druk += ((this.turboAan ? 1 : 0) - this.druk) * naar(dt, 5);
+    if (this.turboAan && !was) this.opTurbo?.();
+  }
+  /** over een schans omhoog, en daarna door de lucht tot hij weer op de weg staat */
+  veer(dt) {
+    const h = this.M.schans?.(this.x, this.z) || 0;
+    if (!this.zweeft) {
+      if (h < this.hop - 0.06) {
+        this.zweeft = true;
+        this.vlucht = 0;
+      } else {
+        // langs een schans rijden tilt hem niet ineens op
+        const op = Math.min(h, this.hop + Math.max(1.2, Math.abs(this.v) * 0.5) * dt);
+        this.op = klem((op - this.hop) / Math.max(dt, 1e-3), 0, 9.5);
+        this.hop = op;
+        return;
+      }
+    }
+    this.vlucht += dt;
+    this.op -= 12 * dt;
+    this.hop += this.op * dt;
+    if (this.hop > h) return;
+    const klap = klem(-this.op / 14, 0, 0.6);
+    this.zweeft = false;
+    this.hop = h;
+    this.op = 0;
+    this.schok = Math.max(this.schok, klap);
+    this.opNeer?.(this.vlucht, klap);
+  }
   rijden(dt) {
     // kleine stappen; in een bocht zwaaien de hoeken extra ver uit
     const stap = Math.max(
@@ -252,11 +305,12 @@ export class Auto extends Voertuig {
       }
       if (Math.abs(this.v) < 1.5 && this.wring(dt)) return;
       // van de geraakte kant af duwen en langs het obstakel schuiven
+      const { schuin = 0.55, klap = 0.45 } = this.wat;
       let nx = 0,
         nz = 0;
       for (const [a, b] of raak) {
-        nx -= c * a + s * b * 0.55;
-        nz -= -s * a + c * b * 0.55;
+        nx -= c * a + s * b * schuin;
+        nz -= -s * a + c * b * schuin;
       }
       const l = Math.hypot(nx, nz) || 1;
       nx /= l;
@@ -275,7 +329,7 @@ export class Auto extends Voertuig {
         this.draai += klem((a * (b < 0 ? 1 : -1) * -in_) / 26, -0.9, 0.9);
         if (in_ < -1.2) {
           const kr = Math.min(1, -in_ / 14);
-          this.v *= 1 - kr * 0.45;
+          this.v *= 1 - kr * klap;
           if (kr > this.schok) {
             this.schok = kr;
             this.opStoot?.(kr);
@@ -286,8 +340,11 @@ export class Auto extends Voertuig {
         if (!this.vast(this.x + nx * m, this.z + nz * m, this.kijk).length) {
           this.x += nx * m;
           this.z += nz * m;
-          break;
+          return;
         }
+      // echt klem: dan loopt de snelheid niet op, en kan hij zich eruit wringen
+      this.v = klem(this.v, -1.4, 1.4);
+      this.vz = 0;
       return;
     }
   }
@@ -325,9 +382,12 @@ export class Auto extends Voertuig {
     const op = (b) => this.M.ophoging?.(this.x + Math.sin(this.kijk) * b, this.z + Math.cos(this.kijk) * b) || 0,
       voor = op(-basis / 2),
       achter = op(basis / 2),
-      y = (voor + achter) / 2;
+      y = (voor + achter) / 2 + this.hop,
+      // op een schans en in de lucht wijst de neus de kant op die hij gaat
+      neus = Math.atan2(this.op, Math.max(12, Math.abs(this.v))) * 0.8;
+    this.neus = (this.neus || 0) + (neus - (this.neus || 0)) * naar(dt, 8);
     this.midden.set(this.x, hoog + y, this.z);
-    this.e.set(Math.atan((voor - achter) / basis), this.kijk, 0, 'YXZ');
+    this.e.set(Math.atan((voor - achter) / basis) + this.neus, this.kijk, 0, 'YXZ');
     this.zet(this.p.set(this.x, y, this.z), this.q.setFromEuler(this.e));
   }
 }

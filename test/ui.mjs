@@ -62,6 +62,7 @@ else {
     '#b_trekker',
     '#b_heli',
     '#b_f35',
+    '#b_race',
     '#b_ringen',
     '#b_chinook',
     '#b_voetbal',
@@ -76,7 +77,7 @@ else {
   await focus('#kies');
   await druk('Escape');
   await focus('#plekstart');
-  for (let i = 0; i < 10; i++) await druk('Shift+Tab');
+  for (let i = 0; i < 11; i++) await druk('Shift+Tab');
   await focus('#loop');
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);
