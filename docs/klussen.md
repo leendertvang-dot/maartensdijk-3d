@@ -118,6 +118,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Hekken, landhekken op de dammen en borden voor zone 60 in het land rond Maartensdijk.** (Claude). Bestanden:
   `bouw/buitendingen.py`, `src/buiten.js`, `bouw/model.py`.
 - `Afgerond` **Straatnaamborden en komborden in het land rond Maartensdijk.** (Claude). Bestand: `bouw/buitennamen.py`.
+- `Aan het werk` (Claude, branch `claude/doorrijden`, sinds 25-12-2026) **Doorrijden naar Hollandsche Rading en Hilversum.**
+  Net voor Hollandsche Rading staat nu een onzichtbare muur. Maak het land in het noorden begaanbaar: lopen, rijden en landen,
+  met straatnamen, verkeer, strepen, de minikaart en de grote kaart. Bestanden: `bouw/noord.py`, `src/noord.js`,
+  `src/buiten.js`, `src/wegennet.js`, `src/kaartland.js`.
 - `Nieuw` **Wegwijzers in het land rond Maartensdijk.** De plekken staan in de BGT (laag `bord`, soort `wegwijzer`), de tekst niet.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
