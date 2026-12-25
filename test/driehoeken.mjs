@@ -64,7 +64,7 @@ const uitslag = await p.evaluate(async (zwaar) => {
     niets = { begin() {}, zet() {}, eind() {} },
     uit = [];
   for (const [x, y, g] of zwaar.slice(0, 4))
-    for (const [naam, stap, draai, op, oog, h = 0.035] of [
+    for (const [naam, stap, draai, op, oog, h = 0.035, eerst = oog] of [
       ['stil', 0, 0, 0, 1.68],
       ['draaien', 0, 0.13, 0, 1.68],
       ['omhoog', 0, -0.13, 0.8, 1.68],
@@ -72,11 +72,12 @@ const uitslag = await p.evaluate(async (zwaar) => {
       ['vliegen', 1.5, 0.13, 0, 30, -0.2],
       ['duiken', 1.5, -0.13, -0.1, 60, -0.7],
       ['hoog', 3, -0.13, 0, 140, -0.3],
+      ['stijgen', 0, 0, 0, 220, -0.6, 70],
     ]) {
       const k = (-g * Math.PI) / 180;
       M.laatst[0] = 1e9;
       G.kant = null;
-      straatbeeld([x, -y, k, h, oog], 1);
+      straatbeeld([x, -y, k, h, eerst], 1);
       straatbeeld([x + stap * Math.cos(k), -y - stap * Math.sin(k), k + draai, h + op, oog], 1);
       const zuinig = teken(),
         nog = teken(),

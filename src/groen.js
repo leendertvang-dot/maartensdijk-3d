@@ -868,10 +868,11 @@ export class Groen {
       Math.hypot(cx - k[0], cz - k[1]) < stap &&
       kx * k[2] + kz * k[3] > 0.9988 && // 0,05 rad
       Math.abs(hoek - k[4]) < 0.01 &&
-      Math.abs(ver - k[5]) < k[5] * 0.01
+      Math.abs(ver - k[5]) < k[5] * 0.01 &&
+      Math.abs(hh - k[6]) < stap
     )
       return;
-    this.kant = [cx, cz, kx, kz, hoek, ver];
+    this.kant = [cx, cz, kx, kz, hoek, ver, hh];
     const sh = Math.sqrt(1 - hoek * hoek),
       d2 = (ver * 1.01 + stap + 10) ** 2;
     for (const n of this.soorten) {
