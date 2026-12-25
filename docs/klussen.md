@@ -50,6 +50,9 @@ een geclaimde taak eruit:
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
   `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en
   verhoudingen. Gebruik echte referenties en bewaak prestaties op telefoons.
+- `Aan het werk` (Claude, branch `claude/echte-tuinen`, sinds 25-12-2026) **Tuinen zoals ze echt liggen.** Gras of tegels, en de
+  kleur van de tegels, worden nu geloot. Lees per tuin van de open luchtfoto waar het groen is en waar niet. Bestanden:
+  `bouw/tuin.py`, `bouw/wegfoto.py`.
 - `Aan het werk` (Claude, branch `claude/echte-bomen`, sinds 25-12-2026) **Bomen op hun echte plek en hoogte.** De bomen in de
   tuinen staan nu willekeurig en alle hoogtes zijn geschat. Lees ze uit de open hoogtekaart van Nederland (AHN). Bestanden:
   `bouw/ding.py`, nieuw `bouw/hoogte.py`.
@@ -183,7 +186,7 @@ een geclaimde taak eruit:
 
 - `Nieuw` **Online via GitHub.** Het spel ook zonder Netlify online, op GitHub Pages. Uitgezocht: alles staat er al, alleen
   `public/app.js` ontbreekt omdat GitHub niet zelf bouwt. Voorlopig niet nodig (Wim). Bestanden: `.gitignore`, `README.md`.
-- `Nieuw` **Gametrailer.** Claim van ChatGPT vrijgegeven; concept-PR #15 bevat een eerste versie, nog niet afgerond of in de browser getest. Andere agents mogen de betrokken bestanden weer gebruiken. Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
+- `Aan het werk` (Claude, branch `claude/trailer`, sinds 25-12-2026) **Gametrailer.** Claim van ChatGPT vrijgegeven; concept-PR #15 bevat een eerste versie, nog niet afgerond of in de browser getest. Andere agents mogen de betrokken bestanden weer gebruiken. Automatische film vanaf het startscherm met helikopter, cockpit, auto en dorpsgezichten.
   Verberg de bediening tijdens de film, bied stoppen en terugkeer naar het startscherm, en onderzoek video-opname.
   Bestanden: `src/trailer.js`, `src/app.js`, `public/index.html`, `public/stijl.css`, `src/engels.js`.
 
