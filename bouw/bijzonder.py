@@ -2,6 +2,7 @@
 
 from los import *
 import gevel
+import groot
 
 ZAND = (0.98, 0.90, 0.74)
 
@@ -373,6 +374,8 @@ def gevelvul(p):
     elif getattr(p, "rc", None):
         recvul(p)
         aanvullen(p)
+    elif groot.kan(p):
+        groot.maak(p)
     else:
         _gv(p)
         if p.s == "huis":
