@@ -37,7 +37,7 @@ een geclaimde taak eruit:
   flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
   lak en een rustiger spiegeling. Hij veert nu door bij gas, remmen en bochten (Claude). Bestanden: `bouw/sportwagen.py`,
   `src/voertuig.js`, `src/auto.js`.
-- `Nieuw` **Geluid en interieur van de auto echter.** Hoort bij De auto nog echter. De motor klinkt nog vlak, en het dashboard is
+- `Aan het werk` (Claude, branch `claude/autogeluid`, sinds 25-12-2026) **Geluid en interieur van de auto echter.** Hoort bij De auto nog echter. De motor klinkt nog vlak, en het dashboard is
   kaal: knoppen, roosters en pedalen. Bestanden: `src/geluid.js`, `bouw/sportwagen.py`.
 - `Aan het werk` (Claude, branch `claude/a27-groot`, sinds 25-12-2026) **De A27 groot (hoge prioriteit).** Wens van Wim. Zelf over de snelweg rijden, met op- en afritten en kilometers weg naar
   het noorden en het zuiden. Heeft open data nodig van een grotere strook, zie `bouw/uitbreiden.py`.
