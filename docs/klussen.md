@@ -247,6 +247,9 @@ een geclaimde taak eruit:
   (Claude). Bestanden: `bouw/werf.py`, `bouw/bodem.py`, `bouw/tuin.py`.
 - `Aan het werk` (Claude, branch `claude/werf-zuid`, sinds 25-12-2026) **Zuidpunt van de werf.** De smalle strook langs het spoor, ten zuiden van de groene loods, ligt vol stapels
   steen en hout. Die staan er nog niet. Bestand: `bouw/werf.py`.
+- `Aan het werk` (Claude, branch `claude/platte-daken`, sinds 25-12-2026) **Echte kleur op platte daken.** Platte daken zijn
+  te licht en bijna allemaal gelijk. Per dak meten uit de luchtfoto, met luchtkanalen op de school. Bestanden:
+  `bouw/dakfoto.py`, `bouw/platdak.py`, `bouw/huis.py`, `bouw/bronnen/daken.json`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
