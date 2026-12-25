@@ -175,6 +175,30 @@ export const EN = {
   Groen: 'Green',
   Paars: 'Purple',
   Oranje: 'Orange',
+  // op de koffie
+  Aanbellen: 'Ring the bell',
+  'Ga aan tafel': 'Sit down',
+  'Neem een slok': 'Take a sip',
+  'Neem een hap': 'Take a bite',
+  'Sta op': 'Get up',
+  'Loop eerst weer naar buiten.': 'Walk back outside first.',
+  'Ga lekker zitten. De koffie is bijna klaar!': 'Make yourself comfortable. Coffee is almost ready!',
+  'Gezellig dat je er was! Kom je gauw weer? De deur staat altijd open. Nou ja, na de bel dan.':
+    'Lovely having you! Come back soon? The door is always open. Well, after you ring the bell.',
+  'Er doet niemand open. Probeer het zo nog eens.': 'Nobody answers. Try again in a moment.',
+  'Hé, visite! Kom binnen, kom binnen. Voeten vegen hoeft niet, dat doet de hond wel.':
+    'Hey, visitors! Come in, come in. No need to wipe your feet, the dog does the floors.',
+  'Daar ben je weer! Ik rook je al aankomen. Of was dat de koffie?':
+    'There you are again! I could smell you coming. Or was that the coffee?',
+  'Kom erin! Ik had net per ongeluk een gebakje te veel gehaald. Alweer.':
+    'Come on in! I just bought one cake too many by accident. Again.',
+  'Kijk eens, met slagroom. Zonder slagroom is het gewoon brood.':
+    'Here you go, with whipped cream. Without the cream it is just bread.',
+  'Zo, en nu vertellen. Hoe is het buiten?': 'Right, tell me everything. How is it outside?',
+  'Er zit slagroom op je neus. Laat zitten, staat je goed.': 'There is cream on your nose. Leave it, it suits you.',
+  'Schoon op! Zo hoort dat.': 'All gone! That is how it should be.',
+  'Het ruikt hier naar verse koffie. Zou er iemand thuis zijn?':
+    'It smells of fresh coffee here. Would anyone be home?',
   // de Dorpskerk en het orgel
   'Speel orgel': 'Play the organ',
   Voorspelen: 'Listen',

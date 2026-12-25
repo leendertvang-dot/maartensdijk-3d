@@ -971,6 +971,7 @@ button {
 .orgelt :is(#straat, #mini, #gids, #joy) {
   display: none !important;
 }
+#k_koffie,
 #k_orgel {
   position: fixed;
   left: 50%;
@@ -984,6 +985,7 @@ button {
   font-weight: 700;
   box-shadow: 0 6px 18px #0c1f2e66;
 }
+#k_koffie kbd,
 #k_orgel kbd {
   font: inherit;
   opacity: 0.75;
@@ -1099,7 +1101,7 @@ button {
   font-weight: 650;
 }
 @media (pointer: coarse) {
-  :is(#k_orgel, .klavier) kbd {
+  :is(#k_orgel, #k_koffie, .klavier) kbd {
     display: none;
   }
 }
@@ -1114,7 +1116,11 @@ button {
     font-size: 14px;
   }
 }
-:is(#orgel, #k_orgel)[hidden] {
+/* boven de tekst van de gastheer */
+#k_koffie {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px);
+}
+:is(#orgel, #k_orgel, #k_koffie)[hidden] {
   display: none;
 }
 /* de film vanaf het startscherm */
