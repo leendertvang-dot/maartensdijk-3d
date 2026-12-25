@@ -238,6 +238,11 @@ assert.match(await A.p.textContent('#melding'), /Blauw is gestopt/);
 for (const q of [A, B]) await q.p.keyboard.press('v');
 for (const q of [A, B]) await q.p.waitForSelector('#v_net:not([hidden])');
 await Promise.all([A, B].map((q) => q.p.evaluate(() => document.querySelector('#v_net').click())));
+// B tekent pas weer als de start al vaststaat: ook dan moet hij zien dat A de baas is
+for (const eind = Date.now() + 60000; await B.p.evaluate(() => __md.SM.race.begint === null);) {
+  assert.ok(Date.now() < eind, 'samen beginnen duurt te lang');
+  await A.stap();
+}
 await aftrap();
 assert.deepEqual(await Promise.all([A, B].map((q) => q.p.evaluate(() => !!__md.wedstrijd()[0].volg))), [false, true]);
 assert.equal(fouten(), 0, 'Er waren fouten in de pagina');

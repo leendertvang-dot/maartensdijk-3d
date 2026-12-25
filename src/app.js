@@ -1759,9 +1759,9 @@ function balTik(dt, wil) {
     over = BAL.tel(),
     { race } = SM,
     er = race.anderen;
+  // tegelijk uitgenodigd: dan geldt die van de ander, zie samenrace.js. De start kan dan al vaststaan
+  if (race.bezig && race.ik[0] !== BAL.baas) return R.wacht ? undefined : samenNaar(VOETBAL);
   if (over === null) {
-    // tegelijk uitgenodigd: dan geldt die van de ander, zie samenrace.js
-    if (race.ik && race.ik[0] !== BAL.baas && !R.wacht) return samenNaar(VOETBAL);
     const [klaar, samen] = BAL.opkomst();
     roep(t('Wacht op de anderen, {0} van {1} klaar', klaar, samen), 400);
     return;
