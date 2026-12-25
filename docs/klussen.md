@@ -134,6 +134,9 @@ een geclaimde taak eruit:
   nu tot de rand van Hilversum en in Lage Vuursche, met straatnamen, verkeer, strepen en kaart. Het land komt pas binnen als je
   die kant op gaat of de grote kaart opent. Bestanden: `bouw/noord.py`, `src/noord.js`, `src/buiten.js`, `src/wegennet.js`,
   `src/kaartland.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/rode-fietspaden`, sinds 25-12-2026) **Rode fietspaden en kantstrepen in het land.** Alle wegen en
+  paden buiten het dorp zijn nu even grijs. Op de luchtfoto zijn de fietspaden langs de doorgaande wegen rood met witte
+  streepjes, en hebben die wegen kantstrepen. Bestanden: `bouw/omgeving.py`, `bouw/noord.py`, `src/omgeving.js`, `src/strepen.js`.
 - `Aan het werk` (Claude, branch `claude/wegwijzers`, sinds 25-12-2026) **Wegwijzers in het land rond Maartensdijk.** De plekken
   staan in de BGT (laag `bord`, soort `wegwijzer`), de tekst niet.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
