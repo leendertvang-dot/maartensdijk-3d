@@ -4,6 +4,7 @@ import { Lader, pixels } from './laad.js';
 import { Wereld } from './wereld.js';
 import { Groen } from './groen.js';
 import { Bakens } from './bakens.js';
+import { Torenklok } from './torenklok.js';
 import { Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
 import { Buiten, HUIS, WATER, WEG } from './buiten.js';
@@ -173,7 +174,7 @@ export class Motor {
         .sort((a, b) => a[0] - b[0]),
       nabij = D_.filter((b) => b[0] < 260);
     this.rest = D_.filter((b) => b[0] >= 260);
-    L.totaal = 28 + nabij.length;
+    L.totaal = 29 + nabij.length;
     const T0 = L.totaal;
     L.stap = () => this.opVoortgang?.(Math.min(1, L.klaar / T0));
     const pB = nabij.map((b) => L.bin(b[1] + '.bin', b[2])),
@@ -181,6 +182,7 @@ export class Motor {
         k: L.beeld('lagen_k.webp'),
         h: L.beeld('lagen_h.webp'),
         n: L.beeld('lagen_n.webp'),
+        lei: L.beeld('lagen_x.webp'),
         blad: L.beeld('blad.webp', this.klein),
         bladn: L.beeld('blad_n.webp', this.klein),
         bladd: L.beeld('blad_d.webp', this.klein),
@@ -211,7 +213,7 @@ export class Motor {
     this.ad = ad;
     {
       // materialen (0-31) en ramen (32-63) als stapel, tegel voor tegel naar de videokaart: kleur + holte/glas in alfa, en een richtingskaart
-      const [k, h, n] = await Promise.all([p.k, p.h, p.n]),
+      const [k, h, n, lei] = await Promise.all([p.k, p.h, p.n, p.lei]),
         gl = this.R.getContext(),
         S = this.klein ? 256 : 512,
         N = 64,
@@ -219,9 +221,12 @@ export class Motor {
         c = new OffscreenCanvas(S, S),
         x = c.getContext('2d', { willReadFrequently: true });
       x.imageSmoothingQuality = 'high';
+      // de leien van de Dorpskerk hebben een eigen plaatje met vier vakken: kleur, holte en de twee richtingen
+      const LEI = 30;
       const tegel = (b, i, dy = 0) => {
         x.clearRect(0, 0, S, S);
-        x.drawImage(b, (i % 8) * G, (i >> 3) * G + dy, G, G, 0, 0, S, S);
+        if (i === LEI) x.drawImage(lei, b === h || dy ? G : 0, b === n ? G : 0, G, G, 0, 0, S, S);
+        else x.drawImage(b, (i % 8) * G, (i >> 3) * G + dy, G, G, 0, 0, S, S);
         return x.getImageData(0, 0, S, S).data;
       };
       const maak = (intern, form) => {
@@ -270,7 +275,7 @@ export class Motor {
       gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
       U.tLaagN.value = Q;
       this.R.state.reset();
-      for (const b of [k, h, n]) b.close?.();
+      for (const b of [k, h, n, lei]) b.close?.();
     }
     {
       const r = await p.ruis,
@@ -457,14 +462,19 @@ export class Motor {
     this.buiten = await new Buiten(this.sc, this.U).laad(this.L, this.klein, this.ad).catch(() => null);
     if (this.buiten) this.zetBuiten(await this.L.json('buiten_ding.json').catch(() => null));
     this.bakens = new Bakens(this, await this.L.json('bakens.json'));
+    // zonder wijzers blijft de toren gewoon staan
+    this.torenklok = await this.L.json('klank.json').then(
+      (k) => new Torenklok(this, k.wijzers),
+      () => null,
+    );
     this.laatst[0] = 1e9;
     this.compleet = true;
   }
-  /** lantaarns, borden, paaltjes en heggen buiten het dorp, zie bouw/buitendingen.py */
+  /** lantaarns, allerlei borden, paaltjes en heggen buiten het dorp, zie bouw/buitendingen.py */
   zetBuiten(d) {
     if (!d) return;
     const per = (l, n) => Array.from({ length: l.length / n }, (_, i) => l.slice(i * n, i * n + n));
-    for (const n of ['lamp', 'bord', 'paaltje'])
+    for (const n of ['lamp', 'bord', 'paaltje', 'naambord', 'kombord'])
       this.D.erbij(
         n,
         per(d[n], 4).map(([x, y, r, k]) => [x / 10, -y / 10, (r / 256) * 2 * Math.PI, 1, k, 0]),

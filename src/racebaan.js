@@ -1,16 +1,25 @@
-// De parcoursen van de race: over welke straten, hoe breed het daar is, en wat de snelste lijn is. Weet niets van beeld.
+// De parcoursen van de race op de weg: over welke straten, hoe breed het daar is, en wat de snelste lijn is. Weet niets van beeld.
 import { Lijn } from './weg.js';
+import { RIT } from './rijdek.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   STAP = 2, // meters tussen twee punten van de baan
-  HALF = 1.08, // halve breedte van een auto, met wat speling
-  VERDER = 3.4, // verder naast het midden hoort het niet meer bij de baan
-  GREEP = 14, // hoe hard de tegenstanders door een bocht durven, in m/s2
-  REM = 9,
-  TOP = 60;
+  VERDER = 3.4; // verder naast het midden hoort het niet meer bij de baan
+/**
+ * De tegenstanders per voertuig: half = halve breedte met wat speling, greep = hoe hard ze door een bocht durven en rem =
+ * hoe hard ze remmen (m/s2), top en trek = hoe hard ze gaan en optrekken, maat = lengte en breedte, rij = meters tussen
+ * de rijen bij de start, zij = hoe ver uit het midden ze daar staan
+ */
+export const RIJDERS = {
+  auto: { half: 1.08, greep: 14, rem: 9, top: 60, trek: 8.5, maat: [4.3, 1.85], rij: 8.5, zij: 1.7 },
+  trekker: { half: 1.25, greep: 5.5, rem: 5, top: 19.5, trek: 3, maat: [4.4, 2.2], rij: 8.5, zij: 1.6 },
+  fiets: { half: 0.5, greep: 5, rem: 4, top: 8.8, trek: 2.4, maat: [1.9, 0.7], rij: 3.4, zij: 0.9 },
+};
 
 /**
  * via = kruispunten waar je langs komt (x oost, y noord); van het ene naar het volgende neem je de kortste weg.
+ * soort = het voertuig; zonder soort is het de auto. Wie in de lucht racet, staat in luchtrace.js.
+ * a27 = niet door het dorp maar over de snelweg, tussen het verkeer door
  * rond = een rondje, anders van begin tot eind. schans = waar er een schans staat: deel van de baan en kant (1 is rechts)
  */
 export const BANEN = [
@@ -77,6 +86,71 @@ export const BANEN = [
       [0.3, -1],
     ],
   },
+  {
+    naam: 'Over de A27',
+    a27: true,
+    rond: false,
+    ronden: 1,
+    snel: 0.86,
+    schans: [],
+  },
+  {
+    soort: 'trekker',
+    naam: 'Trekkers op de Dorpsweg',
+    rond: false,
+    ronden: 1,
+    snel: 0.9,
+    via: [
+      [-663, 18],
+      [200, 60],
+    ],
+    schans: [],
+  },
+  {
+    soort: 'trekker',
+    naam: 'Rondje kerk',
+    rond: true,
+    ronden: 1,
+    start: 0.12,
+    snel: 0.93,
+    via: [
+      [-663, 18],
+      [-366, 17],
+      [-496, -348],
+      [-733, -330],
+    ],
+    schans: [],
+  },
+  {
+    soort: 'fiets',
+    naam: 'Sprint naar de Dorpsweg',
+    rond: false,
+    ronden: 1,
+    snel: 0.92,
+    via: [
+      [-733, -330],
+      [-663, 18],
+      [-366, 17],
+    ],
+    schans: [],
+  },
+  {
+    soort: 'fiets',
+    naam: 'Wielerronde van het zuiden',
+    rond: true,
+    ronden: 1,
+    start: 0.03,
+    snel: 0.95,
+    via: [
+      [-733, -330],
+      [-416, -377],
+      [-490, -580],
+      [-540, -748],
+      [-821, -658],
+      [-760, -483],
+    ],
+    schans: [],
+  },
 ];
 
 /** de straten van een baan als een lijst punten, [x, z] */
@@ -132,14 +206,43 @@ export function straten(wegen, { via, rond }) {
 }
 
 /**
+ * De oprit bij Maartensdijk op, de A27 naar het noorden en er bij Hilversum weer af. dek = rijdek.js. Een punt is
+ * [x, z, hoogte, vrij naar links, vrij naar rechts].
+ */
+export function snelweg(dek) {
+  const rit = (n, op) => dek.S.find((q) => q.s === RIT && q.n === n && q.baan === 1 && q.op === op),
+    op = rit('32', 1),
+    af = rit('33', 0),
+    baan = dek.banen[1],
+    waar = (q, eind) => {
+      const [x, z] = dek.plek(q, eind ? q.lang - 1 : 1, 0);
+      return dek.bij(x, z).find((p) => p.q === baan).s;
+    },
+    P = [],
+    // o = zoveel meter rechts van het midden van de strook loopt het parcours, marge = zover van de vangrail
+    stuk = (q, van, tot, o, marge) => {
+      for (let s = van; s < tot; s += 4) {
+        const [x, z, , y] = dek.plek(q, s, o),
+          { b } = dek.bij(x, z).find((p) => p.q === q);
+        P.push([x, z, y, marge - b - o, b - marge - o]);
+      }
+    };
+  stuk(op, 6, op.lang - 34, 0, 1.3);
+  stuk(baan, waar(op, true) + 24, waar(af, false) - 4, 2.5, 1.6);
+  stuk(af, 60, af.lang - 4, 0, 1.3);
+  return P;
+}
+
+/**
  * Een baan om op te racen. Q = punten om de twee meter: plek, normaal naar rechts, vrije ruimte (links, rechts) en de
  * snelste lijn (o). vast(x, z) zegt of er iets staat.
  */
 export class Baan {
-  constructor(wegen, wat, vast = () => false) {
+  constructor(wegen, wat, vast = () => false, dek = null) {
     this.wat = wat;
     this.rond = wat.rond;
-    let P = straten(wegen, wat);
+    this.wie = RIJDERS[wat.soort || 'auto'];
+    let P = wat.a27 ? snelweg(dek) : straten(wegen, wat);
     if (wat.rond) {
       // de naad op een recht stuk leggen, daar is de start
       const l = new Lijn([...P, P[0]], STAP, 0),
@@ -151,9 +254,18 @@ export class Baan {
     this.lang = l.lang;
     this.d = l.d;
     const n = (this.n = l.Q.length - 1);
-    this.Q = l.Q.slice(0, wat.rond ? n : n + 1).map(([x, z]) => ({ x, z, links: 0, rechts: 0, o: 0 }));
+    this.Q = l.Q.slice(0, wat.rond ? n : n + 1).map(([x, z, y = 0, links = 0, rechts = 0]) => ({
+      x,
+      z,
+      y,
+      links,
+      rechts,
+      o: 0,
+    }));
     this.normalen();
-    this.ruimte(vast);
+    // op de snelweg staat er niets in de weg en is al bekend hoe breed het is
+    if (!wat.a27) this.ruimte(vast);
+    this.krapper(wat.a27 ? 14 : 8);
     this.lijn();
   }
   /** punt i, rondgaand als het een rondje is */
@@ -180,7 +292,7 @@ export class Baan {
   ruimte(vast) {
     for (const q of this.Q) {
       // in een bocht steken de hoeken verder uit
-      const half = HALF + Math.min(0.5, Math.abs(q.krom) * 6);
+      const half = this.wie.half + Math.min(0.5, Math.abs(q.krom) * 6);
       const vrij = (o) => {
         // ook tussen de punten in kijken, anders blijft een lantaarnpaal onopgemerkt
         for (let l = -STAP / 2; l < STAP / 2; l += 0.24)
@@ -197,9 +309,10 @@ export class Baan {
       while (!q.dicht && q.rechts < VERDER && vrij(q.rechts + 0.2)) q.rechts += 0.2;
       while (!q.dicht && q.links > -VERDER && vrij(q.links - 0.2)) q.links -= 0.2;
     }
+  }
+  krapper(ver) {
     // om een losse boom of geparkeerde auto rijd je met een ruime boog heen, niet met een ruk
-    const ver = 8,
-      krap = this.Q.map((_, i) => {
+    const krap = this.Q.map((_, i) => {
         let l = -9,
           r = 9;
         for (let j = -ver; j <= ver; j++) {
@@ -266,13 +379,13 @@ export class Baan {
         c = Math.hypot(cx - ax, cz - az),
         kruis = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
       q.k = (2 * kruis) / (a * b * c || 1);
-      q.v = Math.min(TOP, Math.sqrt(GREEP / Math.max(Math.abs(q.k), 1e-5)));
+      q.v = Math.min(this.wie.top, Math.sqrt(this.wie.greep / Math.max(Math.abs(q.k), 1e-5)));
     });
     // op tijd remmen
     for (let i = (this.rond ? 2 : 1) * n - 1; i >= 0; i--) {
       const q = this.p(i),
         r = this.p(i + 1);
-      if (r !== q) q.v = Math.min(q.v, Math.sqrt(r.v * r.v + 2 * REM * this.d));
+      if (r !== q) q.v = Math.min(q.v, Math.sqrt(r.v * r.v + 2 * this.wie.rem * this.d));
     }
   }
   /** plek op s meter vanaf de start, o meter rechts van het midden; ook de vrije ruimte, de snelste lijn en de snelheid */
@@ -288,6 +401,7 @@ export class Baan {
     uit.dz = m('dz') / l;
     uit.x = m('x') - uit.dz * o;
     uit.z = m('z') + uit.dx * o;
+    uit.y = m('y');
     for (const k of ['links', 'rechts', 'o', 'v', 'krom']) uit[k] = m(k);
     return uit;
   }

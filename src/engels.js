@@ -16,9 +16,42 @@ export const EN = {
   Rondvlucht: 'Flying tour',
   // race
   'Race (Z)': 'Race (Z)',
-  'Race door het dorp': 'Race through the village',
-  'Jij begint achteraan. Driften met de handrem en springen over een schans vullen je turbo. Alle straten zijn afgezet.':
-    'You start at the back. Drifting with the handbrake and jumping off a ramp fill up your turbo. All streets are closed to traffic.',
+  Voertuig: 'Vehicle',
+  'De snelweg is nog aan het laden. Probeer het zo nog een keer.':
+    'The motorway is still loading. Try again in a moment.',
+  'Gemist: {0} seconden erbij': 'Missed: {0} seconds added',
+  'Rondje boven het dorp': 'Lap above the village',
+  'Slalom boven de A27': 'Slalom above the A27',
+  'De vrachtroute': 'The cargo route',
+  'Dwars door de polder': 'Across the polder',
+  'Laag over de A27': 'Low over the A27',
+  'De grote acht': 'The big figure eight',
+  'Samen met iedereen in de kamer': 'With everyone in the room',
+  Uitnodiging: 'Invitation',
+  Nee: 'No',
+  'Iedereen in de kamer krijgt een uitnodiging. De race begint als wie meedoet klaarstaat.':
+    'Everyone in the room gets an invitation. The race starts once everyone who joins is ready.',
+  'Wacht op de anderen, {0} van {1} klaar': 'Waiting for the others, {0} of {1} ready',
+  'Nog onderweg': 'Still on the way',
+  '{0} wil racen: {1}': '{0} wants to race: {1}',
+  'Dat kan nu niet. Maak eerst af waar je mee bezig bent.': 'Not possible right now. Finish what you are doing first.',
+  'Niemand doet mee. Je kunt wel alleen racen.': 'Nobody is joining. You can still race on your own.',
+  'Het laden duurde te lang. De race is al begonnen.': 'Loading took too long. The race has already started.',
+  'De race gaat niet door.': 'The race is cancelled.',
+  'Over de A27': 'Along the A27',
+  'Trekkers op de Dorpsweg': 'Tractors on Dorpsweg',
+  'Rondje kerk': 'Round the church',
+  'Sprint naar de Dorpsweg': 'Sprint to Dorpsweg',
+  'Wielerronde van het zuiden': 'Cycling tour of the south',
+  'Ringen gemist: {0}.': 'Rings missed: {0}.',
+  'Jij begint achteraan. Driften met de handrem en springen over een schans vullen je turbo. Alle straten zijn afgezet, maar op de A27 rijdt gewoon verkeer.':
+    'You start at the back. Drifting with the handbrake and jumping off a ramp fill your turbo. All streets are closed off, but the A27 has normal traffic.',
+  'Jij begint achteraan. Deze trekkers zijn opgevoerd. Rem op tijd, want ze zijn zwaar.':
+    'You start at the back. These tractors are tuned up. Brake in time, because they are heavy.',
+  'Jij begint achteraan. Trap hard door met Shift. Vlak achter een ander heb je minder wind en ga je sneller.':
+    'You start at the back. Pedal hard with Shift. Right behind someone else there is less wind and you go faster.',
+  'Vlieg door elke ring. Mis je er een, dan komt er 3 seconden bij je tijd. Na het aftellen vlieg je zelf.':
+    'Fly through every ring. Miss one and 3 seconds are added to your time. After the countdown you are in control.',
   'Volgend parcours': 'Next track',
   'Alle parcoursen': 'All tracks',
   'Vrij rijden': 'Free driving',

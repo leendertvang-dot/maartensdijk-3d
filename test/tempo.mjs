@@ -209,7 +209,7 @@ function ronde(n, stand, toetsen) {
 }
 for (const stand of ['stap', 'dorp'])
   for (const toetsen of [true, false]) {
-    const u = BANEN.map((_, n) => ronde(n, stand, toetsen)),
+    const u = BANEN.flatMap((b, n) => (b.a27 ? [] : [ronde(n, stand, toetsen)])),
       km = u.reduce((s, q) => s + q.ver, 0) / 1000,
       stoot = u.reduce((s, q) => s + q.stoot, 0),
       klap = Math.max(...u.map((q) => q.klap));

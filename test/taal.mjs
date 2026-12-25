@@ -71,7 +71,11 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     lijst('export const HULP = {', '\n};');
   }
   if (f === 'ringen.js') for (const m of s.matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
-  if (f === 'racebaan.js') for (const m of s.matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
+  if (f === 'racescherm.js') {
+    for (const [, z] of s.matchAll(/^ {2}\['\w+', '([^']+)'\]/gm)) bij(z, f);
+    for (const [, z] of s.matchAll(/^ {2,4}(?:\w+: ?)?\n? *'([^']+\.)',$/gm)) bij(z, f);
+  }
+  if (f === 'racebaan.js' || f === 'luchtrace.js') for (const m of s.matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
   if (f === 'orgel.js') for (const m of s.slice(s.indexOf('WIJSJES')).matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
   if (f === 'trailer.js') for (const m of s.matchAll(/onder: '([^']+)'/g)) bij(m[1], f);
   if (f === 'rit.js') lijst('export const CAMERA = {', '\n};');
@@ -83,7 +87,7 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
 }
 // namen en afkortingen die in elke taal hetzelfde zijn
 const GELIJK =
-    /^(Maartensdijk|gem\. De Bilt|Zoom|Camera|Nederlands|English|3D BAG|PDOK|\(Kadaster, .*|Shift|Start|Esc|[A-Z]( [A-Z,]+)*|RT|RT LT|LB|RB|LB RB|Race|race|Turbo|turbo|Bovenkruier|Melkweg|Molenweg|Nachtegaallaan|Tolakkerweg|Tuinlaan|Maertensplein|Dorpskerk|Viaduct A27|Oprit A27|De Vierstee|Sint-Maartenskerk|Online Museum De Bilt|https?:.*|[\w./-]+\.pdf|[a-z0-9-]+\/)$/,
+    /^(Maartensdijk|gem\. De Bilt|Zoom|Camera|Nederlands|English|3D BAG|PDOK|\(Kadaster, .*|Shift|Enter|Start|Esc|[A-Z]( [A-Z,]+)*|RT|RT LT|LB|RB|LB RB|Race|race|Turbo|turbo|Bovenkruier|Melkweg|Molenweg|Nachtegaallaan|Tolakkerweg|Tuinlaan|Maertensplein|Dorpskerk|Viaduct A27|Oprit A27|De Vierstee|Sint-Maartenskerk|Online Museum De Bilt|https?:.*|[\w./-]+\.pdf|[a-z0-9-]+\/)$/,
   mist = [...zinnen].filter(([z]) => !(z in EN) && !GELIJK.test(z)),
   over = Object.keys(EN).filter((z) => !zinnen.has(z));
 for (const [z, f] of mist) console.log(`geen Engels (${f}): ${z}`);

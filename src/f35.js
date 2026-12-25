@@ -212,15 +212,9 @@ export class F35 extends Heli {
     this.laag = this.gevaar = false;
     super.neerzetten(x, z, kijk);
   }
-  /** meteen in de lucht, vliegend op zijn vleugels: voor het begin van het ringenspel */
-  inLucht({ x, y, z, kijk, vaart }) {
-    this.neerzetten(x, z, kijk);
-    this.pos.y = y;
-    this.v.set(-Math.sin(kijk) * vaart, 0, -Math.cos(kijk) * vaart);
-    this.staat = false;
-    this.toeren = this.motor = 1;
-    this.hang = this.wielen = 0;
-    this.grond = this.bodem();
+  inLucht(p) {
+    super.inLucht(p);
+    this.hang = this.wielen = 0; // vliegend op zijn vleugels
     this.plaats(0);
   }
   /** landen: eerst afremmen, dus het doel ligt verder weg naarmate hij harder gaat; altijd waar je kunt lopen */

@@ -257,6 +257,16 @@ const langs = await p.evaluate(async () => {
           8,
       0,
     ),
+    // elk bord met een tekst staat naast de weg, en die tekst staat ook in de tekening
+    kom: d.kombord.length / 4,
+    straat: d.naambord.length / 4,
+    // midden op de weg of in de sloot; de kaart is per meter, dus de rand telt niet mee
+    fout: [...d.kombord, ...d.naambord].filter((_, i, l) => {
+      const [x, z] = [l[i] / 10, -l[i + 1] / 10],
+        rond = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => M.buiten.soort(x + a, z + b)));
+      return i % 4 === 0 && M.buitenRand(x, z) && (rond.every((s) => s === 1) || rond[4] === 2);
+    }).length,
+    tekst: M.D.mat.uniforms.uNaam.value.x * M.D.mat.uniforms.uNaam.value.y - M.I.namen.length - d.namen.length,
     blad: [...M.G.hg.values()].flat().filter((h) => M.buitenRand(h[0], h[1])).length,
   };
 });
@@ -265,6 +275,11 @@ assert.ok(
   langs.lampen > 300 && langs.getekend >= langs.lampen && langs.blad > 500 && langs.hek > 400,
   'Buiten het dorp ontbreken lantaarns, heggen of hekken',
 );
+assert.ok(
+  langs.kom > 9 && langs.straat > 50 && langs.fout === 0,
+  'Naamborden ontbreken of staan op de weg of in de sloot: ' + JSON.stringify(langs),
+);
+assert.ok(langs.tekst >= 0 && langs.tekst < 4, 'De borden en de tekening met namen horen niet bij elkaar');
 assert.ok(langs.lamp > 0.98 && langs.heg > 0.98, 'Je loopt dwars door een lantaarn of heg: ' + JSON.stringify(langs));
 // en je kunt erin: lopend de grens over, met de auto weg en landen in een wei
 const erin = await p.evaluate(async () => {
@@ -334,6 +349,8 @@ const drukte = await p.evaluate(() => {
     q = a.route.op(a.s + 26, {}),
     jij = { x: q.x, z: q.z, vx: 0, vz: 0, maat: [0.6, 0.6, 1.8] };
   let gat = 1e9;
+  // de camera is waar jij bent; anders kan de auto te ver weg raken en ergens anders opnieuw beginnen
+  oog.set(q.x, 2, q.z);
   for (let i = 0; i < 300; i++) {
     B.tik(0.05, jij, []);
     gat = Math.min(gat, Math.hypot(a.x - q.x, a.z - q.z) - a.maat[0] / 2);
@@ -614,10 +631,17 @@ await stap(3);
 const plekken = () => p.evaluate(() => __md.wedstrijd()[0].baas.map((s) => s.x));
 const van = await plekken();
 await p.keyboard.down('ArrowUp');
-await stap(20);
+// hoe lang een beeld duurt verschilt per computer: wacht tot hij een halve meter verder is
+let naar = van;
+for (let i = 0; i < 40 && naar[1] <= van[1] + 0.5; i++) {
+  await stap(5);
+  naar = await plekken();
+}
 await p.keyboard.up('ArrowUp');
-const naar = await plekken();
-assert.ok(naar[1] > van[1] + 0.5 && Math.abs(naar[0] - van[0]) < 0.4, 'De tweede speler doet het niet');
+assert.ok(
+  naar[1] > van[1] + 0.5 && Math.abs(naar[0] - van[0]) < 0.4,
+  'De tweede speler doet het niet: ' + JSON.stringify([van, naar]),
+);
 await p.keyboard.press('v');
 await stap(2);
 assert.equal(await p.evaluate(() => __md.wedstrijd()[0]), null);
