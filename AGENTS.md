@@ -77,6 +77,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is      |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                       |
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                               |
+| `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video        |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                   |
 | `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                    |
 | `pad.js`                    | Spelcontroller                                                                          |
@@ -166,6 +167,7 @@ Een huis aanpassen gaat zo:
   `werk/rotonde_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
+- `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.

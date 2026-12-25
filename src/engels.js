@@ -21,6 +21,12 @@ export const EN = {
     '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>K</kbd> Chinook, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
   '3D-beeld van Maartensdijk': '3D view of Maartensdijk',
   'Zet JavaScript aan om door het dorp te lopen.': 'Turn on JavaScript to walk through the village.',
+  // film
+  Film: 'Film',
+  'Even laden': 'Loading',
+  'Terug naar het begin': 'Back to the start',
+  'Bewaar als video': 'Save as video',
+  'Loop er zelf rond': 'Walk around it yourself',
   // knoppen
   Bediening: 'Controls',
   Vervoer: 'Transport',

@@ -75,6 +75,12 @@
               <circle cx="12" cy="10" r="2.200" /></svg
             >Rondvlucht
           </button>
+          <button id="b_film" class="kaal">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="M10 9l5 3-5 3z" /></svg
+            ><span>Film</span>
+          </button>
           <button id="plekstart" class="kaal" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" /></svg>Kies een plek
           </button>
@@ -87,6 +93,17 @@
       <button id="taalknop" class="kaal" lang="en">English</button>
     </main>
 
+    <section id="film" aria-label="Film" hidden>
+      <div class="zwart"></div>
+      <h2></h2>
+      <p class="onder"></p>
+      <button class="stop">Stoppen</button>
+      <div class="eind" hidden>
+        <button class="terug">Terug naar het begin</button>
+        <button class="weer">Nog een keer</button>
+        <button class="bewaar">Bewaar als video</button>
+      </div>
+    </section>
     <div id="spel" hidden>
       <div id="straat" class="straatbord" aria-live="polite"><span></span></div>
       <div id="boven">
