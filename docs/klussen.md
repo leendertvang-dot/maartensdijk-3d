@@ -53,9 +53,10 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/echte-bomen`, sinds 25-12-2026) **Bomen op hun echte plek en hoogte.** De bomen in de
   tuinen staan nu willekeurig en alle hoogtes zijn geschat. Lees ze uit de open hoogtekaart van Nederland (AHN). Bestanden:
   `bouw/ding.py`, nieuw `bouw/hoogte.py`.
-- `Aan het werk` (Claude, branch `claude/echte-kleuren`, sinds 25-12-2026) **Licht en kleur zoals het dorp echt is.** De zon is
-  te oranje, het groen te fel en de straten te rood. Meet de kleuren op de open luchtfoto en stel licht, groen en straten
-  daarop af. Bestanden: `src/glsl.js`, `src/groen.js`, `src/wereld.js`, `bouw/bodem.py`.
+- `Afgerond` **Licht en kleur zoals het dorp echt is.** De kleur van ruim 1.500 stukken straat en stoep is gemeten op de open
+  luchtfoto. De zon is geen zonsondergang meer, het groen is niet meer fel en schaduwen zijn beter te zien. Alleen bij de
+  kerk is de hele Dorpsweg nog rood, zoals in het echt (Claude). Bestanden: `bouw/wegfoto.py`, `bouw/bodem.py`,
+  `src/glsl.js`, `src/groen.js`, `src/wereld.js`.
 - `Afgerond` **Snelheid nauwkeurig regelen.** De auto en de trekker trekken geleidelijk op, en hoe ver je het gas intrapt
   bepaalt ook hoe hard je gaat: met weinig gas rij je stapvoets. De joystick remt nu ook geleidelijk (Claude). Bestanden:
   `src/auto.js`, `src/boer.js`, `src/rit.js`, `test/rijden.mjs`. Alleen nagebootst getest; de trekker heeft nog geen kar.
