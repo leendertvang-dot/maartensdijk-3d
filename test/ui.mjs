@@ -296,7 +296,7 @@ if (mob) {
 assert.equal(await p.locator('dialog[open]').count(), 0);
 await c.close();
 
-// ---- beeldkwaliteit: wie nog niets koos begint op de computer op de hoogste stand, de telefoon niet ----
+// ---- beeldkwaliteit: wie nog niets koos begint op elk apparaat op de hoogste stand ----
 {
   const c2 = await b.newContext(
     mob
@@ -304,16 +304,20 @@ await c.close();
       : { viewport: { width: 1200, height: 675 } },
   );
   let q;
-  const begin = async (keuze) => {
+  const begin = async (keuze, teZwaar) => {
     // steeds een verse pagina: weggaan terwijl het dorp nog binnenkomt duurt op de testmachine soms te lang
     await q?.close();
     q = await c2.newPage();
     q.on('pageerror', () => fouten++);
-    await q.addInitScript((k) => {
-      window.requestAnimationFrame = () => 1; // alleen de start, niet tekenen
-      if (k) localStorage.setItem('md_kw', JSON.stringify(k));
-      else localStorage.clear();
-    }, keuze);
+    await q.addInitScript(
+      ([k, z]) => {
+        window.requestAnimationFrame = () => 1; // alleen de start, niet tekenen
+        localStorage.clear();
+        if (k) localStorage.setItem('md_kw', JSON.stringify(k));
+        if (z) localStorage.setItem('md_zwaar', 'true'); // een eerdere start ging niet goed
+      },
+      [keuze, teZwaar],
+    );
     await q.goto(s.url);
     await q.waitForFunction(() => window.__md, null, { timeout: 120000, polling: 200 });
     return q.evaluate(() => __md.M.stand);
@@ -327,19 +331,28 @@ await c.close();
       for (let i = 0; i < 70; i++) meet.voeg(ms, nu);
       return M.stand;
     }, ms);
-  if (mob) assert.equal(await begin(), 'laag', 'De telefoon hoort op licht te beginnen');
-  else {
-    assert.equal(await begin(), 'ultra', 'Een nieuwe speler op de computer hoort op zeer hoog te beginnen');
-    assert.equal(await q.isChecked('#kwal input[value=auto]'), true);
-    assert.equal(await traag(16), 'ultra', 'Een snelle computer blijft op zeer hoog');
-    assert.equal(await traag(28), 'hoog', 'Een iets te trage computer gaat een stap terug');
-    assert.equal(await begin(), 'ultra');
-    assert.equal(await traag(60), 'midden', 'Een trage computer gaat terug naar normaal');
-    assert.equal(await begin('midden'), 'midden', 'Een eigen keuze blijft staan');
-    assert.equal(await begin('auto'), 'midden', 'Wie zelf Automatisch koos begint als vanouds');
-    assert.equal(await begin('ultra'), 'ultra');
-    assert.equal(await traag(60), 'ultra', 'Een vaste keuze verandert niet vanzelf');
-  }
+  const zuinig = mob ? 'laag' : 'midden'; // waar je begint als zeer hoog niet de standaard is
+  assert.equal(await begin(), 'ultra', 'Een nieuwe speler hoort op elk apparaat op zeer hoog te beginnen');
+  assert.equal(await q.isChecked('#kwal input[value=auto]'), true);
+  assert.equal(await traag(16), 'ultra', 'Een snel apparaat blijft op zeer hoog');
+  assert.equal(await traag(28), 'hoog', 'Een iets te traag apparaat gaat een stap terug');
+  assert.equal(await begin(), 'ultra');
+  assert.equal(await traag(60), 'midden', 'Een traag apparaat gaat terug naar normaal');
+  assert.equal(await begin('laag'), 'laag', 'Wie lager koos blijft lager');
+  assert.equal(await begin('midden'), 'midden', 'Een eigen keuze blijft staan');
+  assert.equal(await begin('auto'), zuinig, 'Wie zelf Automatisch koos begint als vanouds');
+  assert.equal(await begin('ultra'), 'ultra');
+  assert.equal(await traag(60), 'ultra', 'Een vaste keuze verandert niet vanzelf');
+  assert.equal(await begin(null, true), zuinig, 'Na een mislukte start hoort hij lager te beginnen');
+  assert.equal(await begin('ultra', true), 'ultra', 'Een eigen keuze gaat ook dan voor');
+  // zelf weggaan tijdens de start telt niet als mislukt, de grafische kaart kwijtraken wel
+  const vlag = () => q.evaluate(() => localStorage.getItem('md_zwaar'));
+  await begin();
+  assert.equal(await vlag(), 'true');
+  await q.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide')));
+  assert.equal(await vlag(), 'false');
+  await q.evaluate(() => __md.M.R.getContext().getExtension('WEBGL_lose_context').loseContext());
+  await q.waitForFunction(() => localStorage.getItem('md_zwaar') === 'true', null, { timeout: 30000, polling: 100 });
   await c2.close();
 }
 await b.close();
