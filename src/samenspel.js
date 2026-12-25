@@ -2,17 +2,19 @@
 import { Verbinding } from './verbinding.js';
 import { Gasten, eigenStand } from './gasten.js';
 import { KLEUREN } from './samen.js';
+import { SamenRace } from './samenrace.js';
 
 const BEURT = 1 / 20; // zo vaak gaat jouw plek de lijn op
 
 export class Samenspel {
   /**
    * vak = element voor de naambordjes, lees() = { M, S, R, weg } van dit moment
-   * seintjes: erbij(id), eraf(id), eind(reden), anders() als er iets aan de kamer verandert
+   * seintjes: erbij(id), eraf(id), eind(reden), anders() als er iets aan de kamer verandert, race = die van samenrace.js
    */
   constructor(M, vak, lees, seintjes, server) {
     Object.assign(this, { lees, seintjes });
     this.gasten = new Gasten(M, vak);
+    this.race = new SamenRace(seintjes.race || {}, (id) => this.gasten.G.get(id)?.volger.klok);
     this.T = 0;
     this.lijn = new Verbinding(
       {
@@ -24,7 +26,9 @@ export class Samenspel {
             this.seintjes.anders?.();
           }
         },
+        brief: (id, b) => this.race.hoor(id, b),
         weg: (id) => {
+          this.race.eraf(id);
           this.gasten.weg(id);
           this.seintjes.eraf?.(id);
           this.seintjes.anders?.();
@@ -32,9 +36,11 @@ export class Samenspel {
         // staat het tabblad op de achtergrond, dan blijf je zo toch op je plek staan bij de anderen
         hart: () => {
           this.stuur();
+          this.post();
           this.seintjes.anders?.();
         },
         eind: (reden) => {
+          this.race.leeg();
           this.gasten.leeg();
           this.seintjes.eind?.(reden);
           this.seintjes.anders?.();
@@ -54,14 +60,17 @@ export class Samenspel {
   }
   maak() {
     this.gasten.leeg();
+    this.race.leeg();
     return this.lijn.maak();
   }
   kom(code) {
     this.gasten.leeg();
+    this.race.leeg();
     return this.lijn.kom(code);
   }
   stop() {
     this.lijn.sluit();
+    this.race.leeg();
     this.gasten.leeg();
     this.seintjes.anders?.();
   }
@@ -74,8 +83,14 @@ export class Samenspel {
   stuur() {
     this.lijn.stuur(eigenStand(performance.now(), this.lees()));
   }
+  /** het briefje over de race, als dat weer de lijn op moet */
+  post() {
+    const b = this.race.tik(performance.now(), [...this.gasten.G.keys()]);
+    if (b) this.lijn.stuurBrief(b);
+  }
   tik(dt) {
     if (!this.aan) return;
+    this.post();
     this.gasten.tik(dt, performance.now(), this.lees().weg);
     this.T += dt;
     if (this.T < BEURT) return;
