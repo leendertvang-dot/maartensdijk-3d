@@ -1,5 +1,6 @@
 // Balen halen zonder beeld: klopt de kraan, loopt de wagen goed mee en lukt een hele rit van het land naar de schuur?
 //   node test/balen.mjs
+//   VORM=groot                   met de grote trekker
 import assert from 'node:assert/strict';
 import { dorp, json } from './dorp.mjs';
 import { Balen } from '../src/balen.js';
@@ -15,7 +16,7 @@ const DT = 1 / 60,
   klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   M = dorp(),
   S = { x: 0, z: 0, kijk: 0, t: {}, joy: [0, 0], zet: (x, z, kijk) => Object.assign(S, { x, z, kijk }) },
-  R = new Rit({ M, S, kaart: null, naam: () => '' }),
+  R = Object.assign(new Rit({ M, S, kaart: null, naam: () => '' }), { vorm: process.env.VORM || 'klein' }),
   t = await R.haal('trekker'),
   zonderBeeld = { schaduw() {}, bij() {} },
   model = await laadModel(M.L, 'balen'),

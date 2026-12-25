@@ -12,7 +12,7 @@ export const SCHANS = { lang: 8, breed: 3, hoog: 1.5 };
 export const RACEAUTO = {
   top: 62,
   trek: [11.5, 10, 8.2, 6.6, 5.2, 4],
-  greep: { weg: 15, los: 9, gras: 7 },
+  greep: { weg: 19, los: 11, gras: 9 },
   stroef: { weg: 0.14, los: 0.7, gras: 1.1 },
   handrem: 1.6,
   // een paaltje raken kost vaart, maar je schampt erlangs in plaats van stil te staan
@@ -199,6 +199,25 @@ export class Race {
     for (const a of this.L) this.zet(a, dt);
     this.rangorde();
     this.beeld?.tik(dt, this, auto);
+  }
+  /**
+   * rijhulp voor deze plek: grens = zo hard kun je hier met de bocht die eraan komt, stuur = de kant van de baan op (1 is
+   * rechts). Je rijdt nog steeds zelf: de hulp remt op tijd en geeft het stuur een duwtje.
+   */
+  hulp({ x, z, kijk, v }) {
+    const { B, jij } = this;
+    if (this.fase !== 'race' || jij.naast) return null;
+    const hier = B.op(jij.s),
+      straks = B.op(jij.s + v * 0.3),
+      ver = jij.s + 6 + v * 0.3,
+      d = B.op(ver),
+      // blijf aan de kant waar je zelf rijdt, maar wel op de weg
+      p = B.op(ver, klem(B.wat.a27 ? jij.o : jij.o * 0.5 + d.o * 0.5, d.links, d.rechts)),
+      e = Math.atan2(-(p.x - x), -(p.z - z)) - kijk;
+    return {
+      grens: Math.min(hier.v, straks.v) * 1.02,
+      stuur: klem(Math.atan2(Math.sin(e), Math.cos(e)) * -3, -1, 1),
+    };
   }
   /** zo ver ben je, voor de anderen */
   get ver() {

@@ -28,7 +28,7 @@ export const BANEN = [
     rond: true,
     ronden: 3,
     start: 0.12,
-    snel: 0.8,
+    snel: 0.93,
     via: [
       [-663, 18],
       [-366, 17],
@@ -41,7 +41,7 @@ export const BANEN = [
     naam: 'Sprint over de Dorpsweg',
     rond: false,
     ronden: 1,
-    snel: 0.84,
+    snel: 0.8,
     via: [
       [-1086, 17],
       [510, 118],
@@ -56,7 +56,7 @@ export const BANEN = [
     rond: true,
     ronden: 2,
     start: 0.03,
-    snel: 0.81,
+    snel: 0.91,
     via: [
       [-733, -330],
       [-416, -377],
@@ -72,7 +72,7 @@ export const BANEN = [
     rond: true,
     ronden: 2,
     start: 0.1,
-    snel: 0.83,
+    snel: 0.89,
     via: [
       [-1086, 17],
       [-118, -2],

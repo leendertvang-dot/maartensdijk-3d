@@ -5,6 +5,7 @@ import { grof, laadModel, stofNr } from './voertuig.js';
 import { EigenFiets } from './eigenfiets.js';
 import { Pop } from './spelers.js';
 import { maakToestel } from './rit.js';
+import { VORMEN } from './boer.js';
 import { SOORTEN } from './samen.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -132,7 +133,17 @@ export class Medespeler {
       () => 1,
     );
   }
+  /** iemand stapt over op de andere trekker */
+  trekker(v, vorm) {
+    if (v.vorm === vorm || v.haalt) return;
+    v.haalt = true;
+    laadModel(this.M.L, VORMEN[vorm].model)
+      .then((m) => v.wordt(vorm, m))
+      .catch((e) => console.error(e))
+      .finally(() => (v.haalt = false));
+  }
   rijd(v, s, dt) {
+    if (v.vorm) this.trekker(v, s[12] > 0.5 ? 'groot' : 'klein');
     // de carrosserie duikt en helt uit zichzelf: dat volgt uit hoe hard hij rijdt en draait
     const trek = klem((s[8] - v.v) / Math.max(dt, 0.004), -11, 9),
       draai = Math.atan2(Math.sin(s[5] - v.kijk), Math.cos(s[5] - v.kijk)) / Math.max(dt, 0.004);
