@@ -417,8 +417,8 @@ m = M()
 m.buis((0, 0, 0), (0, 0, 3.5), 0.06, 0.04, LG, 0, 4, False)
 m.buis((0, 0, 3.7), (0, 0, 3.86), 0.42, 0.2, KP, 0, 6)
 m.klaar("lamp2_1")
-# borden: 9 soorten, uv-vak in atlas 4x4
-for k in range(9):
+# borden: 11 soorten, uv-vak in atlas 4x4
+for k in range(11):
     m = M()
     h = 2.35
     m.buis((0, 0, 0), (0, 0, h + 0.25), 0.03, 0.03, (0.55, 0.56, 0.57), 0, 6)
@@ -563,6 +563,16 @@ vlk([(29, 22), (71, 22), (71, 38), (29, 38)], w)
 rond(35, 58, 6, (0.1, 0.12, 0.3))
 rond(65, 58, 6, (0.1, 0.12, 0.3))
 tekst("BUS", 50, 82, 18, (0.1, 0.12, 0.3))
+vak(9)
+vlk([(4, 2), (96, 2), (96, 98), (4, 98)], w)
+rond(50, 42, 36, ro)
+rond(50, 42, 27, w)
+tekst("60", 50, 42, 32, zw)
+tekst("ZONE", 50, 88, 16, zw)
+vak(10)
+vlk([(50, 1), (99, 50), (50, 99), (1, 50)], zw)
+vlk([(50, 3), (97, 50), (50, 97), (3, 50)], w)
+vlk([(50, 17), (83, 50), (50, 83), (17, 50)], (0.95, 0.66, 0.02))
 sf.write_to_png(WERK + "/bord.png")
 # straatnaamborden
 D = json.load(open(OUT + "dorp.json"))
