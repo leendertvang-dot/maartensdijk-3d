@@ -36,6 +36,7 @@ import { Trailer } from './trailer.js';
 import { Kerk } from './kerk.js';
 import { KerkBeeld } from './kerkbeeld.js';
 import { Dorpswegje } from './dorpswegje.js';
+import { Erfvloer } from './erfvloer.js';
 import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
@@ -2606,6 +2607,7 @@ function landAan() {
   land.halverwege();
   LB = new Landbeeld(M, land);
   new Dorpswegje(M);
+  new Erfvloer(M);
 }
 function leef(dt) {
   LB?.tik();
@@ -2684,7 +2686,7 @@ function leef(dt) {
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
     if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
-    BK = new Balenklus({ M, R, G, tik, melding, hulp: rijhulp, pad: () => pad });
+    BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
     TS = new TempoScherm({
       M,
       R,

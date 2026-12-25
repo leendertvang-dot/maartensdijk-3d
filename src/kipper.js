@@ -26,6 +26,7 @@ export class Kipper extends Maaier {
     this.vol = 1; // hoeveel er nog in zit, 0 tot 1
     this.gelost = 0; // hoeveel er op de hoop ligt
     this.kiep = 0;
+    this.vrachten = 0; // sinds het begin
     this.vorm = [
       ...rondom([
         [-1.08, -2.65],
@@ -111,6 +112,7 @@ export class Kipper extends Maaier {
     this.vol = this.vol - stap < 1e-6 ? 0 : this.vol - stap;
     this.gelost = Math.min(1, this.gelost + stap);
     if (!this.vol) {
+      this.vrachten++;
       this.wil = false;
       this.op.zeg?.('leeg');
     }

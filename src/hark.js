@@ -18,6 +18,7 @@ export class Hark extends Maaier {
   maak() {
     this.soort = 'hark';
     this.nr = NR;
+    this.geharkt = 0; // vierkante meters, sinds het begin
     this.midden = [1.3, 0];
     this.half = [1.2, 1.9];
     this.over = 0; // gras dat nog niet op de rij paste
@@ -90,6 +91,8 @@ export class Hark extends Maaier {
       if (op || this.over)
         this.over = land.leg(op + this.over, (ax + bx) / 2 - (bz - az) * achter, (az + bz) / 2 + (bx - ax) * achter);
     }
+    // voor de teller op het erf: vierkante meters waar echt gras lag
+    if (som) this.geharkt += this.model.breed * Math.hypot(nu[0][0] - was[0][0], nu[0][1] - was[0][1]);
     return som / 100;
   }
   plaats() {

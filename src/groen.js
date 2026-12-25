@@ -2,6 +2,7 @@
 import { dunner } from './dunner.js';
 import * as T from 'three';
 import { linde } from './dorpswegje.js';
+import { beton } from './erfvloer.js';
 import { KOP, LAND, LICHT, VLAKTE } from './glsl.js';
 import { FOTO, FOTON } from './omgeving.js';
 const RUW = (v, f, U, x = {}) =>
@@ -750,7 +751,9 @@ export class Groen {
     plat.setIndex([0, 1, 2, 0, 2, 3]);
     this.plat = plat;
     // struiken in een rooster
-    this.st = lees('struik', (x, z, r, h, k, t) => [x, z, r, h, k, t]).filter((s) => !linde(s[0], s[1]));
+    this.st = lees('struik', (x, z, r, h, k, t) => [x, z, r, h, k, t]).filter(
+      (s) => !linde(s[0], s[1]) && !beton(s[0], s[1]),
+    );
     this.rst = new Map();
     for (const s of this.st) {
       const k = (Math.floor(s[0] / 20) + 500) * 1000 + Math.floor(s[1] / 20) + 500;

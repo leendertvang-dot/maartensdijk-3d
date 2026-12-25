@@ -351,6 +351,7 @@ export const EN = {
   'Boven het dorp': 'Above the village',
   Weilanden: 'Meadows',
   Hooiland: 'Hay field',
+  'Het erf': 'The farmyard',
   Voetbalveld: 'Football pitch',
   // toetsen
   'Lopen en fietsen': 'Walking and cycling',
@@ -689,6 +690,22 @@ export const EN = {
     'Drive over the yellow part of the map and press RB. The row ends up behind you.',
   'Rijd over het gele stuk op de kaart en druk op E. De rij komt achter je te liggen.':
     'Drive over the yellow part of the map and press E. The row ends up behind you.',
+  // het erf
+  'Kies een machine': 'Choose a machine',
+  Balenwagen: 'Bale trailer',
+  Kipper: 'Tipper',
+  Maaier: 'Mower',
+  Balenpers: 'Baler',
+  '1 baal': '1 bale',
+  '{0} balen': '{0} bales',
+  '1 vracht': '1 load',
+  '{0} vrachten': '{0} loads',
+  '{0} ha': '{0} ha',
+  'Terug op zijn plek.': 'Back in its place.',
+  'Dit is het erf. Kies bovenaan welke machine je achter de trekker wilt.':
+    'This is the farmyard. Choose at the top which machine you want behind the tractor.',
+  'Hier staan de machines van de boerderij. Pak de trekker om er een aan te koppelen.':
+    'This is where the farm machines are kept. Take the tractor to hitch one.',
   // kiepen
   Bak: 'Bed',
   '% vol': '% full',

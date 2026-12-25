@@ -151,7 +151,7 @@ export class Rit {
       };
     let krap = null,
       ruimst = -1;
-    if (a.soort === 'trekker' && this.M.bodem(x, z) === WEIDE)
+    if (a.soort === 'trekker' && (this.M.bodem(x, z) === WEIDE || this.erf?.(x, z)))
       for (const om of [0, 0.5, -0.5, 1.1, -1.1, 1.8, -1.8, 2.6, -2.6])
         if (a.past(x, z, kijk + om) && vrij(x, z, kijk + om) === ver.length) return [x, z, kijk + om];
     if (this.M.buiten && this.M.buitenRand(x, z)) {
