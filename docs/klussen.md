@@ -56,7 +56,7 @@ een geclaimde taak eruit:
   Bestanden: `bouw/buitendingen.py`, `src/dingen.js`, `src/groen.js`.
 - `Afgerond` **Hekken, landhekken op de dammen en borden voor zone 60 in het land rond Maartensdijk.** (Claude). Bestanden:
   `bouw/buitendingen.py`, `src/buiten.js`, `bouw/model.py`.
-- `Nieuw` **Straatnaamborden en komborden in het land rond Maartensdijk.** De plekken staan voor een deel in de BGT.
+- `Aan het werk` (Claude, branch `claude/komborden`, sinds 25-12-2026) **Straatnaamborden en komborden in het land rond Maartensdijk.** De plekken staan voor een deel in de BGT.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
