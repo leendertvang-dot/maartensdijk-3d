@@ -52,6 +52,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                                    |
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                          |
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js` |
+| `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                          |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                           |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                      |
 | `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                            |
