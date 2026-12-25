@@ -181,8 +181,11 @@ een geclaimde taak eruit:
   browser dat toelaat. Staat hij daarna nog rechtop, dan vraagt een blokje om hem te draaien, dat je kunt wegtikken
   (Claude). Bestanden: `src/liggend.js`, `public/index.html`, `public/stijl.css`. Alleen nagebootst getest, nog niet op
   een echte iPhone of Android.
-- `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
-  met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
+- `Afgerond` **Luxe moderne trekker (hoge prioriteit).** Een grote trekker van 300 pk om zelf mee te rijden, zonder merk: glazen
+  cabine, schermen met meters en kaart, een stuur dat meedraait en 60 km/u. Stap met X in en wissel met Y, of met de knop met
+  de pijltjes, tussen de grote en de oude. Je keuze blijft bewaard. Balen halen, racen en samen spelen werken met allebei
+  (Claude). Bestanden: `bouw/grotetrekker.py`, `src/boer.js`, `src/rit.js`. Een nieuwe trekker erbij is een regel in `VORMEN` in
+  `src/boer.js`. Nog open: wisselen met de controller, en een eigen motorgeluid.
 - `Afgerond` **Balen halen met de trekker.** In het land en op de erven liggen honderd ronde balen hooi en stro, op de kaart
   zijn het gele stippen. Koppel achter de trekker de balenwagen aan, laad met de kraan tot acht balen, rijd ze naar de
   groene schuur en kiep ze daar. De lading ligt op de wagen, rolt eraf en blijft liggen, en een losse baal duw je weg.

@@ -2,7 +2,7 @@
 //   node test/rijden.mjs
 import assert from 'node:assert/strict';
 import { Auto, SPORT } from '../src/auto.js';
-import { WAT as TREKKER } from '../src/boer.js';
+import { GROOT, WAT as TREKKER } from '../src/boer.js';
 import { Rit } from '../src/rit.js';
 
 /** alleen het rijgedrag: vlakke weg, niets om tegenaan te botsen, geen model */
@@ -49,6 +49,7 @@ const tussen = (waarde, a, b, wat) => assert.ok(waarde >= a && waarde <= b, `${w
 for (const [naam, wat, twee, kwart, half, vol] of [
   ['auto', SPORT, [30, 50], [8, 16], [42, 60], [165, 215]],
   ['trekker', TREKKER, [8, 20], [3, 8], [12, 20], [43, 53]],
+  ['grote trekker', GROOT, [8, 25], [3, 9], [12, 25], [50, 62]],
 ]) {
   // een toets is meteen "vol", maar de snelheid komt geleidelijk
   let v = voertuig(wat);

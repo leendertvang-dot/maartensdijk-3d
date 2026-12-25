@@ -3,7 +3,7 @@ import { laadModel } from './voertuig.js';
 import { laadWegen } from './weg.js';
 import { Auto } from './auto.js';
 import { Heli } from './heli.js';
-import { Boer } from './boer.js';
+import { Boer, VORMEN } from './boer.js';
 import { F35 } from './f35.js';
 import { Chinook } from './chinook.js';
 import { Springer, LAAGSTE } from './parachute.js';
@@ -66,8 +66,11 @@ export const CAMERA = {
   },
 };
 
-/** een nieuw toestel met zijn model; ook voor de voertuigen van wie met je meespeelt, met een eigen bewegingsnummer */
-export async function maakToestel(M, soort, nr) {
+/**
+ * een nieuw toestel met zijn model; ook voor de voertuigen van wie met je meespeelt, met een eigen bewegingsnummer.
+ * vorm = welke trekker, zie VORMEN in boer.js
+ */
+export async function maakToestel(M, soort, nr, vorm = 'klein') {
   const model = (naam) => laadModel(M.L, naam);
   if (soort === 'parachute') return new Springer(M, await model('speler'), nr);
   const [Soort, naam] = {
@@ -75,8 +78,8 @@ export async function maakToestel(M, soort, nr) {
     f35: [F35, 'f35'],
     chinook: [Chinook, 'chinook'],
     auto: [Auto, 'sportwagen'],
-  }[soort] || [Boer, 'trekker'];
-  const v = new Soort(M, await model(naam), ...(soort === 'trekker' ? [await model('leven')] : []));
+  }[soort] || [Boer, VORMEN[vorm].model];
+  const v = new Soort(M, await model(naam), ...(soort === 'trekker' ? [await model('leven'), vorm] : []));
   if (nr) v.U.uNr.value = v.nr = nr;
   return v;
 }
@@ -86,6 +89,7 @@ export class Rit {
     Object.assign(this, { M, S, kaart, naam });
     this.v = null;
     this.vloot = {};
+    this.vorm = 'klein'; // welke trekker je kiest
     this.R = new Regie(M);
     this.wegen = null;
     this.pad = null; // spelcontroller
@@ -99,8 +103,8 @@ export class Rit {
         lucht = soort === 'heli' || soort === 'f35' || soort === 'chinook';
       this.wegen ||= (await laadWegen(M)).wegen;
       await M.laadDak();
-      const v = await maakToestel(M, soort);
-      if (lucht || soort === 'auto') {
+      const v = await maakToestel(M, soort, 0, this.vorm);
+      if (lucht || soort === 'auto' || soort === 'trekker') {
         v.k = new Klokken(lucht ? 1024 : 512, lucht ? 320 : 256, this.kaart, M.I.rand);
         v.U.tScherm.value = v.k.t;
         if (soort === 'auto') this.opAuto?.(v);
@@ -117,6 +121,14 @@ export class Rit {
       q[soort] = null;
       throw e;
     }));
+  }
+  /** de andere trekker, op dezelfde plek; geeft of het paste */
+  async wissel(vorm) {
+    const v = this.vloot.trekker,
+      past = !v || v.wissel(vorm, await laadModel(this.M.L, VORMEN[vorm].model));
+    if (past) this.vorm = vorm;
+    if (past && v) v.toon(v.g.visible);
+    return past;
   }
   /** dichtstbijzijnde plek op de rechterweghelft waar dit voertuig past; de trekker mag ook in het weiland staan */
   wegplek(x, z, kijk, a = this.vloot.auto, h) {
