@@ -49,7 +49,7 @@ een geclaimde taak eruit:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
 - `Afgerond` **Rondlopen in het land rond Maartensdijk.** Lopen, fietsen, rijden, landen en springen kan nu in het hele vierkant van
   vier kilometer, met gras, asfalt en de minikaart erbij (Claude). `M.land` zegt tot waar, `M.vast` en `M.bodem` werken overal.
-- `Nieuw` **Leven in het land rond Maartensdijk.** Er zijn nog geen auto's, straatnamen, lantaarns, heggen of strepen op de weg, en
+- `Aan het werk` (Claude, branch `claude/buiten-leven`, sinds 25-12-2026) **Leven in het land rond Maartensdijk.** Er zijn nog geen auto's, straatnamen, lantaarns, heggen of strepen op de weg, en
   de grote kaart toont alleen het dorp.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
