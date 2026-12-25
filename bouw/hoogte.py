@@ -28,14 +28,16 @@ def tegel(a):
     return a, cv2.imdecode(np.frombuffer(b, np.uint8), -1)[::-1]
 
 
-def kaart():
-    """hoogte boven het maaiveld per halve meter, rij 0 is het zuiden, zelfde raster als raster()"""
+def kaart(ruw=False):
+    """hoogte boven het maaiveld per halve meter, rij 0 is het zuiden, zelfde raster als raster(); ruw = boven NAP"""
     nx, ny = round((X1 - X0) / VX), round((Y1 - Y0) / VY)
     with ThreadPoolExecutor(5) as e:
         K = dict(e.map(tegel, [(l, i, j) for l in ("dsm_05m", "dtm_05m") for i in range(nx) for j in range(ny)]))
     top, grond = (
         np.vstack([np.hstack([K[l, i, j] for i in range(nx)]) for j in range(ny)]) for l in ("dsm_05m", "dtm_05m")
     )
+    if ruw:
+        return np.where(np.abs(top) > 1e3, 0, top).astype(np.float32)
     # onder gebouwen en water kent de kaart geen grond: aanvullen uit de omgeving
     leeg = np.abs(grond) > 1e3
     vol = cv2.GaussianBlur((~leeg).astype(np.float32), (0, 0), 12)
