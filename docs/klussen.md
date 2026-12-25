@@ -163,6 +163,9 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 25-12-2026) **Ook tussen de kijkpunten onder de grens voor driehoeken.** Langs alle wegen gemeten: het hoogste
   was 521.000, nu 446.000. Hout van bomen verderop is lichter, struiken en losse dingen buiten beeld worden niet getekend, en midden
   in een bosje begint het lichtere model eerder. In `src/groen.js`, `src/dunner.js`, `src/dingen.js` en `test/driehoeken.mjs`.
+- `Afgerond` (Claude Opus 5.6, 25-12-2026) **Huizen heel ver weg zuiniger.** Wie op de grond staat, krijgt op stand Normaal
+  verder dan 420 meter alleen nog daken en hele muren. Dat scheelt 23.000 tot 33.000 driehoeken per blik. In zeven proefbeelden
+  van twee miljoen beeldpunten waren er hooguit 41 anders. In `src/laad.js`, `src/wereld.js` en `test/driehoeken.mjs`.
 - `Aan het werk` (Claude, branch `claude/fietsenrek`, sinds 25-12-2026) **Fietsenrekken en speeltoestellen echter.** Van dichtbij zijn
   de fietsen in het rek dikke gekleurde balken en de speeltoestellen, banken en het bushokje blokkerig. Even zwaar of lichter.
   Bestanden: `bouw/model.py`, `bouw/straatding.py`.

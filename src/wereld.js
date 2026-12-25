@@ -290,11 +290,13 @@ export class Wereld {
     });
   }
   zicht(p, ver, fijn, grof) {
+    // Op de grond zie je van een blok heel ver weg hooguit nog een dak of een hele muur, uit de lucht ook wat ertussen zit.
+    const verst = p.y < 12 ? grof * 2 : Infinity;
     for (const o of this.blokken) {
       const u = o.userData,
         d = u.bol.distanceToPoint(p);
       o.visible = d < ver;
-      o.geometry.setDrawRange(0, d < fijn ? u.ni : d < grof ? u.ng : u.nl);
+      o.geometry.setDrawRange(0, d < fijn ? u.ni : d < grof ? u.ng : d < verst ? u.nl : u.nver);
     }
   }
   voegToe(b, ng) {
@@ -318,7 +320,7 @@ export class Wereld {
     o.matrixAutoUpdate = false;
     o.frustumCulled = true;
     o.renderOrder = 1;
-    o.userData = { bol, diep: d, mat: m, c, ng, nl: b.nl ?? ng, ni: b.ni };
+    o.userData = { bol, diep: d, mat: m, c, ng, nl: b.nl ?? ng, nver: b.nver ?? ng, ni: b.ni };
     const s = g.boundingSphere;
     s.center.clone();
     this.groep.add(o);
