@@ -202,6 +202,7 @@ const VER = {
   bak: [90, 90],
   koe: [30, 110, 420],
   naambord: [110, 110],
+  kombord: [160, 160],
 };
 // Lak spiegelt, dus elke oneffenheid in de richting van het oppervlak zie je als een zaagtand in de weerkaatsing. Hier krijgt
 // elk punt het gemiddelde van de punten eromheen die bijna dezelfde kant op wijzen; naden en randen blijven scherp.
@@ -371,7 +372,7 @@ export class Dingen {
     const { geo } = this;
     const soort = new Map();
     for (const i of it) {
-      const k = n === 'naambord' ? 0 : i[4];
+      const k = n === 'naambord' || n === 'kombord' ? 0 : i[4];
       if (!soort.has(k)) soort.set(k, []);
       soort.get(k).push(i);
     }
