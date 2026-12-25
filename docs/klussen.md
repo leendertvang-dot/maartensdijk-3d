@@ -85,6 +85,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Geen schokjes in de eerste ronde.** Hoort bij Race 4. Het spel zette elk stuk dorp pas op de videokaart als je het
   voor het eerst zag, dus midden in een bocht. Dat gebeurt nu tijdens het aftellen (Claude). Bestanden: `src/voorladen.js`,
   `test/race.mjs`. Geteld op een computer zonder videokaart, nog niet gevoeld op een echt toestel.
+- `Afgerond` **Niet stilvallen op de A27.** Tikte je in de race iemand aan die bijna even hard reed, dan telde dat als een muur en
+  zakte je van 124 naar 44 km/u. Nu telt alleen het verschil in vaart en rijd je door (Claude). Bestanden: `src/auto.js`,
+  `test/soepelrace.mjs`, `test/race2.mjs`.
 - `Afgerond` **Race over de A27.** Hoort bij Race 1. Vanaf de oprit bij Maartensdijk zeven kilometer over de snelweg naar
   Hilversum, tussen het gewone verkeer door (Claude). Bestanden: `src/racebaan.js`, `src/race.js`.
 - `Afgerond` **Race 2: racen met alle voertuigen.** Wens van Wim. Je kiest eerst een voertuig: auto, trekker, fiets, helikopter,

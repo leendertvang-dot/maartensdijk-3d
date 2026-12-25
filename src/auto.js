@@ -129,11 +129,18 @@ export class Auto extends Voertuig {
     const s = Math.sin(kijk),
       c = Math.cos(kijk),
       r = [];
+    this.geraakt = null; // het voertuig waar hij tegenaan komt, als het geen muur is
     for (const [a, b] of this.omtrek) {
       const e = 1 + ruim,
         X = x + c * a * e + s * b * e,
         Z = z - s * a * e + c * b * e;
-      if (this.M.vast(X, Z, this.h) || this.M.hinder(X, Z, this)) r.push([a, b]);
+      if (this.M.vast(X, Z, this.h)) r.push([a, b]);
+      else {
+        const wie = this.M.hinder(X, Z, this);
+        if (!wie) continue;
+        this.geraakt = wie;
+        r.push([a, b]);
+      }
     }
     return r;
   }
@@ -424,12 +431,21 @@ export class Auto extends Voertuig {
   /** in een race: langs het obstakel verder met bijna dezelfde vaart. Geeft of hij verder kan */
   glijLangs(nx, nz, s, c) {
     const leid = this.leid?.(),
-      { ga, klap } = afketsen([nx, nz], [-s * this.v + c * this.vz, -c * this.v - s * this.vz], leid),
+      wie = this.geraakt,
+      // rijdt de ander zelf ook, dan telt alleen het verschil in vaart
+      heen = wie ? (wie.kijk ?? wie.r - Math.PI / 2) : 0, // op de snelweg is r de hoek vanaf het oosten
+      mee = wie?.v > 3 ? [-Math.sin(heen) * wie.v, -Math.cos(heen) * wie.v] : null,
+      [mx, mz] = mee || [0, 0],
+      { ga, klap } = afketsen(
+        [nx, nz],
+        [-s * this.v + c * this.vz - mx, -c * this.v - s * this.vz - mz],
+        mee ? null : leid,
+      ),
       nieuw = this.tijd - (this.raakte ?? -9) > 0.35;
     this.raakte = this.tijd;
     // alleen de eerste tik kost vaart, daarna schuur je er gewoon langs
     const f = nieuw ? 1 - klap * 0.22 : 1,
-      [x, z] = ga.map((q) => q * f),
+      [x, z] = [ga[0] * f + mx, ga[1] * f + mz],
       hard = Math.hypot(x, z);
     if (hard > 2) {
       // de neus draait mee met waar je heen gaat
@@ -459,7 +475,7 @@ export class Auto extends Voertuig {
         this.verzet(this.x + a, this.z + b, this.kijk);
         return true;
       }
-    this.v *= 0.7;
+    if (!mee) this.v *= 0.7; // wie zelf rijdt, is zo weer weg
     return false;
   }
   /** klem tussen twee dingen: stapvoets verder door de neus iets te draaien. Geeft of dat lukte. */
