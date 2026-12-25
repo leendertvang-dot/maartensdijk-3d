@@ -64,7 +64,7 @@ een geclaimde taak eruit:
   eerste die ja zegt speelt tegen je, de rest kijkt toe. Stopt je tegenstander, dan speelt de computer verder (Claude).
   Bestanden: `src/samenbal.js`, `src/wedstrijd.js`, `src/verbinding.js`, `test/samenbal.mjs`. Getest met twee browsers op een
   computer, nog niet door mensen gespeeld.
-- `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
+- `Aan het werk` (Claude, branch `claude/samen-balen`, sinds 25-12-2026) **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
   balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
   `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
 - `Afgerond` **De auto stuurt goed door de bocht (hoge prioriteit).** Wens van Wim. Meer grip, het stuur reageert vlotter en te
