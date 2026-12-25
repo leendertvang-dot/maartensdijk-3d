@@ -208,12 +208,12 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 25-12-2026) **Ook tussen de kijkpunten onder de grens voor driehoeken.** Langs alle wegen gemeten: het hoogste
   was 521.000, nu 446.000. Hout van bomen verderop is lichter, struiken en losse dingen buiten beeld worden niet getekend, en midden
   in een bosje begint het lichtere model eerder. In `src/groen.js`, `src/dunner.js`, `src/dingen.js` en `test/driehoeken.mjs`.
+- `Afgerond` (Claude, 25-12-2026) **Fietsenrekken en speeltoestellen echter.** Echte fietsen in het rek, met spaken, spatborden en soms
+  een krat of mand. Het bushokje heeft helder glas. Banken, afvalbakken, brievenbussen, de glijbaan, de schommel en het klimrek zijn
+  opnieuw gemaakt, en er is een wipkip. In `bouw/straatding.py` en `bouw/model.py`.
 - `Afgerond` (Claude Opus 5.6, 25-12-2026) **Huizen heel ver weg zuiniger.** Wie op de grond staat, krijgt op stand Normaal
   verder dan 420 meter alleen nog daken en hele muren. Dat scheelt 23.000 tot 33.000 driehoeken per blik. In zeven proefbeelden
   van twee miljoen beeldpunten waren er hooguit 41 anders. In `src/laad.js`, `src/wereld.js` en `test/driehoeken.mjs`.
-- `Aan het werk` (Claude, branch `claude/fietsenrek`, sinds 25-12-2026) **Fietsenrekken en speeltoestellen echter.** Van dichtbij zijn
-  de fietsen in het rek dikke gekleurde balken en de speeltoestellen, banken en het bushokje blokkerig. Even zwaar of lichter.
-  Bestanden: `bouw/model.py`, `bouw/straatding.py`.
 - `Afgerond` (Claude, 25-12-2026) **Op een trage laptop meteen soepel (hoge prioriteit).** Wens van Wim. Op Automatisch schakelt een
   trage computer nu na ruim drie seconden terug in plaats van na vijftien, en ook onder vijf beelden per seconde. Wat lukte, onthoudt
   hij een week. De standaard blijft Zeer hoog en een eigen keuze blijft staan. In `src/soepel.js`, `src/app.js` en `test/ui.mjs`. Nog
@@ -321,7 +321,8 @@ een geclaimde taak eruit:
   klaar is en op de minikaart staat groen wat nog moet. Is alles gemaaid, dan groeit het in tien minuten weer aan (Claude).
   Bestanden: `src/maaier.js`, `src/maaiklus.js`, `src/snippers.js`, `src/balenklus.js`, `bouw/maaier.py`, `test/maaien.mjs`.
   Nog niet geprobeerd op een echte telefoon of met een echte controller.
-- `Nieuw` **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Na Boerderij 2.
+- `Aan het werk` (Claude, branch `claude/hark`, sinds 25-12-2026) **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Bouwt verder op
+  de maaier van #157. Bestanden: `src/hark.js`, `src/maaiklus.js`, `src/balenklus.js`, `bouw/hark.py`, `test/harken.mjs`.
 - `Nieuw` **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
   (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
 - `Nieuw` **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
