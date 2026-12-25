@@ -60,6 +60,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen              |
 | `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                               |
 | `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                          |
+| `ringen.js`                 | Ringenspel met de F-35: de tien levels, de punten en de tijd; weet niets van beeld       |
+| `ringbeeld.js`              | De ringen in beeld                                                                       |
+| `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar         |
 | `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                        |
 | `valscherm.js`              | Het doek en de lijnen van de parachute, in code gemaakt                                  |
@@ -185,6 +188,8 @@ Een huis aanpassen gaat zo:
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
+- `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
+  Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
 - De vier plekken voor de maatlat:
