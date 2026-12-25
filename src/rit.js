@@ -65,6 +65,21 @@ export const CAMERA = {
   },
 };
 
+/** een nieuw toestel met zijn model; ook voor de voertuigen van wie met je meespeelt, met een eigen bewegingsnummer */
+export async function maakToestel(M, soort, nr) {
+  const model = (naam) => laadModel(M.L, naam);
+  if (soort === 'parachute') return new Springer(M, await model('speler'), nr);
+  const [Soort, naam] = {
+    heli: [Heli, 'helikopter'],
+    f35: [F35, 'f35'],
+    chinook: [Chinook, 'chinook'],
+    auto: [Auto, 'sportwagen'],
+  }[soort] || [Boer, 'trekker'];
+  const v = new Soort(M, await model(naam), ...(soort === 'trekker' ? [await model('leven')] : []));
+  if (nr) v.U.uNr.value = v.nr = nr;
+  return v;
+}
+
 export class Rit {
   constructor({ M, S, kaart, naam }) {
     Object.assign(this, { M, S, kaart, naam });
@@ -73,27 +88,21 @@ export class Rit {
     this.R = new Regie(M);
     this.wegen = null;
     this.pad = null; // spelcontroller
-    this.duim = { op: 0, neer: 0, hand: 0 }; // knoppen op het scherm
+    this.duim = { op: 0, neer: 0, hand: 0, turbo: 0 }; // knoppen op het scherm
   }
   /** modellen alvast ophalen, zodat instappen meteen gaat */
   async haal(soort) {
     const q = (this.bezig ||= {});
     return (q[soort] ||= (async () => {
       const { M } = this,
-        lucht = soort === 'heli' || soort === 'f35' || soort === 'chinook',
-        [Soort, model] =
-          { heli: [Heli, 'helikopter'], f35: [F35, 'f35'], chinook: [Chinook, 'chinook'], auto: [Auto, 'sportwagen'] }[
-            soort
-          ] || [];
+        lucht = soort === 'heli' || soort === 'f35' || soort === 'chinook';
       this.wegen ||= (await laadWegen(M)).wegen;
       await M.laadDak();
-      let v;
-      if (soort === 'trekker') v = new Boer(M, await laadModel(M.L, 'trekker'), await laadModel(M.L, 'leven'));
-      else if (soort === 'parachute') v = new Springer(M, await laadModel(M.L, 'speler'));
-      else {
-        v = new Soort(M, await laadModel(M.L, model));
+      const v = await maakToestel(M, soort);
+      if (lucht || soort === 'auto') {
         v.k = new Klokken(lucht ? 1024 : 512, lucht ? 320 : 256, this.kaart, M.I.rand);
         v.U.tScherm.value = v.k.t;
+        if (soort === 'auto') this.opAuto?.(v);
       }
       v.opStoot = (k) => this.opStoot?.(k, v);
       v.opGeland = () => this.v === v && this.opGeland?.();
@@ -331,6 +340,9 @@ export class Rit {
       i.gas = this.uit ? 0 : g;
       i.rem = this.uit ? 1 : r;
       i.hand = t.op || d.hand || p?.b ? 1 : 0;
+      i.turbo = t.snel || d.turbo || p?.a ? 1 : 0;
+      // bij het aftellen van een race sta je nog op de rem
+      if (this.wachten) Object.assign(i, { gas: 0, turbo: 0, hand: 1 });
     }
     if (p && (p.rx || p.ry)) this.R.draai(-p.rx * dt * 2.4, -p.ry * dt * 1.7);
   }
