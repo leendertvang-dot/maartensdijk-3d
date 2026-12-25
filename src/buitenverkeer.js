@@ -112,7 +112,12 @@ export class BuitenVerkeer {
       ver = Math.min(70, 12 + a.v * 4),
       dicht = [...mens, ...this.L].filter(
         (b) =>
-          b !== a && !b.weg && (b.eigen || !a.klem) && Math.hypot(b.x - a.x, b.z - a.z) < ver + 8 && !this.tegen(a, b),
+          b !== a &&
+          !b.weg &&
+          (b.eigen || !a.klem) &&
+          Math.hypot(b.x - a.x, b.z - a.z) < ver + 8 &&
+          !this.tegen(a, b) &&
+          !this.eerst(a, b),
       );
     if (dicht.length)
       for (let d = 0; d < ver; d += 1.5) {
@@ -143,6 +148,10 @@ export class BuitenVerkeer {
     if (kop?.eigen && a.auto && a.wacht > 5) this.dorp?.toeter(a, true, dt);
     a.s += a.v * dt;
     this.plaats(a, dt);
+  }
+  /** staan ze op een kruispunt al tegen elkaar, dan rijdt een van de twee meteen door; anders wachten ze allebei */
+  eerst(a, b) {
+    return !b.eigen && Math.hypot(b.x - a.x, b.z - a.z) < 1.8 && this.L.indexOf(a) < this.L.indexOf(b);
   }
   /** wie de andere kant op rijdt, komt je op zijn eigen helft voorbij */
   tegen(a, b) {

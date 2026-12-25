@@ -98,7 +98,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `strepen.js`                | Witte strepen op de wegen buiten het dorp                                                                          |
 | `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad                           |
 | `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is                                 |
-| `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen                                         |
+| `boer.js`                   | De trekkers waar je zelf mee rijdt, een oude en een grote; `VORMEN` zegt welke er zijn                             |
 | `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                                          |
 | `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                                           |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
@@ -177,6 +177,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)     |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                |
 | `trekker.py`                         | De trekker en de kipper                                                               |
+| `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                           |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                  |
 | `fiets.py`                           | Je eigen fiets en de berijder met losse armen                                         |
 | `f35.py`                             | De F-35                                                                               |
@@ -205,7 +206,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/f35.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
