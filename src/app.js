@@ -21,6 +21,7 @@ import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
 import { Bandenrook } from './bandenrook.js';
+import { Voorladen } from './voorladen.js';
 import { RaceScherm, plaatsNaam, tijd as raceTijd } from './racescherm.js';
 import { SPORT } from './auto.js';
 import { laadWegen } from './weg.js';
@@ -94,6 +95,7 @@ let M,
   RZ, // en zijn vensters
   VL, // vlammen van de turbo
   BR, // rook en sporen van de banden
+  VO, // zet het parcours alvast klaar op de videokaart
   F, // fotostand
   RL, // rondleiding
   LB, // het land van de boerderij
@@ -1223,6 +1225,7 @@ async function raceNaar(n, samen = null) {
     } else S.zet(p.x, p.z, p.kijk, p.y);
     R.wachten = S.wachten = true;
     M.schans = (x, z) => RC.schans(x, z);
+    (VO ||= new Voorladen(M)).begin(RC.B.Q);
   }
   if (v) R.R.begin(v);
   if (V.klaar) V.verkeer.toon(false);
@@ -1265,6 +1268,8 @@ function raceBij(dt) {
     soort = RACES[RC.n].soort || 'auto';
   if (v ? v.soort !== soort : soort !== 'fiets' || !S.fiets) return raceStop();
   const telt = RC.fase === 'aftellen';
+  if (telt) VO?.tik();
+  else VO?.stop();
   if (RC.lucht) RC.tik(dt, v);
   else if (v) RC.tik(dt, { x: v.x, z: v.z, kijk: v.kijk, v: v.v, gas: v.in.gas, hoog: v.hop });
   else {
@@ -2971,6 +2976,9 @@ function leef(dt) {
       RZ,
       get VL() {
         return VL;
+      },
+      get VO() {
+        return VO;
       },
       get BR() {
         return BR;

@@ -101,6 +101,20 @@ assert.equal(await p.textContent('#ck_ronde'), 'Ronde 1 van 3');
 assert.equal(await p.evaluate(() => __md.V.verkeer.aan), false, 'Er rijdt nog verkeer over het parcours');
 await stap(8);
 await foto('start');
+// tijdens het aftellen gaat het dorp langs het parcours alvast naar de videokaart, en daarna staat alles weer zoals het stond
+const klaar = await p.evaluate(() => {
+  const { VO, M } = __md,
+    zicht = () => {
+      let n = 0;
+      M.sc.traverse((o) => (n += o.visible + 2 * o.frustumCulled + 4 * o.children.length));
+      return n;
+    },
+    rij = VO.rij.length,
+    voor = zicht();
+  for (let i = 0; i < 900 && VO.rij.length; i++) VO.tik();
+  return { rij, over: VO.rij.length, zelfde: zicht() === voor };
+});
+assert.ok(klaar.rij > 50 && klaar.over === 0 && klaar.zelfde, 'Voorladen klopt niet: ' + JSON.stringify(klaar));
 
 // ---- de coureur ----
 await p.evaluate(() => {
