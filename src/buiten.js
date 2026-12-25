@@ -24,12 +24,13 @@ const vert =
   `
     in vec4 a_p,a_n,a_k,a_u;
     uniform mat4 projectionMatrix,viewMatrix;
+    uniform vec2 uMidden;
     out vec3 vP,vN,vK;
     out vec2 vU;
     flat out vec2 vM;
     flat out float vS,vZ;
     void main(){
-      vP=vec3(a_p.x/15.9+(${WEST + MAAT / 2}.),a_p.y*.01-.02,a_p.z/15.9-(${NOORD - MAAT / 2}.));
+      vP=vec3(a_p.x/15.9+uMidden.x,a_p.y*.01-.02,a_p.z/15.9-uMidden.y);
       vN=a_n.xyz;
       vK=a_k.rgb*a_k.rgb;
       vS=a_p.w;
@@ -143,6 +144,59 @@ const frag =
     }
   `;
 
+/**
+ * Zet alle huizen uit een bestand van bouw/buiten.py in groep g, per vak een ding. west en noord zijn de hoek van het land,
+ * hoog = zoveel bytes zitten er tussen de hoekpunten en de hoeken. Geeft de plek van die bytes.
+ */
+export function panden(buf, U, g0, west, noord, hoog = 0) {
+  const [n] = new Uint32Array(buf, 0, 1),
+    kop = new Uint32Array(buf, 4, n * 4),
+    mat = new T.RawShaderMaterial({
+      glslVersion: T.GLSL3,
+      vertexShader: vert,
+      fragmentShader: frag,
+      uniforms: { ...U, uMidden: { value: new T.Vector2(west + MAAT / 2, noord - MAAT / 2) } },
+    }),
+    alle = (i) => Array.from({ length: n }, (_, j) => kop[j * 4 + i]).reduce((a, b) => a + b, 0);
+  let v = 4 + n * 16,
+    i = v + alle(2) * PUNT + hoog;
+  const los = i - hoog;
+  for (let j = 0; j < n; j++) {
+    const [a, b, nv, ni] = kop.subarray(j * 4, j * 4 + 4),
+      g = new T.BufferGeometry(),
+      zet = (naam, A, bytes, van, norm) =>
+        g.setAttribute(
+          naam,
+          new T.InterleavedBufferAttribute(
+            new T.InterleavedBuffer(new A(buf, v, (nv * PUNT) / bytes), PUNT / bytes),
+            4,
+            van / bytes,
+            norm,
+          ),
+        );
+    zet('a_p', Int16Array, 2, 0, false);
+    zet('a_n', Int8Array, 1, 8, true);
+    zet('a_k', Uint8Array, 1, 12, true);
+    zet('a_u', Uint16Array, 2, 16, false);
+    g.setIndex(new T.BufferAttribute(new Uint16Array(buf, i, ni), 1));
+    g.boundingSphere = new T.Sphere(new T.Vector3(west + (a + 0.5) * VAK, 6, (b + 0.5) * VAK - noord), VAK * 0.71 + 60);
+    const m = new T.Mesh(g, mat);
+    m.matrixAutoUpdate = false;
+    g0.add(m);
+    v += nv * PUNT;
+    i += ni * 2;
+  }
+  return los;
+}
+
+/** wat verder weg is dan je kunt zien, hoeft niet getekend te worden */
+export function dichtbij(g, oog, ver) {
+  for (const m of g.children) {
+    const b = m.geometry.boundingSphere;
+    m.visible = Math.hypot(b.center.x - oog.x, b.center.z - oog.z) < ver + b.radius;
+  }
+}
+
 export class Buiten {
   constructor(sc, U) {
     this.U = U;
@@ -173,61 +227,15 @@ export class Buiten {
       });
       this.U[naam].value = t;
     });
-    this.huizen(buf);
+    const rij = (MAAT / GROF) ** 2;
+    this.hoog = new Uint8Array(buf, panden(buf, this.U, this.g, WEST, NOORD, rij), rij);
     this.muur = new Uint8Array(grond, 0, (MAAT * MAAT) / 2);
     this.soorten = new Uint8Array(grond, (MAAT * MAAT) / 2);
     this.U.uBuiten.value = 1;
     return this;
   }
-  huizen(buf) {
-    const [n] = new Uint32Array(buf, 0, 1),
-      kop = new Uint32Array(buf, 4, n * 4),
-      mat = new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        vertexShader: vert,
-        fragmentShader: frag,
-        uniforms: this.U,
-      }),
-      alle = (i) => Array.from({ length: n }, (_, j) => kop[j * 4 + i]).reduce((a, b) => a + b, 0),
-      rij = MAAT / GROF;
-    let v = 4 + n * 16,
-      i = v + alle(2) * PUNT + rij * rij;
-    this.hoog = new Uint8Array(buf, i - rij * rij, rij * rij);
-    for (let j = 0; j < n; j++) {
-      const [a, b, nv, ni] = kop.subarray(j * 4, j * 4 + 4),
-        g = new T.BufferGeometry(),
-        zet = (naam, A, bytes, van, norm) =>
-          g.setAttribute(
-            naam,
-            new T.InterleavedBufferAttribute(
-              new T.InterleavedBuffer(new A(buf, v, (nv * PUNT) / bytes), PUNT / bytes),
-              4,
-              van / bytes,
-              norm,
-            ),
-          );
-      zet('a_p', Int16Array, 2, 0, false);
-      zet('a_n', Int8Array, 1, 8, true);
-      zet('a_k', Uint8Array, 1, 12, true);
-      zet('a_u', Uint16Array, 2, 16, false);
-      g.setIndex(new T.BufferAttribute(new Uint16Array(buf, i, ni), 1));
-      g.boundingSphere = new T.Sphere(
-        new T.Vector3(WEST + (a + 0.5) * VAK, 6, (b + 0.5) * VAK - NOORD),
-        VAK * 0.71 + 60,
-      );
-      const m = new T.Mesh(g, mat);
-      m.matrixAutoUpdate = false;
-      this.g.add(m);
-      v += nv * PUNT;
-      i += ni * 2;
-    }
-  }
-  /** wat verder weg is dan je kunt zien, hoeft niet getekend te worden */
   bij(oog, ver) {
-    for (const m of this.g.children) {
-      const b = m.geometry.boundingSphere;
-      m.visible = Math.hypot(b.center.x - oog.x, b.center.z - oog.z) < ver + b.radius;
-    }
+    dichtbij(this.g, oog, ver);
   }
   /** staat hier iets vast: huis, stam, water of het spoor (per halve meter) */
   vast(x, z) {
