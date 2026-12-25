@@ -1,15 +1,17 @@
-// Auto's, fietsers en een trekker op de Dorpsweg: rechts rijden, afstand houden, inhalen als het kan en stoppen voor jou.
+// Auto's, fietsers en een trekker op de Dorpsweg, en auto's op de Tolakkerweg (zie rotonde.js): rechts rijden, afstand houden, inhalen als het kan en stoppen voor jou.
 import * as T from 'three';
 import { Voertuig } from './voertuig.js';
 import { AUTO_MAAT } from './dingen.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
-import { Lijn, doorgaand } from './weg.js';
+import { Lijn, doorgaand, volg } from './weg.js';
+import { Rotonde, NAAD } from './rotonde.js';
 import { Trekker } from './trekker.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k),
   RIJBAAN = 1.45, // auto's: zoveel meter rechts van het midden
-  STROOK = 2.35; // fietsers: op de rode strook
+  STROOK = 2.35, // fietsers: op de rode strook
+  WEST = 12; // fietsers en de trekker keren net voor de rotonde
 // lengte, breedte en hoogte van de vier auto's uit bouw/model.py
 const MAAT = [
   [4.3, 1.8, 1.46],
@@ -97,7 +99,7 @@ export class Fietser extends Voertuig {
 
 export class Verkeer {
   /** wegen uit wegen.json; kent M.D (auto's), M.I.namen; trekker = model, of niets als hij niet meedoet */
-  constructor(M, wegen, leven, [autos, fietsers] = [6, 4], trekker = null) {
+  constructor(M, wegen, leven, [autos, fietsers, tol] = [5, 4, 6], trekker = null) {
     this.M = M;
     this.g = new T.Group();
     M.voertuigen.add(this.g);
@@ -105,14 +107,17 @@ export class Verkeer {
     this.L = [];
     this.aan = true;
     const { lang } = this.lijn;
-    for (let i = 0; i < autos; i++) {
-      const soort = [1, 0, 2, 3, 0, 1][i],
-        a = M.D.los(soort, [0, 4, 9, 6, 7, 2][i], 3 + i);
+    this.rotonde = new Rotonde(wegen, M.I.namen, this.lijn, autos);
+    for (let i = 0; i < autos + tol; i++) {
+      // de eerste op de Dorpsweg, de rest op de Tolakkerweg
+      const nr = i < autos ? 3 + i : 39 + i - autos,
+        soort = [1, 0, 2, 3, 0, 1, 2, 0, 3, 1, 2][i],
+        a = M.D.los(soort, [0, 4, 9, 6, 7, 2, 5, 0, 1, 8, 3][i], nr);
       this.g.add(a.g);
       const r = i % 2 ? 1 : -1;
       this.L.push({
         auto: a,
-        nr: 3 + i,
+        nr,
         r,
         s: ((i + 0.35) / autos) * lang,
         o: r * RIJBAAN,
@@ -124,6 +129,7 @@ export class Verkeer {
         rol: 0,
         wacht: 0,
       });
+      if (i >= autos) this.rotonde.begin(this.L[i], i - autos, tol);
     }
     for (let i = 0; i < fietsers; i++) {
       const f = new Fietser(M, leven, 9 + i, [1, 0, 2, 1][i], i),
@@ -159,6 +165,10 @@ export class Verkeer {
       });
     }
     this.u = {};
+    for (const a of this.L) {
+      const p = (a.route?.lijn || this.lijn).op(a.s, a.o, {});
+      Object.assign(a, { x: p.x, z: p.z, kijk: Math.atan2(-p.dx * a.r, -p.dz * a.r), vo: 0, sprong: true });
+    }
     // een trekker met kipper is twee stukken, de rest is er een
     this.stukken = this.L.flatMap((a) => a.trekker?.stukken || [a]);
     this.schaduw = new Schaduwen(M, this.stukken.length);
@@ -172,14 +182,34 @@ export class Verkeer {
   tik(dt, jij, stil = [], overweg = null) {
     if (!this.aan) return;
     const { lijn, L } = this,
-      los = [];
+      los = [],
+      los0 = (jij ? [jij, ...stil] : stil).map((j) => ({
+        ...{ vx: 0, vz: 0, ...j },
+        eigen: true,
+        lopend: j === jij && j.maat[1] < 0.65,
+      })),
+      nieuw = new Set(L.filter((a) => !a.route));
     for (const j of jij ? [jij, ...stil] : stil) {
       const [s, o, e] = lijn.bij(j.x, j.z);
       if (e > 7) continue;
       const p = lijn.op(s, 0, {});
-      los.push({ s, o, vs: (j.vx || 0) * p.dx + (j.vz || 0) * p.dz, maat: j.maat, jij: j === jij });
+      los.push({ s, o, vs: (j.vx || 0) * p.dx + (j.vz || 0) * p.dz, maat: j.maat, eigen: true });
+    }
+    // wie van de rotonde komt of hem op gaat, hoort er ook bij
+    for (const b of L) {
+      if (!b.route || b.x < -1335) continue;
+      const [s, o, e] = lijn.bij(b.x, b.z);
+      if (e < 4)
+        los.push({
+          s,
+          o,
+          r: b.route.tot === 'dorp' ? 1 : -1,
+          vs: b.v * (b.route.tot === 'dorp' ? 1 : -1),
+          maat: b.maat,
+        });
     }
     for (const a of L) {
+      if (a.route) continue;
       const w = a.maat[1],
         snel = !a.fiets,
         baan = a.r * (snel ? RIJBAAN : STROOK);
@@ -204,8 +234,8 @@ export class Verkeer {
         const gat = ds - half;
         if (!kop || gat < kop.gat) kop = { gat, v: vs * a.r, b, eigen };
       };
-      for (const b of L) if (b !== a) langs(b, b.v * b.r, false);
-      for (const b of los) langs(b, b.vs, true);
+      for (const b of L) if (b !== a && !b.route) langs(b, b.v * b.r, false);
+      for (const b of los) langs(b, b.vs, b.eigen);
       // rood licht op de overweg: wachten voor de streep, tenzij remmen niet meer lukt
       const streep = overweg?.rood ? overweg.tot(a.s, a.r) - a.maat[0] / 2 : -9;
       if (streep < -0.8) a.wachtRood = false;
@@ -238,7 +268,7 @@ export class Verkeer {
       } else {
         let vrij = true;
         for (const b of [...L, ...los]) {
-          if (b === a) continue;
+          if (b === a || b.route) continue;
           const ds = (b.s - a.s) * a.r;
           if (ds > -(a.maat[0] + b.maat[0]) / 2 - 1.5 && ds < 24 && Math.abs(b.o - baan) < (w + b.maat[1]) / 2 + 0.4)
             vrij = false;
@@ -246,57 +276,72 @@ export class Verkeer {
         if (vrij) a.inhaal = undefined;
       }
       doel = a.inhaal ?? baan;
-      // afstand houden (het IDM-model): soepel optrekken, op tijd remmen
-      let g = 1 - (a.v / a.wens) ** 4;
-      if (kop) {
-        const nodig = 2.4 + Math.max(0, a.v * 1.15 + (a.v * (a.v - kop.v)) / (2 * Math.sqrt(1.7 * 2.6)));
-        g -= (nodig / Math.max(0.4, kop.gat)) ** 2;
-      }
-      const ax = klem(g * (snel ? 1.7 : 0.9), snel ? -8 : -4, 2);
-      a.v = Math.max(0, a.v + ax * dt);
-      if (kop && kop.gat < 0.6) a.v = 0;
-      a.rem = ax < -0.7 || a.v < 0.05 ? 1 : 0;
-      a.wacht = a.v < 0.2 ? a.wacht + dt : 0;
-      if (snel && kop?.eigen && a.wacht > 5 && !(a.toet > 0)) {
-        a.toet = 7 + Math.random() * 5;
-        this.opToeter?.(a);
-      }
-      a.toet = (a.toet || 0) - dt;
+      volg(a, kop, dt, a.wens, snel ? 1.7 : 0.9, snel ? 8 : 4);
+      if (snel) this.toeter(a, kop?.eigen && a.wacht > 5, dt);
       const oud = a.o;
       // wie neus aan neus vaststaat op de verkeerde helft, draait langzaam terug naar zijn eigen kant
       const stuur = Math.max(Math.min(1, a.v / 2.5), a.wacht > 3 && a.inhaal === undefined ? 0.35 : 0);
       a.vo = (a.vo || 0) + (klem((doel - a.o) * 0.9, -1.3, 1.3) * stuur - (a.vo || 0)) * naar(dt, 2.5);
       a.o += a.vo * dt;
       a.s += a.v * a.r * dt;
-      if (a.s > lijn.lang || a.s < 0) {
+      if (a.auto && a.s < NAAD) this.rotonde.over(a);
+      else if (a.auto && a.s > lijn.lang) {
+        if (!this.rotonde.terug(a, L)) a.s = lijn.lang;
+      } else if (a.s > lijn.lang || a.s < WEST) {
         // ver buiten het dorp: aan de andere kant weer beginnen
-        a.s = a.s < 0 ? lijn.lang : 0;
+        a.s = a.s < WEST ? lijn.lang : WEST;
         a.sprong = true;
         a.inhaal = undefined;
       }
-      const p = lijn.op(a.s, a.o, this.u),
-        kijk =
-          Math.atan2(-(p.dx * a.r), -(p.dz * a.r)) - Math.atan2((a.o - oud) * a.r, Math.max(a.v, 1.5) * dt || 1) * 0.9;
-      a.x = p.x;
-      a.z = p.z;
-      const y = this.M.ophoging?.(p.x, p.z) || 0;
-      a.kijk = kijk;
-      if (a.trekker) {
-        a.trekker.sprong = a.sprong;
-        a.trekker.rijd(a, lijn, dt);
-        for (const s of a.trekker.stukken) s.v = a.v;
-      } else if (a.fiets) {
-        a.fiets.sprong ||= a.sprong;
-        a.fiets.beweeg(p.x, 0.02 + y, p.z, kijk, a.v, klem(-a.vo * a.r * 0.08, -0.12, 0.12), dt);
-      } else {
-        a.rol += (a.v / 0.33) * dt;
-        a.auto.zet(p.x, 0.02 + y, p.z, kijk, a.rol, a.rem);
-        a.vorig.copy(a.nu);
-        a.nu.makeRotationY(kijk).setPosition(p.x, y, p.z);
-        if (a.sprong) a.vorig.copy(a.nu);
-      }
-      a.sprong = false;
+      this.plaats(a, a.route || a.sprong ? a.o : oud, dt);
     }
+    // de Tolakkerweg en de rotonde
+    for (const a of L) {
+      a.vx = -Math.sin(a.kijk) * a.v;
+      a.vz = -Math.cos(a.kijk) * a.v;
+    }
+    const weg = [...L, ...los0];
+    for (const a of L) {
+      if (!a.route || nieuw.has(a)) continue;
+      const oud = this.rotonde.rijd(a, weg, dt);
+      this.toeter(a, a.wacht > 5 && a.wijk === undefined && jij && Math.hypot(jij.x - a.x, jij.z - a.z) < 9, dt);
+      this.rotonde.eind(a, L);
+      this.plaats(a, a.route ? oud : a.o, dt);
+    }
+  }
+  /** wie lang voor jou staat te wachten, toetert */
+  toeter(a, moe, dt) {
+    if (moe && !(a.toet > 0)) {
+      a.toet = 7 + Math.random() * 5;
+      this.opToeter?.(a);
+    }
+    a.toet = (a.toet || 0) - dt;
+  }
+  /** zet het model neer waar a op zijn lijn is */
+  plaats(a, oud, dt) {
+    const lijn = a.route?.lijn || this.lijn;
+    const p = lijn.op(a.s, a.o, this.u),
+      kijk =
+        Math.atan2(-(p.dx * a.r), -(p.dz * a.r)) - Math.atan2((a.o - oud) * a.r, Math.max(a.v, 1.5) * dt || 1) * 0.9;
+    a.x = p.x;
+    a.z = p.z;
+    const y = this.M.ophoging?.(p.x, p.z) || 0;
+    a.kijk = kijk;
+    if (a.trekker) {
+      a.trekker.sprong = a.sprong;
+      a.trekker.rijd(a, lijn, dt);
+      for (const s of a.trekker.stukken) s.v = a.v;
+    } else if (a.fiets) {
+      a.fiets.sprong ||= a.sprong;
+      a.fiets.beweeg(p.x, 0.02 + y, p.z, kijk, a.v, klem(-a.vo * a.r * 0.08, -0.12, 0.12), dt);
+    } else {
+      a.rol += (a.v / 0.33) * dt;
+      a.auto.zet(p.x, 0.02 + y, p.z, kijk, a.rol, a.rem);
+      a.vorig.copy(a.nu);
+      a.nu.makeRotationY(kijk).setPosition(p.x, y, p.z);
+      if (a.sprong) a.vorig.copy(a.nu);
+    }
+    a.sprong = false;
   }
   /** voor het tekenen: detail naar afstand */
   bij(oog, f) {
