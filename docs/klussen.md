@@ -42,6 +42,9 @@ een geclaimde taak eruit:
   laten bijna overal 4,2 meter weg vrij. Goten, straatkolken, putdeksels en slijtage in de straat, en verkleuring in de
   gevels (Claude). Je eigen auto is even groot gebleven. Bestanden: `bouw/straatwerk.py`, `bouw/ding.py`, `bouw/bodem.py`,
   `src/dingen.js`, `src/verkeer.js`, `src/wereld.js`.
+- `Aan het werk` (Claude, branch `claude/echte-bomen`, sinds 25-12-2026) **Bomen op hun echte plek en hoogte.** De bomen in de
+  tuinen staan nu willekeurig en alle hoogtes zijn geschat. Lees ze uit de open hoogtekaart van Nederland (AHN). Bestanden:
+  `bouw/ding.py`, nieuw `bouw/hoogte.py`.
 - `Aan het werk` (Claude, branch `claude/echte-kleuren`, sinds 25-12-2026) **Licht en kleur zoals het dorp echt is.** De zon is
   te oranje, het groen te fel en de straten te rood. Meet de kleuren op de open luchtfoto en stel licht, groen en straten
   daarop af. Bestanden: `src/glsl.js`, `src/groen.js`, `src/wereld.js`, `bouw/bodem.py`.
