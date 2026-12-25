@@ -182,6 +182,19 @@ WK = np.array(json.load(open(BRON + "/wegkleur.json")))
 WKB = STRtree([Point(x, y) for x, y in WK[:, :2]])
 
 
+def steenkleur(k):
+    """echte stenen zijn grijs, bruin of rood: blauw en groen op de foto komt van schaduw, een auto of een trampoline"""
+    m = k.mean()
+    v = np.clip(k / max(m, 1e-3), (0.97, 0.90, 0.55), (1.45, 1.04, 1.02))
+    return v * m / v.mean()
+
+
+def steentint(k, l):
+    """tint die van de laag de gewenste kleur maakt; te licht of te donker verandert alleen de helderheid"""
+    t = steenkleur(k) / np.array(TM[l])
+    return tuple(np.clip(t * np.clip(t.mean(), 0.6, 1.7) / t.mean(), 0.3, 1.95))
+
+
 def wegkleur(g, l, r):
     """tint waarmee materiaal l de kleur van de luchtfoto krijgt, of None als dit vlak niet gemeten is"""
     ix = WKB.query(g.buffer(0.1), predicate="contains")
@@ -190,7 +203,7 @@ def wegkleur(g, l, r):
     k = WK[ix[np.argmin([shapely.distance(WKB.geometries[i], g.centroid) for i in ix])], 2:]
     # helderheid mag niet te ver van de rest af liggen, een enkel nat of overbelicht stuk valt anders op
     k = k * np.clip(k.mean(), 0.095, 0.185) / k.mean()
-    return tuple(np.clip(k / np.array(TM[l]), 0.6, 1.95))
+    return steentint(k, l)
 
 
 SW = straatwerk.Straatwerk(BK, LI)
