@@ -884,6 +884,158 @@ button {
 #ringuit [hidden] {
   display: none;
 }
+/* in de kerk: geen voertuigen, en aan het orgel alleen het klavier */
+.kerk #vervoer,
+.kerk #k_foto,
+.orgelt :is(#straat, #mini, #gids, #joy) {
+  display: none !important;
+}
+#k_orgel {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 30px);
+  translate: -50%;
+  background: var(--bord);
+  color: var(--wit);
+  border-radius: 8px;
+  padding: 14px 20px 11px;
+  font-size: 20px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px #0c1f2e66;
+}
+#k_orgel kbd {
+  font: inherit;
+  opacity: 0.75;
+  margin-left: 6px;
+}
+#orgel {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  translate: -50%;
+  width: min(940px, 100vw);
+  background: #2b1a10;
+  border-radius: 12px 12px 0 0;
+  padding: 10px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  box-shadow: 0 -6px 26px #0c1f2e80;
+}
+#orgel .rij,
+#orgel .registers,
+#orgel .wijsjes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+}
+#orgel :is(.rij button, select) {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  min-height: 40px;
+  padding: 8px 11px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--plaat);
+  color: var(--inkt);
+}
+#orgel .registers button[aria-pressed='true'] {
+  background: #e9b949;
+}
+#orgel .wijsjes .af {
+  background: var(--bord);
+  color: var(--wit);
+}
+#orgel .uitslag {
+  color: var(--wit);
+  font-size: 15.5px;
+  min-height: 24px;
+  padding-top: 5px;
+}
+#orgel .deel {
+  height: 3px;
+  background: #ffffff26;
+  margin-bottom: 8px;
+}
+#orgel .deel i {
+  display: block;
+  height: 100%;
+  background: #e9b949;
+  transform-origin: 0 0;
+  scale: 0 1;
+}
+.klavier {
+  position: relative;
+  height: clamp(118px, 24vh, 190px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.klavier button {
+  position: absolute;
+  top: 0;
+  left: calc(var(--w) * 100% / var(--wit));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 8px;
+  touch-action: none;
+}
+.klavier .wit {
+  width: calc(100% / var(--wit) - 2px);
+  height: 100%;
+  background: #f6f1e4;
+  color: #6a5a45;
+  border-radius: 0 0 6px 6px;
+}
+.klavier .zwart {
+  z-index: 1;
+  width: calc(62% / var(--wit));
+  translate: -50%;
+  height: 61%;
+  background: #17120f;
+  color: #cbbfae;
+  border-radius: 0 0 5px 5px;
+}
+.klavier .wijs {
+  background: #e9b949;
+  color: #2b1a10;
+}
+.klavier .in {
+  background: #6ea8dc;
+}
+.klavier .mis {
+  background: #e2574c;
+}
+.klavier button:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--diep);
+  box-shadow: none;
+}
+.klavier kbd {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+}
+@media (pointer: coarse) {
+  :is(#k_orgel, .klavier) kbd {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  #orgel .uitslag {
+    min-height: 0;
+    padding-top: 3px;
+  }
+  #orgel :is(.rij button, select) {
+    min-height: 36px;
+    padding: 6px 9px 4px;
+    font-size: 14px;
+  }
+}
+:is(#orgel, #k_orgel)[hidden] {
+  display: none;
+}
 /* rondleiding: het informatiebord */
 #gids {
   position: fixed;
