@@ -53,8 +53,8 @@ export const EN = {
   'Kies een plek': 'Pick a spot',
   'Links slepen om te lopen, verder slepen om te rennen. Rechts slepen om rond te kijken.':
     'Drag on the left to walk, drag further to run. Drag on the right to look around.',
-  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>O</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
-    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>O</kbd> ring game, <kbd>K</kbd> Chinook, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
+  '<kbd>W A S D</kbd> of pijltjes om te lopen, muis om rond te kijken, <kbd>Shift</kbd> rennen. <kbd>F</kbd> fiets, <kbd>R</kbd> auto, <kbd>X</kbd> trekker, <kbd>H</kbd> helikopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ringenspel, <kbd>K</kbd> Chinook, <kbd>V</kbd> voetbal, <kbd>M</kbd> kaart, <kbd>P</kbd> foto.':
+    '<kbd>W A S D</kbd> or arrow keys to walk, mouse to look around, <kbd>Shift</kbd> to run. <kbd>F</kbd> bike, <kbd>R</kbd> car, <kbd>X</kbd> tractor, <kbd>H</kbd> helicopter, <kbd>J</kbd> F-35, <kbd>I</kbd> ring game, <kbd>K</kbd> Chinook, <kbd>V</kbd> football, <kbd>M</kbd> map, <kbd>P</kbd> photo.',
   '3D-beeld van Maartensdijk': '3D view of Maartensdijk',
   'Zet JavaScript aan om door het dorp te lopen.': 'Turn on JavaScript to walk through the village.',
   // de Dorpskerk en het orgel
