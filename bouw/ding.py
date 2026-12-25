@@ -196,6 +196,8 @@ for nummer, (x, y, h, straal) in enumerate(ECHT["los"]):
     x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
     if hs(COL, x, y) or schoolplein.RAND.buffer(3).contains(Point(x, y)):
         continue
+    if h < 8 and werf.KAAL.contains(Point(x, y)):  # stapels en hopen, die maakt werf.py
+        continue
     if h < 3.1 and volkstuin.OMTREK.contains(Point(x, y)):  # kasjes en bonenstaken, die maakt volkstuin.py
         continue
     t = int(r.integers(60, 195))
