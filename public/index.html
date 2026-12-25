@@ -344,6 +344,7 @@
         <button id="st_stop">Stoppen</button>
       </section>
       <section id="ringstand" aria-label="Ringenspel" hidden>
+        <b id="rg_plaats" hidden></b>
         <span id="rg_ring"></span>
         <b id="rg_punten"></b>
         <b id="rg_tijd"></b>
@@ -466,12 +467,16 @@
         Vlieg door de oranje ring. Recht door het midden en veel ringen op rij geven meer punten. Rem af voor een
         scherpe bocht.
       </p>
+      <label id="rk_samen" class="metkamer" hidden
+        ><input type="checkbox" checked /> Samen met iedereen in de kamer</label
+      >
       <ol id="rk_lijst"></ol>
     </dialog>
     <dialog id="ringuit" class="ringen" aria-labelledby="ru_kop">
       <h2 id="ru_kop"></h2>
       <p id="ru_ster" class="ster" role="img"></p>
       <p id="ru_punten"></p>
+      <ol id="ru_samen" class="kameruitslag" hidden></ol>
       <p id="ru_uitleg"></p>
       <div class="rij">
         <button id="ru_verder">Volgend level</button>
@@ -525,7 +530,9 @@
         </button>
       </header>
       <div id="ck_soort" role="group" aria-label="Voertuig"></div>
-      <label id="ck_samen" hidden><input type="checkbox" checked /> Samen met iedereen in de kamer</label>
+      <label id="ck_samen" class="metkamer" hidden
+        ><input type="checkbox" checked /> Samen met iedereen in de kamer</label
+      >
       <p id="ck_uitleg"></p>
       <ol id="ck_lijst"></ol>
     </dialog>
@@ -533,7 +540,7 @@
       <h2 id="cu_kop"></h2>
       <p id="cu_ster" class="ster" role="img"></p>
       <p id="cu_tijd"></p>
-      <ol id="cu_samen" hidden></ol>
+      <ol id="cu_samen" class="kameruitslag" hidden></ol>
       <p id="cu_uitleg"></p>
       <div class="rij">
         <button id="cu_verder">Volgend parcours</button>

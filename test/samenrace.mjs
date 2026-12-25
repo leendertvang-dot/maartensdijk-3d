@@ -2,7 +2,7 @@
 //   node test/samenrace.mjs         beelden komen in werk/samen_race_*.png
 //   MOB=1 node test/samenrace.mjs   de tweede bezoeker heeft een telefoon
 import assert from 'node:assert/strict';
-import { FASE, SamenRace, keurBriefje } from '../src/samenrace.js';
+import { FASE, RINGEN, SamenRace, keurBriefje } from '../src/samenrace.js';
 
 // ---- rekenen, zonder browser ----
 {
@@ -111,6 +111,38 @@ import { FASE, SamenRace, keurBriefje } from '../src/samenrace.js';
     b.stop();
     loop(3000);
     assert.deepEqual(a.seen.at(-1), ['nodig', null, undefined]);
+  }
+  // ringenspel: wie de meeste punten heeft wint, ook als die later klaar is
+  {
+    const { S, nu, loop } = kamer(2),
+      [a, b] = S;
+    a.roep(0, RINGEN + 2, nu(a));
+    loop(1500);
+    assert.equal(b.ja(1, nu(b)), RINGEN + 2);
+    for (const s of S) s.staat();
+    loop(6000);
+    a.ver(500);
+    b.ver(300);
+    a.binnen(40, 700);
+    loop(1500);
+    for (const s of S)
+      assert.deepEqual(
+        s.uitslag.map((q) => [q.id, q.fase]),
+        [
+          [0, FASE.binnen],
+          [1, FASE.rijdt],
+        ],
+      );
+    b.binnen(55, 900);
+    loop(1500);
+    for (const s of S)
+      assert.deepEqual(
+        s.uitslag.map((q) => [q.id, q.ver]),
+        [
+          [1, 900],
+          [0, 700],
+        ],
+      );
   }
   // tegelijk uitnodigen: het laagste nummer gaat voor
   for (const [baan, eind] of [
