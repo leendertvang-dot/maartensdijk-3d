@@ -24,9 +24,15 @@ een geclaimde taak eruit:
   browsers op een computer, nog niet tussen twee huizen.
 - `Nieuw` **Samen spelen proberen tussen twee huizen.** Een op wifi en een op mobiel internet. Sommige netwerken laten geen
   rechtstreekse verbinding toe. Gebeurt dat vaak, dan is een eigen doorgeefserver nodig, en die kost geld.
+- `Afgerond` **De test van samen spelen haperde soms.** `test/samen.mjs` vroeg veel meer beelden dan de computer aankan, die
+  stapelden zich op en dan raakten de spelers elkaar kwijt. Hij wacht nu na elk beeld tot het klaar is, met `readPixels`, want
+  `finish()` doet dat in Chrome niet. Hij is ook twee keer zo snel klaar (Claude).
 - `Aan het werk` (Claude, branch `claude/samen-racen`, sinds 25-12-2026) **Samen spelen via internet 2: tegen elkaar racen.** Wens
   van Wim. Met iedereen in de kamer hetzelfde parcours, tegelijk starten, en samen een uitslag.
 - `Nieuw` **Samen spelen via internet 3: voetballen en het ringenspel.** Wens van Wim. Na Samen spelen 2.
+- `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
+  balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
+  `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
 - `Afgerond` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim. Knop Race, toets Z in de auto of vanaf het
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
@@ -138,10 +144,13 @@ een geclaimde taak eruit:
   een echte iPhone of Android.
 - `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
-- `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Zichtbare balen en balen ophalen bij boerderijen (hoge prioriteit).** De trekker is volgens de speler al
-  zichtbaar, maar balen en het ophalen nog niet. Plaats herkenbare ronde of rechthoekige hooi- en strobalen op erven en
-  weilanden. Koppel een geschikte kar aan de Fendt, laad de zichtbare balen daadwerkelijk op, vervoer en los ze; toon de
-  lading op de kar. Maak de hele cyclus speelbaar, ook op de telefoon, en controleer de gepubliceerde Netlify-versie.
+- `Afgerond` **Balen halen met de trekker.** In het land en op de erven liggen honderd ronde balen hooi en stro, op de kaart
+  zijn het gele stippen. Koppel achter de trekker de balenwagen aan, laad met de kraan tot acht balen, rijd ze naar de
+  groene schuur en kiep ze daar. De lading ligt op de wagen, rolt eraf en blijft liggen, en een losse baal duw je weg.
+  Met toetsen, met knoppen op de telefoon en met de controller. Op de kaart staat een nieuwe plek, Hooiland (Claude).
+  Bestanden: `src/balen.js`, `src/balenwagen.js`, `src/kraan.js`, `src/kar.js`, `src/baalbeeld.js`, `src/balenklus.js`,
+  `src/boer.js`, `bouw/balen.py`, `test/balen.mjs`. Alleen nagebootst getest: niet op een echte telefoon, en het geluid is
+  nog niet beluisterd. De wagen hangt achter de gewone trekker, de Fendt is er nog niet.
 
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
@@ -186,7 +195,9 @@ een geclaimde taak eruit:
   `src/geluid.js`, `src/app.js`.
 - `Afgerond` **Zelf rijden met de trekker.** Een knop naast de auto, of toets X, met zeven camera's (Claude). Bestanden:
   `src/boer.js`, `src/auto.js`, `src/rit.js`, `src/camera.js`, `src/app.js`.
-- `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Kipper achter je eigen trekker.** Aankoppelen, meesturen en ermee achteruit rijden. Bestand: `src/boer.js`.
+- `Nieuw` **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
+  balenwagen (`src/kar.js`, `src/boer.js`). Open: de kipper van de trekker op de Dorpsweg er ook achter kunnen hangen, en
+  kiezen welke van de twee je wilt.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
