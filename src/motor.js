@@ -410,6 +410,13 @@ export class Motor {
       plj = await p.plj,
       moj = await p.moj;
     this.G = new Groen(this.sc, U, await p.pl, plj, ding, I.dingen);
+    this.G.soortGrond = (x, z) => {
+      // buiten de kaart telt de rand, net als in de shader
+      const [x0, y0] = this.I.rand,
+        i = Math.max(0, Math.min(this.KW - 1, Math.floor((x - x0) * 2))),
+        j = Math.max(0, Math.min(this.KH - 1, Math.floor((-z - y0) * 2)));
+      return this.grond[j * this.KW + i];
+    };
     this.D = new Dingen(this.sc, U, await p.mo, moj, this.G.lees, I.dingen);
     const lu = lucht(this.sc, U);
     this.gloed = lu.gloed;

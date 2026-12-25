@@ -1101,7 +1101,9 @@ export class Groen {
         half = L / 2 + RUIM;
       const kan = (x, z) => {
         const q = x * x + z * z;
-        return q < ver && (alles || q < RUIM * RUIM || x * kx + z * kz > Math.sqrt(q) * hoek - RUIM);
+        if (q >= ver || !(alles || q < RUIM * RUIM || x * kx + z * kz > Math.sqrt(q) * hoek - RUIM)) return false;
+        const g = this.soortGrond ? this.soortGrond(x + cx, z + cz) : 2;
+        return g > 1 && g !== 7 && g !== 9; // op straat, tegels en water groeit niets, zie grasVert
       };
       let n = 0;
       for (let i = 0; i < aan * 4; i += 4) {
