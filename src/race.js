@@ -49,11 +49,15 @@ export class Race {
   baan(n, wegen) {
     return (this.banen[n] ||= new Baan(wegen, BANEN[n], this.vast, this.dek?.()));
   }
-  /** begint op baan n met zoveel tegenstanders; geeft waar je auto staat */
-  begin(n, wegen, tegen = 5) {
+  /**
+   * begint op baan n met zoveel tegenstanders; geeft waar je auto staat.
+   * samen = race via internet: { plek, tel(), anderen() }, zie Samenspel. Dan zijn er geen tegenstanders van de computer.
+   */
+  begin(n, wegen, tegen = 5, samen = null) {
     const B = (this.B = this.baan(n, wegen)),
       { wat, wie } = B;
     this.n = n;
+    this.samen = samen;
     this.wie = wie;
     this.V = [];
     this.ronden = wat.ronden;
@@ -72,7 +76,7 @@ export class Race {
       return { s, o: klem(i % 2 ? wie.zij : -wie.zij, q.links, q.rechts) };
     };
     // de snelste vooraan, jij achteraan
-    this.L = Array.from({ length: tegen }, (_, i) => ({
+    this.L = Array.from({ length: samen ? 0 : tegen }, (_, i) => ({
       i,
       ...rij(i),
       v: 0,
@@ -84,9 +88,9 @@ export class Race {
       baan: 0,
       klaar: 0,
     }));
-    const j = rij(tegen);
+    const j = rij(samen ? samen.plek : tegen);
     this.jij = { ...j, v: 0, naast: 0, stil: 0, om: 0, klaar: 0, zuig: false };
-    this.tel = AFTEL;
+    this.tel = samen ? null : AFTEL;
     this.geteld = 0;
     this.tijd = 0;
     this.ronde = 1;
@@ -161,18 +165,30 @@ export class Race {
   tik(dt, auto) {
     if (!this.aan) return;
     if (this.fase === 'aftellen') {
-      this.tel -= dt;
+      if (this.samen) {
+        this.tel = this.samen.tel();
+        this.L = this.samen.anderen();
+        // nog aan het wachten, of het duurt nog even
+        if (this.tel === null || this.tel > AFTEL) return this.beeld?.tik(dt, this, auto);
+      } else this.tel -= dt;
       const n = Math.max(0, Math.ceil(this.tel));
       if (n !== this.geteld || !n) this.op.tel?.((this.geteld = n));
       if (!n) this.fase = 'race';
       this.beeld?.tik(dt, this, auto);
       return;
     }
-    this.tijd += dt;
-    this.rondeT += dt;
+    // samen loopt de tijd op de klok, ook als het beeld even stilstaat
+    const erbij = this.samen ? Math.max(0, -this.samen.tel() - this.tijd) : dt;
+    this.tijd += erbij;
+    this.rondeT += erbij;
+    if (this.samen) this.L = this.samen.anderen();
     this.volg(dt, auto);
     if (!this.aan) return;
     const { jij } = this;
+    if (this.samen) {
+      this.rangorde();
+      return this.beeld?.tik(dt, this, auto);
+    }
     this.kijkUit(dt);
     // vlak achter een ander heb je minder wind
     jij.zuig = this.L.some((a) => a.s - jij.s > 1 && a.s - jij.s < 7 && Math.abs(a.o - jij.o) < 1.1);
@@ -181,13 +197,20 @@ export class Race {
     });
     this.duw(dt, auto);
     for (const a of this.L) this.zet(a, dt);
+    this.rangorde();
+    this.beeld?.tik(dt, this, auto);
+  }
+  /** zo ver ben je, voor de anderen */
+  get ver() {
+    return this.jij.s;
+  }
+  rangorde() {
     const p = 1 + this.L.filter((a) => (a.klaar ? 1 : a.s > this.jij.s)).length;
     if (p !== this.plaats) {
       const oud = this.plaats;
       this.plaats = p;
       this.op.plaats?.(p, oud);
     }
-    this.beeld?.tik(dt, this, auto);
   }
   /** het verkeer op de A27 in de buurt van de tegenstanders, in meters langs en naast de baan */
   kijkUit(dt) {
@@ -341,7 +364,7 @@ export class Race {
   }
   klaar() {
     const { n, tijd, L } = this,
-      plaats = 1 + L.filter((a) => a.klaar).length,
+      plaats = 1 + L.filter((a) => a.klaar && a.klaar < tijd + 1e-6).length,
       uitslag = {
         n,
         tegen: L.map((a) => a.klaar),
@@ -350,6 +373,7 @@ export class Race {
         tijd,
         ronde: this.B.rond ? this.beste : 0,
         sterren: sterren(plaats),
+        samen: !!this.samen,
       };
     this.stop();
     this.op.klaar?.(uitslag);

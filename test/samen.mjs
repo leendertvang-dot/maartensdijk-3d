@@ -2,11 +2,9 @@
 //   node test/samen.mjs             beelden komen in werk/samen_*.png
 //   MOB=1 node test/samen.mjs       de tweede bezoeker heeft een telefoon
 //   BEELD=0 node test/samen.mjs     zonder beelden, dat gaat sneller
-// De server om elkaar te vinden draait hier zelf, dus de test heeft geen internet nodig.
-import path from 'path';
+// De test heeft geen internet nodig, zie bezoekers.mjs.
 import assert from 'node:assert/strict';
-import { PeerServer } from 'peer';
-import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { bezoeker, fouten, klaar, mob } from './bezoekers.mjs';
 import { SOORTEN, Volger, keurStand, leesCode, maakStand, nieuweCode } from '../src/samen.js';
 
 // ---- rekenen, zonder browser ----
@@ -85,60 +83,6 @@ import { SOORTEN, Volger, keurStand, leesCode, maakStand, nieuweCode } from '../
 }
 console.log('rekenen goed');
 
-const mob = !!process.env.MOB,
-  POORT = 9100 + (process.pid % 800),
-  zoek = PeerServer({ port: POORT, host: '127.0.0.1', path: '/' }),
-  s = await server(),
-  b = await browser();
-let fouten = 0;
-async function bezoeker(naam, telefoon) {
-  const c = await b.newContext(
-      telefoon
-        ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
-        : { viewport: { width: 960, height: 540 } },
-    ),
-    p = await c.newPage();
-  p.on('pageerror', () => fouten++);
-  p.on('console', (m) => /THREE.WebGLProgram|INVALID_OPERATION/.test(m.text()) && fouten++);
-  luister(p);
-  await p.addInitScript((port) => {
-    window.__samen = { host: '127.0.0.1', port, path: '/', secure: false, config: { iceServers: [] } };
-    // de tekenlus zelf doorstappen
-    let rij = [];
-    window.requestAnimationFrame = (f) => rij.push(f);
-    window.__frame = (n = 1) => {
-      for (let i = 0; i < n; i++) {
-        const l = rij;
-        rij = [];
-        for (const f of l) f(performance.now());
-        const R = window.__md?.M.R;
-        if (!R) continue;
-        // Wachten tot het beeld klaar is. In Chrome doet finish() dat niet: zonder videokaart hopen de beelden zich dan op, en
-        // staat de computer zo lang vast dat de spelers elkaar kwijtraken.
-        R.setRenderTarget(null);
-        R.getContext().readPixels(0, 0, 1, 1, 0x1908, 0x1401, new Uint8Array(4));
-      }
-    };
-    localStorage.setItem('md_kw', '"laag"');
-    localStorage.setItem('md_geluid', 'false');
-  }, POORT);
-  const q = {
-    p,
-    naam,
-    stap: (n = 1) => p.evaluate((n) => __frame(n), n),
-    wacht: (f, a) => p.waitForFunction(f, a, { timeout: 60000, polling: 100 }),
-    foto: (n) =>
-      process.env.BEELD !== '0' &&
-      p.screenshot({ path: path.join(WERK, `samen_${mob ? 'mob_' : ''}${n}.png`), timeout: 120000 }),
-    async open(hash = '') {
-      await p.goto(s.url + hash);
-      await q.wacht(() => window.__md?.R.vloot.parachute && __md.V.klaar);
-      await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
-      await q.stap(2);
-    },
-  };
-  return q;
-}
 const A = await bezoeker('A'),
   B = await bezoeker('B', mob);
 /** beide pagina's een tijdje laten lopen */
@@ -363,8 +307,7 @@ assert.equal(await A.p.evaluate(() => __md.SM.spelers.length), 2, 'Terugkomen lu
 await A.p.evaluate(() => __md.SM.stop());
 await B.wacht(() => !__md.SM.aan);
 assert.match(await B.p.textContent('#sm_fout'), /gesloten/);
-assert.equal(fouten, 0, 'Er waren fouten in de pagina');
-await b.close();
-s.stop();
+assert.equal(fouten(), 0, 'Er waren fouten in de pagina');
+await klaar();
 console.log('goed');
 process.exit();

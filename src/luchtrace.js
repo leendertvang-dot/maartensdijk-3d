@@ -18,11 +18,11 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
     [0.45, 0.1],
     [0.02, -0.4],
   ];
-/** gat = meters tussen twee toestellen bij de start, dwars = hoe scherp ze door de bocht gaan (m/s2) */
+/** gat = meters tussen twee toestellen bij de start, naast = hetzelfde als je samen speelt, dwars = hoe scherp ze door de bocht gaan (m/s2) */
 const VLIEGERS = {
-  heli: { gat: 22, dwars: 5.5, aanloop: 260 },
-  chinook: { gat: 34, dwars: 4.5, aanloop: 260 },
-  f35: { gat: 45, dwars: 42, aanloop: 800 },
+  heli: { naast: 13, gat: 22, dwars: 5.5, aanloop: 260 },
+  chinook: { naast: 21, gat: 34, dwars: 4.5, aanloop: 260 },
+  f35: { naast: 15, gat: 45, dwars: 42, aanloop: 800 },
 };
 const keer = (n, ...stap) => Array.from({ length: n }, () => stap);
 /** zie LEVELS in ringen.js; vaart = zo hard gaan de tegenstanders op een recht stuk */
@@ -176,19 +176,20 @@ export class Luchtrace {
   get aan() {
     return this.fase !== 'uit';
   }
-  /** n = nummer in de lijst met alle parcoursen, wat = een van LUCHTBANEN; geeft waar je toestel begint */
-  begin(n, wat, tegen = 3) {
+  /** n = nummer in de lijst met alle parcoursen, wat = een van LUCHTBANEN; geeft waar je toestel begint. samen: zie race.js */
+  begin(n, wat, tegen = 3, samen = null) {
     const wie = (this.wie = VLIEGERS[wat.soort]);
     if (!this.lijnen.has(n)) {
       const ringen = route(wat, this.hoogte);
       this.lijnen.set(n, { ringen, B: new Luchtlijn(ringen, wie, wat.vaart) });
     }
     const { ringen, B } = this.lijnen.get(n);
-    Object.assign(this, { n, wat, B, ronden: 1, ronde: 1, tijd: 0, straf: 0, tel: AFTEL, geteld: 0 });
+    Object.assign(this, { n, wat, B, ronden: 1, ronde: 1, tijd: 0, straf: 0, samen, geteld: 0 });
+    this.tel = samen ? null : AFTEL;
     this.R.zet(ringen.map((q) => ({ ...q, af: '' })));
     this.eind = B.ring.at(-1);
     // de snelste vooraan, jij achteraan
-    this.L = Array.from({ length: tegen }, (_, i) => {
+    this.L = Array.from({ length: samen ? 0 : tegen }, (_, i) => {
       const [a, b] = PLEK[i];
       return {
         i,
@@ -203,7 +204,8 @@ export class Luchtrace {
         klaar: 0,
       };
     });
-    this.jij = { s: 0, v: 0, naast: 0 };
+    // samen begin je naast elkaar
+    this.jij = { s: 0, v: 0, naast: 0, rechts: samen ? (samen.plek - 2.5) * wie.naast : 0 };
     this.start = Math.min(wat.vaart, 60 + wat.vaart * 0.35) * 0.62;
     this.plaats = tegen + 1;
     this.fase = 'aftellen';
@@ -214,8 +216,8 @@ export class Luchtrace {
     this.beeld?.begin(this);
     return this.startplek();
   }
-  startplek(s = this.jij.s) {
-    const q = this.B.op(s);
+  startplek(s = this.jij.s, rechts = this.jij.rechts) {
+    const q = this.B.op(s, rechts);
     return { x: q.x, y: q.y, z: q.z, kijk: Math.atan2(-q.dx, -q.dz), vaart: this.start };
   }
   stop() {
@@ -233,20 +235,27 @@ export class Luchtrace {
     if (!this.aan) return;
     const { jij, B } = this;
     if (this.fase === 'aftellen') {
-      this.tel -= dt;
+      if (this.samen) {
+        this.tel = this.samen.tel();
+        this.L = this.samen.anderen();
+        this.R.vorig = null;
+        if (this.tel === null || this.tel > AFTEL) return this.toon(dt);
+      } else this.tel -= dt;
       const n = Math.max(0, Math.ceil(this.tel));
       if (n !== this.geteld || !n) this.op.tel?.((this.geteld = n));
       // tot de start vliegt iedereen even hard, op een rij
       jij.s += this.start * dt;
-      for (const a of this.L) {
-        a.s += this.start * dt;
-        this.zet(a, dt);
-      }
+      if (!this.samen)
+        for (const a of this.L) {
+          a.s += this.start * dt;
+          this.zet(a, dt);
+        }
       if (!n) this.fase = 'race';
       this.R.vorig = null;
       return this.toon(dt);
     }
-    this.tijd += dt;
+    this.tijd += this.samen ? Math.max(0, -this.samen.tel() - this.tijd) : dt;
+    if (this.samen) this.L = this.samen.anderen();
     const p = v.midden,
       was = this.R.vorig || { x: p.x, y: p.y, z: p.z };
     this.R.vorig = { x: p.x, y: p.y, z: p.z };
@@ -259,10 +268,10 @@ export class Luchtrace {
       jij.naast = 0;
       this.R.vorig = null;
       jij.s = Math.max(0, B.ring[this.R.i] - this.wie.aanloop * 0.7);
-      this.op.terug?.(this.startplek());
+      this.op.terug?.(this.startplek(jij.s, 0));
     }
     if (this.R.i >= this.R.ringen.length) return this.klaar();
-    for (const a of this.L) {
+    for (const a of this.samen ? [] : this.L) {
       const q = B.op(a.s),
         band = klem(1 - (a.s - jij.s) / (this.wat.vaart * 22), 0.84, 1.1);
       a.v += klem((q.v * a.kunde * band - a.v) * 1.5, -this.wat.vaart * 0.2, this.wat.vaart * 0.1) * dt;
@@ -278,6 +287,10 @@ export class Luchtrace {
       this.op.plaats?.(plaats, oud);
     }
     this.toon(dt);
+  }
+  /** zo ver ben je, voor de anderen: een gemiste ring telt als achterstand */
+  get ver() {
+    return this.jij.s - this.straf * this.wat.vaart * 0.85;
   }
   toon(dt) {
     this.R.beeld?.tik(dt, this.R.i);
@@ -313,6 +326,7 @@ export class Luchtrace {
         ronde: 0,
         gemist: Math.round(this.straf / STRAF),
         sterren: sterren(plaats),
+        samen: !!this.samen,
       };
     this.stop();
     this.op.klaar?.(uitslag);
