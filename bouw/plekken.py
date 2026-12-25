@@ -57,6 +57,7 @@ P = [
     ("Melkweg", "park", punt("Melkweg", 0.4)),
     ("Tuinlaan", "", punt("Tuinlaan", 0.5)),
     ("Weilanden", "noordkant", [-624, 175, 200]),
+    ("Oprit A27", "Bilthoven", [-1705.6, -1622.7, 13]),
 ]
 r = [bij("Dorpsweg", x, 0)[:2] for x in np.arange(96, -168, -8.0)]
 json.dump(

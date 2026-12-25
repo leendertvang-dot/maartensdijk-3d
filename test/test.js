@@ -15,7 +15,7 @@ window.klaar = (async () => {
   M.G.plaatjes(M.R, 192);
   M.kwaliteit(q.get('k') || 'hoog');
   M.maat(+(q.get('b') || 1280), +(q.get('h') || 720), +(q.get('dpr') || 1));
-  window.S = new Speler((x, z) => M.vast(x, z), d);
+  window.S = new Speler((x, z, h) => M.vast(x, z, h), d);
   if (q.get('alles')) await M.laadRest();
   // het voetbalveld hoort bij het dorp
   if (q.get('veld') !== '0') {

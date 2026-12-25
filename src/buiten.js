@@ -12,6 +12,8 @@ const WEST = -2324,
   RAND = 40, // zover van het einde van dit land houdt het op
   TEGEL = 256,
   KLEUR = [0xffcee7d3, 0xffffffff, 0xffe8c89a, 0xff3c46af]; // op de minikaart, als abgr
+/** tot hier kun je komen: west, zuid, oost, noord */
+export const LAND = [WEST + RAND, NOORD - MAAT + RAND, WEST + MAAT - RAND, NOORD - RAND];
 // wat er op de grond ligt, zoals in buiten_grond.bin
 export const GRAS = 0,
   WEG = 1,
@@ -106,7 +108,7 @@ export class Buiten {
     this.hoog = this.muur = this.soorten = null;
     this.tegels = new Map();
     /** tot hier kun je komen: west, zuid, oost, noord */
-    this.rand = [WEST + RAND, NOORD - MAAT + RAND, WEST + MAAT - RAND, NOORD - RAND];
+    this.rand = LAND;
     sc.add(this.g);
   }
   async laad(L, klein, scherp) {

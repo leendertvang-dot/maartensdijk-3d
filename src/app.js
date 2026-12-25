@@ -188,7 +188,11 @@ function spring(p, vlot) {
     () => {
       kerkUit();
       if (R?.v) R.breng(p.x, -p.y);
-      else S.zet(p.x, -p.y, -p.k * graad);
+      else {
+        const w = M.dek?.wegplek(p.x, -p.y, undefined, -p.k * graad);
+        if (w && M.buitenRand(p.x, -p.y)) S.zet(...w);
+        else S.zet(p.x, -p.y, -p.k * graad);
+      }
       M.belVers = true;
       w.classList.add('weg');
       setTimeout(() => w.classList.remove('snel'), 300);
@@ -196,6 +200,33 @@ function spring(p, vlot) {
     },
     vlot ? 0 : 190,
   );
+}
+/** aan het eind van de A27 rijd je aan de andere kant weer terug, met dezelfde vaart */
+let keert = false;
+function keerOm() {
+  const v = R.v,
+    q = v || S;
+  if (keert || v?.lucht || !M.dek?.keer(q.x, q.z, q.h)) return;
+  keert = true;
+  const w = $('#waas');
+  w.classList.add('snel');
+  w.classList.remove('weg');
+  setTimeout(() => {
+    const p = R.v === v && M.dek.keer(q.x, q.z, q.h);
+    if (p) {
+      const vaart = v?.v;
+      v ? v.neerzetten(...p) : S.zet(...p);
+      if (v) {
+        v.v = vaart;
+        R.R.begin(v);
+      }
+      M.belVers = true;
+      melding(t('Hier houdt de A27 op. Je rijdt nu terug.'), 3000);
+    }
+    w.classList.add('weg');
+    setTimeout(() => w.classList.remove('snel'), 300);
+    keert = false;
+  }, 190);
 }
 /** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal', 'ringen' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
@@ -1121,6 +1152,8 @@ function openKaart() {
     // Elke speld is ook via het bijbehorende bord bereikbaar.
     s.tabIndex = -1;
     s.setAttribute('aria-label', p.naam);
+    // wat buiten de kaart ligt, staat alleen in de lijst
+    s.hidden = M.buitenRand(p.x, -p.y);
     s.onclick = (e) => {
       e.stopPropagation();
       ga(p, e.detail > 0);
@@ -1908,7 +1941,10 @@ function mini() {
   mk.fillStyle = '#d9e8c7';
   mk.fillRect(0, 0, 336, 336);
   mk.imageSmoothingQuality = 'high';
-  if (M.buitenRand(S.x, S.z, 168 / s)) M.buiten?.kaart(mk, S.x, S.z, s, 168);
+  if (M.buitenRand(S.x, S.z, 168 / s)) {
+    M.buiten?.kaart(mk, S.x, S.z, s, 168);
+    M.dek?.kaart(mk, S.x, S.z, s, 168);
+  }
   mk.drawImage(kb, 168 - x * s, 168 - y * s, b * s, h * s);
   if (SM?.aan)
     for (const p of SM.spelers.slice(1)) {
@@ -1975,7 +2011,7 @@ function mini() {
 let nm = '',
   nmT = 0;
 function straat(nu) {
-  const n = M.naam(S.x, S.z);
+  const n = M.dek?.naam(S.x, S.z, S.h) || M.naam(S.x, S.z);
   if (n === nm || nu < nmT) return;
   nmT = nu + 700;
   nm = n;
@@ -2081,6 +2117,7 @@ function lus(nu) {
   leef(dt);
   if (!W && !KB.binnen) voetbal(dt);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
+  keerOm();
   ringBij(dt);
   SM?.tik(dt);
   raceBij(dt);
@@ -2092,13 +2129,14 @@ function lus(nu) {
     M.teken(q.x, q.y, q.z, q.kijk, q.hoogte, dt);
   } else {
     S.tik(dt);
+    S.h = M.ophoging?.(S.x, S.z, S.h) || 0;
     kerkBij(dt);
     const c = Math.cos(S.kijk),
       s = Math.sin(S.kijk),
       f = S.fiets && EF?.tik(dt, S, (...a) => R.R.ruimte(...a));
     if (f) M.eigen = EF;
     if (f) M.teken(f.x, f.y, f.z, f.kijk, f.hoogte, dt, f.o);
-    else M.teken(S.x + c * S.dx, S.oog + S.dy + (M.ophoging?.(S.x, S.z) || 0), S.z - s * S.dx, S.kijk, S.hoogte, dt);
+    else M.teken(S.x + c * S.dx, S.oog + S.dy + S.h, S.z - s * S.dx, S.kijk, S.hoogte, dt);
   }
   helmBij(dt);
   if (nu > gt) {
@@ -2148,8 +2186,8 @@ function leef(dt) {
     vliegt
       ? null
       : v
-        ? { x: v.x, z: v.z, vx: -Math.sin(k) * vaart, vz: -Math.cos(k) * vaart, maat: maat(v) }
-        : { x: S.x, z: S.z, vx: S.vx, vz: S.vz, maat: S.fiets ? [1.8, 0.7, 1.7] : [0.6, 0.6, 1.8] },
+        ? { x: v.x, z: v.z, vx: -Math.sin(k) * vaart, vz: -Math.cos(k) * vaart, maat: maat(v), h: v.h }
+        : { x: S.x, z: S.z, vx: S.vx, vz: S.vz, maat: S.fiets ? [1.8, 0.7, 1.7] : [0.6, 0.6, 1.8], h: S.h },
     stil,
     vliegt ? v.pos : v ? null : M.cam.position,
   );
@@ -2186,11 +2224,11 @@ function leef(dt) {
     plek = eigen || P.plekken[0];
     await M.laadBasis([plek.x, -plek.y]);
     kb.src = M.L.url('kaart.webp');
-    S = new Speler((x, z) => M.vast(x, z), doek);
+    S = new Speler((x, z, h) => M.vast(x, z, h), doek);
     S.gevoel = +$('#gevoel').value;
     S.bob = $('#bob').checked;
-    S.opStap = () => G.stap(KB.binnen ? 2 : V.grond(S.x, S.z));
-    S.opHinder = (x, z) => M.hinder(x, z);
+    S.opStap = () => G.stap(KB.binnen ? 2 : V.grond(S.x, S.z, S.h));
+    S.opHinder = (x, z) => M.hinder(x, z, S);
     const jo = $('#joy');
     S.opJoy = (x, y, dx, dy, ren) => {
       // in een voertuig en in de fotostand valt er niets te rennen
@@ -2204,7 +2242,7 @@ function leef(dt) {
       jo.style.top = y + 'px';
       jo.firstElementChild.style.translate = `${dx * 33}px ${dy * 33}px`;
     };
-    R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.naam(x, z) });
+    R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
     V = new Leven(M);
     V.toon($('#leven').checked);
     VB = new Voetbal(M, {
