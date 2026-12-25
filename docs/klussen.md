@@ -111,8 +111,10 @@ een geclaimde taak eruit:
   `bouw/a27.py`, `src/rijdek.js`, `src/rijdekbeeld.js`, `src/snelweg.js`, `test/a27.mjs`.
 - `Aan het werk` (Claude, branch `claude/a27-verkeer`, sinds 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
   snelweg over de hele lengte. Bestanden: `src/snelweg.js`, `test/a27.mjs`; in `src/app.js` alleen de afstand voor het geluid.
-- `Aan het werk` (Claude, branch `claude/land-noord`, sinds 25-12-2026) **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Scherpere grond ten noorden van Hollandsche Rading en
-  huizen van Hilversum in de verte.
+- `Afgerond` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Tussen Hollandsche Rading en Hilversum ligt nu
+  scherpe grond van de open luchtfoto van 2026, met bos waar het echt staat, plassen, wegen en ruim 1500 echte huizen. Het
+  wordt pas opgehaald als je die kant op gaat (Claude). Bestanden: `bouw/noord.py`, `src/noord.js`, `src/omgeving.js`,
+  `test/noord.mjs`. Je kunt er van de snelweg af nog niet rondlopen, en verder van de weg houdt het bos op.
 - `Afgerond` **Het land rond Maartensdijk.** Wens van Wim. In een vierkant van vier kilometer staan nu ruim 1500 echte huizen en
   schuren, met wegen, sloten en schaduwen op de grond, en de kleurnaad langs de dorpsrand is weg (Claude). Bestanden:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
@@ -184,7 +186,7 @@ een geclaimde taak eruit:
   eigen gevel, op maat van oude en nieuwe foto's: elk raam met zijn ruitjes, luiken, muurankers, strekken en staldeuren. Een
   ervan, met het hoogste voorhuis van het dorp, stond er als kale stal. Ook negen kleinere rieten huizen gingen mee (Claude).
   Bestanden: `bouw/riet.py`, `bouw/boerderij.py`, `src/wereld.js`, `test/boerderij.mjs`. De achterkanten zijn een aanname.
-- `Nieuw` **De voorgevel van de witte boerderij in het eerste stuk van de Dorpsweg.** In het echt zit de voordeur links en staan er
+- `Aan het werk` (Claude, branch `claude/witte-gevel`, sinds 25-12-2026) **De voorgevel van de witte boerderij in het eerste stuk van de Dorpsweg.** In het echt zit de voordeur links en staan er
   vijf ramen van 3x4 ruiten, met drie zwarte blokken boven elk raam en zwarte blokken op de hoeken. Nu zit de deur in het midden,
   tussen zes ramen. Dit stuk komt uit de eerste scene (`bouw/d1.py`) en staat in de maatlat, dus alleen als het er minstens zo
   goed uitziet.
@@ -311,11 +313,9 @@ een geclaimde taak eruit:
 - `Nieuw` **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
   balenwagen (`src/kar.js`, `src/boer.js`). Open: de kipper van de trekker op de Dorpsweg er ook achter kunnen hangen, en
   kiezen welke van de twee je wilt.
-- `Afgerond` **Even water na een verre sprong.** De waas blijft nu staan tot het stuk er is, hooguit negen tellen, en dat stuk
-  laadt eerst (Claude). Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`. Zo was het: de rest van het dorp laadt pas na de start (`laadRest` in `src/motor.js`). Wie in de
-  eerste tellen via de kaart ver weg springt, ziet daar water met losse struiken tot dat stuk er is. Laad het stuk waar je heen
-  gaat eerst, en laat de waas van `spring` in `src/app.js` staan tot het er is. Hetzelfde zie je in `npm run beeld` bij de tweede
-  plek; met `ALLES=1` niet.
+- `Afgerond` **Even water na een verre sprong.** Wie vlak na de start via de kaart ver weg sprong, zag daar water met losse
+  struiken. Dat stuk laadt nu eerst, en de waas blijft staan tot het er is, hooguit negen tellen (Claude). In `npm run beeld`
+  zie je het nog wel bij de tweede plek; gebruik daar `ALLES=1`. Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).

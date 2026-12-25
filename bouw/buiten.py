@@ -44,6 +44,12 @@ BLAD = (0.056, 0.112, 0.012)  # van een heg, zoals in lagen.json
 HOUT = ((0.050, 0.062, 0.046), (0.075, 0.058, 0.044), (0.040, 0.042, 0.044), (0.16, 0.17, 0.155))
 
 
+def zet(west, noord):
+    """een ander vak van dezelfde maat, voor noord.py"""
+    global WEST, NOORD, MIDDEN
+    WEST, NOORD, MIDDEN = west, noord, (west + MAAT // 2, noord - MAAT // 2)
+
+
 def haal():
     from uitbreiden import OX, OY, RD, TOP, cm, daken, lees, urllib
 
@@ -388,6 +394,19 @@ def net(D, weg, fijn):
     print("wegen", len(uit), "namen", len(namen), "woonstraten", sum(u[7] for u in uit), len(t) // 1000, "kB")
 
 
+def schrijf(naam, vakken, hoog=b""):
+    """kop: aantal vakken; per vak x, y, hoekpunten, hoeken. Dan alle hoekpunten, dan de hoogte per 4 m, dan alle hoeken"""
+    kop, pv, pi = [], b"", b""
+    for (a, b), (V, I) in sorted(vakken.items()):
+        assert len(V) < 65536
+        kop += [a, b, len(V), len(I)]
+        pv += b"".join(V)
+        pi += np.array(I, "<u2").tobytes()
+    data = struct.pack("<I", len(vakken)) + np.array(kop, "<u4").tobytes() + pv + hoog + pi
+    open(f"{SITE}/{naam}", "wb").write(gzip.compress(data, 9, mtime=0))
+    print(naam, "driehoeken", len(pi) // 6, "punten", len(pv) // 24)
+
+
 def vlakken(D, fijn):
     """waar weg en water ligt"""
     kaart = {}
@@ -498,19 +517,9 @@ def maak():
     cv2.imwrite(SITE + "/buiten_zon.webp", (zon * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 74])
 
     vakken = huizen(D["pand"], foto, dingen.heg, dingen.hek)
-    # kop: aantal vakken; per vak x, y, hoekpunten, hoeken. Dan alle hoekpunten, dan alle hoeken, dan de hoogte per 4 m
-    kop, pv, pi = [], b"", b""
-    for (a, b), (V, I) in sorted(vakken.items()):
-        assert len(V) < 65536
-        kop += [a, b, len(V), len(I)]
-        pv += b"".join(V)
-        pi += np.array(I, "<u2").tobytes()
     grof = H.reshape(MAAT // 4, 4, MAAT // 4, 4).max((1, 3))
-    hoog = np.ceil(grof.clip(0, 60) * 4).astype(np.uint8)
-    data = struct.pack("<I", len(vakken)) + np.array(kop, "<u4").tobytes() + pv + hoog.tobytes() + pi
-    data = gzip.compress(data, 9, mtime=0)
-    open(SITE + "/buiten.bin", "wb").write(data)
-    print("huizen", len(D["pand"]), "driehoeken", len(pi) // 6, "punten", len(pv) // 24, "bomen weg", int(raakt.sum()))
+    schrijf("buiten.bin", vakken, np.ceil(grof.clip(0, 60) * 4).astype(np.uint8).tobytes())
+    print("huizen", len(D["pand"]), "bomen weg", int(raakt.sum()))
     for n in ("buiten.bin", "buiten_grond.bin", "buiten_vlak.webp", "buiten_zon.webp", "omg_bomen.bin"):
         print(n, os.path.getsize(f"{SITE}/{n}") // 1000, "kB")
 

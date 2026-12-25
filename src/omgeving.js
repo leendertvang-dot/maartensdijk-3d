@@ -3,15 +3,30 @@ import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 
 // zelfde indeling als in bouw/omgeving.py: west, noord, breedte in meters
+export const NOORD = [-1250, 5826, 4096]; // langs de A27 tot in Hilversum, zie bouw/noord.py
 const BINNEN = [-2324, 1770, 4096],
   VER = [-11027, 10472, 21504];
 export const FOTO = `
   uniform sampler2D tFotoB,tFotoV;
   uniform float uFoto;
+  const vec4 FN=vec4(${NOORD[0]}.,${NOORD[1]}.,${(1 / NOORD[2]).toFixed(9)},0.);
   const vec4 FB=vec4(${BINNEN[0]}.,${BINNEN[1]}.,${(1 / BINNEN[2]).toFixed(9)},0.);
   const vec4 FV=vec4(${VER[0]}.,${VER[1]}.,${(1 / VER[2]).toFixed(9)},0.);
   vec2 fotob(vec2 xz){
     return vec2(xz.x-FB.x,FB.y+xz.y)*FB.z;
+  }
+`;
+/** het land langs de A27 in het noorden: kleur, en als vierde hoe ver de kant van een weg of het water is */
+export const FOTON = `
+  uniform sampler2D tFotoN;
+  uniform float uNoord;
+  vec2 foton(vec2 xz){
+    return vec2(xz.x-FN.x,FN.y+xz.y)*FN.z;
+  }
+  // 1 waar die foto geldt: tot aan de rand van het land rond het dorp, met zachte randen aan de andere kanten
+  float noord(vec2 xz){
+    vec2 n=foton(xz);
+    return uNoord*smoothstep(1700.,1730.,-xz.y)*smoothstep(0.,.02,min(min(n.x,1.-n.x),n.y));
   }
 `;
 const vert =
@@ -30,6 +45,7 @@ const frag =
   LICHT +
   VLAKTE +
   FOTO +
+  FOTON +
   `
     in vec3 vP;
     uniform sampler2DArray tLaag;
@@ -41,9 +57,16 @@ const frag =
       float ds=distance(vP,uOog);
       vec4 w=texture(tFotoV,v);
       vec2 r=abs(b-.5);
-      float k=smoothstep(.499,.455,max(r.x,r.y));
+      float k=smoothstep(.499,.455,max(r.x,r.y)),kn=noord(x);
+      vec4 fn=vec4(0.);
       vec3 a=w.rgb;
+      if(kn>0.){
+        fn=texture(tFotoN,foton(x));
+        // aan de noordkant hoeft het land rond het dorp dan niet te vervagen
+        k=mix(k,max(k,smoothstep(.499,.455,max(r.x,b.y-.5))*step(b.y,.5)*step(0.,b.y)),uNoord);
+      }
       if(k>0.)a=mix(a,texture(tFotoB,b).rgb,k);
+      if(kn>0.)a=mix(a,fn.rgb,kn);
       float n1=texture(tRuis,x*.0131).r,n2=texture(tRuis,x*.057).r,n3=texture(tRuis,x*.41).b;
       // dichtbij heeft de foto te weinig scherpte: gras en aarde van het dorp eroverheen
       float dicht=smoothstep(260.,20.,ds),groen=smoothstep(.0,.25,(a.g-max(a.r,a.b))/a.g);
@@ -55,11 +78,13 @@ const frag =
       a=mix(a,echtgroen(a)*.95,groen);
       vec3 kaal=w.rgb;
       if(k>0.)kaal=mix(kaal,texture(tFotoB,b).rgb,k);
-      float vl=texture(tVlak,b).r,sl=max(fwidth(vl),.004),bz=1.,sloot=0.;
-      if(uBuiten>.5&&k>0.){
+      if(kn>0.)kaal=mix(kaal,fn.rgb,kn);
+      float vl=mix(texture(tVlak,b).r,fn.a,kn),sl=max(fwidth(vl),.004),bz=1.,sloot=0.;
+      if(uBuiten>.5&&max(k,kn)>0.){
+        k=max(k,kn);
         float weg=smoothstep(.75-sl,.75+sl,vl)*k;
         sloot=smoothstep(.25+sl,.25-sl,vl)*k;
-        bz=mix(1.,texture(tZonB,b).r,k);
+        bz=mix(1.,texture(tZonB,b).r,k*(1.-kn));
         // de foto heeft eigen schaduwen, die een andere kant op vallen: haal de donkerste op
         a=mix(a,vec3(.040,.052,.020),.75*k*smoothstep(.040,.016,dot(a,vec3(.3,.6,.1))));
         // natte, donkere kant langs het water en een slijtrand langs het asfalt
@@ -109,7 +134,23 @@ export class Omgeving {
     U.tVlak = { value: leeg };
     U.tZonB = { value: leeg };
     U.uBuiten = { value: 0 };
+    U.tFotoN = { value: leeg };
+    U.uNoord = { value: 0 };
     this.klaar = false;
+  }
+  /** een foto als textuur */
+  tex(q, an) {
+    const t = new T.Texture(q);
+    t.flipY = false;
+    t.premultiplyAlpha = false;
+    t.colorSpace = T.SRGBColorSpace;
+    t.wrapS = t.wrapT = T.ClampToEdgeWrapping;
+    t.generateMipmaps = true;
+    t.minFilter = T.LinearMipmapLinearFilter;
+    t.anisotropy = an;
+    t.needsUpdate = true;
+    t.onUpdate = () => q.close?.();
+    return t;
   }
   // Pas ophalen als het dorp er staat: op straat zie je er weinig van.
   async laad(L, G, opt) {
@@ -119,21 +160,8 @@ export class Omgeving {
       L.bin('omg_bomen.bin'),
       L.bin('a27_bomen.bin'),
     ]);
-    const tex = (q) => {
-      const t = new T.Texture(q);
-      t.flipY = false;
-      t.premultiplyAlpha = false;
-      t.colorSpace = T.SRGBColorSpace;
-      t.wrapS = t.wrapT = T.ClampToEdgeWrapping;
-      t.generateMipmaps = true;
-      t.minFilter = T.LinearMipmapLinearFilter;
-      t.anisotropy = opt.an;
-      t.needsUpdate = true;
-      t.onUpdate = () => q.close?.();
-      return t;
-    };
-    this.U.tFotoB.value = tex(b);
-    this.U.tFotoV.value = tex(v);
+    this.U.tFotoB.value = this.tex(b, opt.an);
+    this.U.tFotoV.value = this.tex(v, opt.an);
     this.grond();
     G.omgeving([bo, 8], [a27, 4]);
     this.U.uFoto.value = 1;

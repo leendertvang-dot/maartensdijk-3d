@@ -8,6 +8,7 @@ import { Torenklok } from './torenklok.js';
 import { Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
 import { Buiten, HUIS, WATER, WEG } from './buiten.js';
+import { Noord } from './noord.js';
 import { Kubus } from './voertuig.js';
 import { Beeld } from './beeld.js';
 // uit: beeldpunten op het scherm (miljoen), in: aandeel dat echt berekend wordt
@@ -486,6 +487,7 @@ export class Motor {
     if (this.buitenKlaar) return;
     await this.O.laad(this.L, this.G, { klein: this.klein, an: this.ad });
     this.buiten = await new Buiten(this.sc, this.U).laad(this.L, this.klein, this.ad).catch(() => null);
+    this.noord = new Noord(this);
     if (this.buiten) this.zetBuiten(await this.L.json('buiten_ding.json').catch(() => null));
     this.buitenKlaar = true;
     this.laatst[0] = 1e9;
@@ -795,6 +797,7 @@ export class Motor {
     }
     for (const q of this.leven) q.bij(cam.position, this.s.kr);
     this.buiten?.bij(cam.position, this.verBlok);
+    this.noord?.tik(cam.position, this.verBlok);
     this.tekenVoertuig();
     const l = this.laatst,
       vh = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect);

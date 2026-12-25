@@ -59,7 +59,12 @@ async function proef(naam, x, noord, buiten = false) {
         const kijk = () => {
           const w = document.querySelector('#waas');
           if (Math.hypot(__md.S.x - x, __md.S.z + y) < 60 && w.classList.contains('weg'))
-            klaar({ er: M.staatEr(x, -y), over: M.rest.length, buiten: !!M.buiten && !!M.U.uFoto.value, compleet: !!M.compleet });
+            klaar({
+              er: M.staatEr(x, -y),
+              over: M.rest.length,
+              buiten: !!M.buiten && !!M.U.uFoto.value,
+              compleet: !!M.compleet,
+            });
           else setTimeout(kijk, 10);
         };
         kijk();
