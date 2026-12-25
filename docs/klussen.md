@@ -23,7 +23,7 @@ een geclaimde taak eruit:
 
 - `Nieuw` **Landhuizen Eyckenstein en Rustenhoven toevoegen (hoge prioriteit).** Neem beide historische landhuizen bij Maartensdijk op in de speelwereld, op hun werkelijke locatie, met herkenbare gevels, daken, ramen, kleuren en verhoudingen op basis van referentiefoto's. Modelleer ook de karakteristieke oprijlanen en directe omgeving; breid de kaart uit waar nodig en maak de locaties bereikbaar voor de speler.
 
-- `Nieuw` **Beeldkwaliteit standaard altijd Zeer hoog (hoge prioriteit).** Stel op alle apparaten, inclusief telefoons en desktops, de standaardkwaliteit in op Zeer hoog. Dit vervangt de eerdere desktop-only standaard. Behoud de mogelijkheid om de kwaliteit handmatig te verlagen en respecteer een expliciet opgeslagen gebruikerskeuze.
+- `Aan het werk` (Claude, branch `claude/kwaliteit-overal`, sinds 25-12-2026) **Beeldkwaliteit standaard altijd Zeer hoog (hoge prioriteit).** Stel op alle apparaten, inclusief telefoons en desktops, de standaardkwaliteit in op Zeer hoog. Dit vervangt de eerdere desktop-only standaard. Behoud de mogelijkheid om de kwaliteit handmatig te verlagen en respecteer een expliciet opgeslagen gebruikerskeuze.
 
 - `Afgerond` **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. Knop Samen, toets U: maak een kamer en
   geef de code of de link door. Tot zes spelers zien elkaar lopen, fietsen, rijden, vliegen en springen, elk in een eigen kleur
@@ -58,7 +58,7 @@ een geclaimde taak eruit:
   voorbij Hilversum. Bij afslag Bilthoven (32) en Hilversum (33) kun je eraf, over het viaduct en weer terug. Met rotonde,
   natuurbrug, bos, vangrails, borden en verkeer dat voor je remt. Op de kaart staat Oprit A27 in de lijst (Claude). Bestanden:
   `bouw/a27.py`, `src/rijdek.js`, `src/rijdekbeeld.js`, `src/snelweg.js`, `test/a27.mjs`.
-- `Nieuw` **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
+- `Aan het werk` (Claude, branch `claude/a27-verkeer`, sinds 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
   snelweg over de hele lengte. Bestanden: `src/snelweg.js`, `test/a27.mjs`; in `src/app.js` alleen de afstand voor het geluid.
 - `Nieuw` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Scherpere grond ten noorden van Hollandsche Rading en
   huizen van Hilversum in de verte.
