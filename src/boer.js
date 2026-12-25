@@ -102,12 +102,13 @@ export class Boer extends Auto {
     const kar = this.aan?.kar;
     return !kar || kar.past(kar.achter(...this.haak(x, z, kijk), kijk));
   }
-  neerzetten(x, z, kijk) {
+  neerzetten(x, z, kijk, h = 0) {
     if (this.aan) {
+      this.aan.h = h;
       this.aan.verzet(this.aan.kar.achter(...this.haak(x, z, kijk), kijk));
       this.aan.sprong = true;
     }
-    super.neerzetten(x, z, kijk);
+    super.neerzetten(x, z, kijk, h);
   }
   stap(dt) {
     const { in: i, aan } = this,

@@ -503,7 +503,7 @@ export class Balen {
     for (const [q, l] of RAND) {
       const X = x + c * q + s * l,
         Z = z - s * q + c * l;
-      if (M.vast(X, Z) || (!w.trekker && w.raak(X, Z))) return false;
+      if (M.vast(X, Z) || (!w.trekker && w.raak(X, Z, w.h))) return false;
     }
     return true;
   }
@@ -599,7 +599,9 @@ export class Balen {
     const { wagen: w } = this;
     w.bij(oog, f);
     // donker onder de wagen, breder waar de wielen staan
-    const vlekken = w.zichtbaar ? [[w.x, this.M.ophoging?.(w.x, w.z) || 0, w.z, w.kijk, 0.95, 1.9, 0.75, 0.62]] : [];
+    const vlekken = w.zichtbaar
+      ? [[w.x, this.M.ophoging?.(w.x, w.z, w.h) || 0, w.z, w.kijk, 0.95, 1.9, 0.75, 0.62]]
+      : [];
     if (this.maaier?.zichtbaar) vlekken.push(this.maaier.vlek);
     this.beeld.bij(this.L, vlekken, oog, f);
   }
@@ -610,7 +612,7 @@ export class Balen {
     return this.wagen.dingen();
   }
   /** staat hier een baal of de wagen? losse balen duwt de trekker zelf opzij */
-  raak(x, z, zelf) {
+  raak(x, z, h, zelf) {
     const { wagen: w } = this;
     if (!w) return null;
     const boer = zelf && (zelf === w || zelf.soort === 'trekker');
@@ -632,7 +634,7 @@ export class Balen {
         c = Math.cos(b.kijk);
       if (Math.abs(dx * c - dz * s) < 0.6 && Math.abs(dx * s + dz * c) < 0.56) return b;
     }
-    return w.raak(x, z, zelf);
+    return w.raak(x, z, h, zelf);
   }
   /** wat het verkeer in de weg kan staan: de wagen, en balen op straat */
   hindernis() {

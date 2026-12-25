@@ -186,7 +186,7 @@ export class BuitenVerkeer {
   dingen() {
     return this.aan ? this.stukken.filter((a) => a.nr !== 19).map((a) => [a.nr, a.nu, a.vorig]) : [];
   }
-  raak(x, z) {
-    return this.aan ? raakt(this.stukken, x, z) : null;
+  raak(x, z, h) {
+    return this.aan && !(h > 2) ? raakt(this.stukken, x, z) : null;
   }
 }

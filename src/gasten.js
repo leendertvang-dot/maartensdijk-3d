@@ -48,6 +48,7 @@ export function eigenStand(tijd, { M, S, R, weg }) {
       kijk = S.fiets ? S.koers : vaart > 0.5 ? Math.atan2(-S.vx, -S.vz) : S.kijk;
     return maakStand(S.fiets ? 'fiets' : 'loop', tijd, {
       x: S.x,
+      y: S.h || 0,
       z: S.z,
       kijk,
       vaart,
@@ -58,6 +59,7 @@ export function eigenStand(tijd, { M, S, R, weg }) {
   if (!v.lucht)
     return maakStand(soort, tijd, {
       x: v.x,
+      y: v.h || 0,
       z: v.z,
       kijk: v.kijk,
       vaart: v.v,
@@ -165,12 +167,12 @@ class Gast {
     q.duik = 0;
     q.x = q.z = 0;
     this.tijd = (this.tijd || 0) + dt;
-    v.beweeg(this.x, this.z, this.M.ophoging?.(this.x, this.z) || 0, this.tijd, dt, {});
+    v.beweeg(this.x, this.z, this.M.ophoging?.(this.x, this.z, s[3]) || 0, this.tijd, dt, {});
   }
   fiets(v, s, dt) {
     v.tik(
       dt,
-      { x: s[2], z: s[4], koers: s[5], kijk: s[5], hoogte: 0, oog: 1.64, vaart: s[8], trapt: s[9] > 0.5 },
+      { x: s[2], z: s[4], h: s[3], koers: s[5], kijk: s[5], hoogte: 0, oog: 1.64, vaart: s[8], trapt: s[9] > 0.5 },
       () => 1,
     );
   }
@@ -182,6 +184,7 @@ class Gast {
     v.hel += (klem(draai * s[8], -11, 11) * -0.0052 - v.hel) * naar(dt, 5);
     v.tijd += dt;
     v.motor = true;
+    v.h = s[3];
     [v.x, v.z, v.kijk, v.v, v.stuur, v.in.rem, v.in.hand] = [s[2], s[4], s[5], s[8], s[9], s[10], s[11]];
     v.plaats(dt);
   }
@@ -291,7 +294,8 @@ export class Gasten {
       if (g.x === undefined) continue;
       g.bij(cam, innerWidth, innerHeight, Math.hypot(g.x - oog.x, (g.y || 0) - oog.y, g.z - oog.z));
       if (!g.v) continue;
-      const maat = MAAT[g.soort] || (LUCHT[g.soort] && g.v.pos.y - this.M.ophoging(g.x, g.z) < 0.6 && LUCHT[g.soort]);
+      const maat =
+        MAAT[g.soort] || (LUCHT[g.soort] && g.v.pos.y - this.M.ophoging(g.x, g.z, g.v.pos.y) < 0.6 && LUCHT[g.soort]);
       if (maat)
         L.push({ x: g.v.g.position.x, z: g.v.g.position.z, kijk: g.kijk, v: 0, maat, fiets: g.soort === 'fiets' });
     }

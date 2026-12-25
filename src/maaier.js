@@ -40,6 +40,7 @@ export class Maaier {
     this.klemt = 0;
     this.gerold = 0;
     this.draai = 0;
+    this.h = 0; // hoogte van de weg waar hij op staat, op een viaduct
     this.p = new T.Vector3();
     this.q = new T.Quaternion();
     this.e = new T.Euler(0, 0, 0, 'YXZ');
@@ -54,7 +55,7 @@ export class Maaier {
     this.kar = new Kar({
       lang: this.lang,
       omtrek: this.vorm,
-      vast: (x, z) => M.vast(x, z) || !!M.hinder(x, z, this.trekker || this),
+      vast: (x, z) => M.vast(x, z, this.trekker?.h ?? this.h) || !!M.hinder(x, z, this.trekker || this),
     });
     this.bouw({ ...model, delen: { ...model.delen, karwiel: trekker.delen.karwiel } });
     this.toon(false);
@@ -145,6 +146,7 @@ export class Maaier {
     const { q } = this.kar;
     this.gerold += -(p.x - q.x) * Math.sin(p.kijk) - (p.z - q.z) * Math.cos(p.kijk);
     Object.assign(q, p);
+    this.h = this.M.ophoging?.(p.x, p.z, this.h) || 0;
   }
   /** aan- en afkoppelen */
   koppel(trekker) {
@@ -186,7 +188,8 @@ export class Maaier {
   beweeg(dt) {
     const t = this.trekker,
       // op het weiland blijft hij opzij, anders vouwt hij bij elke keer keren in en weer uit
-      uit = this.wil || (!this.inklap && this.opzij > 0 && t && this.M.bodem(t.x, t.z) === WEIDE && Math.abs(t.v) < 9);
+      uit =
+        this.wil || (!this.inklap && this.opzij > 0 && t && this.M.bodem(t.x, t.z, t.h) === WEIDE && Math.abs(t.v) < 9);
     let bezig = 0;
     if (this.laag > 0 && !this.wil) {
       this.laag = naar(this.laag, 0, dt / 1.3);
@@ -234,8 +237,8 @@ export class Maaier {
     const { W, M, model } = this,
       { kop, arm, wiel, dissel, haak, lift } = model,
       [hx, hz] = this.kar.oog(),
-      y = M.ophoging?.(this.x, this.z) || 0,
-      yh = M.ophoging?.(hx, hz) || 0,
+      y = M.ophoging?.(this.x, this.z, this.h) || 0,
+      yh = M.ophoging?.(hx, hz, this.h) || 0,
       op = (1 - zacht(this.laag)) * lift,
       { zij } = this;
     this.romp.position.x = zij;
@@ -272,11 +275,12 @@ export class Maaier {
   /** donkere vlek op de grond eronder, zie baalbeeld.js */
   get vlek() {
     const [x, z] = this.uit(0.6, 0);
-    return [x, this.M.ophoging?.(x, z) || 0, z, this.kijk, 1.4, 1.1, 0.7, 0.6];
+    return [x, this.M.ophoging?.(x, z, this.h) || 0, z, this.kijk, 1.4, 1.1, 0.7, 0.6];
   }
   /** staat de maaier hier? voor de trekker waar hij aan hangt niet */
-  raak(x, z, zelf) {
-    if (!this.zichtbaar || zelf === this || (zelf && zelf === this.trekker)) return null;
+  raak(x, z, h, zelf) {
+    if (!this.zichtbaar || Math.abs((h || 0) - this.h) > 2 || zelf === this || (zelf && zelf === this.trekker))
+      return null;
     const dx = x - this.x,
       dz = z - this.z;
     if (dx * dx + dz * dz > 42) return null;
