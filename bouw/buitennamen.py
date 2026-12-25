@@ -57,7 +57,7 @@ class Namen:
 
     def vrij(self, x, y, breed=0.5):
         """gras naast de weg, niet tegen een muur, niet in de sloot en niet waar al een paal staat"""
-        if self.d.ruimte(x, y) < breed or self.d.nat(x, y, breed):
+        if self.d.ruimte(x, y) < breed or self.d.nat(x, y, breed + 0.7):
             return False
         return all(math.hypot(x - a, y - b) > breed + 0.7 for a, b in self.bezet)
 
