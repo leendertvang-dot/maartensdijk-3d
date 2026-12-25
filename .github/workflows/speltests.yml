@@ -1,21 +1,15 @@
 name: Speltests
 
-# Speelt de site na in een browser zonder venster. Dat kost minuten, dus alleen als de site of de tests veranderen.
+# Speelt de site na in een browser zonder venster. Dat kost minuten van GitHub, dus alleen als iemand hem zelf start:
+# tabblad Actions, Speltests, Run workflow. Gewoon testen doe je op je eigen computer met npm test.
 on:
-  pull_request:
-    paths:
-      - 'src/**'
-      - 'public/**'
-      - 'test/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/speltests.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: speltests-${{ github.event.pull_request.number }}
+  group: speltests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

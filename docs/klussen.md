@@ -122,7 +122,7 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Kipper achter je eigen trekker.** Aankoppelen, meesturen en ermee achteruit rijden. Bestand: `src/boer.js`.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
-- `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
+- `Afgerond` **Speltests op GitHub.** Alleen met de hand te starten, want ze kosten minuten (Claude).
   Bestand: `.github/workflows/speltests.yml`.
 
 ## Samenwerken
