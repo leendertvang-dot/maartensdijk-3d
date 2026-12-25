@@ -312,9 +312,9 @@ een geclaimde taak eruit:
   `src/geluid.js`, `src/app.js`.
 - `Afgerond` **Zelf rijden met de trekker.** Een knop naast de auto, of toets X, met zeven camera's (Claude). Bestanden:
   `src/boer.js`, `src/auto.js`, `src/rit.js`, `src/camera.js`, `src/app.js`.
-- `Aan het werk` (Claude, branch `claude/kipper`, sinds 25-12-2026) **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
-  balenwagen (`src/kar.js`, `src/boer.js`). Open: de kipper van de trekker op de Dorpsweg er ook achter kunnen hangen, en
-  kiezen welke van de twee je wilt.
+- `Afgerond` **Kipper achter je eigen trekker.** Koppel met B de balenwagen af en druk nog een keer: dan komt de kipper erachter,
+  vol gras. In een weiland gaat de bak omhoog, de klep open en komt er een hoop op de grond (Claude). Bestanden:
+  `src/kipper.js`, `src/kipklus.js`, `bouw/trekker.py`, `test/kiepen.mjs`. Nog niet door mensen gespeeld.
 - `Afgerond` **Even water na een verre sprong.** Wie vlak na de start via de kaart ver weg sprong, zag daar water met losse
   struiken. Dat stuk laadt nu eerst, en de waas blijft staan tot het er is, hooguit negen tellen (Claude). In `npm run beeld`
   zie je het nog wel bij de tweede plek; gebruik daar `ALLES=1`. Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`.

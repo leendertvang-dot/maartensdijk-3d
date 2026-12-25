@@ -4,7 +4,7 @@ const KOP = 'precision highp float;precision highp int;precision highp sampler2D
 const VS = KOP + 'in vec2 position;out vec2 u;void main(){u=position*.5+.5;gl_Position=vec4(position,0.,1.);}';
 // zoveel nummers zijn er voor dingen die bewegen (0 = staat stil); welke bezet zijn staat in AGENTS.md. Boven de 53 past
 // het niet meer op elke telefoon
-export const DINGEN = 52;
+export const DINGEN = 53;
 const halton = (i, b) => {
   let f = 1,
     r = 0;

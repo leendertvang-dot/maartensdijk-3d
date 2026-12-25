@@ -89,7 +89,7 @@ export class Trekker {
     kop.deel('glas', kop.g, o);
     kop.wielen('achterwiel', w.achter);
     kop.wielen('voorwiel', w.voor);
-    bak.deel('kipper', bak.g, o);
+    for (const naam of ['kipper', 'bak', 'klep', 'vracht']) bak.deel(naam, bak.g, o);
     bak.wielen('karwiel', w.kar);
     bak.U.uLak.value.set(0.035, 0.1, 0.05);
     this.g.add(kop.g, bak.g);
