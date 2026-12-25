@@ -163,7 +163,7 @@ if (beelden) {
         const o = weg.get(a),
           d = o ? Math.hypot(a.x - o.x, a.z - o.z) : 0;
         if (d > 40) (weg.set(a, null), (u.rand = Math.min(u.rand, Math.hypot(o.x + 1359.4, o.z + 37.95))));
-        else if (d > (a.v || 0) * dt + 0.25 && a.x < 900) {
+        else if (d > (a.v || 0) * dt + 0.25 && a.x < 900 && a.z > -1000) {
           u.hap = Math.max(u.hap, d);
           (u.happen ||= []).push([Math.round(t), a.nr, +d.toFixed(2), Math.round(a.x), Math.round(-a.z)]);
         }
