@@ -223,10 +223,10 @@ export class F35 extends Heli {
     this.grond = this.bodem();
     this.plaats(0);
   }
-  /** landen: eerst afremmen, dus het doel ligt verder weg naarmate hij harder gaat; altijd binnen het dorp */
+  /** landen: eerst afremmen, dus het doel ligt verder weg naarmate hij harder gaat; altijd waar je kunt lopen */
   land(x, z) {
     if (this.staat || this.landt) return;
-    const [x0, y0, x1, y1] = this.M.I.rand,
+    const [x0, y0, x1, y1] = this.M.land,
       weg = 1 + this.snelheid / 30;
     x ??= this.x + this.v.x * weg;
     z ??= this.z + this.v.z * weg;

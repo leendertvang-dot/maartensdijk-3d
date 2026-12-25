@@ -24,7 +24,7 @@ const STOF = {
   wit: [[0.8, 0.8, 0.8], 0.2, 0, 1, 1, 9],
   zwaai: [[0.6, 0.02, 0.02], 0.2, 0, 1, 1, 10],
   tapijt: [[0.018, 0.018, 0.02], 1, 0, 0, 0, 0],
-  plaat: [[0.72, 0.4, 0.012], 0.45, 0, 0, 0, 0],
+  plaat: [[0.72, 0.4, 0.012], 0.45, 0, 0, 0, 17],
   velg: [[0.62, 0.62, 0.64], 0.4, 0.55, 0, 0, 0],
   hemel: [[0.3, 0.28, 0.25], 0.95, 0, 0, 0, 0],
   spiegel: [[0.85, 0.86, 0.87], 0.02, 1, 0, 0, 11],
@@ -47,8 +47,11 @@ const STOF = {
   kap: [[0.02, 0.015, 0.006], 0.05, 0, 0, 0, 0],
   // straatvoetbalveld: grijs asfalt met lijnen
   vloer: [[0.03, 0.12, 0.2], 0.7, 0, 0, 0, 16],
+  // splitter en spoiler, en banden met profiel
+  koolstof: [[0.012, 0.012, 0.013], 0.34, 0, 1, 0, 18],
+  band: [[0.013, 0.013, 0.013], 0.82, 0, 0, 0, 19],
   // planken van de balenwagen
-  hout: [[0.165, 0.118, 0.076], 0.85, 0, 0, 0, 17],
+  hout: [[0.165, 0.118, 0.076], 0.85, 0, 0, 0, 20],
 };
 const SOORTEN = Object.values(STOF),
   N = SOORTEN.length;
@@ -85,7 +88,11 @@ const SPIEGEL = `
   uniform samplerCube tKubus;
   uniform float uKubus;
   vec3 omgeven(vec3 R,vec4 l1,vec4 l2,float ruw){
-    if(uKubus>.5)return lin(textureLod(tKubus,R,ruw*6.).rgb);
+    if(uKubus>.5){
+      // zonlicht op blad is in de spiegeling anders veel te fel van kleur
+      vec3 k=lin(textureLod(tKubus,R,ruw*6.).rgb);
+      return mix(vec3(dot(k,vec3(.30,.59,.11))),k,.55);
+    }
     float az=atan(R.z,R.x),r1=texture(tRuis,vec2(az*.7,.31)).r,r2=texture(tRuis,vec2(az*2.9,.7)).r;
     float hoog=clamp(vP.y/60.,0.,1.),sk=mix(.10+.22*r1+.06*r2,.0,hoog);
     vec3 h=lin(lucht(vec3(R.x,max(R.y,.03),R.z),2.5+ruw*4.));
@@ -130,6 +137,17 @@ const frag =
       // ring onder de speler die je bestuurt
       if(uJij.w>.5)a=mix(a,vec3(.85,.80,.10),uJij.z*clamp((.045-abs(length(q-uJij.xy)-.48))/w+.5,0.,1.));
       return a*(.80+.30*n1)*(.86+.28*n3);
+    }
+    // de tekst op de kentekenplaat: M-DIJK, dat kan geen echt kenteken zijn. Vijf bij zeven blokjes per letter
+    const int LETB[6]=int[](585397,31,1001009,462980,231490,576152),LETO[6]=int[](17969,0,17982,4238,2636,21073);
+    float letters(vec2 q){
+      float n=(q.x+.200)/.0725;
+      int i=int(floor(n));
+      if(i<0||i>5||abs(q.y)>=.035)return 0.;
+      ivec2 k=ivec2(floor(fract(n)*7.25),floor((.035-q.y)*100.));
+      if(k.x>4)return 0.;
+      int rij=k.y<4?LETB[i]>>(5*(3-k.y)):LETO[i]>>(5*(6-k.y));
+      return float(rij>>(4-k.x)&1);
     }
     float zaag(float t){ return abs(fract(t)-.5)*2.; }
     // afstand tot de dichtstbijzijnde naad van de F-35; elke regel is een luik of plaatrand
@@ -189,6 +207,35 @@ const frag =
       if(soort==2)a=uLak2;
       if(soort==16)a=speelvloer(vL.xz*2.5);
       float ruw=A.a,metaal=B.x,naad=1.;
+      if(soort==17&&abs(vS1)<.3&&abs(vS2)<.1){
+        // zwarte rand, blauwe strook en letters; ver weg lopen de letters over in grijs
+        float w=max(fwidth(vS1),1e-5),rand=min(.260-abs(vS1),.055-abs(vS2));
+        vec2 q=vec2(vS1,vS2);
+        float t=(letters(q)+letters(q+vec2(w,0.)*.33)+letters(q-vec2(w,0.)*.33))/3.;
+        a=mix(a,vec3(.012),mix(t,.42*step(abs(vS1-.017),.215)*step(abs(vS2),.035),smoothstep(.006,.016,w)));
+        if(vS1<-.222)a=vec3(.010,.035,.24);
+        a=mix(a,vec3(.012),smoothstep(.0014,.0,abs(rand-.0055)-.0012));
+      } else if(soort==18){
+        // geweven koolstofvezel onder blanke lak, dichtbij te zien
+        vec3 m=abs(N);
+        vec2 q=(m.y>.6?vL.xz:m.x>.6?vL.zy:vL.xy)*170.,c=floor(q);
+        float f=mod(c.x+c.y,4.)<2.?fract(q.x):fract(q.y),w=max(fwidth(q.x),fwidth(q.y));
+        a*=mix(1.,.45+2.2*f*(1.-f)*2.,1.-smoothstep(.25,.9,w));
+      } else if(soort==19){
+        // band: groeven rondom, dwarse sneden, en ribbels op de wang
+        float r=length(vL.yz),x=vL.x,w=max(fwidth(x),1e-5),h=atan(vL.z,vL.y)*.35,g=1.;
+        if(r>.344){
+          float d=min(abs(abs(x)-.026),abs(abs(x)-.068));
+          g=smoothstep(.0045,.0045+w,d);
+          float s=abs(fract((h+abs(x)*.55)*28.)-.5)/28.;
+          g*=abs(x)>.034?mix(1.,.35,(1.-smoothstep(.0012,.0012+w,s))*(1.-smoothstep(.002,.008,w))):1.;
+          a=mix(vec3(.004),vec3(.024,.023,.022),g);
+        } else {
+          float e=max(fwidth(r),1e-5);
+          a*=1.+.9*smoothstep(.0016+e,.0016,min(abs(r-.327),abs(r-.284)));
+          a*=1.+.35*step(.5,fract(h*95.))*step(abs(r-.333),.004)*(1.-smoothstep(.002,.006,e));
+        }
+      }
       if(soort==15){
         // naden per beeldpunt uitgerekend: x vooruit, y opzij, z omhoog op het toestel
         vec3 q=vec3(-vL.z,abs(vL.x),vL.y);
@@ -207,13 +254,13 @@ const frag =
       }
       float laag=B.y,ao=vA;
       // kier tussen panelen
-      float fw=max(fwidth(vS1),1e-5),kier=soort==7?0.:1.-smoothstep(.0014,.0014+fw*1.2,soort==15?naad:abs(vS1));
+      float fw=max(fwidth(vS1),1e-5),kier=soort==7||soort==17?0.:1.-smoothstep(.0014,.0014+fw*1.2,soort==15?naad:abs(vS1));
       kier*=min(1.,.0036/fw);
       float nv=max(dot(N,V),.001);
       if(soort==1){
         // metallic: donkerder naar de randen, met fijne schittering dichtbij
         float d=distance(vP,uOog),s=texture(tRuis,(vL.xz+vL.yy)*9.).a-.5;
-        a*=mix(.55,1.15,pow(nv,.7))*(1.+s*.35*smoothstep(9.,2.,d));
+        a*=mix(.34,1.30,pow(nv,.95))*(1.+s*.5*smoothstep(9.,2.,d));
       } else if(soort==3){
         float s=texture(tRuis,(vL.xz+vL.yz)*5.).b;
         a*=.82+.36*s;
@@ -221,7 +268,7 @@ const frag =
         kier=0.;
       } else if(soort==8)a*=.75+.5*fract(length(vL.yz)*90.);
       else if(soort==14)a*=.45+1.1*texture(tRuis,vL.xz*1.9+vL.y).g*(.6+.8*texture(tRuis,vL.xz*7.3).b);
-      else if(soort==17){
+      else if(soort==20){
         // verweerde planken met de nerf in de lengte, hier en daar grijs uitgeslagen
         a*=(.50+.62*texture(tRuis,vec2(vL.x*2.6,vL.z*.09)).g)*(.68+.64*texture(tRuis,vec2(vL.x*11.,vL.z*.27)).r);
         a=mix(a,vec3(dot(a,vec3(.36,.5,.14)))*vec3(1.12,1.04,.92),.35+.6*smoothstep(.35,.7,texture(tRuis,vL.xz*.31).b));

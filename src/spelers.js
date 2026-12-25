@@ -26,7 +26,7 @@ const NRS = [27, 28, 29, 30, 31, 8, 35, 36, 37, 38], // bewegingsnummers
     [0.36, 0.18, 0.1],
   ];
 
-class Pop extends Voertuig {
+export class Pop extends Voertuig {
   constructor(M, model, nr, s) {
     super(M, model, nr);
     this.s = s;

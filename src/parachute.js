@@ -20,9 +20,9 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   meng = (a, b, t) => a + (b - a) * t;
 
 export class Springer extends Voertuig {
-  /** model = de pop uit speler.bin */
-  constructor(M, model) {
-    super(M, model, 45);
+  /** model = de pop uit speler.bin, nr voor de bewegingsvector */
+  constructor(M, model, nr = 45) {
+    super(M, model, nr);
     this.soort = 'parachute';
     this.lucht = true;
     this.spiegelt = false;
@@ -192,9 +192,9 @@ export class Springer extends Voertuig {
     inStappen(dt, (h) => this.stap(h));
     this.plaats(dt);
   }
-  /** aan de rand van het dorp waait de wind je terug, want daarbuiten kun je niet lopen */
+  /** aan de rand van het land waait de wind je terug, want daarbuiten kun je niet lopen */
   wind() {
-    const [x0, y0, x1, y1] = this.M.I.rand,
+    const [x0, y0, x1, y1] = this.M.land,
       duw = (p, a, b) => klem((a + 70 - p) * 0.3, 0, 18) - klem((p - b + 70) * 0.3, 0, 18);
     return [duw(this.pos.x, x0, x1), duw(this.pos.z, -y1, -y0)];
   }

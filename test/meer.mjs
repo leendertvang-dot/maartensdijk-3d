@@ -227,6 +227,51 @@ assert.equal(buiten.aan, 1, 'De wegen en sloten buiten het dorp ontbreken');
 assert.ok(buiten.schuur > 3, 'Je vliegt dwars door een schuur buiten het dorp: ' + JSON.stringify(buiten));
 assert.deepEqual([buiten.dorp, buiten.ver], [0, 0]);
 assert.ok(buiten.dichtbij < buiten.alles / 2, 'Verre huizen worden altijd getekend: ' + JSON.stringify(buiten));
+// en je kunt erin: lopend de grens over, met de auto weg en landen in een wei
+const erin = await p.evaluate(async () => {
+  const { M, R, S } = __md,
+    { muur } = S,
+    L = new S.constructor(muur, document.createElement('div')),
+    auto = await R.haal('auto'),
+    grens = M.I.rand[3];
+  // ergens langs de noordrand moet je er te voet overheen kunnen
+  let over = 0;
+  L.aan = true;
+  for (let x = -1300; x < 600; x += 50) {
+    if (L.raak(x, 5 - grens)) continue;
+    L.zet(x, 5 - grens, 0);
+    L.t.v = 1;
+    for (let i = 0; i < 300; i++) L.tik(1 / 60);
+    if (-L.z > grens + 5) over++;
+  }
+  L.aan = false;
+  const [x, z, k] = R.wegplek(-400, -1450, 0, auto);
+  auto.neerzetten(x, z, k);
+  auto.motor = true;
+  auto.in.gas = 0.6;
+  for (let i = 0; i < 180; i++) auto.tik(1 / 60);
+  auto.in.gas = 0;
+  const ver = Math.hypot(auto.x - x, auto.z - z),
+    grond = auto.ondergrond(),
+    [w, s, o, n] = M.land;
+  auto.toon(false);
+  return {
+    over,
+    ver,
+    grond,
+    plek: Math.hypot(x + 400, z + 1450),
+    wei: [M.bodem(-560, -470), R.opHetLand(-560, -470)],
+    einde: [muur(w - 5, 0), muur(o + 5, 0), muur(0, -n - 5), muur(0, 5 - s), R.opHetLand(3000, 0)],
+  };
+});
+console.log('buiten het dorp', JSON.stringify(erin));
+assert.ok(erin.over >= 10, 'Je kunt niet te voet het dorp uit: ' + JSON.stringify(erin));
+assert.ok(
+  erin.ver > 6 && erin.plek < 150 && erin.grond === 'weg',
+  'De auto rijdt niet buiten het dorp: ' + JSON.stringify(erin),
+);
+assert.deepEqual(erin.wei, [4, true], 'In een wei buiten het dorp kun je niet landen');
+assert.deepEqual(erin.einde, [true, true, true, true, false], 'Je kunt van de wereld af lopen');
 const ogen = new Set();
 for (let i = 0; i < 6; i++) {
   await p.keyboard.press('c');

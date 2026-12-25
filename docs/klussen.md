@@ -17,26 +17,40 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Aan het werk` (Claude, branch `claude/samen-spelen`, sinds 25-12-2026) **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. De een maakt een kamer, de ander komt erin
-  met een code of link. Je ziet elkaar lopen, fietsen, rijden en vliegen. Alleen met mensen die de code kregen: geen lijst van
-  kamers, geen echte namen, geen chat. Zonder verbinding speel je gewoon alleen verder. Er is nog geen server, dus dit
-  verandert de architectuur: pas `docs/sdd.md` mee aan.
+- `Afgerond` **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. Knop Samen, toets U: maak een kamer en
+  geef de code of de link door. Tot zes spelers zien elkaar lopen, fietsen, rijden, vliegen en springen, elk in een eigen kleur
+  met een bordje erboven, en op het kaartje. Verkeer en dieren zijn bij ieder anders, en je kunt door elkaar heen (Claude).
+  Bestanden: `src/samenspel.js`, `src/samen.js`, `src/verbinding.js`, `src/gasten.js`, `src/samenscherm.js`. Getest met twee
+  browsers op een computer, nog niet tussen twee huizen.
+- `Nieuw` **Samen spelen proberen tussen twee huizen.** Een op wifi en een op mobiel internet. Sommige netwerken laten geen
+  rechtstreekse verbinding toe. Gebeurt dat vaak, dan is een eigen doorgeefserver nodig, en die kost geld.
 - `Nieuw` **Samen spelen via internet 2: samen iets doen.** Wens van Wim. Tegen elkaar racen, en daarna voetballen en het
   ringenspel. Na Samen spelen 1 en Race 1.
-- `Aan het werk` (Claude, branch `claude/race`, sinds 25-12-2026) **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim: een snelle arcaderace, met turbo, driften, springen over
-  schansen, tegenstanders, een aftelling, plaats en rondetijd. Parcoursen door het dorp en over de A27. Geen namen of
-  merken uit andere spellen.
+- `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
+  balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
+  `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
+- `Afgerond` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim. Knop Race, toets Z in de auto of vanaf het
+  startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
+  driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
+  `src/racebaan.js`, `src/racebeeld.js`, `src/racescherm.js`, `src/auto.js`.
+- `Nieuw` **Race over de A27.** Hoort bij Race 1. Kan pas als je zelf over de snelweg kunt rijden, zie De A27 groot.
 - `Nieuw` **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
   een eigen parcours. Na Race 1.
-- `Aan het werk` (Claude, branch `claude/auto-echter`, sinds 25-12-2026) **De auto nog echter (hoge prioriteit).** Wens van Wim. Vorm, lak, lampen, banden en interieur, en hoe hij veert, stuurt en
-  klinkt. Bestanden: `bouw/sportwagen.py`, `src/voertuig.js`, `src/auto.js`.
+- `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
+  flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
+  lak en een rustiger spiegeling. Hij veert nu door bij gas, remmen en bochten (Claude). Bestanden: `bouw/sportwagen.py`,
+  `src/voertuig.js`, `src/auto.js`.
+- `Nieuw` **Geluid en interieur van de auto echter.** Hoort bij De auto nog echter. De motor klinkt nog vlak, en het dashboard is
+  kaal: knoppen, roosters en pedalen. Bestanden: `src/geluid.js`, `bouw/sportwagen.py`.
 - `Aan het werk` (Claude, branch `claude/a27-groot`, sinds 25-12-2026) **De A27 groot (hoge prioriteit).** Wens van Wim. Zelf over de snelweg rijden, met op- en afritten en kilometers weg naar
   het noorden en het zuiden. Heeft open data nodig van een grotere strook, zie `bouw/uitbreiden.py`.
 - `Afgerond` **Het land rond Maartensdijk.** Wens van Wim. In een vierkant van vier kilometer staan nu ruim 1500 echte huizen en
   schuren, met wegen, sloten en schaduwen op de grond, en de kleurnaad langs de dorpsrand is weg (Claude). Bestanden:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
-- `Nieuw` **Rondlopen in het land rond Maartensdijk.** Je ziet het nu vanuit de lucht en over de rand, maar lopen en rijden kan nog
-  alleen in het dorp. Stem af met De A27 groot.
+- `Afgerond` **Rondlopen in het land rond Maartensdijk.** Lopen, fietsen, rijden, landen en springen kan nu in het hele vierkant van
+  vier kilometer, met gras, asfalt en de minikaart erbij (Claude). `M.land` zegt tot waar, `M.vast` en `M.bodem` werken overal.
+- `Nieuw` **Leven in het land rond Maartensdijk.** Er zijn nog geen auto's, straatnamen, lantaarns, heggen of strepen op de weg, en
+  de grote kaart toont alleen het dorp.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -120,9 +134,18 @@ een geclaimde taak eruit:
 - `Nieuw` **Testen op echte telefoons.** Ligt de joystick goed onder je duim, is alles leesbaar, werkt het liggend en staand?
   Probeer ook de knoppen voor de helikopter en de auto. Bestanden: `src/speler.js`, `src/app.js`, `public/stijl.css`.
   Klaar als het op een iPhone en een Android prettig loopt. Tot nu toe alleen nagebootst in een browser.
-- `Aan het werk` (Claude, branch `claude/driehoeken`, sinds 25-12-2026) **Overal onder de grens voor driehoeken.** Op stand
-  Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420 gemeten blikken zijn het er meer, tot 538.000. Verre bomen worden
-  ook getekend als ze achter je staan. Het beeld blijft gelijk. Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
+- `Afgerond` **Overal onder de grens voor driehoeken.** Op stand Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420
+  gemeten blikken waren het er meer. Bomen die niet in beeld vallen worden niet meer getekend, het beeld is gelijk (Claude).
+  Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
+- `Aan het werk` (Claude, branch `claude/autolak`, sinds 25-12-2026) **Spiegeling op geparkeerde auto's.** Op de motorkap en de
+  ruiten zit een gerafelde lichte rand, alsof er sneeuw op ligt. Maak de weerspiegeling van huizen, bomen en lucht rustig en
+  geloofwaardig. Het geldt ook voor het verkeer. Bestand: `src/dingen.js`.
+- `Aan het werk` (Claude, branch `claude/koeien`, sinds 25-12-2026) **Koeien die op koeien lijken.** Van dichtbij is het lijf een ton
+  en hebben de vlekken gerafelde punten. Geef ze een echte vorm, met kop, oren, schoft, uier en hoeven, en vloeiende vlekken.
+  Bestanden: `bouw/model.py`, `bouw/koe.py`, `src/dingen.js`.
+- `Aan het werk` (Claude, branch `claude/laan`, sinds 25-12-2026) **Ook tussen de kijkpunten onder de grens voor driehoeken.** Op het
+  begin van de Dorpsweg geven sommige kijkrichtingen op stand Normaal nog tot 465.000 driehoeken. De test keek alleen naar vaste
+  kijkpunten. Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
