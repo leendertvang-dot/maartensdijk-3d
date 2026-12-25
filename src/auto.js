@@ -1,6 +1,7 @@
 // Rijden met de sportwagen: model, rijgedrag, botsen en versnellingen. De trekker (boer.js) rijdt met eigen getallen op dezelfde manier.
 import * as T from 'three';
 import { Voertuig } from './voertuig.js';
+import { inStappen } from './stappen.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k);
@@ -28,12 +29,13 @@ const omtrek = (hoeken) =>
       n = Math.ceil(Math.hypot(c - a, d - b) / 0.19);
     return Array.from({ length: n }, (_, j) => [a + ((c - a) * j) / n, b + ((d - b) * j) / n]);
   });
-const SPORT = {
+export const SPORT = {
   soort: 'auto',
   nr: 1, // nummer voor de bewegingsvector
   basis: 2.66, // afstand tussen de assen
   top: 58,
   achteruit: 9,
+  bocht: 2, // je gaat hooguit top * pedaal ** bocht, dus een licht pedaal is stapvoets
   // snelheid waarbij elke versnelling is uitgedraaid, in m/s, en hoe hard hij daarin trekt
   versn: [15, 24, 33, 42, 51, 62],
   trek: [9.4, 7.8, 5.9, 4.4, 3.3, 2.5],
@@ -65,6 +67,7 @@ export class Auto extends Voertuig {
     this.v = this.vz = this.draai = this.stuur = 0;
     this.duik = this.hel = this.deining = 0;
     this.toeren = 900;
+    this.pedaal = this.terug = 0; // gas vooruit en achteruit, loopt geleidelijk op
     this.versnelling = 1;
     this.schakel = 0;
     this.slip = 0;
@@ -99,7 +102,7 @@ export class Auto extends Voertuig {
       }
   }
   neerzetten(x, z, kijk) {
-    Object.assign(this, { x, z, kijk, v: 0, vz: 0, draai: 0, stuur: 0, slip: 0, sprong: true });
+    Object.assign(this, { x, z, kijk, v: 0, vz: 0, draai: 0, stuur: 0, slip: 0, pedaal: 0, terug: 0, sprong: true });
     this.plaats(0);
   }
   get snelheid() {
@@ -136,6 +139,10 @@ export class Auto extends Voertuig {
     return g === 1 || g === 0 ? 'weg' : g === 7 || g === 8 ? 'los' : 'gras';
   }
   tik(dt) {
+    inStappen(dt, (h) => this.stap(h));
+    this.plaats(dt);
+  }
+  stap(dt) {
     const i = this.in,
       { wat } = this,
       { versn } = wat;
@@ -148,23 +155,34 @@ export class Auto extends Voertuig {
     const maxS = wat.uitslag / (1 + (av / 11) ** 1.35),
       doel = -i.stuur * maxS;
     this.stuur += klem(doel - this.stuur, -dt * (1.5 + maxS * 2), dt * (1.5 + maxS * 2));
+    // een toets is aan of uit, dus het pedaal komt geleidelijk op: vlot tot een rustig tempo, daarna langzaam
+    const vul = (nu, naar_) => nu + klem(naar_ - nu, -dt * 6, dt * (nu < 0.35 ? 1.4 : 0.4));
+    this.pedaal = vul(this.pedaal, this.v < -0.4 ? 0 : i.gas);
+    this.terug = vul(this.terug, this.v > 0.4 ? 0 : i.rem);
     // gas en rem; rem bij stilstand is achteruit
     let a = 0,
-      rem = 0;
+      rem = 0,
+      opMotor = 0; // minder gas dan je snelheid vraagt: de motor remt mee
     if (i.gas > 0) {
       if (this.v < -0.4) rem = i.gas;
       else {
         const n = klem(this.versnelling - 1, 0, versn.length - 1),
-          trek = wat.trek[n];
-        a = i.gas * Math.min(trek, greep * 0.82) * (this.schakel > 0 ? 0.15 : 1) * klem((wat.top - this.v) / 6, 0, 1);
+          trek = Math.min(wat.trek[n], greep * 0.82),
+          g = this.pedaal,
+          hooguit = wat.top * g ** wat.bocht;
+        a = g * trek * (this.schakel > 0 ? 0.15 : 1) * klem((hooguit - this.v) / (1 + 5 * g), 0, 1);
+        opMotor = klem((this.v - hooguit - 1) * 0.35, 0, 2);
       }
     }
     if (i.rem > 0) {
       if (this.v > 0.4) rem = i.rem;
-      else a = -i.rem * 4.2 * klem((wat.achteruit + this.v) / 3, 0, 1);
+      else {
+        const g = this.terug;
+        a = -g * 4.2 * klem((wat.achteruit * g + this.v) / (1 + 2 * g), 0, 1);
+      }
     }
     const weer = 0.0009 * this.v * av + wat.stroef[o] * klem(this.v, -1, 1);
-    let rem_ = rem * greep * 0.98 + (i.hand ? 5.2 : 0);
+    let rem_ = rem * greep * 0.98 + (i.hand ? 5.2 : 0) + opMotor;
     if (!i.gas && !rem && !i.rem) rem_ += 0.55; // motorrem
     if (!this.motor) rem_ += 3;
     const voor = this.v;
@@ -187,11 +205,11 @@ export class Auto extends Voertuig {
     this.schakel -= dt;
     const n = this.versnelling;
     if (this.v > 0.2) {
-      if (n < versn.length && this.v > versn[n - 1] * (i.gas > 0.6 ? 0.96 : 0.62) && this.schakel < -0.25) {
+      if (n < versn.length && this.v > versn[n - 1] * (this.pedaal > 0.6 ? 0.96 : 0.62) && this.schakel < -0.25) {
         this.versnelling++;
         this.schakel = 0.2;
         this.opSchakel?.(1);
-      } else if (n > 1 && this.v < versn[n - 2] * (i.gas > 0.6 ? 0.72 : 0.42) && this.schakel < -0.25) {
+      } else if (n > 1 && this.v < versn[n - 2] * (this.pedaal > 0.6 ? 0.72 : 0.42) && this.schakel < -0.25) {
         this.versnelling--;
         this.schakel = 0.14;
         this.opSchakel?.(-1);
@@ -200,7 +218,7 @@ export class Auto extends Voertuig {
     const t = !this.motor
       ? 0
       : Math.max(
-          wat.toeren.stil + i.gas * (av < 1 ? wat.toeren.gas : 0),
+          wat.toeren.stil + this.pedaal * (av < 1 ? wat.toeren.gas : 0),
           (av / versn[this.versnelling - 1]) * wat.toeren.top * (this.v < 0 ? 1.6 : 1) +
             (i.gas && av < 6 ? wat.toeren.weg : 0),
         );
@@ -211,7 +229,6 @@ export class Auto extends Voertuig {
     const ruw = (o === 'weg' ? 0.0011 : 0.0055) * Math.min(1, av / 9);
     this.deining = (Math.sin(this.tijd * 31) + Math.sin(this.tijd * 47 + 1)) * ruw;
     this.schok *= Math.exp(-dt * 6);
-    this.plaats(dt);
   }
   rijden(dt) {
     // kleine stappen; in een bocht zwaaien de hoeken extra ver uit

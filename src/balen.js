@@ -4,6 +4,7 @@ import * as T from 'three';
 import { laadModel } from './voertuig.js';
 import { Balenwagen } from './balenwagen.js';
 import { Baalbeeld } from './baalbeeld.js';
+import { inStappen, LANGSTE } from './stappen.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   G = 9.81,
@@ -304,14 +305,17 @@ export class Balen {
       if (this.reikt && Math.hypot(w.x - this.van[0], w.z - this.van[1]) > 0.12) this.breekAf();
       this.verder();
       // zonder draaiende trekker geen hydrauliek: dan blijft alles staan zoals het staat
-      if (!t || t.motor || !w.kraan.bezig) w.tik(t && !t.motor ? 0 : dt);
-      this.kiept(dt);
+      if (!t || t.motor)
+        inStappen(dt, (h) => {
+          w.tik(h);
+          this.kiept(h);
+        });
+      else w.werkt = 0;
       w.plaats();
     }
     if (dt) {
-      this.boer ||= this.M.vloot.find((v) => v.soort === 'trekker');
-      if (this.boer?.motor) this.duw(dt, this.boer);
-      this.rest = Math.min(0.25, this.rest + dt);
+      this.zoekBoer();
+      this.rest = Math.min(LANGSTE, this.rest + dt);
       const rollers = this.L.filter((b) => b.waar === 'rolt' || b.waar === 'vloer');
       if (rollers.length) {
         for (; this.rest >= STAP; this.rest -= STAP) this.rol(STAP, rollers);
@@ -521,6 +525,12 @@ export class Balen {
         this.over,
       );
     this.gelost = 0;
+  }
+  /** de trekker duwt bij elke stap die hij zet, anders springt hij bij trage beelden over een baal heen */
+  zoekBoer() {
+    if (this.boer) return;
+    this.boer = this.M.vloot.find((v) => v.soort === 'trekker');
+    if (this.boer) this.boer.opStap = (h) => this.duw(h, this.boer);
   }
   /** de trekker en de wagen duwen losse balen voor zich uit; zit zo'n baal klem, dan stopt de trekker */
   duw(dt, t) {

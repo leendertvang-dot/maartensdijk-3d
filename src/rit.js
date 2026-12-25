@@ -249,7 +249,8 @@ export class Rit {
       i.h = klem((t.op || 0) - (t.snel || 0) + d.op - d.neer + (p?.rt || 0) - (p?.lt || 0), -1, 1);
     } else {
       const g = klem((t.v || 0) - (S.joy[1] < 0 ? S.joy[1] * 1.15 : 0) + (p?.rt || 0), 0, 1),
-        r = klem((t.a || 0) + (S.joy[1] > 0.25 ? S.joy[1] * 1.15 : 0) + (p?.lt || 0), 0, 1);
+        // een klein stukje naar achter is nog sturen, daarna rem je zo hard als je trekt
+        r = klem((t.a || 0) + Math.max(0, S.joy[1] - 0.2) * 1.4 + (p?.lt || 0), 0, 1);
       // toetsen zijn aan of uit; een klein beetje inloop maakt sturen rustig
       i.stuur += klem(x - i.stuur, -dt * 5, dt * 5);
       i.gas = this.uit ? 0 : g;

@@ -38,9 +38,9 @@ const stap = (dt = DT) => {
     t.tik(dt);
     BL.tik(dt);
   },
-  wacht = (tellen, klaar = () => false) => {
+  wacht = (tellen, klaar = () => false, dt = DT) => {
     let n = 0;
-    for (; n < tellen && !klaar(); n += DT) stap();
+    for (; n < tellen && !klaar(); n += dt) stap(dt);
     return n;
   },
   zei = (wat) => gezegd.some((z) => z[0] === wat);
@@ -244,6 +244,27 @@ begin(-34, -64, 198);
       if (a.i < b.i) assert.ok(Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z) > 0.95, 'Twee balen liggen in elkaar');
 }
 
+// ---- op een trage computer gaat het even snel ----
+{
+  const duur = [1 / 60, 1 / 4].map((dt) => {
+    begin(-37.5, -75, 198);
+    wacht(20, () => !!BL.bereik, dt);
+    BL.laden();
+    const laden = wacht(60, () => !BL.laadt && !BL.bezig && BL.wagen.kraan.rust, dt),
+      n = BL.aantal;
+    BL.lossen();
+    const lossen = wacht(60, () => BL.wagen.rustig && BL.L.every((b) => b.waar === 'ligt'), dt);
+    assert.ok(n > 0 && !BL.aantal, `Laden en lossen lukt niet met stappen van ${dt} s`);
+    return [n, laden, lossen];
+  });
+  console.log(
+    'laden en lossen bij 60 en 4 beelden per seconde',
+    duur.map((d) => d.map((v) => +v.toFixed(1)).join(' ')),
+  );
+  assert.equal(duur[0][0], duur[1][0]);
+  for (const i of [1, 2]) assert.ok(Math.abs(duur[0][i] - duur[1][i]) < 2.5, 'Op een trage computer duurt het langer');
+}
+
 // ---- wegrijden terwijl de kraan nog reikt: de baal blijft liggen en het vak is weer vrij ----
 begin(-37.5, -75, 198);
 wacht(20, () => !!BL.bereik);
@@ -256,18 +277,19 @@ t.in.gas = 0;
 assert.ok(zei('weggereden') && !BL.bezig && BL.vakken.every((b) => !b), 'De kraan laat niet los bij wegrijden');
 
 // ---- een losse baal rolt voor de trekker uit, ook zonder wagen; de trekker rijdt er niet doorheen ----
-BL.koppel(null);
-t.zetKar(null);
-{
+for (const dt of [1 / 60, 1 / 4]) {
+  begin(-37.5, -75, 198);
+  BL.koppel(null);
+  t.zetKar(null);
   const b = BL.L[8],
     k = Math.atan2(-(b.p.x + 40), -(b.p.z - 60));
   t.neerzetten(b.p.x + Math.sin(k) * 7, b.p.z + Math.cos(k) * 7, k);
   t.v = 0;
   const van = b.p.clone();
   let diep = 9;
-  t.in.gas = 0.5;
-  for (let i = 0; i < 6 / DT; i++) {
-    stap();
+  t.in.gas = 0.6;
+  for (let i = 0; i < 9 / dt; i++) {
+    stap(dt);
     const v = -(b.p.x - t.x) * Math.sin(t.kijk) - (b.p.z - t.z) * Math.cos(t.kijk),
       o = Math.abs((b.p.x - t.x) * Math.cos(t.kijk) - (b.p.z - t.z) * Math.sin(t.kijk));
     if (o < 0.8) diep = Math.min(diep, v);
