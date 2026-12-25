@@ -48,6 +48,9 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
   };
   if (f === 'app.js') {
     lijst('const HULP = {', '\n};');
+    lijst('HULP.chinook = tik', '];\n');
+    lijst('HULP.parachute = tik', '\n    ];');
+    lijst('HULP.parachutePad = [', '\n];');
     lijst('HULP.f35 = tik', '\n    ];');
     lijst('HULP.f35Pad = [', '\n];');
     lijst('HULP.voetbal = tik', '\n    ];');
@@ -55,6 +58,7 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     lijst('HULP.samen = [', '\n];');
     lijst('const TOETSEN = [', '\n];');
   }
+  if (f === 'ringen.js') for (const m of s.matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
   if (f === 'orgel.js') for (const m of s.slice(s.indexOf('WIJSJES')).matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
   if (f === 'rit.js') lijst('export const CAMERA = {', '\n};');
   if (f === 'meting.js') {

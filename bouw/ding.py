@@ -1,5 +1,6 @@
 """Losse dingen: bomen, struiken, lantaarns, borden, banken, auto's, koeien. Schrijft lijsten van 8 byte per stuk."""
 
+import bloesem
 from tuin import *
 
 NWL = [l for _, l in NW]
@@ -37,7 +38,7 @@ ECHT = json.load(open(BRON + "/bomen.json"))  # gemeten hoogtes en plekken, zie 
 GR = [(g, g.area) for s, g, l, t, z in T if s in ("groen", "bos")]
 GRT = STRtree([g for g, a in GR])
 tel = collections.Counter()
-for (x, y), dn, gemeten in zip(TP, nb, ECHT["straat"]):
+for nummer, ((x, y), dn, gemeten) in enumerate(zip(TP, nb, ECHT["straat"])):
     s = straat(x, y)
     naam, dd = (s[0], s[3]) if s else ("", 99)
     v = None
@@ -59,10 +60,10 @@ for (x, y), dn, gemeten in zip(TP, nb, ECHT["straat"]):
         v = int([3, 5, 5, 2][int(z * 4)])
         h = r.normal(6.6 if v != 2 else 8, 0.7)
     else:
-        v = int([3, 2, 4, 5, 6, 3][int(z * 6)])
+        v = int([3, 2, 4, 5, 9, 3][int(z * 6)])
         if v == 4 and r.random() < 0.45:  # berken staan er, maar niet in hele rijen
             v = 3
-        h = r.normal({3: 8.5, 2: 9.5, 4: 10.0, 5: 6.4, 6: 5.2}[v], 0.9)
+        h = r.normal({3: 8.5, 2: 9.5, 4: 10.0, 5: 6.4, 9: 5.2}[v], 0.9)
     if gemeten < 2.2:  # nog niet geplant toen er gemeten werd
         h = r.uniform(3.2, 4.4)
     else:
@@ -75,6 +76,9 @@ for (x, y), dn, gemeten in zip(TP, nb, ECHT["straat"]):
             v = 3
     if y > 140 and dd > 40 and r.random() < 0.3:
         v, h = 8, min(h, r.normal(4.6, 0.5))
+    tint = 255 if v in (2, 10) and r.random() < 0.045 else int(r.integers(70, 190))
+    if nummer in bloesem.STRAAT:
+        v, tint = bloesem.STRAAT[nummer]
     zet(
         "boom",
         x,
@@ -82,7 +86,7 @@ for (x, y), dn, gemeten in zip(TP, nb, ECHT["straat"]):
         r.uniform(0, 6.28),
         max(3.2, h),
         v,
-        255 if v in (2, 10) and r.random() < 0.045 else int(r.integers(70, 190)),
+        tint,
     )
     tel[v] += 1
 print("bomen gemeente", dict(tel))
@@ -111,7 +115,7 @@ def bosboom(x, y, q):
             y,
             r.uniform(0, 6.28),
             r.normal(12.5, 2.2),
-            int(r.choice([1, 10, 2, 3, 4, 7], p=[0.24, 0.24, 0.2, 0.14, 0.12, 0.06])),
+            int(r.choice([1, 10, 2, 3, 4, 7], p=[0.26, 0.26, 0.2, 0.14, 0.12, 0.02])),
             int(r.integers(60, 190)),
         )
 
@@ -184,20 +188,29 @@ def naast_pad(x, y, ruim):
 
 
 nt = 0
-for x, y, h, straal in ECHT["los"]:
+RIJBAAN = unie(SNEL).buffer(12).buffer(-10)
+NAALD = set(json.load(open(BRON + "/naaldbomen.json")))  # altijd groene bomen, zie boomfoto.py
+for nummer, (x, y, h, straal) in enumerate(ECHT["los"]):
+    if RIJBAAN.contains(Point(x, y)):  # lichtmasten en het portaal, die maakt snelweg.py
+        continue
     x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
     if hs(COL, x, y) or schoolplein.RAND.buffer(3).contains(Point(x, y)):
+        continue
+    if h < 3.1 and volkstuin.OMTREK.contains(Point(x, y)):  # kasjes en bonenstaken, die maakt volkstuin.py
         continue
     t = int(r.integers(60, 195))
     if h < 3.1:
         zet("struik", x, y, r.uniform(0, 6.28), h, int(r.choice([0, 1, 2])), t)
         continue
-    if straal / h < 0.24 and h > 4 and r.random() < 0.55:
-        v = 7  # smal en hoog: meestal een conifeer
+    if nummer in bloesem.SOORT:
+        v, t = bloesem.SOORT[nummer]
+        h = min(h, 9.0)
+    elif nummer in NAALD:
+        v = 7
     elif h < 6.5:
-        v = int(r.choice([9, 5, 6, 3], p=[0.42, 0.16, 0.24, 0.18]))
+        v = int(r.choice([9, 5, 3], p=[0.6, 0.18, 0.22]))
     elif h < 12:
-        v = int(r.choice([3, 2, 4], p=[0.5, 0.3, 0.2]))
+        v = int(r.choice([3, 2, 4], p=[0.3, 0.2, 0.5] if straal / h < 0.24 else [0.5, 0.3, 0.2]))
     else:
         v = int(r.choice([10, 2], p=[0.5, 0.5]))
     zet("boom", x, y, r.uniform(0, 6.28), min(h, 21), v, t)
@@ -374,6 +387,31 @@ for s, g, l, t, z in T:
                         ns_ += 1
                 s_ += r.uniform(5.6, 12)
 print("auto in vakken", np_, "langs de weg", ns_, "totaal", len(OBJ["auto"]))
+# het grindveld achter het winkelcentrum, met de vakken van de luchtfoto: (dwars, langs) vanaf het midden
+AF = np.array([0.322, 0.947]) / np.hypot(0.322, 0.947)
+ra = np.random.default_rng(8)
+for u, plek_ in (
+    (-6.7, (32, 36.5, 20.3, 17.6, 13.8, 11.2, 5, -19.3, -23, -28.2, -31.2)),
+    (4.7, (20.6, 14.5, 11, 8, 0)),
+):
+    for v in plek_:
+        p = np.array([-609.0, -252.0]) + AF * v + np.array([AF[1], -AF[0]]) * u
+        ro = math.atan2(-AF[0], AF[1]) + (math.pi if ra.random() < 0.3 else 0)
+        zet("auto", *p, ro + ra.normal(0, 0.03), AUTO_MAAT, int(ra.choice(8, p=AUTO_SOORT)), int(ra.integers(0, 12)))
+# een auto die om een boom of paal heen zou staan, is er niet
+STAM = np.array([o[:2] for n in ("boom", "lamp", "bord", "naambord", "paaltje") for o in OBJ.get(n, ())])
+STT = cKDTree(STAM)
+
+
+def past_auto(o):
+    d = STAM[STT.query_ball_point(o[:2], 2.6)] - o[:2]
+    c, s = math.cos(o[2]), math.sin(o[2])
+    return not ((np.abs(d @ (c, s)) < 2.25) & (np.abs(d @ (-s, c)) < 1.05)).any()
+
+
+na_ = len(OBJ["auto"])
+OBJ["auto"] = [o for o in OBJ["auto"] if past_auto(o)]
+print("auto's om een boom of paal", na_ - len(OBJ["auto"]))
 for x, y, ro, *_ in OBJ["auto"]:
     d_ = np.array([math.cos(ro), math.sin(ro)])
     lijn(COL, np.array([x, y]) - d_ * 1.4, np.array([x, y]) + d_ * 1.4, 1.5)
