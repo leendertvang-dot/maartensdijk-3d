@@ -229,7 +229,8 @@ een geclaimde taak eruit:
   luiken zijn een aanname. Bestanden: `bouw/tabel_dorpsweg.py`, `bouw/tabel_groot.py`, `bouw/tuin.py`, `bouw/ding.py`.
 - `Aan het werk` (Claude, branch `claude/volkstuinen`, sinds 25-12-2026) **Volkstuinen en begraafplaats.** Langs het Oostveensepad
   ligt nu een kaal wit vlak. In het echt zijn dat moestuinen met schuurtjes en kasjes, met de begraafplaats ernaast. Bestanden:
-  `bouw/volkstuin.py` (nieuw), `bouw/tuin.py`, `bouw/wereld.py`.
+  `bouw/volkstuin.py` (nieuw), `bouw/tuin.py`, `bouw/wereld.py`. Ook de tennisbanen ernaast: oranje gravel met lijnen, netten en
+  hekken. Bestanden: `bouw/tennis.py` (nieuw), `bouw/bodem.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
 - `Afgerond` **Geparkeerde auto's en strepen netter.** Gewone Nederlandse autokleuren, donkere naden in plaats van lichte, en de
   witte strepen op de Dorpsweg lopen door bij de kerk. Gras achter je rug of op straat wordt niet meer getekend: 11% minder
