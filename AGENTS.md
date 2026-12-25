@@ -255,7 +255,6 @@ Een huis aanpassen gaat zo:
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/samenbal.mjs` speelt een hele voetbalwedstrijd na over een slechte lijn, en dan een stukje met twee bezoekers.
   `BEELD=0` rekent alleen.
-
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
   `MOB=1` als telefoon. Beelden in `werk/race_*.png`.
