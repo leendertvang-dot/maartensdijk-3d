@@ -135,7 +135,7 @@ een geclaimde taak eruit:
   Bouwt voort op `src/f35.js`.
 - `Aan het werk` (Claude, branch `claude/parachute`, sinds 25-12-2026) **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
   Bouwt voort op `src/chinook.js`.
-- `Nieuw` **Laadklep van de Chinook.** Laat de klep opengaan als je met de parachute springt. Het model heeft nog geen losse
+- `Aan het werk` (Claude, branch `claude/laadklep`, sinds 25-12-2026) **Laadklep van de Chinook.** Laat de klep opengaan als je met de parachute springt. Het model heeft nog geen losse
   klep. Bestanden: `bouw/chinook.py`, `src/chinook.js`.
 
 ## Leven in het dorp
