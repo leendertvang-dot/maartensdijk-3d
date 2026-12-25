@@ -50,8 +50,8 @@ assert.ok(meest <= GRENS, `te veel driehoeken: ${meest}`);
 const uitslag = await p.evaluate(async (zwaar) => {
   const G = M.G,
     R = M.R,
-    BR = 640,
-    HO = 360,
+    BR = 480,
+    HO = 270,
     doel = R.getRenderTarget(),
     rt = new M.B.rv.constructor(BR, HO),
     teken = () => {
@@ -112,7 +112,7 @@ const uitslag = await p.evaluate(async (zwaar) => {
 for (const [naam, plek, d, ruis] of uitslag) {
   assert.equal(ruis, 0, `${naam} op ${plek}: twee keer hetzelfde tekenen geeft niet hetzelfde beeld`);
   // waar twee blaadjes precies even ver weg staan, beslist de volgorde: dat scheelt hooguit een enkel punt
-  assert.ok(d <= 3, `${naam} op ${plek}: ${d} beeldpunten anders dan met alle bomen`);
+  assert.ok(d <= 2, `${naam} op ${plek}: ${d} beeldpunten anders dan met alle bomen`);
 }
 console.log(`${uitslag.length} beelden gelijk aan het beeld met alles erin`);
 // Van huizen heel ver weg blijft alleen het grofste over. Dat mag je op de grond niet zien.
