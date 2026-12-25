@@ -10,6 +10,7 @@ NBY = 20
 
 
 class Bak:
+    RUIT = 200  # vanaf hier: ramen met kleine ruiten, die tekent de shader zelf (basis.py, wereld.js)
     PLEK = {}  # nummer in lagen.json -> plek in de stapel van motor.js, voor materiaal dat achter de ramen staat
 
     def __init__(s):
@@ -165,6 +166,7 @@ class Bak:
             )
             for a, b in s.PLEK.items():  # materiaal dat er later bij kwam
                 nr[la == a] = b
+            nr = np.where(la >= s.RUIT, 120 + la - s.RUIT, nr)
             C[:, 3] = nr.astype(np.uint8)
             # gelijke punten samenvoegen
             raw = np.concatenate(
