@@ -179,7 +179,7 @@ een geclaimde taak eruit:
   doeltrappen (Claude). Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `bouw/voetbal.py`, `bouw/schoolplein.py`.
 - `Afgerond` **Andere toetsen bij voetbal.** Wens van Wim: X is passen, en zonder bal vasthouden om hem af te pakken; C is
   schieten, Z is rennen. De oude toetsen werken ook nog (Claude). Bestanden: `src/app.js`, `src/wedstrijd.js`.
-- `Nieuw` **Boerderij 1: gras dat verandert.** Idee van Wim: een boerderij waar je zelf het land bewerkt, zoals in een
+- `Aan het werk` (Claude, branch `claude/boerderij-gras`, sinds 25-12-2026) **Boerderij 1: gras dat verandert.** Idee van Wim: een boerderij waar je zelf het land bewerkt, zoals in een
   landbouwsimulator. Begin met één weiland dat per plek onthoudt of het gras hoog staat, gemaaid is of op een rij ligt, en
   dat ook laat zien. Rekenen apart van beeld, in eigen bestanden. Kan los van de machines.
 - `Nieuw` **Boerderij 2: maaier.** Achter je eigen trekker, maait het hoge gras van Boerderij 1. Gebruik `src/kar.js` uit
