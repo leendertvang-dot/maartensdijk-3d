@@ -124,6 +124,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hark.js`, `harkklus.js`    | De dubbele cirkelhark, op dezelfde manier: veegt gemaaid gras op een rij                                           |
 | `pers.js`, `persklus.js`    | De balenpers, op dezelfde manier: raapt de rij op en laat er ronde balen uit rollen, die balen.js overneemt        |
 | `kipper.js`, `kipklus.js`   | De kipper, op dezelfde manier: bak omhoog, klep open en een hoop gras op de grond                                  |
+| `erf.js`, `erfklus.js`      | Het erf: de vaste plek van elke machine, kiezen welke erachter komt, en de tellers                                 |
+| `erfvloer.js`               | De betonplaten van het erf; er groeien daar geen gras en struiken                                                  |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
 | `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen                                      |
 | `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                                 |
@@ -271,6 +273,8 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/maaien_*.jpg`.
 - `node test/harken.mjs` harkt een baan en het hele weiland, en kijkt of er geen gras kwijtraakt. Met `beeld` erachter komen er
   beelden in `werk/harken_*.jpg`.
+- `node test/erf.mjs` kiest op het erf elke machine, ook staand op een telefoon, en rijdt ermee weg. Met `beeld` erachter
+  komen er plaatjes in `werk/`.
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/persen.mjs` perst een rij tot balen, en kijkt of er niets blijft liggen en de balen goed terechtkomen. Met `beeld`
   erachter komen er beelden in `werk/persen_*.jpg`.

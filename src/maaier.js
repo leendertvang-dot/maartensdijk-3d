@@ -279,7 +279,7 @@ export class Maaier {
   }
   // ---- wat de motor van alles wat beweegt wil weten ----
   bij(oog, f) {
-    this.W.g.visible = this.zichtbaar && Math.hypot(oog.x - this.x, oog.z - this.z, oog.y) < 900 * f;
+    this.W.g.visible = this.zichtbaar && Math.hypot(oog.x - this.x, oog.z - this.z, oog.y) < (this.ver || 900) * f;
   }
   dingen() {
     if (!this.vers) this.W.vorig.copy(this.W.nu);

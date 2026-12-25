@@ -1,6 +1,7 @@
 // Werken met de trekker op het scherm: knoppen, toetsen, uitleg, de teller en de stippen op de kaart. Balen halen zelf doet
 // balen.js, maaien, harken, persen en kiepen doen maaiklus.js, harkklus.js, persklus.js en kipklus.js.
 import { Balen } from './balen.js';
+import { Erfklus } from './erfklus.js';
 import { Harkklus } from './harkklus.js';
 import { Kipklus } from './kipklus.js';
 import { Maaiklus } from './maaiklus.js';
@@ -71,6 +72,7 @@ export class Balenklus {
     this.PK = new Persklus({ ...app, B: this.B });
     this.KK = new Kipklus(app);
     this.klussen = [this.MK, this.HK, this.PK, this.KK];
+    this.EK = new Erfklus(app, this); // kiezen op het erf
     this.volgende = null; // wat B hierna aankoppelt: 'balen', 'kipper', 'maaier', 'hark' of 'pers'
     this.klaar = false;
     this.verteld = false; // de uitleg bij de eerste keer
@@ -130,20 +132,26 @@ export class Balenklus {
   }
   // ---- wat de knoppen doen; ze geven terug of ze iets te doen hadden ----
   /** aankoppelen of afkoppelen; bij het weiland eerst de maaier, de hark of de pers, en na het afkoppelen de volgende */
-  wagen() {
+  wagen(alleenLos) {
     const v = this.trekker,
-      { MK, HK, PK, KK, werktuig } = this;
+      { MK, HK, PK, werktuig } = this;
     if (!v) return false;
     if (werktuig) {
       if (!werktuig.los(v)) return true;
       if (werktuig === MK) this.losgemaakt(t('De maaier staat los. Nog een keer koppelt de hark aan.'), 'hark');
       else if (werktuig === HK) this.losgemaakt(t('De hark staat los. Nog een keer koppelt de balenpers aan.'), 'pers');
-      else if (werktuig === KK)
+      else if (werktuig === this.KK)
         this.losgemaakt(t('De kipper staat los. Nog een keer koppelt de maaier aan.'), 'maaier');
       else this.losgemaakt(t('De balenpers staat los. Nog een keer koppelt de balenwagen aan.'), 'balen');
       return true;
     }
-    const wat = this.metWagen || !this.allemaal ? 'balen' : (this.volgende ?? this.eerst);
+    if (alleenLos && !this.metWagen) return false;
+    return this.hangAan(this.metWagen || !this.allemaal ? 'balen' : (this.volgende ?? this.eerst));
+  }
+  /** een machine achter de trekker: 'balen', 'kipper', 'maaier', 'hark' of 'pers' */
+  hangAan(wat) {
+    const v = this.trekker,
+      { MK, HK, PK, KK } = this;
     if (wat === 'balen') return this.balenwagen();
     if (v.snelheid > 1.5) return this.zeg('stilstaan') || true;
     if ({ maaier: MK, hark: HK, pers: PK, kipper: KK }[wat].koppel(v)) {
@@ -229,6 +237,7 @@ export class Balenklus {
   /** toets ingedrukt; geeft of die hier iets betekent */
   toets(code) {
     if (code === 'KeyB') return this.wagen();
+    if (this.EK.toets(code)) return true;
     if (!this.hangt) return false;
     if (code === 'KeyE') return this.laden();
     if (code === 'KeyQ') return this.lossen();
@@ -295,10 +304,14 @@ export class Balenklus {
     // het weiland komt later dan de balen; zonder maaier kun je nog wel balen halen
     if (!this.maaiT && this.M.weiland)
       this.maaiT = Promise.all(this.klussen.map((k) => k.laad())).then(
-        () => (B.werktuigen = this.klussen.map((k) => k.W)),
+        () => {
+          B.werktuigen = this.klussen.map((k) => k.W);
+          this.EK.begin();
+        },
         (e) => console.warn('maaier, hark, pers of kipper niet geladen', e),
       );
     for (const k of this.klussen) k.beweeg(dt);
+    this.EK.tik(dt);
     if (!this.metWagen) return;
     const kan = B.bereik && !B.laadt && !B.wagen.wilKiep ? 1 : 0,
       nu = `${B.aantal} ${kan} ${B.laadt} ${B.wagen.wilKiep}`;
