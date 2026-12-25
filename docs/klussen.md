@@ -212,6 +212,10 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude Opus 5.6, 25-12-2026) **Huizen heel ver weg zuiniger.** Wie op de grond staat, krijgt op stand Normaal
   verder dan 420 meter alleen nog daken en hele muren. Dat scheelt 23.000 tot 33.000 driehoeken per blik. In zeven proefbeelden
   van twee miljoen beeldpunten waren er hooguit 41 anders. In `src/laad.js`, `src/wereld.js` en `test/driehoeken.mjs`.
+- `Aan het werk` (Claude, branch `claude/trage-laptop`, sinds 25-12-2026) **Op een trage laptop meteen soepel (hoge prioriteit).** Wens
+  van Wim, op zijn laptop is het spel heel zwaar. Op Automatisch begint een computer op Zeer hoog en zakt pas na zeventig beelden. Op
+  een trage laptop duurt dat lang, en bij elk bezoek opnieuw. Sneller terugschakelen en onthouden wat lukte. De standaard blijft Zeer
+  hoog en een eigen keuze blijft staan. In `src/app.js` alleen de automatische kwaliteit, afgestemd op `claude/kwaliteit-overal`.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
