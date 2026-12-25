@@ -2,6 +2,7 @@ import { Motor, STAND } from './motor.js';
 import { Speler } from './speler.js';
 import { Geluid } from './geluid.js';
 import { Rit } from './rit.js';
+import { LAAGSTE } from './parachute.js';
 import { STANDEN } from './camera.js';
 import { EigenFiets } from './eigenfiets.js';
 import { Leven } from './leven.js';
@@ -48,7 +49,7 @@ let M,
   hoogste = gekozen === null && !tik,
   plek = null,
   meldT = 0,
-  R, // auto, trekker, helikopter, F-35 en Chinook
+  R, // auto, trekker, helikopter, F-35, Chinook en parachute
   V, // verkeer, vogels en eenden
   VB, // voetbalveld
   SP, // de spelers in beeld, pas geladen bij de eerste wedstrijd
@@ -246,8 +247,30 @@ const HULP = {
 };
 HULP.trekker = tik ? HULP.auto : [...HULP.auto.slice(0, -1), ['X', 'uitstappen']];
 HULP.trekkerPad = HULP.autoPad;
-HULP.chinook = tik ? HULP.heli : [...HULP.heli.slice(0, -1), ['K', 'landen en uitstappen']];
-HULP.chinookPad = HULP.heliPad;
+HULP.chinook = tik
+  ? [...HULP.heli.slice(0, -1), ['Parachute', 'eruit springen']]
+  : [...HULP.heli.slice(0, -1), ['O', 'eruit springen'], ['K', 'landen en uitstappen']];
+HULP.chinookPad = [...HULP.heliPad, ['B', 'eruit springen']];
+HULP.parachute = tik
+  ? [
+      ['Parachute', 'parachute openen'],
+      ['Links slepen', 'sturen en vaart maken'],
+      ['Naar achteren slepen', 'remmen, vlak voor de grond'],
+      ['Rechts slepen', 'rondkijken'],
+    ]
+  : [
+      ['Spatie', 'parachute openen'],
+      ['A D', 'sturen'],
+      ['W', 'sneller'],
+      ['S', 'remmen, vlak voor de grond'],
+      ['C', 'andere camera'],
+    ];
+HULP.parachutePad = [
+  ['B', 'parachute openen'],
+  ['Linker stick', 'sturen en vaart maken'],
+  ['Naar achteren', 'remmen, vlak voor de grond'],
+  ['Y', 'andere camera'],
+];
 HULP.f35 = tik
   ? [
       ['Pijlen', 'omhoog en omlaag'],
@@ -349,10 +372,62 @@ function toonRit() {
   $('#m_hoogvak').hidden = !lucht;
   if (s) $('#schop').hidden = true;
   $('#duim').hidden = !s || !tik;
-  $('#d_op').hidden = $('#d_neer').hidden = !lucht;
+  $('#d_op').hidden = $('#d_neer').hidden = !lucht || s === 'parachute';
+  springKnop();
   $('#d_hand').hidden = $('#d_toet').hidden = !s || lucht;
   body.classList.toggle('rijdt', !!s);
   if (!W) rijhulp(s);
+}
+/** de knop om te springen en het doek te openen */
+function springKnop() {
+  const v = R?.v,
+    val = v?.fase === 'val',
+    k = $('#d_spring');
+  k.hidden = v?.soort !== 'chinook' && !val;
+  k.setAttribute('aria-label', t(val ? 'Parachute openen' : 'Springen met parachute'));
+}
+/** uit de Chinook springen, en daarna het doek open; geeft of dat hier iets betekent */
+function parachute() {
+  const v = R?.v;
+  if (F?.aan) return false;
+  if (R?.wacht) return true; // de laadklep gaat al open
+  if (!['chinook', 'parachute'].includes(v?.soort)) return false;
+  if (v.soort === 'parachute') v.trek();
+  else springUit();
+  return true;
+}
+async function springUit() {
+  R.wacht = true;
+  try {
+    const nee = await R.spring();
+    if (nee === 'niet') return;
+    if (nee) {
+      const tekst =
+        nee === 'laag'
+          ? t('Stijg eerst op tot {0} meter boven de grond, dan kun je springen.', LAAGSTE)
+          : t('Vlieg eerst boven het dorp, dan kun je springen.');
+      return melding(tekst, 3600);
+    }
+    RL.stop();
+    waas();
+    M.belVers = true;
+    toonRit();
+    melding(
+      t(
+        pad
+          ? 'Je springt! Met B gaat je parachute open.'
+          : tik
+            ? 'Je springt! Tik op de parachute om hem te openen.'
+            : 'Je springt! Met de spatiebalk gaat je parachute open.',
+      ),
+      4200,
+    );
+  } catch (e) {
+    console.error(e);
+    melding(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'), 4500);
+  } finally {
+    R.wacht = false;
+  }
 }
 async function rijd(soort) {
   if (staat !== 'lopen' || R.wacht) return;
@@ -367,6 +442,7 @@ async function rijd(soort) {
       RL.stop();
       return melding(t('Hij vliegt terug naar het dorp en landt daar. Nog een keer drukken: meteen daarheen.'), 5200);
     }
+    if (r === 'hangt') return melding(t('Land eerst met je parachute.'), 2600);
     if (r === 'buiten') return melding(t('Hier kun je niet uitstappen. Vlieg eerst terug naar het dorp.'), 3600);
     if (r === 'remt' || zelfde) return;
   }
@@ -867,6 +943,10 @@ $('#k_trekker').onclick = () => rijd('trekker');
 $('#k_heli').onclick = () => rijd('heli');
 $('#k_f35').onclick = () => rijd('f35');
 $('#k_chinook').onclick = () => rijd('chinook');
+$('#d_spring').onclick = () => {
+  parachute();
+  doek.focus();
+};
 $('#k_camera').onclick = () => {
   camera();
   doek.focus();
@@ -928,7 +1008,7 @@ doek.addEventListener(
 );
 $('#k_geluid').onclick = () => geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
 // Met een duim op de joystick levert een tik van de andere hand geen gewone klik op.
-for (const knop of document.querySelectorAll('.balk button, #mini')) {
+for (const knop of document.querySelectorAll('.balk button, #mini, #d_spring')) {
   knop.addEventListener('pointerup', (e) => {
     if (e.pointerType !== 'touch' || e.isPrimary) return;
     if (knop.contains(document.elementFromPoint(e.clientX, e.clientY))) knop.click();
@@ -960,6 +1040,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyP') foto(true);
   else if (e.code === 'KeyT') flares() || toeter(true);
   else if (e.code === 'KeyL') scheer();
+  else if (e.code === 'KeyO') parachute() || melding(t('Springen kan uit een vliegende Chinook. Stap in met K.'), 3600);
   else if (RL.aan && e.code === 'KeyN') RL.ga(RL.i + 1);
   else if (RL.aan && e.code === 'KeyB') RL.ga(RL.i - 1);
   else if (e.code === 'KeyC') camera(undefined, e.shiftKey);
@@ -1298,7 +1379,7 @@ const PAD = new Pad({
     const d = $('dialog[open]');
     if (d) d.close();
     else if (F?.aan) foto(false);
-    else if (staat === 'lopen') scheer();
+    else if (staat === 'lopen') parachute() || scheer();
   },
   x: (in_) => (W ? (ook.hoogPad = in_) : staat === 'lopen' && ((in_ && !$('dialog[open]') && flares()) || toeter(in_))),
   y: (in_) => (W ? (ook.trucPad = in_) : in_ && staat === 'lopen' && !$('dialog[open]') && camera()),
@@ -1393,6 +1474,14 @@ const TOETSEN = [
     ['Spatie, Shift', 'omhoog en omlaag'],
     ['W S, A D', 'vooruit en achteruit, draaien'],
     ['Q E', 'opzij'],
+  ],
+  [
+    'Chinook en parachute',
+    ['K', 'instappen, landen en uitstappen'],
+    ['O', 'eruit springen'],
+    ['Spatie', 'parachute openen'],
+    ['A D', 'sturen'],
+    ['S', 'remmen, vlak voor de grond'],
   ],
   [
     'F-35',
@@ -1602,7 +1691,8 @@ function lus(nu) {
     mt = nu + 90;
     if (R.v) {
       $('#m_snel').textContent = Math.round(R.v.snelheid * 3.6);
-      if (R.v.lucht) $('#m_hoog').textContent = Math.round(R.v.pos.y);
+      if (R.v.lucht) $('#m_hoog').textContent = Math.max(0, Math.round(R.v.pos.y));
+      if (R.v.soort === 'parachute') springKnop();
     }
     mini();
     straat(nu);
@@ -1752,7 +1842,11 @@ function leef(dt) {
     };
     R.opGeland = () => {
       if (R.uit) R.klaar();
-      else melding(t('Geland'), 1500);
+      else
+        melding(
+          t({ zacht: 'Zacht geland, netjes!', hard: 'Dat was een harde landing' }[R.v.landing] || 'Geland'),
+          R.v.landing ? 2600 : 1500,
+        );
     };
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
     stand(beginStand());
@@ -1782,6 +1876,7 @@ function leef(dt) {
           await R.haal('trekker');
           await R.haal('f35');
           await R.haal('chinook');
+          await R.haal('parachute');
         } catch (e) {
           console.error(e);
         }

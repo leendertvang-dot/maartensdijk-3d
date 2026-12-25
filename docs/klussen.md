@@ -149,10 +149,11 @@ een geclaimde taak eruit:
   `src/geluid.js`, `bouw/chinook.py`.
 - `Aan het werk` (Claude, branch `claude/ringenspel`, sinds 25-12-2026) **Ringenspel met de F-35.** Idee van Wim: vlieg door ringen boven het dorp en haal punten, in tien levels.
   Bouwt voort op `src/f35.js`.
-- `Aan het werk` (Claude, branch `claude/parachute`, sinds 25-12-2026) **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
-  Bouwt voort op `src/chinook.js`.
-- `Aan het werk` (Claude, branch `claude/laadklep`, sinds 25-12-2026) **Laadklep van de Chinook.** Laat de klep opengaan als je met de parachute springt. Het model heeft nog geen losse
-  klep. Bestanden: `bouw/chinook.py`, `src/chinook.js`.
+- `Afgerond` **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit met toets O, open de parachute
+  met spatie, stuur en rem vlak voor de grond. De Chinook landt daarna zelf bij je in de buurt (Claude). Bestanden:
+  `src/parachute.js`, `src/valscherm.js`, `src/rit.js`, `src/camera.js`, `src/app.js`, `test/parachute.mjs`.
+- `Afgerond` **Laadklep van de Chinook.** De klep zakt open voordat je springt en is een oprit als hij geparkeerd staat. Daarachter
+  zit een laadruim met klapbanken (Claude). Bestanden: `bouw/chinook.py`, `src/chinook.js`, `src/rit.js`.
 
 ## Leven in het dorp
 
@@ -218,8 +219,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Verkeer op de Tolakkerweg.** Zes auto's rijden tussen noord, zuid en de Dorpsweg over de rotonde. Ze geven voorrang
   en stoppen voor wie oversteekt. Auto's van de Dorpsweg rijden nu door de rotonde op (Claude). Bestanden: `src/rotonde.js`,
   `src/verkeer.js`.
-- `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Fietsers en de trekker verdwijnen vlak voor de rotonde.** Aan de westkant van de Dorpsweg springen ze naar de andere
-  kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
+- `Afgerond` **Fietsers en de trekker rijden door bij de rotonde.** Fietsers steken over en nemen het fietspad naar het zuiden, de
+  trekker neemt de rotonde. Terug komen ze ook zo. Ook hielden auto's elkaar soms voorgoed tegen vlak voor de rotonde, onder meer
+  omdat de rijstroken daar te dicht bij elkaar lagen; dat is verholpen (Claude). Bestanden: `src/fietspad.js`, `src/rotonde.js`,
+  `src/verkeer.js`, `src/weg.js`.
 - `Afgerond` **De A27 zoals hij is.** Geen bomen meer op de rijbaan. Wel dubbele lichtmasten, vangrails, het portaal met
   matrixborden en het lage groene scherm, op de gemeten plek en hoogte (Claude). Bestanden: `bouw/snelweg.py`,
   `bouw/bodem.py`, `bouw/ding.py`, `bouw/wegen.py`, `src/snelweg.js`.
@@ -233,8 +236,8 @@ een geclaimde taak eruit:
   de zwembaden die het echt zijn, op platte daken liggen zonnepanelen en lichtkoepels, en brede erven zijn grind of beton
   (Claude). Bestanden: `bouw/anders.py`, `bouw/platdak.py`, `bouw/dakfoto.py`, `bouw/tuin.py`, `bouw/huis.py`,
   `bouw/gebouw.py`, `bouw/grond.py`, `bouw/bodem.py`.
-- `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Rotondetest valt soms om.** `test/rotonde.mjs` zet een stilstaande auto op de rotonde, ook als daar net een auto
-  rijdt. Die zit er dan in vast en de test keurt af. Kies eerst een moment waarop de plek vrij is.
+- `Afgerond` **Rotondetest valt soms om.** `test/rotonde.mjs` wacht nu tot de plek voor de stilstaande auto vrij is, en speelt
+  met een vaste toevalsreeks, zodat de uitslag elke keer gelijk is (Claude).
 - `Afgerond` **Geen blauwe of groene stenen.** Bestrating kan alleen nog grijs, bruin of rood zijn, en bomen met rood blad
   zijn van bovenaf niet meer paars (Claude). Bestanden: `bouw/bodem.py`, `bouw/tuin.py`, `src/groen.js`.
 - `Afgerond` **Bloesembomen waar ze echt staan.** Wit, magnolia, roze en donkerrood blad, met de hand afgelezen van de
@@ -242,7 +245,7 @@ een geclaimde taak eruit:
 - `Afgerond` **De werf langs het spoor.** Hopen zand, grond en puin, betonnen vakken, afvalbakken en stapels, gemeten op de
   luchtfoto. Het land ernaast is weer gras met een zandplek, en het boerenpad in het zuidoosten ligt van betonplaten
   (Claude). Bestanden: `bouw/werf.py`, `bouw/bodem.py`, `bouw/tuin.py`.
-- `Nieuw` **Zuidpunt van de werf.** De smalle strook langs het spoor, ten zuiden van de groene loods, ligt vol stapels
+- `Aan het werk` (Claude, branch `claude/werf-zuid`, sinds 25-12-2026) **Zuidpunt van de werf.** De smalle strook langs het spoor, ten zuiden van de groene loods, ligt vol stapels
   steen en hout. Die staan er nog niet. Bestand: `bouw/werf.py`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
