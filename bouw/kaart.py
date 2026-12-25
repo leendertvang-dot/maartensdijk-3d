@@ -2,6 +2,7 @@
 
 from ding import *
 import shutil
+import kerkmaat
 import cairocffi as cairo
 
 UIT = B + "dorp"
@@ -42,6 +43,11 @@ for q in FA:
     Hb[j0:j1, i0:i1] = np.where(t > 0, np.maximum(Hb[j0:j1, i0:i1], z), Hb[j0:j1, i0:i1])
 
 
+# de spits van de Dorpskerk is geen dakvlak maar werpt wel een lange schaduw over de Dorpsweg
+xx, yy = np.meshgrid(X0 + (np.arange(NX) + 0.5) * RES, Y0 + (np.arange(NY) + 0.5) * RES)
+np.maximum(Hb, kerkmaat.spitshoogte(xx, yy).astype(np.float32), out=Hb)
+
+
 def schuif(A, t):
     return cv2.warpAffine(
         A, np.float32([[1, 0, -sx * t / RES], [0, 1, -sy * t / RES]]), (NX, NY), flags=cv2.INTER_LINEAR, borderValue=0
@@ -49,7 +55,7 @@ def schuif(A, t):
 
 
 Sb = np.zeros_like(Hb)
-for k in range(1, 96):
+for k in range(1, 160):
     t = k * RES
     np.maximum(Sb, schuif(Hb, t) - t * TE_, out=Sb)
 # ---- bomen: optische diepte langs de zonnestraal ----
@@ -400,6 +406,7 @@ json.dump(
         h=[HX0, HY0, HX, HY, RH],
         laag=[l["m"] for l in LAG],
         lagen=[l["naam"] for l in LAG],
+        plek={LAG[i]["naam"]: k for i, k in LAAGPLEK.items()},
     ),
     open(UIT + "/dorp.json", "w"),
     separators=(",", ":"),

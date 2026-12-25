@@ -42,8 +42,12 @@ een geclaimde taak eruit:
   en productiebranch; verifieer na een wijziging dat de nieuwe versie daadwerkelijk online staat. Meld eventuele ontbrekende
   Netlify-toegang aan de beheerder. Geen handmatige upload per update.
 
-- `Aan het werk` (Claude, branch `claude/kerktoren`, sinds 24-12-2026) **Dorpskerk: kerktoren verbeteren (hoge prioriteit).** Maak de toren herkenbaar en natuurgetrouw aan de echte
-  Dorpskerk van Maartensdijk, met kloppende verhoudingen, spits, ramen en details. Gebruik referentiefoto's.
+- `Afgerond` **Dorpskerk: kerktoren verbeteren.** De toren is opnieuw gebouwd op de maat van de kaart, vijf bij vijf meter, met
+  hoogten die zijn nagemeten op een foto: achtkante leien spits, omloop met hek, galmgaten met borden, spitsboognissen, muurankers,
+  westingang, vlaggenmast, kruis en haan. De wijzers staan op de echte tijd. De rest van de kerk ging mee: strakke daken met leien
+  in plaats van pannen, topgevels, steunberen, goten en de ramen van het koor (Claude). Bestanden: `bouw/kerkmaat.py`,
+  `bouw/kerk.py`, `bouw/leien.py`, `src/torenklok.js`, `test/toren.mjs`. Geschat en nog niet met een foto vergeleken: de zuidkant
+  van de toren, de hoogte van het traptorentje en de ramen van het schip.
 - `Aan het werk` (Claude, branch `claude/liggend`, sinds 24-12-2026) **Telefoon standaard horizontaal (hoge prioriteit).** Start het spel bij voorkeur in landscape; probeer de
   schermoriëntatie te vergrendelen waar ondersteund en toon anders een duidelijke draaiaanwijzing. Test iPhone en Android.
 - `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,

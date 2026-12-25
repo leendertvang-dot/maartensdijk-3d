@@ -5,9 +5,6 @@ from bijzonder import *
 
 KEYS = {p.i: BK.key(*p.c) for p in PN}
 for p in PN:
-    if p.s == "eigen" and p.id[-6:] == "660351":
-        p.fi = [i for i in p.fi]
-for p in PN:
     for g in p.G:
         g.k = KEYS[p.i]
 ZT = E[:, 4:6]
@@ -29,6 +26,8 @@ uoff = lambda x, y, u: float((x * u[0] + y * u[1]) % 50)
 DKP = {}
 for i in np.where(isw)[0]:
     fa = FA[int(E[i, 6])]
+    if getattr(fa, "eigen", False):  # deze muren tekent kerk.py
+        continue
     p = PN[fa.pi]
     a, b = E[i, :2], E[i, 2:4]
     l = L[i]
@@ -51,8 +50,7 @@ for i in np.where(isw)[0]:
         m, t = p.opb
     else:
         m, t = p.m, p.mt
-    if getattr(p, "toren", None) and fa.o[:, 2].min() > 15:
-        m, t = p.toren
+    m, t = getattr(fa, "steen", None) or (m, t)
     BK.quad(
         ((*a, z0), (*b, z1), (*b, t1), (*a, t0)),
         ((s0, z0), (s0 + l, z1), (s0 + l, t1), (s0, t0)),
@@ -87,7 +85,7 @@ for i in np.where(isw)[0]:
                     k=k,
                 )
     boven = SAME[i] and not dk and p.s == "huis" and 2.2 < z0 < 4.4 and min(t0, t1) - max(z0, z1) > 1.9 and l > 1.5
-    if boven and not getattr(p, "toren", None):  # verdieping achter een uitbouw: gewone ramen
+    if boven:  # verdieping achter een uitbouw: gewone ramen
         o = getattr(p, "o", None) or {}
         vk = NO[i] @ p.front > 0.75
         nn = max(1, round(l / 2.9))
@@ -191,7 +189,7 @@ for i in BD:
     u = U[i]
     za, zb = ZT[i]
     n = (*no, 0)
-    if l < 0.25 or not hasattr(q, "la"):
+    if l < 0.25 or not hasattr(q, "la") or getattr(p, "strak", False):
         continue
     tn = math.tan(math.radians(q.pitch))
     w3 = lambda s, o, z: (a[0] + u[0] * s + no[0] * o, a[1] + u[1] * s + no[1] * o, z)
@@ -336,6 +334,8 @@ for i, j in RD_:
         continue
     seen.add(key)
     p = PN[a.pi]
+    if getattr(p, "strak", False):
+        continue
     z = ZT[i].max()
     u = U[i]
     no = NO[i]

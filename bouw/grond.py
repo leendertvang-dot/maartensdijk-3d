@@ -1,4 +1,5 @@
 from basis import *
+import kerkmaat
 
 bgt = D["bgt"]
 rng = np.random.default_rng(7)
@@ -166,6 +167,9 @@ for i, yr, dt, g, a, V in D["pand"]:
     if not k:
         continue
     p.fp = max(k, key=lambda q: q.area)
+    if str(i)[-6:] == kerkmaat.PAND:  # strakke daken en muren; de plattegrond zelf blijft die van de kaart
+        p.F = kerkmaat.dakvlakken()
+        ps = [Polygon(f[0][:, :2]) for f in p.F]
     p.ps = ps
     p.opp = p.fp.area
     p.c = np.array(p.fp.centroid.coords[0])

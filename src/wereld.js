@@ -245,6 +245,7 @@ export const MATEN = {
   verf: [0, 0.9],
   hout: [0, 0.3],
   schors: [0, 0.1],
+  lei: [0, 0.55],
 };
 export class Wereld {
   constructor(sc, U, info) {
@@ -259,7 +260,7 @@ export class Wereld {
       if (n.startsWith('raam')) return;
       const m = info.laag[i],
         q = MATEN[n] || [0, 0];
-      mt[i < 27 ? i : i - 5].set(m[0], m[1], q[0], q[1]);
+      mt[info.plek?.[n] ?? (i < 27 ? i : i - 5)].set(m[0], m[1], q[0], q[1]);
     });
     U.uMat = { value: mt };
     this.stof = (c) =>
