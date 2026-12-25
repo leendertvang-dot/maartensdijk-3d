@@ -17,6 +17,23 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Aan het werk` (Claude, branch `claude/samen-spelen`, sinds 25-12-2026) **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. De een maakt een kamer, de ander komt erin
+  met een code of link. Je ziet elkaar lopen, fietsen, rijden en vliegen. Alleen met mensen die de code kregen: geen lijst van
+  kamers, geen echte namen, geen chat. Zonder verbinding speel je gewoon alleen verder. Er is nog geen server, dus dit
+  verandert de architectuur: pas `docs/sdd.md` mee aan.
+- `Nieuw` **Samen spelen via internet 2: samen iets doen.** Wens van Wim. Tegen elkaar racen, en daarna voetballen en het
+  ringenspel. Na Samen spelen 1 en Race 1.
+- `Nieuw` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim: een snelle arcaderace, met turbo, driften, springen over
+  schansen, tegenstanders, een aftelling, plaats en rondetijd. Parcoursen door het dorp en over de A27. Geen namen of
+  merken uit andere spellen.
+- `Nieuw` **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
+  een eigen parcours. Na Race 1.
+- `Nieuw` **De auto nog echter (hoge prioriteit).** Wens van Wim. Vorm, lak, lampen, banden en interieur, en hoe hij veert, stuurt en
+  klinkt. Bestanden: `bouw/sportwagen.py`, `src/voertuig.js`, `src/auto.js`.
+- `Nieuw` **De A27 groot (hoge prioriteit).** Wens van Wim. Zelf over de snelweg rijden, met op- en afritten en kilometers weg naar
+  het noorden en het zuiden. Heeft open data nodig van een grotere strook, zie `bouw/uitbreiden.py`.
+- `Nieuw` **Het land rond Maartensdijk (hoge prioriteit).** Wens van Wim. Rondom het dorp nu alleen een foto op de grond, maak daar echte
+  wegen, huizen, bomen en water van. Splits in stroken, en laad ver weg minder, zodat het op een telefoon blijft lopen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
