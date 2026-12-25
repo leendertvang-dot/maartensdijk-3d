@@ -112,7 +112,22 @@ def land(lente, zomer):
     dor *= np.clip((0.15 - licht) * 25, 0, 1)[..., None]  # lichter dan dat is het zand, beton of steenslag
     o += (licht[..., None] * np.float32([0.92, 1.10, 0.42]) - o) * dor * 0.7
     bos = cv2.GaussianBlur(cv2.dilate(bomen(zomer)[0], np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.5)
-    return o + (kleur(zomer) - o) * bos[..., None]
+    o += (kleur(zomer) - o) * bos[..., None]
+    # onverharde paden en greppels uit TOP10NL: op een meter per punt zijn die op de foto te vaag
+    import buiten
+
+    with gzip.open(buiten.NAAM, "rt") as f:
+        L = json.load(f)["pad"]
+    for soort, tint, dek in ((2, None, 0.55), (0, (0.150, 0.125, 0.086), 0.72), (1, (0.225, 0.208, 0.172), 0.85)):
+        m = np.zeros((BIN[2] * 2,) * 2, np.uint8)
+        for q in L:
+            if q[2] == soort:
+                buiten.teken(m, q[0], q[1], 2, 1.0)
+        m = cv2.resize(m.astype(np.float32), (BIN[2],) * 2, interpolation=cv2.INTER_AREA)[..., None] * dek
+        # wat op de foto licht of donker is, blijft dat ook op het pad
+        licht = 0.6 + 0.4 * np.clip(o.mean(2, keepdims=True) / 0.09, 0.3, 1.8)
+        o += ((o * 0.35 if tint is None else np.float32(tint) * licht) - o) * m
+    return o
 
 
 def bewaar(naam, c, q):

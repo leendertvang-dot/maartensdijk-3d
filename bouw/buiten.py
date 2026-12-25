@@ -2,6 +2,7 @@
 
 python bouw/buiten.py haal      open data ophalen (PDOK TOP10NL en 3D BAG) naar bronnen/buiten.json.gz
 python bouw/buiten.py wegen     hetzelfde voor het wegenbestand (NWB) alleen: straatnamen en kruispunten
+python bouw/buiten.py paden     hetzelfde voor onverharde paden en greppels; draai daarna omgeving.py land
 python bouw/buiten.py dingen    hetzelfde voor lantaarns, borden en heggen, zie buitendingen.py
 python bouw/buiten.py kaart     alleen het plaatje voor de grote kaart: public/data/buiten_kaart.webp
 python bouw/buiten.py           maakt public/data/buiten.bin, buiten_grond.bin, buiten_vlak.webp, buiten_zon.webp en de kaart
@@ -88,6 +89,32 @@ def haal():
     t = json.dumps(dict(pand=P, weg=weg, water=water), separators=(",", ":")).encode()
     open(NAAM, "wb").write(gzip.compress(t, 9, mtime=0))
     print("panden", len(P), "wegen", len(weg), "water", len(water))
+
+
+def haal_paden():
+    """onverharde paden en droge greppels: [soort, vorm, 0 zandpad, 1 halfverhard of 2 greppel]"""
+    from uitbreiden import OX, OY, RD, TOP, cm, lees, urllib
+
+    def top(a):
+        laag, x, y = a
+        vak = f"{x},{y},{x + 1024},{y + 1024}"
+        q = {"f": "json", "limit": 1000, "crs": RD, "bbox-crs": RD, "bbox": vak}
+        return [(laag, f) for f in lees(TOP + laag + "/items?" + urllib.parse.urlencode(q))]
+
+    X, Y = range(WEST + OX, WEST + OX + MAAT, 1024), range(NOORD - MAAT + OY, NOORD + OY, 1024)
+    with ThreadPoolExecutor(6) as T:
+        R = T.map(top, [(l, x, y) for l in ("wegdeel_vlak", "waterdeel_lijn") for x in X for y in Y])
+    uit = {}
+    for laag, f in (f for r in R for f in r):
+        p, g = f["properties"], f["geometry"]
+        if laag == "waterdeel_lijn":
+            soort = 2 if "greppel" in str(p["typewater"]) else None
+        else:
+            soort = {"onverhard": 0, "onbekend": 0, "half verhard": 1}.get(p["verhardingstype"])
+        if soort is not None and p.get("status") in (None, "bestaand", "in gebruik"):
+            q = [g["type"], cm(g["coordinates"]), soort]
+            uit[json.dumps(q)] = q
+    bewaar("pad", [uit[k] for k in sorted(uit)])
 
 
 def bewaar(naam, L):
@@ -493,9 +520,11 @@ if __name__ == "__main__":
         haal()
     if "haal" in sys.argv or "wegen" in sys.argv:
         haal_wegen()
+    if "haal" in sys.argv or "paden" in sys.argv:
+        haal_paden()
     if "haal" in sys.argv or "dingen" in sys.argv:
         bewaar("ding", buitendingen.haal(WEST, NOORD, MAAT, RAND))
-    if {"haal", "wegen", "dingen"} & set(sys.argv):
+    if {"haal", "wegen", "paden", "dingen"} & set(sys.argv):
         pass
     elif "kaart" in sys.argv:
         D = json.load(gzip.open(NAAM, "rt"))

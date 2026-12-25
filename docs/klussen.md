@@ -126,9 +126,11 @@ een geclaimde taak eruit:
 - `Afgerond` **Erven met de vlekken van de luchtfoto.** Vervolg op de vorige. Brede erven van beton en steenslag hebben nu lichte
   en donkere plekken, zandbakken en sporen op hun echte plek, in plaats van een egale vloer (Claude). Bestanden:
   `src/wereld.js`, `bouw/omgeving.py`.
-- `Nieuw` **Randen van erven, paden en sloten zoals op de luchtfoto.** Tussen erf en gras loopt een golvende rand die in het echt
-  recht is. Paden houden ten noorden van het dorp zomaar op, en smalle sloten ontbreken daar. Bestanden: `bouw/grond.py`,
-  `bouw/tuin.py`, `bouw/buiten.py`.
+- `Afgerond` **Paden en sloten buiten het dorp.** Ruim 600 onverharde paden en bijna 700 greppels uit de open kaart liggen nu op
+  hun plek. De grond van het dorp stopt bij de dorpsrand; hij lag 150 meter over het land heen en gaf daar een naad en bruine
+  strepen (Claude). Bestanden: `bouw/buiten.py`, `bouw/omgeving.py`, `bouw/bodem.py`.
+- `Nieuw` **Rechte randen aan erven.** Tussen erf en gras loopt een golvende rand die in het echt recht is. Bestand:
+  `bouw/tuin.py`. Stem af met wie aan de tuinen werkt.
 - `Nieuw` **Zonnepanelen op donkere daken.** `bouw/dakfoto.py` slaat huizen met een donker dak over, daardoor ontbreken er veel.
   Het raster zoeken zoals in `bouw/schuurdak.py` is geprobeerd: bij huizen is de helft van de treffers een schaduw of dakrand,
   dus de ruim dertig goede moeten met de hand worden uitgekozen.
