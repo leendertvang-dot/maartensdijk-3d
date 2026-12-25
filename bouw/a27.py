@@ -1,10 +1,10 @@
 """De A27 van Utrecht tot voorbij Hilversum, met de afslagen Bilthoven (32) en Hilversum (33), als stroken met hoogte.
 
 python bouw/a27.py haal      open data ophalen naar bronnen/a27.json.gz en a27_hoogte.png (NWB, TOP10NL en AHN)
-python bouw/a27.py           maakt public/data/a27.json en a27_bomen.bin, en haalt bomen, lantaarns, borden en hekken
+python bouw/a27.py           maakt public/data/a27.json, en haalt bomen, lantaarns, borden en hekken
                                op de weg uit omg_bomen.bin, buiten_ding.json en buiten.bin
 
-Draai dit na wegen.py en buiten.py.
+Draai dit na wegen.py en buiten.py, en daarna noord.py: die plant het bos ernaast.
 
 Een strook is een lijn door het midden van een weg: [x, y, hoogte, halve breedte, ...] om de acht meter, in meters.
 soort: 0 rijbaan, 1 op- of afrit, 2 gewone weg, 3 rotonde, 4 weg over de snelweg waar je niet op komt, 5 natuurbrug,
@@ -318,27 +318,6 @@ def ruimte(P, onder, meer=5.9, helling=0.05):
     P[:, 2] = np.maximum(P[:, 2], glad(nodig, 6))
 
 
-def bomen(D, vrij):
-    """bos langs het stuk waar de luchtfoto grof is: ongeveer een boom per 60 vierkante meter, dichtst bij de weg"""
-    rng = np.random.default_rng(27)
-    uit = []
-    for soort, g in D["bos"]:
-        g = dorps(g).difference(vrij)
-        x0, y0, x1, y1 = g.bounds if not g.is_empty else (0, 0, 0, 0)
-        if y1 < 1780:
-            continue
-        X, Y = np.meshgrid(np.arange(x0, x1, 7.6), np.arange(y0, y1, 7.6))
-        q = np.stack([X.ravel(), Y.ravel()], 1) + rng.uniform(-3, 3, (X.size, 2))
-        q = q[(q[:, 1] > 1780) & (q[:, 1] < NOORD)]
-        if len(q):
-            q = q[shapely.contains_xy(g, q)]
-        for x, y in q:
-            naald = "naald" in soort or ("gemengd" in soort and rng.random() < 0.45)
-            h = rng.uniform(11, 21)
-            uit.append((round(x * 4), round(y * 4), round(h * 10), 2 if naald else 1, round(h * rng.uniform(3.2, 4.6)), rng.integers(256)))  # fmt: skip
-    return np.array(uit, dtype=object)
-
-
 def op_de_weg(S, x, y):
     """ligt dit punt op het asfalt van een strook, of in de dijk eronder?"""
     for s in S:
@@ -472,8 +451,6 @@ def maak():
     onder = shapely.union_all([dorpsweg] + [s["l"].buffer(s["P"][0, 3] + 2) for s in S if s["s"] == 6])
     for s in S[:2]:
         s["brug"] = bruggen(s["P"], onder)
-    vrij = shapely.union_all([s["l"].buffer(float(s["P"][:, 3].max()) + 5 + 1.6 * float(s["P"][:, 2].max() if s["s"] > 1 else 1.5)) for s in S])  # fmt: skip
-    T = bomen(D, vrij)
     # wat volgens de luchtfoto op de weg of de dijk staat, is een vergissing
     dt = [("x", "<i2"), ("y", "<i2"), ("h", "u1"), ("s", "u1"), ("r", "u1"), ("t", "u1")]
     A = np.frombuffer(gzip.decompress(open(SITE + "/omg_bomen.bin", "rb").read()), dtype=dt)
@@ -481,10 +458,6 @@ def maak():
     raakt = shapely.contains_xy(weg_, A["x"] / 8, A["y"] / 8)
     open(SITE + "/omg_bomen.bin", "wb").write(gzip.compress(A[~raakt].tobytes(), 9, mtime=0))
     ruim_op(S)
-    b = np.zeros(len(T), dtype=dt)
-    for i, n in enumerate("xyhsrt"):
-        b[n] = T[:, i].astype(int)
-    open(SITE + "/a27_bomen.bin", "wb").write(gzip.compress(b.tobytes(), 9, mtime=0))
     uit = [
         dict(s=s["s"], n=s["n"], b=s.get("brug", []), P=np.round(s["P"], 2).ravel().tolist())
         | ({"baan": s["baan"], "op": s["op"]} if "op" in s else {})
@@ -500,13 +473,7 @@ def maak():
             s["s"], s["n"], f"{s['l'].length:.0f} m, hoog {P[:, 2].min():.1f}-{P[:, 2].max():.1f}, begin {P[0].round(1)} eind {P[-1].round(1)}",
             f"steilst {steil:.0f}%", "brug", s.get("brug", []), f"half breed {P[:, 3].min():.1f}-{P[:, 3].max():.1f}",
         )  # fmt: skip
-    print(
-        "bomen",
-        len(b),
-        "van de weg af",
-        int(raakt.sum()),
-        *(f"{n} {os.path.getsize(SITE + '/' + n) // 1000} kB" for n in ("a27.json", "a27_bomen.bin")),
-    )
+    print("bomen van de weg af", int(raakt.sum()), "a27.json", os.path.getsize(SITE + "/a27.json") // 1000, "kB")
 
 
 if __name__ == "__main__":
