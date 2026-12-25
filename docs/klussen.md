@@ -281,8 +281,8 @@ een geclaimde taak eruit:
   gemeten blikken waren het er meer. Bomen die niet in beeld vallen worden niet meer getekend, het beeld is gelijk (Claude).
   Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
 - `Aan het werk` (Claude, branch `claude/leven-lichter`, sinds 25-12-2026) **Ook met verkeer onder de grens (hoge
-  prioriteit).** De meting telt niet mee wat leeft. In het echte spel staan er op stand Normaal op drukke plekken 564.000 tot
-  614.000 driehoeken in beeld. Zoek uit wat het zwaarst is, maak dat in de verte grover zonder dat je het ziet, en laat de test
+  prioriteit).** De meting telt niet mee wat leeft. In het echte spel staan er op stand Normaal op drukke plekken 512.000 tot
+  567.000 driehoeken in beeld. Zoek uit wat het zwaarst is, maak dat in de verte grover zonder dat je het ziet, en laat de test
   alles meetellen. Bestanden: `src/verkeer.js`, `src/leven.js`, `test/driehoeken.mjs`.
 - `Afgerond` **Spiegeling op geparkeerde auto's.** Op de motorkap en de ruiten zat een gerafelde lichte rand, alsof er sneeuw op
   lag. De lak is nu glad en de horizon erin loopt vloeiend door, ook bij het verkeer (Claude). Bestanden: `src/dingen.js`,
