@@ -20,6 +20,8 @@ import { VORMEN } from './boer.js';
 import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
+import { Bandenrook } from './bandenrook.js';
+import { Voorladen } from './voorladen.js';
 import { RaceScherm, plaatsNaam, tijd as raceTijd } from './racescherm.js';
 import { SPORT } from './auto.js';
 import { laadWegen } from './weg.js';
@@ -93,6 +95,8 @@ let M,
   RACE = {}, // weg en lucht
   RZ, // en zijn vensters
   VL, // vlammen van de turbo
+  BR, // rook en sporen van de banden
+  VO, // zet het parcours alvast klaar op de videokaart
   F, // fotostand
   RL, // rondleiding
   LB, // het land van de boerderij
@@ -1217,10 +1221,12 @@ async function raceNaar(n, samen = null) {
     if (v) {
       v.turbo = 0.5;
       v.hulp = $('#ck_hulp input').checked ? (a) => RC.hulp(a) : null;
+      v.leid = () => RC.leid();
       v.neerzetten(p.x, p.z, p.kijk, p.y);
     } else S.zet(p.x, p.z, p.kijk, p.y);
     R.wachten = S.wachten = true;
     M.schans = (x, z) => RC.schans(x, z);
+    (VO ||= new Voorladen(M)).begin(RC.B.Q);
   }
   if (v) R.R.begin(v);
   if (V.klaar) V.verkeer.toon(false);
@@ -1238,8 +1244,9 @@ function raceOp() {
   S.zuig = 1;
   RZ.eind();
   M.schans = null;
+  M.B.vaart(0);
   TS.zet(true);
-  if (R.vloot.auto) Object.assign(R.vloot.auto, { wat: SPORT, hulp: null });
+  if (R.vloot.auto) Object.assign(R.vloot.auto, { wat: SPORT, hulp: null, leid: null });
   if (R.vloot.trekker) Object.assign(R.vloot.trekker, { wat: R.vloot.trekker.eigen, hulp: null });
   if (V.klaar) V.verkeer.toon(V.aan);
 }
@@ -1254,6 +1261,7 @@ $('#ck_hulp input').onchange = (e) => bewaar.zet('rijhulp', e.target.checked);
 /** een beeld van de race, nadat je voertuig bewogen is */
 function raceBij(dt) {
   VL?.tik(dt);
+  BR?.tik(dt);
   RZ.bij();
   uitnodigingPlek();
   if (!RC.aan) return;
@@ -1261,6 +1269,8 @@ function raceBij(dt) {
     soort = RACES[RC.n].soort || 'auto';
   if (v ? v.soort !== soort : soort !== 'fiets' || !S.fiets) return raceStop();
   const telt = RC.fase === 'aftellen';
+  if (telt) VO?.tik();
+  else VO?.stop();
   if (RC.lucht) RC.tik(dt, v);
   else if (v) RC.tik(dt, { x: v.x, z: v.z, kijk: v.kijk, v: v.v, gas: v.in.gas, hoog: v.hop });
   else {
@@ -1270,6 +1280,9 @@ function raceBij(dt) {
   // in de lucht hang je tot de start aan een draadje, op de weg sta je stil
   if (telt && RC.aan && RC.lucht) v.volg(RC.startplek());
   R.wachten = S.wachten = RC.fase === 'aftellen' && !RC.lucht;
+  // je voelt de vaart aan de randen van het beeld, en met turbo nog meer
+  if (v?.wat?.soepel && RC.aan && !rustig)
+    M.B.vaart(Math.min(0.55, Math.max(0, (v.snelheid - 22) / 60)) + v.druk * 0.45);
   if (RC.aan && RC.samen) SM.race.ver(RC.ver);
   if (RC.aan) RZ.toon(RC);
 }
@@ -2740,8 +2753,14 @@ function leef(dt) {
           S.kijk -= opzij * 0.04;
           return;
         }
-        R.v.v += v;
-        R.v.vz += opzij;
+        // de raceauto veert mee, zie raceauto.js
+        if (R.v.wat?.soepel) {
+          R.v.duwV += v;
+          R.v.opzij += opzij;
+        } else {
+          R.v.v += v;
+          R.v.vz += opzij;
+        }
         if (klap) R.opStoot(klap * 0.6, R.v);
       },
       ring(goed, straf) {
@@ -2892,6 +2911,7 @@ function leef(dt) {
     R.opSchakel = () => G.schakel();
     R.opAuto = (a) => {
       VL = new Vlam(a);
+      BR = new Bandenrook(a);
       a.opTurbo = () => G.turbo();
     };
     R.opEffect = (wat, v) => {
@@ -2971,6 +2991,12 @@ function leef(dt) {
       RZ,
       get VL() {
         return VL;
+      },
+      get VO() {
+        return VO;
+      },
+      get BR() {
+        return BR;
       },
       V,
       VB,

@@ -164,8 +164,13 @@ export function rijd(n, { kunde, turbo, tegen, gewoon, hulp = true, dt = 1 / 30 
       {
         klaar: (u) => (log.uitslag = u),
         duw(v, opzij, klap) {
-          a.v += v;
-          a.vz += opzij;
+          if (a.wat?.soepel) {
+            a.duwV += v;
+            a.opzij += opzij;
+          } else {
+            a.v += v;
+            a.vz += opzij;
+          }
           if (klap) log.duw++;
         },
         terug(p) {
@@ -183,6 +188,7 @@ export function rijd(n, { kunde, turbo, tegen, gewoon, hulp = true, dt = 1 / 30 
   a.turbo = 0.5;
   a.los = los;
   a.hulp = hulp && gewoon ? (v) => race.hulp(v) : null;
+  a.leid = () => race.leid();
   a.opStoot = () => log.stoot++;
   a.opNeer = (t) => (log.sprong = Math.max(log.sprong, t));
   for (let t = 0; t < 400 && race.aan; t += dt) {

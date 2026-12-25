@@ -281,7 +281,7 @@ export class Beeld {
         in vec2 u;
         uniform sampler2D tC,tB1,tB2,tB3;
         uniform vec4 uUit;
-        uniform float uN,uK;
+        uniform float uN,uK,uVaart;
         out vec4 o;
         void main(){
           vec2 e=uUit.zw;
@@ -291,6 +291,16 @@ export class Beeld {
           vec3 am=sqrt(clamp(min(mn,1.-mx)/max(mx,1e-3),0.,1.));
           vec3 w=am*-(.165*uK);
           c=clamp((a*w+b*w+d*w+f*w+c)/(1.+4.*w),0.,1.);
+          // vaart: naar de randen toe trekt het beeld uit, het midden blijft scherp
+          if(uVaart>0.){
+            vec2 d=u-vec2(.5,.54);
+            float r=smoothstep(.2,.62,length(d*vec2(1.,.9)))*uVaart,j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uN*5.1,vec2(.06711056,.00583715))));
+            if(r>.01){
+              vec3 s=c;
+              for(int i=0;i<6;i++)s+=texture(tC,clamp(u-d*r*.013*(float(i)+j),e*2.5,1.-e*2.5)).rgb;
+              c=s/7.;
+            }
+          }
           vec3 g=texture(tB1,u).rgb*.30+texture(tB2,u).rgb*.36+texture(tB3,u).rgb*.42;
           c=1.-(1.-c)*(1.-g*vec3(.34,.29,.22));
           vec2 v=u-.5;
@@ -303,8 +313,12 @@ export class Beeld {
           o=vec4(c+r*.012,1.);
         }
       `,
-      { tC: t(), tB1: t(), tB2: t(), tB3: t(), uUit: v4(), uN: { value: 0 }, uK: { value: 1 } },
+      { tC: t(), tB1: t(), tB2: t(), tB3: t(), uUit: v4(), uN: { value: 0 }, uK: { value: 1 }, uVaart: { value: 0 } },
     );
+  }
+  /** hoe hard de randen van het beeld uittrekken, 0 tot 1 */
+  vaart(v) {
+    this.mE.uniforms.uVaart.value = v;
   }
   maat(b, h, ib, ih) {
     // uitvoer b x h, invoer hoogstens ib x ih

@@ -101,6 +101,20 @@ assert.equal(await p.textContent('#ck_ronde'), 'Ronde 1 van 3');
 assert.equal(await p.evaluate(() => __md.V.verkeer.aan), false, 'Er rijdt nog verkeer over het parcours');
 await stap(8);
 await foto('start');
+// tijdens het aftellen gaat het dorp langs het parcours alvast naar de videokaart, en daarna staat alles weer zoals het stond
+const klaar = await p.evaluate(() => {
+  const { VO, M } = __md,
+    zicht = () => {
+      let n = 0;
+      M.sc.traverse((o) => (n += o.visible + 2 * o.frustumCulled + 4 * o.children.length));
+      return n;
+    },
+    rij = VO.rij.length,
+    voor = zicht();
+  for (let i = 0; i < 900 && VO.rij.length; i++) VO.tik();
+  return { rij, over: VO.rij.length, zelfde: zicht() === voor };
+});
+assert.ok(klaar.rij > 50 && klaar.over === 0 && klaar.zelfde, 'Voorladen klopt niet: ' + JSON.stringify(klaar));
 
 // ---- de coureur ----
 await p.evaluate(() => {
@@ -146,6 +160,24 @@ await stap(9);
 assert.ok(await p.evaluate(() => __md.R.v.turboAan && __md.VL.o.visible), 'De turbo doet niets');
 await foto('turbo');
 await p.evaluate(() => (__turbo = false));
+// wie glijdt laat rook en een zwart spoor achter, en na een tijdje is dat weer weg
+const rook = await p.evaluate(() => {
+  const { BR, R } = __md,
+    v = R.v,
+    oud = { x: v.x, z: v.z, slip: v.slip },
+    tel = () => [BR.wolk.pufjes.length, BR.o.visible];
+  for (let i = 0; i < 30; i++) {
+    v.slip = 0.8;
+    v.x += 0.4;
+    BR.tik(1 / 60);
+  }
+  const erbij = tel();
+  Object.assign(v, oud, { slip: 0 });
+  for (let i = 0; i < 200; i++) BR.tik(0.1);
+  return { erbij, straks: tel() };
+});
+assert.ok(rook.erbij[0] > 5 && rook.erbij[1], 'Geen rook of spoor bij het driften');
+assert.deepEqual(rook.straks, [0, false], 'De rook of het spoor blijft hangen');
 await p.evaluate(() => door((r) => r.jij.s > 122));
 await stap(6);
 await foto('bocht');
