@@ -61,6 +61,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                              |
 | `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                         |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar        |
+| `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                       |
+| `valscherm.js`              | Het doek en de lijnen van de parachute, in code gemaakt                                 |
 | `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: doelen, bal, dribbelen, schieten, uit   |
 | `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen     |
 | `spelers.js`                | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling      |
@@ -161,6 +163,8 @@ Een huis aanpassen gaat zo:
   beelden in `werk/trein_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
+- `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
+  `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
@@ -243,7 +247,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8, 27 tot 31 en 35 tot 38 de voetballers, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 afgesproken voor verkeer op de Tolakkerweg, 45 de parachute. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.

@@ -8,6 +8,7 @@ export const STANDEN = {
   heli: ['achter', 'cockpit', 'neus', 'zij', 'rondom', 'grond', 'boven'],
   f35: ['achter', 'cockpit', 'neus', 'vleugel', 'rondom', 'grond', 'boven'],
   chinook: ['achter', 'cockpit', 'neus', 'rondom', 'grond', 'boven'],
+  parachute: ['achter', 'ogen', 'rondom', 'grond', 'boven'],
   auto: ['achter', 'stuur', 'kap', 'wiel', 'rondom', 'weg', 'boven'],
   trekker: ['achter', 'stuur', 'kap', 'wiel', 'rondom', 'weg', 'boven'],
 };
@@ -20,7 +21,14 @@ const LOS = new Set(['achter', 'rondom', 'boven']);
 export class Regie {
   constructor(M) {
     this.M = M;
-    this.stand = { heli: 'achter', f35: 'achter', chinook: 'achter', auto: 'achter', trekker: 'achter' };
+    this.stand = {
+      heli: 'achter',
+      f35: 'achter',
+      chinook: 'achter',
+      parachute: 'achter',
+      auto: 'achter',
+      trekker: 'achter',
+    };
     this.dk = this.dh = 0; // eigen kijkrichting, bovenop de stand
     this.rust = 9;
     this.zoom = 1;
@@ -115,6 +123,13 @@ export class Regie {
       this.dk = klem(this.dk, -2.7, 2.7);
       return this.vast(v, -y, z, -x, 0, plek.buig, 66 + breed, 0.06);
     }
+    if (s === 'ogen') {
+      const o = v.ogen();
+      Object.assign(this.uit, { x: o.x, y: o.y, z: o.z, kijk: v.kijk + this.dk });
+      this.uit.hoogte = klem(o.hoogte + this.dh, -1.5, 1.4);
+      this.uit.o = { rol: o.rol, fov: 66 + breed, near: 0.06 };
+      return this.uit;
+    }
     if (s === 'stuur') {
       const [x, y, z] = v.oog || v.model.oog;
       this.dk = klem(this.dk, -2.7, 2.7);
@@ -176,7 +191,7 @@ export class Regie {
     this.sleep = (this.sleep || 0) + ((v.naduw || 0) * 5 - (this.sleep || 0)) * naar(dt, 1.6);
     const basis = heli ? plek.ver + this.sleep + Math.min(4, snel * 0.07) : plek.ver + Math.min(1.5, snel * 0.03),
       ver = basis * this.zoom * (s === 'rondom' ? 1.1 : 1),
-      hk = klem((heli ? -0.3 : -0.17) + this.dh, -1.35, 0.5),
+      hk = klem((plek.neer ?? (heli ? -0.3 : -0.17)) + this.dh, -1.35, 0.5),
       k = this.volg + this.dk,
       dx = Math.sin(k) * Math.cos(hk),
       dy = -Math.sin(hk),
@@ -189,7 +204,7 @@ export class Regie {
       cz = p.z + dz * d,
       cy = Math.max(p.y + dy * d, this.M.dakhoogte(cx, cz) + 0.4);
     // iets voor het voertuig uit kijken: zo zie je waar je heen gaat
-    const vk = s === 'achter' ? (heli ? 9 : 2.4) : 0;
+    const vk = s === 'achter' ? (plek.voor ?? (heli ? 9 : 2.4)) : 0;
     this.richt(
       cx,
       cy,
