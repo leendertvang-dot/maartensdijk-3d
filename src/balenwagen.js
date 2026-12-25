@@ -12,7 +12,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   OPRIT = 0.72; // lengte van het hek
 
 /** nummers voor de bewegingsvector: de wagen met zijn lading, de kraan, en de klauw met een baal */
-export const NR = { wagen: 45, kraan: 46, klauw: 47 };
+export const NR = { wagen: 46, kraan: 47, klauw: 48 };
 
 /** groep op een plek van het voertuig: x vooruit, y links, z omhoog, zoals in bouw/balen.py */
 const groep = (ouder, x, y, z) => {
