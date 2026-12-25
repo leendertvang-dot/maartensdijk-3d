@@ -57,6 +57,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `strepen.js`                | Witte strepen op de wegen buiten het dorp                                                          |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                           |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                      |
+| `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                            |
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                                |
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                             |
 | `samenspel.js`              | Samen spelen via internet: jouw plek de lijn op, de anderen in beeld                               |
@@ -222,7 +223,7 @@ Een huis aanpassen gaat zo:
 - `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
   Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
 - `node test/driehoeken.mjs` kijkt of er op stand Normaal nergens te veel driehoeken in beeld zijn, en of het beeld gelijk is
-  aan dat met alle bomen. Met `ALLES=1` telt hij bij alle kijkpunten, vier kanten op.
+  aan dat met alles erin. Met `ALLES=1` telt hij bij alle kijkpunten, vier kanten op.
 - `node test/lak.mjs` kijkt of de lak van de geparkeerde auto's glad is, zonder dat randen vervagen.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.

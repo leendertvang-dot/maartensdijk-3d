@@ -1,6 +1,7 @@
 // Auto's, lantaarns, borden, banken, koeien; lucht, water en zonnegloed
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { reik, vooraan } from './groen.js';
 const RUW = (v, f, U, x = {}) =>
   new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: f, uniforms: U, ...x });
 const vert =
@@ -352,6 +353,11 @@ export class Dingen {
       { side: T.DoubleSide },
     );
     this.diep = RUW(diepV, diepF, {}, { side: T.DoubleSide });
+    const eerst = sc.onBeforeRender;
+    sc.onBeforeRender = (R, s, cam) => {
+      eerst(R, s, cam);
+      this.snij(cam);
+    };
     this.L = [];
     this.M = {};
     for (const n in VER) {
@@ -384,7 +390,19 @@ export class Dingen {
           this.g.add(o);
           const V = VER[n],
             meer = !!geo[`${n}${k}_${lod + 1}`];
-          this.L.push({ n, l, o, g, A, B, IA, IB, d0: lod ? V[lod - 1] : 0, d1: meer ? V[lod] : V[V.length - 1] });
+          this.L.push({
+            n,
+            l,
+            o,
+            g,
+            A,
+            B,
+            IA,
+            IB,
+            straal: reik(g),
+            d0: lod ? V[lod - 1] : 0,
+            d1: meer ? V[lod] : V[V.length - 1],
+          });
         }
     }
   }
@@ -450,6 +468,35 @@ export class Dingen {
       },
     };
   }
+  /** Alleen tekenen wat echt in beeld valt; de lijst van bij() is ruimer, want die blijft een paar stappen staan. */
+  snij(cam) {
+    if (cam.parent) {
+      // de spiegeling op een auto kijkt alle kanten op
+      for (const q of this.L) q.g.instanceCount = q.n || 0;
+      return;
+    }
+    const F = (this.F ||= new T.Frustum()).setFromProjectionMatrix(
+        (this.FM ||= new T.Matrix4()).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
+      ),
+      bol = (this.Fb ||= new T.Sphere());
+    for (const q of this.L) {
+      if (!q.n) continue;
+      const [v, anders] = vooraan(q.A, q.B, q.n, (x, z, s) => {
+        bol.center.set(x, 0.02, z);
+        bol.radius = q.straal * s + 0.1;
+        return F.intersectsSphere(bol);
+      });
+      q.g.instanceCount = v;
+      if (anders) this.stuur(q);
+    }
+  }
+  stuur(q) {
+    for (const a of [q.IA, q.IB]) {
+      a.clearUpdateRanges();
+      a.addUpdateRange(0, q.n * 4);
+      a.needsUpdate = true;
+    }
+  }
   bij(cx, cz, kx, kz, hoek, f, alles, hh = 0) {
     for (const q of this.L) {
       let n = 0;
@@ -477,14 +524,7 @@ export class Dingen {
       q.g.instanceCount = n;
       q.o.visible = n > 0;
       q.n = n;
-      if (n) {
-        q.IA.clearUpdateRanges();
-        q.IA.addUpdateRange(0, n * 4);
-        q.IA.needsUpdate = true;
-        q.IB.clearUpdateRanges();
-        q.IB.addUpdateRange(0, n * 4);
-        q.IB.needsUpdate = true;
-      }
+      if (n) this.stuur(q);
     }
   }
 }
