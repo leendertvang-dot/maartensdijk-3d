@@ -10,6 +10,7 @@ B = WERK + "/"
 D = json.load(gzip.open(BRON + "/open_data.json.gz", "rt"))
 LAG = json.load(open(BRON + "/lagen.json"))
 LI = {l["naam"]: i for i, l in enumerate(LAG)}
+LAAGPLEK = {i: l["plek"] for i, l in enumerate(LAG) if "plek" in l}
 RAAM = {n: (LI["raam%d" % (k // 4)], k % 4) for k, n in enumerate([n for l in LAG if "raam" in l for n in l["raam"]])}
 # 2048 m breed: de lichtkaart is dan precies 4096 punten, meer kan niet op elke telefoon
 X0, Y0, X1, Y1 = -1378.0, -920.0, 670.0, 360.0

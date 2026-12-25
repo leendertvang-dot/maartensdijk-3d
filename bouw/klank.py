@@ -8,6 +8,7 @@ stap.bin: per vierkante meter 0 zacht (gras en tuin), 1 asfalt, 2 klinkers en te
 import gzip
 import json
 
+import kerkmaat
 from bodem import *
 from paden import SITE
 
@@ -37,7 +38,8 @@ K[(K == 5) & (G1 != 9)] = 0  # onder een brug door
 K[(K == 0) & (G1 == 1)] = 2
 open(SITE + "/stap.bin", "wb").write(gzip.compress(K.tobytes(), 9, mtime=0))
 uit = dict(
-    toren=[-954.5, 0.0],  # Dorpskerk: slaat de hele uren
+    toren=[round(float(q), 1) for q in kerkmaat.wereld(*kerkmaat.SPITSMIDDEN)],  # Dorpskerk: slaat de hele uren
+    wijzers=[[round(float(q), 3) for q in w] for w in kerkmaat.wijzers()],  # midden (x, y, z) en kijkrichting
     scholen=[[-806.0, -221.9], [-280.1, -215.4]],
 )
 json.dump(uit, open(SITE + "/klank.json", "w"), separators=(",", ":"))
