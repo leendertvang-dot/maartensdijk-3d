@@ -97,7 +97,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `tabel_straten.py`                   | Per straat en bouwjaar: welke gevelfunctie, steen, dak, kozijnen                      |
 | `tabel_dorpsweg.py`                  | Een regel per los huis, vooral langs de Dorpsweg. De opties staan bovenin het bestand |
 | `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                           |
+| `groot.py`, `tabel_groot.py`         | Hallen, stallen, scholen, woongebouwen en rijen; de tabel zegt welk pand wat is       |
 | `huis.py`                            | Schrijft muren, daken, goten, dakkapellen en schoorstenen weg                         |
+| `hoogte.py`                          | Echte plek en hoogte van bomen uit de open hoogtekaart (AHN)                          |
+| `wegfoto.py`                         | Echte kleur van straten en stoepen uit de open luchtfoto                              |
 | `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`       |
 | `afwerking.py`                       | Metselwerk boven ramen, regenpijpen, luifels en lampen bij gewone huizen              |
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
