@@ -317,7 +317,8 @@ een geclaimde taak eruit:
   machines die het doen komen in de volgende taken (Claude). Bestanden: `src/land.js`, `src/landbeeld.js`, `src/groen.js`.
 - `Aan het werk` (Claude, branch `claude/maaier`, sinds 25-12-2026) **Boerderij 2: maaier.** Achter je eigen trekker, maait het hoge gras van Boerderij 1. Gebruik `src/kar.js` uit
   `claude/balen` voor het aankoppelen en meelopen; begin dus pas als die op `main` staat.
-- `Nieuw` **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Na Boerderij 2.
+- `Aan het werk` (Claude, branch `claude/hark`, sinds 25-12-2026) **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Bouwt verder op
+  de maaier van #157. Bestanden: `src/hark.js`, `src/maaiklus.js`, `src/balenklus.js`, `bouw/hark.py`, `test/harken.mjs`.
 - `Nieuw` **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
   (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
 - `Nieuw` **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
