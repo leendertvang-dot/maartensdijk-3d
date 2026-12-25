@@ -235,7 +235,8 @@ export const EN = {
   'Zelf een plek kiezen': 'Pick your own spot',
   'Waar wil je heen?': 'Where to?',
   'Rondleiding te voet': 'Walking tour',
-  'Kies een bord of tik op de kaart.': 'Pick a sign or tap the map.',
+  'Kies een bord of tik op de kaart. Zoom uit voor het land eromheen.':
+    'Pick a sign or tap the map. Zoom out to see the land around the village.',
   'Verplaats de stip met de pijltjes. Houd Shift vast voor stappen van één meter. Zoom met + en −. Kies met Enter of ga met Tab naar de borden.':
     'Move the dot with the arrow keys. Hold Shift for steps of one metre. Zoom with + and −. Choose with Enter, or press Tab to reach the signs.',
   'Geen straatnaam': 'No street name',

@@ -5,6 +5,7 @@ import { Rit } from './rit.js';
 import { LAAGSTE } from './parachute.js';
 import { STANDEN } from './camera.js';
 import { EigenFiets } from './eigenfiets.js';
+import { KaartLand } from './kaartland.js';
 import { Leven } from './leven.js';
 import { Voetbal } from './voetbal.js';
 import { Wedstrijd } from './wedstrijd.js';
@@ -1073,21 +1074,27 @@ const K = {
     const [west, zuid, oost, noord] = M.I.rand;
     return [oost - west, noord - zuid];
   },
+  /** waar je heen kunt: links, boven, rechts en onder op de kaart; 0,0 is de hoek van het dorp */
+  get grens() {
+    const [west, zuid, oost, noord] = M.land;
+    return [...this.punt(west, noord), ...this.punt(oost, zuid)];
+  },
   zet() {
     const v = $('.kaartvlak').getBoundingClientRect(),
-      [b_, h_] = this.maat,
-      W = b_ * this.s,
-      H = h_ * this.s;
-    this.x = W < v.width ? (v.width - W) / 2 : Math.min(0, Math.max(v.width - W, this.x));
-    this.y = H < v.height ? (v.height - H) / 2 : Math.min(0, Math.max(v.height - H, this.y));
+      [x0, y0, x1, y1] = this.grens.map((q) => q * this.s),
+      binnen = (p, a, b, maat) => (b - a < maat ? (maat - a - b) / 2 : Math.min(-a, Math.max(maat - b, p)));
+    this.x = binnen(this.x, x0, x1, v.width);
+    this.y = binnen(this.y, y0, y1, v.height);
     const b = $('#blad');
     b.style.transform = `translate(${this.x}px,${this.y}px) scale(${this.s})`;
     b.style.setProperty('--p', 1 / this.s);
+    this.land?.schaal(this.s);
   },
   pas() {
     const v = $('.kaartvlak').getBoundingClientRect();
-    const [b, h] = this.maat;
-    this.min = Math.min(v.width / b, v.height / h);
+    const [b, h] = this.maat,
+      [x0, y0, x1, y1] = this.grens;
+    this.min = Math.max(v.width / (x1 - x0), v.height / (y1 - y0)); // het land vult altijd het hele vak
     this.s = Math.max(v.width / b, v.height / h);
     this.x = v.width / 2 - this.kx * this.s;
     this.y = v.height / 2 - this.ky * this.s;
@@ -1102,9 +1109,10 @@ const K = {
     this.zet();
   },
   wijs(x, y) {
-    const [west, zuid, oost, noord] = M.I.rand;
-    this.kx = Math.max(15, Math.min(oost - west - 15, x));
-    this.ky = Math.max(15, Math.min(noord - zuid - 15, y));
+    const [west, , , noord] = M.I.rand,
+      [x0, y0, x1, y1] = this.grens;
+    this.kx = Math.max(x0 + 15, Math.min(x1 - 15, x));
+    this.ky = Math.max(y0 + 15, Math.min(y1 - 15, y));
     kies.style.left = this.kx + 'px';
     kies.style.top = this.ky + 'px';
     const naam = M.naam(west + this.kx, this.ky - noord),
@@ -1137,11 +1145,10 @@ function ga(p, metMuis) {
   staat === 'begin' ? begin(p, metMuis) : spring(p);
 }
 function kiesPunt(a, b, metMuis) {
-  const [west, zuid, oost, noord] = M.I.rand,
-    x = west + a,
-    y = noord - b;
-  if (x < west + 15 || x > oost - 15 || y < zuid + 15 || y > noord - 15) return;
-  ga({ x, y, k: -S.kijk / graad }, metMuis);
+  const [west, , , noord] = M.I.rand,
+    [x0, y0, x1, y1] = K.grens;
+  if (a < x0 + 15 || a > x1 - 15 || b < y0 + 15 || b > y1 - 15) return;
+  ga({ x: west + a, y: noord - b, k: -S.kijk / graad }, metMuis);
 }
 kies.onclick = () => kiesPunt(K.kx, K.ky, false);
 kies.onfocus = () => K.toon(K.kx, K.ky);
@@ -1164,6 +1171,8 @@ const afst = (p) => {
 };
 function openKaart() {
   if (kaart.open) return;
+  // het land rond het dorp laadt pas na de start
+  if (M.buiten) (K.land ||= new KaartLand($('#blad'), M)).zetNamen();
   K.wijs(...K.punt(S.x, -S.z));
   $('#plekken').innerHTML = '';
   $('#spelden').innerHTML = '';
