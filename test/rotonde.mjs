@@ -13,6 +13,15 @@ let fouten = 0;
 p.on('pageerror', () => fouten++);
 luister(p);
 const beelden = process.argv[2] === 'beeld';
+// Een vaste toevalsreeks, al voor het laden: zo is de uitslag elke keer gelijk en kun je een fout opnieuw naspelen.
+// Met ZAAD=2 speel je iets anders. Zaad 6 liep vroeger vast in het vierde kwartier.
+await p.addInitScript(
+  (zaad) => {
+    let q = zaad * 7919;
+    Math.random = () => (q = (q * 48271) % 2147483647) / 2147483647;
+  },
+  +(process.env.ZAAD || 6),
+);
 await p.goto(`${s.url}test.html?k=${process.env.K || 'midden'}&b=1280&h=720&x=-1340&z=-60${beelden ? '&alles=1' : ''}`);
 await p.evaluate(async () => {
   await window.klaar;
@@ -45,13 +54,10 @@ if (beelden) {
     console.log(naam, r.tri, 'driehoeken', r.calls, 'opdrachten');
   }
 } else {
-  // Zes kwartieren met steeds een andere, vaste toevalsreeks: nergens mag het verkeer elkaar blijven tegenhouden.
-  // Zo valt een fout op die maar af en toe voorkomt, en kun je hem elke keer opnieuw naspelen.
+  // zes kwartieren achter elkaar: nergens mag het verkeer elkaar blijven tegenhouden
   const lang = await p.evaluate(() => {
     const u = [];
-    for (let zaad = 1; zaad <= 6; zaad++) {
-      let q = zaad * 7919;
-      Math.random = () => (q = (q * 48271) % 2147483647) / 2147483647;
+    for (let k = 0; k < 6; k++) {
       const vast = new Map();
       let langst = [0];
       for (let t = 0; t < 900; t += 0.05) {

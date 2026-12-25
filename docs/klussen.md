@@ -218,8 +218,8 @@ een geclaimde taak eruit:
   en stoppen voor wie oversteekt. Auto's van de Dorpsweg rijden nu door de rotonde op (Claude). Bestanden: `src/rotonde.js`,
   `src/verkeer.js`.
 - `Afgerond` **Fietsers en de trekker rijden door bij de rotonde.** Fietsers steken over en nemen het fietspad naar het zuiden, de
-  trekker neemt de rotonde. Terug komen ze ook zo. Ook hielden auto's elkaar soms voorgoed tegen vlak voor de rotonde, omdat
-  de rijstroken daar te dicht bij elkaar lagen; dat is verholpen (Claude). Bestanden: `src/fietspad.js`, `src/rotonde.js`,
+  trekker neemt de rotonde. Terug komen ze ook zo. Ook hielden auto's elkaar soms voorgoed tegen vlak voor de rotonde, onder meer
+  omdat de rijstroken daar te dicht bij elkaar lagen; dat is verholpen (Claude). Bestanden: `src/fietspad.js`, `src/rotonde.js`,
   `src/verkeer.js`, `src/weg.js`.
 - `Afgerond` **De A27 zoals hij is.** Geen bomen meer op de rijbaan. Wel dubbele lichtmasten, vangrails, het portaal met
   matrixborden en het lage groene scherm, op de gemeten plek en hoogte (Claude). Bestanden: `bouw/snelweg.py`,

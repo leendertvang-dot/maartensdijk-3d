@@ -1,7 +1,7 @@
 // Verkeer op de Tolakkerweg: van noord, zuid en de Dorpsweg over de rotonde naar een van de andere twee.
 // Voorrang op de rotonde, langzamer in de bocht, stoppen voor wie oversteekt. Zet geen beeld neer: dat doet verkeer.js.
 import { Lijn, uitElkaar, volg } from './weg.js';
-import { maakFietsroutes, vrijeOversteek } from './fietspad.js';
+import { maakFietsroutes, oversteek } from './fietspad.js';
 
 const MIDDEN = [-1359.4, -37.95], // van de rotonde, zoals in bouw/tolweg.py
   STRAAL = 13.1, // hart van de rijstrook
@@ -190,7 +190,9 @@ export class Rotonde {
     const uit = a.route === this.fietsen.weg,
       route = uit ? null : this.fietsen.terug,
       p = uit ? this.dorp.op(this.dorp.lang, a.baan, {}) : route.lijn.op(0, 0, {});
-    if (L.some((b) => b !== a && Math.hypot(b.x - p.x, b.z - p.z) < 5)) return false;
+    // alleen wie dezelfde kant op rijdt telt: anders houden twee die van plek willen wisselen elkaar tegen
+    const zelfde = (b) => (uit ? !b.route && b.r < 0 : b.route === route);
+    if (L.some((b) => b !== a && zelfde(b) && Math.hypot(b.x - p.x, b.z - p.z) < 5)) return false;
     Object.assign(a, { route, sprong: true, inhaal: undefined, wijk: undefined, vo: 0, wacht: 0 });
     Object.assign(a, uit ? { s: this.dorp.lang, o: a.baan, r: -1 } : { s: 0, o: 0, r: 1 });
     return true;
@@ -236,8 +238,10 @@ export class Rotonde {
         if ((b.lopend || b.steektOver) && kan(gat) && Math.hypot(b.x - x, b.z - z) < 6.5) voor(gat, 0, null);
       }
     // een fietser steekt pas over als er niets aankomt; staat hij lang te wachten, dan stoppen auto's voor hem
-    if (ik.over && a.s < ik.over && !vrijeOversteek(a, anderen)) voor(ik.over - a.s, 0, null);
-    a.steektOver = !!ik.over && a.wacht > 4;
+    const over = ik.over && a.s < ik.over ? oversteek(a, anderen) : 'vrij';
+    if (over !== 'vrij') voor(ik.over - a.s, 0, null);
+    // staat er een in de rij op de oversteek, dan rijden de anderen door: anders komt die rij nooit weg
+    a.steektOver = !!ik.over && a.wacht > 4 && over !== 'bezet';
     // staat er iets stil op de weg, dan er na een tijdje langs aan de kant met de meeste ruimte
     if (a.wijk !== undefined) {
       if (vrij) a.wijk = undefined;

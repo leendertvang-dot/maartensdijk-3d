@@ -103,17 +103,20 @@ function vanOversteek(b) {
   );
 }
 
-/** is de oversteek vrij? Komt er een auto aan die er binnen een paar tellen is, of staat er een in de weg, dan niet */
-export function vrijeOversteek(a, anderen) {
-  return !anderen.some((b) => {
-    if (b === a || b.fiets || b.lopend) return false;
+/** hoe staat het met de oversteek? 'komt': er is zo een auto, 'bezet': er staat er een stil op, anders 'vrij' */
+export function oversteek(a, anderen) {
+  let komt = false;
+  for (const b of anderen) {
+    if (b === a || b.fiets || b.lopend) continue;
     const x = EILAND[0] - b.x,
       z = EILAND[1] - b.z,
       d = Math.hypot(x, z) - b.maat[0] / 2,
       vx = b.vx || 0,
       vz = b.vz || 0,
       v = Math.hypot(vx, vz);
-    if (v <= 0.3) return d < 12 && vanOversteek(b) < 0.7;
-    return d < 6 || (d < 8 + v * 4.2 && x * vx + z * vz > 0.6 * d * v);
-  });
+    if (v <= 0.3) {
+      if (d < 12 && vanOversteek(b) < 0.7) return 'bezet';
+    } else if (d < 6 || (d < 8 + v * 4.2 && x * vx + z * vz > 0.6 * d * v)) komt = true;
+  }
+  return komt ? 'komt' : 'vrij';
 }

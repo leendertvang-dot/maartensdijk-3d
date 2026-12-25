@@ -258,6 +258,8 @@ export class Verkeer {
           traag &&
           !kop.rood &&
           !(overweg && overweg.tot(a.s, a.r) < spoor && overweg.tot(a.s, a.r) > -40) &&
+          // vlak voor de rotonde niet meer inhalen: daar moet je weer op je eigen helft zitten
+          !(snel && a.r < 0 && a.s - NAAD < spoor) &&
           kop.gat < (snel ? 26 : 9) &&
           tegen > ruimte &&
           (!kop.eigen || Math.abs(kop.v) > 0.5 || a.wacht > 2.5)
