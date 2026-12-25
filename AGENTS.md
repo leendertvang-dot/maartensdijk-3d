@@ -64,6 +64,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: doelen, bal, dribbelen, schieten, uit   |
 | `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen     |
 | `spelers.js`                | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling      |
+| `kerk.js`                   | De Dorpskerk van binnen: waar je loopt, waar je tegenaan stoot, en de deur              |
+| `kerkbeeld.js`              | Muren, gewelf, banken en orgel in beeld, met eigen licht (`Motor.zaal`)                 |
+| `orgel.js`                  | Toetsen, registers en wijsjes van het orgel; weet niets van beeld of geluid             |
+| `orgelscherm.js`            | Het klavier in beeld, met registers, voorspelen en meespelen                            |
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                    |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                   |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                      |
@@ -161,6 +165,7 @@ Een huis aanpassen gaat zo:
   beelden in `werk/trein_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
+- `node test/orgel.mjs` loopt de Dorpskerk in, speelt op het orgel en loopt weer naar buiten. Beelden in `werk/orgel_*.jpg`.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.

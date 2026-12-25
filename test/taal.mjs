@@ -55,6 +55,7 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     lijst('HULP.samen = [', '\n];');
     lijst('const TOETSEN = [', '\n];');
   }
+  if (f === 'orgel.js') for (const m of s.slice(s.indexOf('WIJSJES')).matchAll(/naam: '([^']+)'/g)) bij(m[1], f);
   if (f === 'rit.js') lijst('export const CAMERA = {', '\n};');
   if (f === 'meting.js') {
     lijst('const PLEKKEN = [', '\n];');
