@@ -36,6 +36,7 @@ import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
 import { FASE, RINGEN } from './samenrace.js';
+import { Meekijker, Spil, VOETBAL, ploegen } from './samenbal.js';
 import { SamenScherm } from './samenscherm.js';
 import { geheugen, klaar, kleiner, terug } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
@@ -80,6 +81,7 @@ let M,
   BK, // balen halen met de trekker
   SP, // de spelers in beeld, pas geladen bij de eerste wedstrijd
   W = null, // de wedstrijd die bezig is
+  BAL = null, // een wedstrijd via internet: { tel(), baas, spil }, met spil bij wie uitnodigde
   RG, // ringenspel met de F-35
   RS, // en zijn vensters
   RC, // de race die je kiest: een van RACE
@@ -1067,6 +1069,11 @@ async function raceBegin(n, samen = false) {
 async function samenNaar(n) {
   const { race } = SM,
     ring = n >= RINGEN;
+  if (n === VOETBAL) {
+    const baas = race.ik[0];
+    await wedstrijd('samen', { tel: () => race.tel(performance.now()), opkomst: () => race.opkomst, baas });
+    return BAL?.baas === baas ? race.staat() : race.stop();
+  }
   await (ring ? ringNaar : raceNaar)(ring ? n - RINGEN : n, {
     plek: (SM.id + n) % 6,
     tel: () => race.tel(performance.now()),
@@ -1103,13 +1110,13 @@ function uitnodigingPlek() {
   if (el.parentNode !== waar) waar.append(el);
 }
 function nodigUit(id, n) {
-  const wat = n >= RINGEN ? LEVELS[n - RINGEN] : RACES[n],
+  const wat = n === VOETBAL ? { naam: '' } : n >= RINGEN ? LEVELS[n - RINGEN] : RACES[n],
     mag = id !== null && !!wat;
   $('#uitnodiging').hidden = !mag;
   uitnodigingPlek();
   if (!mag) return;
   $('#un_tekst').textContent = t(
-    n >= RINGEN ? '{0} wil ringen vliegen: {1}' : '{0} wil racen: {1}',
+    n === VOETBAL ? '{0} wil tegen je voetballen' : n >= RINGEN ? '{0} wil ringen vliegen: {1}' : '{0} wil racen: {1}',
     t(KLEUREN[id][0]),
     t(wat.naam),
   );
@@ -1118,7 +1125,9 @@ function nodigUit(id, n) {
 function uitnodiging(ja) {
   $('#uitnodiging').hidden = true;
   if (!ja) return SM.race.nee(SM.id, performance.now());
-  if (staat !== 'lopen' || F.aan || R.wacht || W || R.v?.soort === 'parachute' || kerkEerst()) {
+  // na afloop van een wedstrijd kan het wel
+  const speelt = W && $('#einde').hidden;
+  if (staat !== 'lopen' || F.aan || R.wacht || speelt || R.v?.soort === 'parachute' || kerkEerst()) {
     melding(t('Dat kan nu niet. Maak eerst af waar je mee bezig bent.'), 3000);
     $('#uitnodiging').hidden = !SM.race.vraag;
     return;
@@ -1127,6 +1136,7 @@ function uitnodiging(ja) {
   ringStop();
   raceStop();
   const n = SM.race.ja(SM.id, performance.now());
+  if (W && n !== null && n !== VOETBAL) wedstrijdStop();
   if (n !== null) samenNaar(n);
 }
 async function raceNaar(n, samen = null) {
@@ -1637,7 +1647,8 @@ function voetbal(dt) {
   $('#kracht').style.setProperty('--kracht', VB.kracht);
 }
 $('#k_voetbal').onclick = $('#e_ander').onclick = () => wedstrijd();
-$('#e_weer').onclick = () => wedstrijd(bewaar.lees('niveau', 'normaal'));
+$('#e_weer').onclick = () => wedstrijdWeer();
+$('#v_net').onclick = () => balNodig();
 for (const b of document.querySelectorAll('#vooraf [data-niveau]'))
   b.onclick = () => {
     bewaar.zet('niveau', b.dataset.niveau);
@@ -1664,8 +1675,11 @@ function roep(tekst, ms = 900) {
   clearTimeout(roepT);
   roepT = setTimeout(() => (r.hidden = true), ms);
 }
+/** nog een keer, tegen dezelfde soort tegenstander */
+const wedstrijdWeer = () => (BAL && inKamer() ? balNodig() : wedstrijd(bewaar.lees('niveau', 'normaal')));
 /** nieuwe wedstrijd, vanaf elke plek in het dorp; zonder niveau vraagt hij er eerst om */
-async function wedstrijd(niveau) {
+/** samen = via internet, zie BAL */
+async function wedstrijd(niveau, samen = null) {
   if (staat !== 'lopen' || F.aan || R.wacht || kerkEerst()) return;
   if (S.fiets) fiets(false);
   RL.stop();
@@ -1682,6 +1696,9 @@ async function wedstrijd(niveau) {
   } finally {
     R.wacht = false;
   }
+  // de ander kan het intussen hebben afgezegd
+  if (samen && !SM.race.bezig) return;
+  if (!samen) balStop();
   if (R.v) R.klaar();
   if (!W) waas();
   S.stop();
@@ -1691,57 +1708,66 @@ async function wedstrijd(niveau) {
   $('#melding').classList.remove('aan');
   $('#einde').hidden = true;
   $('#vooraf').hidden = !!niveau;
+  $('#v_net').hidden = !inKamer();
   schopPad = schopDuim = passPad = passDuim = false;
   for (const k in ook) ook[k] = false;
   toets.clear();
-  W = new Wedstrijd(
-    VB,
-    {
-      fluit(soort) {
-        G.fluitje(soort === 'eind' ? 3 : soort === 'begin' ? 1 : 0);
-        if (soort === 'begin') roep(t('Begin!'));
-      },
-      schop: (k) => G.schop(k),
-      glij: () => G.glij(),
-      fout(ploeg) {
-        G.fluitje(1);
-        roep(t('Overtreding!'), 1100);
-      },
-      uit(soort) {
-        G.fluitje(1);
-        roep(t({ inworp: 'Uit!', corner: 'Corner!', doeltrap: 'Doeltrap' }[soort]), 1000);
-      },
-      redding: () => G.publiek(0.8, 0.9),
-      doel(ploeg) {
-        G.doelpunt();
-        G.publiek(1, 4);
-        PAD.tril(0.6, 300);
-        roep(t(ploeg && !W.samen ? 'Tegendoelpunt' : 'Doelpunt!'), 2000);
-      },
-      klaar() {
-        const [a, b] = W.stand;
-        $('#einde h2').textContent = t(
-          a === b ? 'Gelijkspel' : W.samen ? (a > b ? 'Blauw wint!' : 'Rood wint!') : a > b ? 'Gewonnen!' : 'Verloren',
-        );
-        const { schoten, reddingen, bezit } = W.cijfers,
-          deel = Math.round((100 * bezit[0]) / (bezit[0] + bezit[1] || 1));
-        $('#e_cijfers').innerHTML = [
-          [schoten[0], t('Schoten'), schoten[1]],
-          [reddingen[0], t('Reddingen'), reddingen[1]],
-          [deel + '%', t('Balbezit'), 100 - deel + '%'],
-        ]
-          .map(([x, n, y]) => `<tr><td>${x}</td><th scope="row">${n}</th><td>${y}</td></tr>`)
-          .join('');
-        $('#einde p').textContent = `${t('Blauw')} ${a} - ${b} ${t('Rood')}`;
-        $('#einde').hidden = false;
-        for (const id of ['#schop', '#pass', '#hoog', '#truc', '#veldje']) $(id).hidden = true;
-        rijhulp();
-        $('#e_weer').focus();
-      },
+  const op = {
+    fluit(soort) {
+      G.fluitje(soort === 'eind' ? 3 : soort === 'begin' ? 1 : 0);
+      if (soort === 'begin') roep(t('Begin!'));
     },
-    niveau,
-  );
+    schop: (k) => G.schop(k),
+    glij: () => G.glij(),
+    fout(ploeg) {
+      G.fluitje(1);
+      roep(t('Overtreding!'), 1100);
+    },
+    uit(soort) {
+      G.fluitje(1);
+      roep(t({ inworp: 'Uit!', corner: 'Corner!', doeltrap: 'Doeltrap' }[soort]), 1000);
+    },
+    redding: () => G.publiek(0.8, 0.9),
+    doel(ploeg) {
+      G.doelpunt();
+      G.publiek(1, 4);
+      PAD.tril(0.6, 300);
+      roep(t(ploeg !== W.mijn && !zelfde() ? 'Tegendoelpunt' : 'Doelpunt!'), 2000);
+    },
+    klaar() {
+      const [a, b] = W.stand;
+      $('#einde h2').textContent = t(
+        a === b
+          ? 'Gelijkspel'
+          : zelfde()
+            ? a > b
+              ? 'Blauw wint!'
+              : 'Rood wint!'
+            : a > b === !W.mijn
+              ? 'Gewonnen!'
+              : 'Verloren',
+      );
+      const { schoten, reddingen, bezit } = W.cijfers,
+        deel = Math.round((100 * bezit[0]) / (bezit[0] + bezit[1] || 1));
+      $('#e_cijfers').innerHTML = [
+        [schoten[0], t('Schoten'), schoten[1]],
+        [reddingen[0], t('Reddingen'), reddingen[1]],
+        [deel + '%', t('Balbezit'), 100 - deel + '%'],
+      ]
+        .map(([x, n, y]) => `<tr><td>${x}</td><th scope="row">${n}</th><td>${y}</td></tr>`)
+        .join('');
+      $('#einde p').textContent = `${t('Blauw')} ${a} - ${b} ${t('Rood')}`;
+      $('#einde').hidden = false;
+      for (const id of ['#schop', '#pass', '#hoog', '#truc', '#veldje']) $(id).hidden = true;
+      rijhulp();
+      if (BAL) SM.race.binnen(0, W.stand[W.mijn]);
+      $('#e_weer').focus();
+    },
+  };
+  BAL = samen;
+  W = samen && samen.baas !== SM.id ? new Meekijker(VB, op, SM.id, samen.baas) : new Wedstrijd(VB, op, niveau);
   VB.opDoel = (kant) => W?.doelpunt(kant);
+  if (BAL && W.volg) VB.opnieuw();
   SP.begin(W);
   body.classList.add('wedstrijd');
   for (const id of ['#schop', '#pass', '#hoog', '#truc']) $(id).hidden = !tik || !niveau;
@@ -1750,7 +1776,7 @@ async function wedstrijd(niveau) {
   M.belVers = true;
   toonRit();
   if (niveau) {
-    rijhulp(W.samen ? 'samen' : 'voetbal');
+    rijhulp(W.samen && !BAL ? 'samen' : 'voetbal');
     G.publiek(0.35, 2);
     doek.focus();
   } else {
@@ -1758,8 +1784,73 @@ async function wedstrijd(niveau) {
     $(`#vooraf [data-niveau=${bewaar.lees('niveau', 'normaal')}]`).focus({ focusVisible: true });
   }
 }
+/** kijken er twee mensen naar dit scherm, of kijk je alleen toe: dan is er geen 'jij' */
+const zelfde = () => (BAL ? !!W.volg && !W.speelt : W.samen);
+const inKamer = () => SM?.aan && SM.spelers.length > 1;
+/** iedereen in de kamer uitnodigen voor een wedstrijd; de eerste die ja zegt is je tegenstander, de rest kijkt toe */
+function balNodig() {
+  SM.race.roep(SM.id, VOETBAL, performance.now());
+  return samenNaar(VOETBAL);
+}
+function balStop() {
+  if (!BAL) return;
+  BAL = null;
+  SM.race.stop();
+}
+/** een bericht over de wedstrijd van een andere speler */
+const balHoor = (id, b) => BAL && (BAL.spil || (W.volg && W)) && (BAL.spil || W).hoor(id, b, performance.now());
+/** een beeld van een wedstrijd via internet; geeft of er gespeeld wordt */
+function balTik(dt, wil) {
+  const nu = performance.now(),
+    over = BAL.tel(),
+    { race } = SM,
+    er = race.anderen;
+  // tegelijk uitgenodigd: dan geldt die van de ander, zie samenrace.js. De start kan dan al vaststaan
+  if (race.bezig && race.ik[0] !== BAL.baas) return R.wacht ? undefined : samenNaar(VOETBAL);
+  if (over === null) {
+    const [klaar, samen] = BAL.opkomst();
+    roep(t('Wacht op de anderen, {0} van {1} klaar', klaar, samen), 400);
+    return;
+  }
+  const wie = (n) => t(KLEUREN[n]?.[0] || 'Rood');
+  if (W.volg) {
+    const baas = er.find((a) => a.id === BAL.baas);
+    // weg, of al klaar zonder dat het laatste beeld is aangekomen
+    if (!baas || (baas.fase === FASE.binnen && W.fase !== 'klaar' && W.stil(nu) > 5000)) {
+      if (!$('#einde').hidden) return;
+      melding(t('{0} is gestopt met de wedstrijd', wie(BAL.baas)), 4500);
+      return wedstrijdStop();
+    }
+    const speelde = W.speelt;
+    W.volg(nu);
+    if (W.speelt && !speelde) roep(t(W.mijn ? 'Jij bent Rood' : 'Jij bent Blauw'), 2200);
+    if (W.stil(nu) > 1500 && $('#einde').hidden) roep(t('Even wachten op {0}', wie(BAL.baas)), 400);
+    const b = W.bericht(wil, nu);
+    if (b) SM.lijn.stuurBal(b);
+    return;
+  }
+  if (over > 3) return;
+  if (!BAL.spil) {
+    const tegen = er.filter((a) => a.fase >= FASE.klaar).sort((a, b) => a.id - b.id)[0];
+    BAL.spil = new Spil(W, ploegen(SM.id, tegen?.id ?? 5), SM.id);
+    roep(t(W.mijn ? 'Jij bent Rood' : 'Jij bent Blauw'), 2200);
+  }
+  const { spil } = BAL;
+  if (spil.ander >= 0 && W.fase !== 'klaar' && !er.some((a) => a.id === spil.ander)) {
+    melding(t('{0} is gestopt. De computer speelt verder.', wie(spil.ander)), 4500);
+    spil.alleen();
+  }
+  const wens = spil.wil(wil, nu);
+  inStappen(dt, (h) => {
+    W.tik(h, ...wens);
+    if (W.fase !== 'herhaling') VB.stap(h, null);
+  });
+  const b = spil.bericht(nu);
+  if (b) SM.lijn.stuurBal(b);
+}
 function wedstrijdStop() {
   if (!W) return;
+  balStop();
   W = null;
   G.publiek(0);
   VB.opDoel = null;
@@ -1829,7 +1920,7 @@ function speelWedstrijd(dt) {
   const T_ = S.t,
     q = S.pad,
     // met z'n tweeen zijn de pijltjes en de controller van Rood
-    { samen } = W,
+    samen = W.samen && !BAL,
     q1 = samen ? null : q,
     op = (samen ? in_('KeyW') - in_('KeyS') : (T_.v || 0) - (T_.a || 0)) - S.joy[1] - (q1?.ly || 0),
     opzij =
@@ -1845,7 +1936,8 @@ function speelWedstrijd(dt) {
       truc: in_('Slash') || ook.trucPad,
     };
   // een open venster zet de wedstrijd stil
-  if (!$('dialog[open]') && $('#vooraf').hidden) {
+  const open = !!$('dialog[open]');
+  if ((!open || BAL) && $('#vooraf').hidden) {
     // de camera kijkt naar het oosten: vooruit is x, rechts is z
     const wil = {
       x: op,
@@ -1858,10 +1950,15 @@ function speelWedstrijd(dt) {
       truc: in_('KeyF') || (!samen && ook.trucPad) || ook.truc,
     };
     // in deelstappen, net als de voertuigen: keeper en duels kunnen niet met een kwart seconde tegelijk rekenen
-    inStappen(dt, (h) => {
-      W.tik(h, wil, wil2 || undefined);
-      if (W.fase !== 'herhaling') VB.stap(h, null);
-    });
+    if (BAL) {
+      // via internet loopt de wedstrijd door, ook met een venster open
+      balTik(dt, open ? {} : wil);
+      if (!W) return;
+    } else
+      inStappen(dt, (h) => {
+        W.tik(h, wil, wil2 || undefined);
+        if (W.fase !== 'herhaling') VB.stap(h, null);
+      });
     if (W.fase !== was && (W.fase === 'herhaling' || was === 'herhaling')) {
       waas();
       M.belVers = true;
@@ -1921,7 +2018,7 @@ const PAD = new Pad({
   a(in_) {
     if (W) {
       if (in_ && !$('#vooraf').hidden) return document.activeElement?.click();
-      if (in_ && !$('#einde').hidden) wedstrijd(bewaar.lees('niveau', 'normaal'));
+      if (in_ && !$('#einde').hidden) wedstrijdWeer();
       schopPad = in_;
       return;
     }
@@ -2035,7 +2132,7 @@ function taal(n) {
   $('#taalknop').lang = n === 'en' ? 'nl' : 'en';
   for (const r of document.querySelectorAll('[name=taal]')) r.checked = r.value === n;
   RL?.toon();
-  rijhulp(W ? (W.samen ? 'samen' : 'voetbal') : BK?.hangt ? 'balen' : R?.v?.soort);
+  rijhulp(W ? (W.samen && !BAL ? 'samen' : 'voetbal') : BK?.hangt ? 'balen' : R?.v?.soort);
 }
 $('#taalknop').onclick = () => taal(document.documentElement.lang === 'en' ? 'nl' : 'en');
 for (const r of document.querySelectorAll('[name=taal]')) r.onchange = () => taal(r.value);
@@ -2526,7 +2623,6 @@ function leef(dt) {
       },
       new RingBeeld(M),
     );
-    const inKamer = () => SM?.aan && SM.spelers.length > 1;
     RS = new RingScherm({ levels: LEVELS, bewaar, open: openVenster, kies: ringBegin, stop: ringStop, kamer: inKamer });
     const seinen = {
       tel(n) {
@@ -2637,11 +2733,13 @@ function leef(dt) {
           SV.bij();
           autoKleur();
         },
+        bal: balHoor,
         race: {
           nodig: nodigUit,
           af(reden) {
             raceStop();
             ringStop();
+            if (BAL) wedstrijdStop();
             melding(
               reden === 'niemand'
                 ? t('Niemand doet mee. Je kunt het wel alleen spelen.')

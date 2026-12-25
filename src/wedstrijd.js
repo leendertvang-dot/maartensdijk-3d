@@ -39,6 +39,8 @@ export class Wedstrijd {
     this.rnd = rnd;
     this.niveau = NIVEAU[niveau] || NIVEAU.normaal;
     this.samen = niveau === 'samen';
+    this.mens = [true, this.samen]; // welke ploegen door iemand bestuurd worden
+    this.mijn = 0; // de ploeg van deze computer
     this.was = [{}, {}];
     this.cijfers = { schoten: [0, 0], reddingen: [0, 0], bezit: [0, 0] };
     this.mik = { x: 0, y: 0.4 }; // waar je schot heen gaat, op de doellijn
@@ -78,6 +80,7 @@ export class Wedstrijd {
         z: z + Math.sign(z) * weg,
         vx: 0,
         vz: 0,
+        v: 0,
         rust: 0,
         duik: 0,
         schop: 0,
@@ -91,7 +94,7 @@ export class Wedstrijd {
       });
       s.kijk = s.ploeg ? 0 : Math.PI;
     }
-    this.baas = [this.spelers[0], this.samen ? this.spelers[N] : null]; // wie er bestuurd wordt, per ploeg
+    this.baas = this.mens.map((m, p) => (m ? this.spelers[p * N] : null)); // wie er bestuurd wordt, per ploeg
     this.naar = this.landing = null;
     this.fase = 'aftrap';
     this.wacht = 3;
@@ -103,7 +106,7 @@ export class Wedstrijd {
     this.veld.opnieuw();
   }
   get jij() {
-    return this.baas[0];
+    return this.baas[this.mijn] || this.spelers[this.mijn * N];
   }
   /** de vier veldspelers van een ploeg */
   veld4(ploeg) {
