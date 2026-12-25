@@ -146,6 +146,24 @@ await stap(9);
 assert.ok(await p.evaluate(() => __md.R.v.turboAan && __md.VL.o.visible), 'De turbo doet niets');
 await foto('turbo');
 await p.evaluate(() => (__turbo = false));
+// wie glijdt laat rook en een zwart spoor achter, en na een tijdje is dat weer weg
+const rook = await p.evaluate(() => {
+  const { BR, R } = __md,
+    v = R.v,
+    oud = { x: v.x, z: v.z, slip: v.slip },
+    tel = () => [BR.wolk.pufjes.length, BR.o.visible];
+  for (let i = 0; i < 30; i++) {
+    v.slip = 0.8;
+    v.x += 0.4;
+    BR.tik(1 / 60);
+  }
+  const erbij = tel();
+  Object.assign(v, oud, { slip: 0 });
+  for (let i = 0; i < 200; i++) BR.tik(0.1);
+  return { erbij, straks: tel() };
+});
+assert.ok(rook.erbij[0] > 5 && rook.erbij[1], 'Geen rook of spoor bij het driften');
+assert.deepEqual(rook.straks, [0, false], 'De rook of het spoor blijft hangen');
 await p.evaluate(() => door((r) => r.jij.s > 122));
 await stap(6);
 await foto('bocht');

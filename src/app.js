@@ -20,6 +20,7 @@ import { VORMEN } from './boer.js';
 import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
+import { Bandenrook } from './bandenrook.js';
 import { RaceScherm, plaatsNaam, tijd as raceTijd } from './racescherm.js';
 import { SPORT } from './auto.js';
 import { laadWegen } from './weg.js';
@@ -92,6 +93,7 @@ let M,
   RACE = {}, // weg en lucht
   RZ, // en zijn vensters
   VL, // vlammen van de turbo
+  BR, // rook en sporen van de banden
   F, // fotostand
   RL, // rondleiding
   LB, // het land van de boerderij
@@ -1255,6 +1257,7 @@ $('#ck_hulp input').onchange = (e) => bewaar.zet('rijhulp', e.target.checked);
 /** een beeld van de race, nadat je voertuig bewogen is */
 function raceBij(dt) {
   VL?.tik(dt);
+  BR?.tik(dt);
   RZ.bij();
   uitnodigingPlek();
   if (!RC.aan) return;
@@ -2888,6 +2891,7 @@ function leef(dt) {
     R.opSchakel = () => G.schakel();
     R.opAuto = (a) => {
       VL = new Vlam(a);
+      BR = new Bandenrook(a);
       a.opTurbo = () => G.turbo();
     };
     R.opEffect = (wat, v) => {
@@ -2967,6 +2971,9 @@ function leef(dt) {
       RZ,
       get VL() {
         return VL;
+      },
+      get BR() {
+        return BR;
       },
       V,
       VB,

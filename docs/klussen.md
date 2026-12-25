@@ -79,6 +79,9 @@ een geclaimde taak eruit:
   van stilvallen, een rustige camera, en bij hoge vaart trekt het beeld aan de randen uit. De tegenstanders zijn sneller
   (Claude). Zonder rijhulp schokt het nog als je iets raakt. Bestanden: `src/raceauto.js`, `src/auto.js`, `src/race.js`,
   `src/camera.js`, `src/beeld.js`, `test/soepelrace.mjs`. Nog niet door mensen gespeeld.
+- `Afgerond` **Rook en bandensporen bij het driften.** Hoort bij Race 4. Glijdt de auto, dan komt er rook van de achterbanden en
+  blijven er even zwarte sporen op de weg. In de berm stuift er stof op. Ook buiten de race (Claude). Bestanden:
+  `src/bandenrook.js`, `src/flares.js`, `test/race.mjs`.
 - `Afgerond` **Race over de A27.** Hoort bij Race 1. Vanaf de oprit bij Maartensdijk zeven kilometer over de snelweg naar
   Hilversum, tussen het gewone verkeer door (Claude). Bestanden: `src/racebaan.js`, `src/race.js`.
 - `Afgerond` **Race 2: racen met alle voertuigen.** Wens van Wim. Je kiest eerst een voertuig: auto, trekker, fiets, helikopter,
