@@ -112,7 +112,16 @@ export const wereldFrag =
           // net zo gemengd als in omgeving.js: groen wordt grijzer, kale grond niet
           float gr=smoothstep(0.,.25,(perceel.g-max(perceel.r,perceel.b))/perceel.g);
           alb=los/vec3(.100,.150,.029)*mix(perceel,echtgroen(perceel)*.95,gr);
-        } else alb*=vK;
+        } else{
+          vec3 kl=vK;
+          if((li==10||li==25)&&uFoto>.5&&N.y>.9&&vP.y<.1){
+            // een breed erf is nooit egaal: lichte en donkere plekken, zand en sporen komen van de luchtfoto
+            vec3 gem=li==10?vec3(.229,.223,.187):vec3(.300,.271,.223),f=textureLod(tFotoB,fotob(vP.xz),1.).rgb;
+            kl=mix(vK,clamp(f/(gem*vK),.62,1.45)*vK,.85);
+            alb=mix(gem,alb,.6);
+          }
+          alb*=kl;
+        }
       } else{
         float cel=vL-64.,lg=32.+cel;
         bool rt=abs(cel-20.)<.5,ruit=vL>119.5;

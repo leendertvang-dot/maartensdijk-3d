@@ -123,11 +123,15 @@ een geclaimde taak eruit:
   nieuwste open luchtfoto. Weilanden hebben nu de kleur van het voorjaar in plaats van een droge zomer, en de naad ten noorden
   van het dorp valt bijna weg. Op 47 schuren en loodsen kloppen de kleur, de lichtstraten, de lichtplaten en de grote velden
   zonnepanelen (Claude). Bestanden: `bouw/omgeving.py`, `bouw/schuurdak.py`, `bouw/luchtfoto.py`, `src/wereld.js`.
-- `Nieuw` **Erven en sloten zoals op de luchtfoto.** Vervolg op de vorige. Boerenerven zijn in het echt beton, zand en
-  steenslag met een rechte rand; nu liggen er overal dezelfde tegels met een golvende rand. Paden houden ten noorden van het
-  dorp zomaar op, en smalle sloten ontbreken daar. Bestanden: `bouw/grond.py`, `bouw/bodem.py`, `bouw/buiten.py`.
+- `Afgerond` **Erven met de vlekken van de luchtfoto.** Vervolg op de vorige. Brede erven van beton en steenslag hebben nu lichte
+  en donkere plekken, zandbakken en sporen op hun echte plek, in plaats van een egale vloer (Claude). Bestanden:
+  `src/wereld.js`, `bouw/omgeving.py`.
+- `Nieuw` **Randen van erven, paden en sloten zoals op de luchtfoto.** Tussen erf en gras loopt een golvende rand die in het echt
+  recht is. Paden houden ten noorden van het dorp zomaar op, en smalle sloten ontbreken daar. Bestanden: `bouw/grond.py`,
+  `bouw/tuin.py`, `bouw/buiten.py`.
 - `Nieuw` **Zonnepanelen op donkere daken.** `bouw/dakfoto.py` slaat huizen met een donker dak over, daardoor ontbreken er veel.
-  In `bouw/schuurdak.py` worden panelen herkend aan hun raster; dat werkt ook op een donker dak.
+  Het raster zoeken zoals in `bouw/schuurdak.py` is geprobeerd: bij huizen is de helft van de treffers een schaduw of dakrand,
+  dus de ruim dertig goede moeten met de hand worden uitgekozen.
 - `Afgerond` **Daken zoals ze echt zijn.** Van elk huis zijn de soort dakpan en de zonnepanelen uitgelezen uit de open luchtfoto.
   Zonnepanelen op noordkanten en platte daken worden nog niet herkend (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/huis.py`.
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
