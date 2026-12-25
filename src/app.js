@@ -203,7 +203,10 @@ const meet = {
   },
 };
 // ---- lopen, springen ----
+const WACHT = 9000; // zo lang wacht een sprong hooguit op zijn stuk van het dorp, in ms
+let sprong = 0; // nummer van de laatste sprong
 function spring(p, vlot) {
+  const nr = ++sprong;
   const w = $('#waas');
   w.classList.add('snel');
   w.classList.remove('weg');
@@ -219,9 +222,20 @@ function spring(p, vlot) {
         else S.zet(p.x, -p.y, -p.k * graad);
       }
       M.belVers = true;
-      w.classList.add('weg');
-      setTimeout(() => w.classList.remove('snel'), 300);
-      if (p.naam) melding(p.naam, 1800);
+      const toon = () => {
+        // intussen alweer ergens anders heen gesprongen
+        if (nr !== sprong) return;
+        sprong++;
+        M.belVers = true;
+        w.classList.add('weg');
+        setTimeout(() => w.classList.remove('snel'), 300);
+        if (p.naam) melding(p.naam, 1800);
+      };
+      const { x, z } = R?.v || S;
+      if (M.compleet || M.staatEr(x, z)) return toon();
+      // vlak na de start is dit stuk er soms nog niet; duurt het te lang, dan toch maar kijken
+      M.eerst(x, z).then(toon);
+      setTimeout(toon, WACHT);
     },
     vlot ? 0 : 190,
   );
@@ -2965,6 +2979,7 @@ function leef(dt) {
       M,
       S,
       meet,
+      spring,
       R,
       get KH() {
         return HZ[0];
