@@ -55,7 +55,7 @@ function rijd(p, q, dt = DT, gas = 1) {
     const doel = langs + (kant < 0 ? Math.PI : 0) - klem((p - a) * kant * 0.16, -0.5, 0.5);
     // kijk naar links is plus, sturen naar rechts is plus
     t.in.stuur = klem(hoekje(t.kijk - doel) * 2.2, -1, 1);
-    t.in.gas = gas;
+    t.in.gas = t.v < 8 ? gas : 0; // harder dan 9 m/s klapt hij vanzelf in
     stap(dt);
   }
   return false;
