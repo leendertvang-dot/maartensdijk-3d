@@ -222,6 +222,8 @@ class H:
         s.g, s.p, s.L, s.sp, s.r = g, p, g.L, sp, p.rr
         s.k = g.L / ref if ref else 1.0
         s.t = ztop(g, 0.25, g.L - 0.25) if g.L > 0.8 else g.zmax
+        s.weg = 0.22 if p.pan == "riet" else 0.0  # zoveel van de muur verdwijnt onder een rieten dak
+        s.t -= min(s.weg, max(0.0, s.t - 2.06))
 
     def X(s, a, w):
         a, w = a * s.k, w * s.k
@@ -231,7 +233,7 @@ class H:
         x, w = s.X(a, w)
         w = min(w, s.L - 0.14)
         x = float(np.clip(x, 0.07, max(0.07, s.L - w - 0.07)))
-        h = min(h, ztop(s.g, x, x + w) - 0.09 - z)
+        h = min(h, ztop(s.g, x, x + w) - 0.09 - s.weg - z)
         if h < minh or w < 0.22:
             return False
         if s.sp and n in ("smalr", "small"):
@@ -250,9 +252,10 @@ class H:
             )
         if luik is not None:
             lw = min(0.52, w * 0.45)
+            lh = (getattr(s.p, "o", None) or {}).get("luikh", 1.0)  # oude luiken lopen soms maar tot de bovenruiten
             for q in (x - lw - 0.03, x + w + 0.03):
                 if q > 0.02 and q + lw < s.L - 0.02:
-                    kist(s.g, q, q + lw, z - 0.02, z + h + 0.02, 0.045, "rabat", luik, 0.0, "tnew")
+                    kist(s.g, q, q + lw, z - 0.02, z + h * lh + 0.02, 0.045, "rabat", luik, 0.0, "tnew")
         return True
 
     def vlak(s, a, w, z0, z1, m, t, o=0.016):
@@ -268,7 +271,7 @@ class H:
         x, w = s.X(a, w)
         w = max(0.82, min(w, 1.5))
         x = float(np.clip(x, 0.1, max(0.1, s.L - w - 0.1)))
-        tt = ztop(s.g, x, x + w)
+        tt = ztop(s.g, x, x + w) - s.weg
         if z + h + 0.1 > tt:
             h = tt - z - 0.12
             boven = 0.0

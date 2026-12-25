@@ -12,6 +12,16 @@ LAG = json.load(open(BRON + "/lagen.json"))
 LI = {l["naam"]: i for i, l in enumerate(LAG)}
 LAAGPLEK = {i: l["plek"] for i, l in enumerate(LAG) if "plek" in l}
 RAAM = {n: (LI["raam%d" % (k // 4)], k % 4) for k, n in enumerate([n for l in LAG if "raam" in l for n in l["raam"]])}
+RUIT = 200  # ramen met kleine ruiten, getekend door de shader: r3x4 is drie breed en vier hoog, d3x4 heeft een donker raamhout
+RAAM.update(
+    {
+        f"{c}{a}x{b}": (RUIT + 32 * i + 4 * (b - 1) + a - 1, 0)
+        for i, c in enumerate("rd")
+        for a in range(1, 5)
+        for b in range(1, 8)
+    }
+)
+RAAM.update(tee=(RUIT + 29, 0), dtee=(RUIT + 61, 0))  # boven twee ruiten, onder een
 # 2048 m breed: de lichtkaart is dan precies 4096 punten, meer kan niet op elke telefoon
 X0, Y0, X1, Y1 = -1378.0, -920.0, 670.0, 360.0
 

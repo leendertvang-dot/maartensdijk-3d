@@ -83,6 +83,18 @@ Alleen in woorden: geen foto's en geen huisnummers. Maten in meters, geschat t.o
 - Z 262 (1974): rij: groot bont bruinrood dak tot begane grond, zwarte doorlopende raamstrook boven, witte ramen beneden.
 - Z 290 (1897): boerderij rode steen, riet met wolfseind, klein wit raam. Z 300 (1919): bakstenen topgevel met schoorsteen, klein gebouwtje met dubbele zwarte deuren, donker dak.
 
+## Oude rieten boerderijen langs de Dorpsweg (25 dec 2026)
+
+Uit het rijksmonumentenregister (26487 tot en met 26490, 26496 en 26500) en foto's op Wikimedia Commons uit 1957, 1966, 1970 en 2021. De maten zijn van die foto's gemeten, met de voetafdruk in 3D BAG als liniaal. Achterkanten zijn niet gezien en staan er eenvoudig bij.
+
+- **N -600 (17e eeuw)**: het hoogste voorhuis, drie lagen, bruinrode oude steen. Beneden vier schuiframen van 3x4 ruiten, 1,4x2,2, op de verdieping vier kleinere en daarboven twee. Donker raamhout, witte roeden, crème kozijnen, strekken boven de ramen, smeedijzeren ankers in rijen, driehoeken metselwerk langs het riet, twee ronde siermetselingen. Zwart geteerde plint van een meter, rechts een zwarte paneeldeur met witte biezen boven een stoepje. Stal erachter op T-vorm, grijze plankdeuren.
+- **N -888 (19e eeuw)**: langhuis, paarsbruine steen, wolfseind. Voor vier T-ramen met donkergroene luiken en twee boven, lichte kozijnen. Stal met glazen puien en staldeuren in fletsblauw die open tegen de muur staan.
+- **N -522 (1854)**: langhuis, rode steen, vier schuiframen van 2x3 ruiten met bijna zwarte luiken, twee ramen boven, grijze lage plint, lichte schoorsteen.
+- **N -190 (rond 1800)**: langhuis, voorhuis wit gepleisterd met zwarte plint, stal van oude steen. Vier brede ramen van 4x5 ruiten met donker raamhout, okergele kozijnen en donkergroene luiken, boven een raam in het midden, donkere vorsten.
+- **Z 315 en Z 350**: kleine ruiten (3x4 en 4x4), zwarte luiken tot aan de bovenruiten, zwarte plint.
+- **Riet**: 25 tot 35 cm dik, rond op de hoeken, de rand haaks afgesneden en ruim 30 cm over de muur. Vorsten van rode of grijze pannen in specie op de nok. Geen goot.
+- **In de sloot langs de Dorpsweg** staan twee stuwtjes uit de 19e eeuw (26498 en 26499), ook rijksmonument: houten schot tussen ijzeren stijlen, juk met rol en kettingen, een dakje en een wiel. Nog niet gebouwd.
+
 ## Tolakkerweg (24 dec 2026, vanuit de open luchtfoto en de monumentenlijst, niet vanaf de straat gezien)
 
 - **Weg**: twee rijstroken met een dubbele onderbroken streep, op stukken een klinkerstrook ertussen. Rood fietspad en stoep aan de oostkant, sloot en weiland aan de westkant.
