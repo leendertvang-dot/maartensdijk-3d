@@ -3,6 +3,7 @@ const graad = Math.PI / 180,
   AFTEL = 3, // seconden vliegen voordat de tijd gaat lopen
   AANLOOP = 700, // zoveel meter voor de eerste ring begin je
   VAART = 110, // m/s bij het begin
+  NAAST = 15, // meters tussen twee spelers bij de start
   LANGS = 200, // zo dicht langs de ring telt als gemist, van verder weg mag je terugkomen
   VRIJ = 7, // meters tussen de onderkant van een ring en wat eronder staat
   GENOEG = 0.6; // dit deel van de ringen opent het volgende level
@@ -124,8 +125,8 @@ export class Ringen {
   get doel() {
     return this.aan ? this.ringen[this.i] : null;
   }
-  /** begint level n; geeft waar het toestel moet beginnen */
-  begin(n, hoogte) {
+  /** begint level n; geeft waar het toestel moet beginnen. samen = via internet: { plek, tel() }, zie race.js */
+  begin(n, hoogte, samen = null) {
     const l = LEVELS[n],
       R = (this.ringen = route(l, hoogte)),
       [a] = R;
@@ -133,25 +134,35 @@ export class Ringen {
     for (let i = 1; i < R.length; i++)
       lang += Math.hypot(R[i].x - R[i - 1].x, R[i].y - R[i - 1].y, R[i].z - R[i - 1].z);
     this.n = n;
+    this.samen = samen;
     this.i = 0;
     this.punten = this.goed = this.reeks = 0;
     this.duur = this.tijd = Math.round(lang / l.vaart);
-    this.tel = AFTEL;
+    this.tel = samen ? null : AFTEL;
     this.geteld = 0;
     this.vorig = null;
     this.fase = 'aftellen';
     this.beeld?.begin(R);
     const terug = AANLOOP + VAART * AFTEL,
-      x = a.x - a.nx * terug,
-      z = a.z - a.nz * terug;
+      // samen begin je naast elkaar
+      opzij = samen ? (samen.plek - 2.5) * NAAST : 0,
+      x = a.x - a.nx * terug - a.nz * opzij,
+      z = a.z - a.nz * terug + a.nx * opzij;
     // onderweg naar de eerste ring staat er ook niets in de weg
     let y = a.y;
     for (let d = 0; hoogte && d < terug; d += 10) y = Math.max(y, hoogte(x + a.nx * d, z + a.nz * d) + 15);
-    return { x, y, z, kijk: Math.atan2(-a.nx, -a.nz), vaart: VAART };
+    this.start = { x, y, z, kijk: Math.atan2(-a.nx, -a.nz), vaart: VAART };
+    return this.start;
+  }
+  /** waar je toestel hoort te zijn zolang het aftellen bezig is, voor samen spelen */
+  get startplek() {
+    const { start: s, tel } = this,
+      ver = VAART * (AFTEL - Math.min(AFTEL, tel ?? AFTEL));
+    return { ...s, x: s.x - Math.sin(s.kijk) * ver, z: s.z - Math.cos(s.kijk) * ver };
   }
   /** alleen ringen om doorheen te vliegen, zonder punten en tijd: voor luchtrace.js */
   zet(ringen) {
-    Object.assign(this, { ringen, i: 0, punten: 0, goed: 0, reeks: 0, vorig: null, fase: 'spel' });
+    Object.assign(this, { ringen, i: 0, punten: 0, goed: 0, reeks: 0, vorig: null, samen: null, fase: 'spel' });
     this.beeld?.begin(ringen);
   }
   stop() {
@@ -165,12 +176,17 @@ export class Ringen {
     const was = this.vorig || { x: p.x, y: p.y, z: p.z };
     this.vorig = { x: p.x, y: p.y, z: p.z };
     if (this.fase === 'aftellen') {
-      this.tel -= dt;
+      if (this.samen) {
+        this.tel = this.samen.tel();
+        // nog aan het wachten, of het duurt nog even
+        if (this.tel === null || this.tel > AFTEL) return this.beeld?.tik(dt, this.i);
+      } else this.tel -= dt;
       const n = Math.ceil(this.tel);
       if (n !== this.geteld) this.op.tel?.((this.geteld = Math.max(0, n)));
       if (this.tel <= 0) this.fase = 'spel';
     } else {
-      this.tijd = Math.max(0, this.tijd - dt);
+      // samen loopt de tijd op de klok, ook als het beeld even stilstaat
+      this.tijd = Math.max(0, this.samen ? Math.min(this.duur, this.duur + this.samen.tel()) : this.tijd - dt);
       this.kijkNa(was, p);
       if (this.i >= this.ringen.length || !this.tijd) return this.klaar();
     }
@@ -218,7 +234,17 @@ export class Ringen {
       s = sterren(this.goed, aantal),
       over = Math.floor(this.tijd),
       bonus = s ? over * 10 : 0,
-      uitslag = { n: this.n, goed: this.goed, aantal, sterren: s, over, bonus, punten: this.punten + bonus };
+      uitslag = {
+        n: this.n,
+        goed: this.goed,
+        aantal,
+        sterren: s,
+        over,
+        bonus,
+        punten: this.punten + bonus,
+        duur: this.duur - this.tijd,
+        samen: !!this.samen,
+      };
     this.stop();
     this.op.klaar?.(uitslag);
   }
