@@ -391,12 +391,58 @@ def steen_in(q):
     return erf(ES, P_[:, 0], P_[:, 1]).mean() > 0.5
 
 
+def recht(q, rot):
+    """bestrating is met rechte banden gelegd: randen die bijna langs of dwars op het huis lopen gaan precies zo lopen"""
+    X = np.array(shapely.geometry.polygon.orient(Polygon(q.exterior).simplify(0.45)).exterior.coords)[:-1, :2]
+    Z = []  # per rand: een punt erop, de richting en de lengte
+    for a, b in zip(X, np.roll(X, -1, 0)):
+        l = np.hypot(*(b - a))
+        h = math.atan2(*(b - a)[::-1])
+        naar = rot + round((h - rot) / (math.pi / 2)) * math.pi / 2
+        if abs(h - naar) < math.radians(33):
+            h = naar
+        u = np.array([math.cos(h), math.sin(h)])
+        Z.append([(a + b) / 2, u, l])
+    weg = True
+    while (
+        weg and len(Z) > 3
+    ):  # randen in elkaars verlengde worden er een, een sprongetje van een paar decimeter valt weg
+        weg = False
+        for i in range(len(Z)):
+            (m, u, l), (m2, u2, l2) = Z[i], Z[(i + 1) % len(Z)]
+            if u @ u2 > 0.999 and abs((m2 - m) @ (-u[1], u[0])) < 0.7:
+                Z[i] = [(m * l + m2 * l2) / (l + l2), u, l + l2]
+                del Z[(i + 1) % len(Z)]
+                weg = True
+                break
+            m3, u3, l3 = Z[(i + 2) % len(Z)]
+            if l2 < 0.7 and len(Z) > 4 and u @ u3 > 0.999 and abs((m3 - m) @ (-u[1], u[0])) < 0.7:
+                Z[i] = [(m * l + m3 * l3) / (l + l3), u, l + l3]
+                for k in sorted({(i + 1) % len(Z), (i + 2) % len(Z)}, reverse=True):
+                    del Z[k]
+                weg = True
+                break
+    P_ = []
+    for (m, u, _), (m2, u2, _) in zip(Z, Z[1:] + Z[:1]):
+        d = u[0] * u2[1] - u[1] * u2[0]
+        if abs(d) < 0.25:  # bijna evenwijdig: een dwarse stap ertussen
+            c = (m + m2) / 2
+            P_ += [m + u * ((c - m) @ u), m2 + u2 * ((c - m2) @ u2)]
+        else:
+            w = m2 - m
+            P_.append(m + u * ((w[0] * u2[1] - w[1] * u2[0]) / d))
+    if len(P_) < 3:
+        return q
+    n = Polygon(P_)
+    if not n.is_valid or n.symmetric_difference(Polygon(q.exterior)).area > max(1.5, 0.22 * q.area):
+        return q
+    return n.difference(unary_union([Polygon(h) for h in q.interiors])) if q.interiors else n
+
+
 def leg_tuin(g, rot):
     """gras, borders en bestrating zoals de foto ze laat zien; geeft de stukken bestrating"""
     G_ = vlak(g, EG)
     rest = g.difference(G_) if not G_.is_empty else g
-    if not G_.is_empty:
-        leg(G_, ERFZ, "gras", (1, 1, 0.95))
     B_ = bosgrond(rest) if rest.area > 90 else Polygon()
     if not B_.is_empty:
         over = parts(rest.difference(B_))  # smalle stukken tussen de bomen horen er ook bij
@@ -410,6 +456,8 @@ def leg_tuin(g, rot):
             STRUIK.append((x, y, rb.uniform(0.35, 1.3), int(rb.choice([0, 1, 2]))))
         rest = rest.difference(B_)
     if rest.is_empty:
+        if not G_.is_empty:
+            leg(G_, ERFZ, "gras", (1, 1, 0.95))
         return []
     T_ = vlak(rest, EB, 2.0)
     steen = parts(rest.difference(T_)) if not T_.is_empty else parts(rest)
@@ -418,6 +466,35 @@ def leg_tuin(g, rot):
     rand = [q for q in steen if smal(q)]
     steen = [q for q in steen if not smal(q)]
     T_ = unary_union([T_] + rand) if rand else T_
+    if steen:
+        heel = lambda v: unary_union(parts(v.buffer(0), 0.02)) if not v.is_empty else Polygon()
+        eerst = heel(unary_union(steen))
+        nieuw = heel(heel(unary_union([recht(q, rot) for q in steen])).intersection(g).difference(B_.buffer(0)))
+        zoom = heel(g).boundary.buffer(0.6)
+        los = parts(eerst.difference(nieuw), 0.005)
+        spleet = [
+            q for q in los if q.difference(zoom).area < 0.15 * q.area
+        ]  # langs een muur of erfgrens: geen kier laten
+        if spleet:
+            nieuw = heel(
+                unary_union([nieuw.buffer(0.01, join_style=2)] + [q.buffer(0.01) for q in spleet]).intersection(g)
+            )
+        for q in parts(eerst.difference(nieuw), 0.02):  # wat verder vrijkomt hoort bij het groen ernaast
+            aan = q.buffer(0.05)
+            if aan.intersection(G_).area > aan.intersection(T_).area:
+                G_ = G_.union(q)
+            else:
+                T_ = T_.union(q)
+        G_, T_, steen = heel(heel(G_).difference(nieuw)), heel(heel(T_).difference(nieuw)), parts(nieuw)
+        kier = [q for q in parts(T_, 0) + parts(G_, 0) if q.area < 1.5 and q.buffer(-0.2).is_empty]
+        if kier:
+            weg = unary_union([q.buffer(0.01) for q in kier])
+            G_, T_ = heel(G_.difference(weg)), heel(T_.difference(weg))
+            steen = parts(heel(unary_union(steen + [weg]).intersection(g)).simplify(0.02).buffer(0))
+        gat = parts(heel(g).difference(unary_union([G_, T_, heel(B_)] + steen)), 0.004)
+        T_ = heel(unary_union([T_] + [q.buffer(0.005) for q in gat])) if gat else T_  # nergens een gat in de grond
+    if not G_.is_empty:
+        leg(G_, ERFZ, "gras", (1, 1, 0.95))
     if not T_.is_empty:
         leg(T_, ERFZ, "tuin", (1, 1, 1))
     for q in steen:
