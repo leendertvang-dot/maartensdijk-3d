@@ -8,6 +8,8 @@ const s = await server(),
   b = await browser(),
   c = await b.newContext({ viewport: { width: 960, height: 540 }, acceptDownloads: true }),
   p = await c.newPage();
+// zonder videokaart duurt een klik soms een halve minuut: Playwright wacht op een echt beeld, en dat staat dan in de rij
+p.setDefaultTimeout(90000);
 let fouten = 0;
 p.on('pageerror', () => fouten++);
 luister(p);
