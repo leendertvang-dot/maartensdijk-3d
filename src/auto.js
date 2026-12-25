@@ -29,6 +29,8 @@ export const omtrek = (hoeken) =>
       n = Math.ceil(Math.hypot(c - a, d - b) / 0.19);
     return Array.from({ length: n }, (_, j) => [a + ((c - a) * j) / n, b + ((d - b) * j) / n]);
   });
+/** rijhulp stuurt een stukje mee naar de baan; stuur je zelf de andere kant op, dan win jij */
+const meesturen = (jij, hulp) => klem(jij ? jij * (jij * hulp < 0 ? 0.5 : 0.35) + hulp * 0.8 : hulp * 0.5, -1, 1);
 export const SPORT = {
   soort: 'auto',
   nr: 1, // nummer voor de bewegingsvector
@@ -41,7 +43,7 @@ export const SPORT = {
   trek: [9.4, 7.8, 5.9, 4.4, 3.3, 2.5],
   toeren: { stil: 880, gas: 2600, top: 7100, weg: 900 },
   uitslag: 0.56, // van de voorwielen
-  greep: { weg: 10.6, los: 6.5, gras: 5.6 },
+  greep: { weg: 15, los: 7.5, gras: 6.5 },
   stroef: { weg: 0.14, los: 0.9, gras: 1.5 },
   handrem: 5.2, // zo hard remt die
   turbo: true,
@@ -83,6 +85,7 @@ export class Auto extends Voertuig {
     this.druk = 0; // loopt met de turbo mee, voor de camera
     this.tijd = 0;
     this.motor = false;
+    this.hulp = null; // geeft de rijhulp in een race, zie Race.hulp
     this.in = { gas: 0, rem: 0, stuur: 0, hand: 0, turbo: 0 };
     this.p = new T.Vector3();
     this.q = new T.Quaternion();
@@ -163,8 +166,13 @@ export class Auto extends Voertuig {
     this.ruig = o !== 'weg';
     this.spuit(dt);
     // sturen: bij hoge snelheid minder uitslag
-    const maxS = wat.uitslag / (1 + (av / 11) ** 1.35),
-      doel = -i.stuur * maxS;
+    const hulp = this.hulp?.(this),
+      // helemaal om is net iets meer dan de banden bij deze vaart kunnen
+      maxS = Math.min(wat.uitslag, Math.atan((wat.basis * greep * 1.25) / Math.max(av * av, 1))),
+      doel = -(hulp ? meesturen(i.stuur, hulp.stuur) : i.stuur) * maxS,
+      // rijhulp: gas los en remmen als je te hard op een bocht af gaat
+      teHard = hulp && this.v > hulp.grens ? klem((this.v - hulp.grens) * 0.3, 0, 0.95) : 0,
+      gas = teHard ? 0 : i.gas;
     this.stuur += klem(doel - this.stuur, -dt * (1.5 + maxS * 2), dt * (1.5 + maxS * 2));
     // een toets is aan of uit, dus het pedaal komt geleidelijk op: vlot tot een rustig tempo, daarna langzaam
     const vul = (nu, naar_) => nu + klem(naar_ - nu, -dt * 6, dt * (nu < 0.35 ? 1.4 : 0.4));
@@ -176,9 +184,9 @@ export class Auto extends Voertuig {
       opMotor = 0; // minder gas dan je snelheid vraagt: de motor remt mee
     // in de lucht grijpen de wielen niet
     if (this.zweeft) opMotor = 0;
-    else if (this.turboAan) a = 6 + 14 * klem(1 - this.v / (wat.top * 1.3), -0.4, 0.6);
-    else if (i.gas > 0) {
-      if (this.v < -0.4) rem = i.gas;
+    else if (this.turboAan && !teHard) a = 6 + 14 * klem(1 - this.v / (wat.top * 1.3), -0.4, 0.6);
+    else if (gas > 0) {
+      if (this.v < -0.4) rem = gas;
       else {
         const n = klem(this.versnelling - 1, 0, versn.length - 1),
           trek = Math.min(wat.trek[n], greep * 0.82),
@@ -195,6 +203,7 @@ export class Auto extends Voertuig {
         a = -g * 4.2 * klem((wat.achteruit * g + this.v) / (1 + 2 * g), 0, 1);
       }
     }
+    rem = Math.max(rem, this.zweeft ? 0 : teHard);
     const weer = 0.0009 * this.v * av + wat.stroef[o] * klem(this.v, -1, 1);
     let rem_ = rem * greep * 0.98 + (i.hand ? wat.handrem || 5.2 : 0) + opMotor;
     if (!i.gas && !rem && !i.rem) rem_ += 0.55; // motorrem
@@ -206,8 +215,14 @@ export class Auto extends Voertuig {
     const lang = (this.v - voor) / Math.max(dt, 1e-3);
     // draaien om de achteras, begrensd door de grip; handrem laat de achterkant los
     const grens = (greep * (i.hand ? 1.35 : 1)) / Math.max(av, 1.5),
-      wil = klem((this.v * Math.tan(this.stuur)) / wat.basis, -grens, grens) * (i.hand && av > 5 ? 1.7 : 1);
+      vraagt = (this.v * Math.tan(this.stuur)) / wat.basis,
+      wil = klem(vraagt, -grens, grens) * (i.hand && av > 5 ? 1.7 : 1);
     this.draai += ((this.zweeft ? this.draai * 0.6 : wil) - this.draai) * naar(dt, i.hand ? 4.5 : 10);
+    // vraag je meer dan de banden kunnen, dan schuren ze vaart weg: zo kom je de bocht alsnog door
+    if (!i.hand && !this.zweeft && av > 5) {
+      const over = klem(Math.abs(vraagt) / grens - 1, 0, 1);
+      this.v -= Math.sign(this.v) * over * greep * 0.6 * dt;
+    }
     // dwars wegglijden (vz: snelheid opzij, naar rechts)
     const uit = this.draai * this.v,
       houd = i.hand ? 2.2 : o === 'weg' ? 11 : 5;
