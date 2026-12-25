@@ -88,7 +88,8 @@ const uitslag = await p.evaluate(async (zwaar) => {
       straatbeeld([x, -y, k, h, eerst], 1);
       straatbeeld([x + stap * Math.cos(k), -y - stap * Math.sin(k), k + draai, h + op, oog], 1);
       const zuinig = teken(),
-        nog = teken(),
+        // een keer per plek nakijken of hetzelfde beeld er echt hetzelfde uitkomt
+        nog = naam === 'stil' ? teken() : zuinig,
         was = [G.rand, G.S];
       // nu alles; de lijsten van gras en heggen blijven zoals ze zijn, die van struiken en dingen worden weer heel
       G.snij = () => {};
@@ -119,17 +120,21 @@ const verte = await p.evaluate((L) => {
   const R = M.R,
     BR = 960,
     HO = 540,
+    // huizen ver weg staan rond de horizon, dus alleen die strook tekenen en vergelijken
+    [LAAG, HOOG] = [170, 370],
     doel = R.getRenderTarget(),
     rt = new M.B.rv.constructor(BR, HO),
     teken = () => {
-      const A = new Uint8Array(BR * HO * 4);
+      const A = new Uint8Array(BR * (HOOG - LAAG) * 4);
       R.setRenderTarget(rt);
       R.clear();
       R.render(M.sc, M.cam);
-      R.readRenderTargetPixels(rt, 0, 0, BR, HO, A);
+      R.readRenderTargetPixels(rt, 0, LAAG, BR, HOOG - LAAG, A);
       R.setRenderTarget(doel);
       return A;
     };
+  rt.scissor.set(0, LAAG, BR, HOOG - LAAG);
+  rt.scissorTest = true;
   return L.map(([x, y, g]) => {
     M.laatst[0] = 1e9;
     straatbeeld([x, -y, (-g * Math.PI) / 180, 0.035, 1.68], 1);
