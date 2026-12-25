@@ -212,6 +212,10 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/fietsenrek`, sinds 25-12-2026) **Fietsenrekken en speeltoestellen echter.** Van dichtbij zijn
   de fietsen in het rek dikke gekleurde balken en de speeltoestellen, banken en het bushokje blokkerig. Even zwaar of lichter.
   Bestanden: `bouw/model.py`, `bouw/straatding.py`.
+- `Aan het werk` (Claude, branch `claude/trage-laptop`, sinds 25-12-2026) **Op een trage laptop meteen soepel (hoge prioriteit).** Wens
+  van Wim, op zijn laptop is het spel heel zwaar. Op Automatisch begint een computer op Zeer hoog en zakt pas na zeventig beelden. Op
+  een trage laptop duurt dat lang, en bij elk bezoek opnieuw. Sneller terugschakelen en onthouden wat lukte. De standaard blijft Zeer
+  hoog en een eigen keuze blijft staan. In `src/app.js` alleen de automatische kwaliteit, afgestemd op `claude/kwaliteit-overal`.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
