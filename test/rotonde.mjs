@@ -45,6 +45,32 @@ if (beelden) {
     console.log(naam, r.tri, 'driehoeken', r.calls, 'opdrachten');
   }
 } else {
+  // Zes kwartieren met steeds een andere, vaste toevalsreeks: nergens mag het verkeer elkaar blijven tegenhouden.
+  // Zo valt een fout op die maar af en toe voorkomt, en kun je hem elke keer opnieuw naspelen.
+  const lang = await p.evaluate(() => {
+    const u = [];
+    for (let zaad = 1; zaad <= 6; zaad++) {
+      let q = zaad * 7919;
+      Math.random = () => (q = (q * 48271) % 2147483647) / 2147483647;
+      const vast = new Map();
+      let langst = [0];
+      for (let t = 0; t < 900; t += 0.05) {
+        V.tik(0.05, null, []);
+        for (const a of V.verkeer.L) {
+          const w = a.v < 0.1 && !a.wachtRood ? (vast.get(a) || 0) + 0.05 : 0;
+          vast.set(a, w);
+          if (w > langst[0]) langst = [Math.round(w), a.nr, Math.round(a.x), Math.round(-a.z), Math.round(t)];
+        }
+      }
+      u.push(langst);
+    }
+    return u;
+  });
+  console.log('langst stil per kwartier [tellen, nummer, x, y, tijd]', JSON.stringify(lang));
+  assert.ok(
+    lang.every((l) => l[0] < 40),
+    'Het verkeer houdt elkaar tegen',
+  );
   const r = await p.evaluate(() => {
     const K = V.verkeer,
       { L, rotonde } = K,

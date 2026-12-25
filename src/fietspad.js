@@ -1,6 +1,6 @@
 // Fietsers bij de rotonde: van de rode strook op de Dorpsweg naar het fietspad langs de weg naar het zuiden, en terug.
 // Wie uit het dorp komt, steekt over bij het middeneiland en laat het verkeer voorgaan.
-import { Lijn } from './weg.js';
+import { Lijn, uitElkaar } from './weg.js';
 
 const NAAR_ZUID = 500, // zover fietsen ze door voor ze uit beeld gaan
   RECHTS = 0.6, // op het fietspad rijden er twee naast elkaar langs
@@ -67,12 +67,43 @@ export function maakFietsroutes(wegen, namen, dorp) {
       const lijn = new Lijn(P, 1.5, 3);
       return { lijn, fiets: true, top: lijn.Q.map(() => 13.2), haai: -1, zebra: [], uit: 0, in: 0, ...x };
     },
-    weg = route([...strook(-1).reverse(), ...OVER, ...baan(1)], { van: 'dorp', tot: 'zuid' });
+    // waar het fietspad begint komen heen en terug anders te dicht bij elkaar
+    [heen, terug] = uitElkaar(
+      [...strook(-1).reverse(), ...OVER, ...baan(1)],
+      [...baan(-1).reverse(), ...LANGS, ...strook(1)],
+      2 * RECHTS,
+    ),
+    weg = route(heen, { van: 'dorp', tot: 'zuid' });
   weg.over = weg.lijn.bij(...EILAND)[0] - 5 - WACHT;
-  return { naad, weg, terug: route([...baan(-1).reverse(), ...LANGS, ...strook(1)], { van: 'zuid', tot: 'dorp' }) };
+  return { naad, weg, terug: route(terug, { van: 'zuid', tot: 'dorp' }) };
 }
 
-/** is de oversteek vrij? Komt er een auto aan die er binnen een paar tellen is, dan niet */
+/** hoe dicht staat de carrosserie van b bij de lijn waarover je oversteekt? */
+function vanOversteek(b) {
+  const punt = (x, z) => {
+      let e = 1e9;
+      for (let i = 1; i < OVER.length; i++) {
+        const [ax, az] = OVER[i - 1],
+          ux = OVER[i][0] - ax,
+          uz = OVER[i][1] - az,
+          t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz)));
+        e = Math.min(e, Math.hypot(x - ax - ux * t, z - az - uz * t));
+      }
+      return e;
+    },
+    half = b.maat[0] / 2,
+    // zonder kijkrichting telt hij naar alle kanten even lang
+    los = b.kijk === undefined;
+  if (los) return punt(b.x, b.z) - half;
+  return (
+    Math.min(
+      ...[-1, -0.5, 0, 0.5, 1].map((q) => punt(b.x - Math.sin(b.kijk) * half * q, b.z - Math.cos(b.kijk) * half * q)),
+    ) -
+    b.maat[1] / 2
+  );
+}
+
+/** is de oversteek vrij? Komt er een auto aan die er binnen een paar tellen is, of staat er een in de weg, dan niet */
 export function vrijeOversteek(a, anderen) {
   return !anderen.some((b) => {
     if (b === a || b.fiets || b.lopend) return false;
@@ -82,6 +113,7 @@ export function vrijeOversteek(a, anderen) {
       vx = b.vx || 0,
       vz = b.vz || 0,
       v = Math.hypot(vx, vz);
-    return d < 6 ? v > 0.3 || d < 3.5 : d < 8 + v * 4.2 && x * vx + z * vz > 0.6 * d * v && v > 0.3;
+    if (v <= 0.3) return d < 12 && vanOversteek(b) < 0.7;
+    return d < 6 || (d < 8 + v * 4.2 && x * vx + z * vz > 0.6 * d * v);
   });
 }

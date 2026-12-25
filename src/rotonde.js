@@ -1,12 +1,13 @@
 // Verkeer op de Tolakkerweg: van noord, zuid en de Dorpsweg over de rotonde naar een van de andere twee.
 // Voorrang op de rotonde, langzamer in de bocht, stoppen voor wie oversteekt. Zet geen beeld neer: dat doet verkeer.js.
-import { Lijn, volg } from './weg.js';
+import { Lijn, uitElkaar, volg } from './weg.js';
 import { maakFietsroutes, vrijeOversteek } from './fietspad.js';
 
 const MIDDEN = [-1359.4, -37.95], // van de rotonde, zoals in bouw/tolweg.py
   STRAAL = 13.1, // hart van de rijstrook
   RAND = 19, // zover van het midden begint en eindigt de bocht
   DRAAI = 0.36, // zoveel later (radialen) zit je op de ring dan de weg er aankomt
+  NAAST = 1.45, // op de Dorpsweg rijdt een auto zover rechts van het midden
   STROOK = 1.65, // halve afstand tussen de twee richtingen waar de weg een lijn is
   BINNEN = 13.4, // 50 km/u in het dorp, 80 erbuiten; waar het dorp ophoudt is een aanname
   BUITEN = 21.5,
@@ -89,14 +90,16 @@ export function maakRoutes(wegen, namen, dorp) {
     W2 = [...W, ...D],
     baan = (r) =>
       [NAAD - 4, NAAD, NAAD + 10, NAAD + 20, NAAD + 30, NAAD + 40, NAAD + 50].map((s) => {
-        const p = dorp.op(s, r * 1.45, {});
+        const p = dorp.op(s, r * NAAST, {});
         return [p.x, p.z];
       }),
     // de eigen rijbaan naast de middengeleider, tot aan de naad met de Dorpsweg
     los = (P) => punten(new Lijn(P, 2, 0)).map((p) => [p.x, p.z]),
     voorNaad = (p) => p[0] < bij.x - 4,
-    dorpIn = [...baan(-1).reverse(), ...knip(los(pad(W2, oost, noord)))[0].filter(voorNaad)],
-    dorpUit = [...knip(los(pad(W2, noord, oost)))[1].filter(voorNaad), ...baan(1)],
+    dorpHeen = [...baan(-1).reverse(), ...knip(los(pad(W2, oost, noord)))[0].filter(voorNaad)],
+    dorpTerug = [...knip(los(pad(W2, noord, oost)))[1].filter(voorNaad), ...baan(1)],
+    // vlak voor de middengeleider komen de twee rijbanen anders te dicht bij elkaar
+    [dorpIn, dorpUit] = uitElkaar(dorpHeen, dorpTerug, 2 * NAAST),
     IN = { noord: noordIn, zuid: zuidIn, dorp: dorpIn },
     UIT = { noord: noordUit, zuid: zuidUit, dorp: dorpUit },
     R = [];
@@ -227,9 +230,11 @@ export class Rotonde {
     }
     // wie op het zebrapad loopt of er klaar voor staat, gaat voor
     for (const [[x, z], s] of zebra)
-      if (kan(s - 3 - a.s - half))
-        for (const b of anderen)
-          if ((b.lopend || b.steektOver) && Math.hypot(b.x - x, b.z - z) < 6.5) voor(s - 3 - a.s - half, 0, null);
+      for (const b of anderen) {
+        // een fietser steekt vlak voor het zebrapad over en heeft dus meer plek nodig
+        const gat = s - (b.steektOver ? 4.5 : 3) - a.s - half;
+        if ((b.lopend || b.steektOver) && kan(gat) && Math.hypot(b.x - x, b.z - z) < 6.5) voor(gat, 0, null);
+      }
     // een fietser steekt pas over als er niets aankomt; staat hij lang te wachten, dan stoppen auto's voor hem
     if (ik.over && a.s < ik.over && !vrijeOversteek(a, anderen)) voor(ik.over - a.s, 0, null);
     a.steektOver = !!ik.over && a.wacht > 4;

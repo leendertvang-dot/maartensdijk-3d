@@ -218,7 +218,9 @@ een geclaimde taak eruit:
   en stoppen voor wie oversteekt. Auto's van de Dorpsweg rijden nu door de rotonde op (Claude). Bestanden: `src/rotonde.js`,
   `src/verkeer.js`.
 - `Afgerond` **Fietsers en de trekker rijden door bij de rotonde.** Fietsers steken over en nemen het fietspad naar het zuiden, de
-  trekker neemt de rotonde. Terug komen ze ook zo (Claude). Bestanden: `src/fietspad.js`, `src/rotonde.js`, `src/verkeer.js`.
+  trekker neemt de rotonde. Terug komen ze ook zo. Ook hielden auto's elkaar soms voorgoed tegen vlak voor de rotonde, omdat
+  de rijstroken daar te dicht bij elkaar lagen; dat is verholpen (Claude). Bestanden: `src/fietspad.js`, `src/rotonde.js`,
+  `src/verkeer.js`, `src/weg.js`.
 - `Aan het werk` (Claude, branch `claude/bosgrond`, sinds 25-12-2026) **Bosgrond onder de bomen en parkeren achter het
   winkelcentrum.** In het bos in het oosten liggen klinkers, omdat bruin blad op de luchtfoto daarop lijkt. En achter het
   winkelcentrum hoort een grindveld met auto's. Bestanden: `bouw/tuin.py`, `bouw/grond.py`, `bouw/ding.py`.
