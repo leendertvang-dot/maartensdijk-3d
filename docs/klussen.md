@@ -209,3 +209,6 @@ een geclaimde taak eruit:
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
+- `Aan het werk` (Claude, branch `claude/autos-en-strepen`, sinds 25-12-2026) **Geparkeerde auto's en strepen netter.** Gewone
+  Nederlandse autokleuren, donkere naden in plaats van lichte, en de witte strepen op de Dorpsweg lopen door bij de kerk.
+  Bestanden: `src/dingen.js`, `bouw/bodem.py`.
