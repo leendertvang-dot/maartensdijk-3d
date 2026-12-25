@@ -136,9 +136,11 @@ if (soort && !mob) {
   const bestand = p.waitForEvent('download', { timeout: 60000 });
   bestand.catch(() => {});
   await p.evaluate(() => __md.TR.begin(true));
-  for (let i = 0; i < 6; i++) {
+  // teken door tot er echt beeld in de opname zit; op een trage computer komt dat laat binnen
+  for (let i = 0, vol = false; i < 60 && !vol; i++) {
     await stap(2, false);
     await p.waitForTimeout(200);
+    vol = await p.evaluate(() => __md.TR.opname?.delen.reduce((s, d) => s + d.size, 0) > 5000);
   }
   await p.evaluate(() => __md.TR.einde());
   const d = await bestand.catch(async (e) => {

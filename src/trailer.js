@@ -350,6 +350,7 @@ export class Trailer {
         else this.mislukt();
       };
       o.start(1000);
+      o.delen = delen;
       this.opname = o;
     } catch (e) {
       // lukt opnemen niet, dan speelt de film gewoon af
@@ -364,7 +365,9 @@ export class Trailer {
     // de browser is er onderweg zelf mee gestopt
     if (o.state === 'inactive') return heel && this.mislukt();
     o.heel = heel;
-    o.stop();
+    // de laatste beelden zijn nog onderweg naar de opname
+    if (heel) setTimeout(() => o.state !== 'inactive' && o.stop(), 500);
+    else o.stop();
   }
   mislukt() {
     this.e.onder.textContent = t('De video opslaan is mislukt.');
