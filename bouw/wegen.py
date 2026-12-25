@@ -13,6 +13,7 @@ import json
 import numpy as np
 import shapely
 from paden import *
+from snelweg import zA
 from shapely.geometry import LineString, Polygon, shape
 from shapely.ops import unary_union
 
@@ -99,7 +100,6 @@ for (naam, beheer, bst), t, c in D["nwb"]:
         d = np.vstack([k[:1], np.diff(k, axis=0)]).ravel().tolist()
         W.append([namen.index(naam) if naam in namen else -1, s, round(min(b, 6) * 10), nr(P[0]), nr(P[-1]), d])
 # ---- de A27: per rijbaan het midden, de hoogte en de halve breedte, gelijk aan het dijklichaam uit bodem.py ----
-zA = lambda y: 1.2 + 4.6 * np.clip(1 - (abs(y - 22) - 26) / 300, 0, 1) ** 1.4
 SN = {}
 for y in range(-640, 545, 10):
     l = RIJ[2].intersection(LineString([(-1500, y), (-900, y)]))

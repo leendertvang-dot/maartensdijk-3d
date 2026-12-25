@@ -184,7 +184,10 @@ def naast_pad(x, y, ruim):
 
 
 nt = 0
+RIJBAAN = unie(SNEL).buffer(12).buffer(-10)
 for x, y, h, straal in ECHT["los"]:
+    if RIJBAAN.contains(Point(x, y)):  # lichtmasten en het portaal, die maakt snelweg.py
+        continue
     x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
     if hs(COL, x, y) or schoolplein.RAND.buffer(3).contains(Point(x, y)):
         continue

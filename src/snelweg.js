@@ -81,9 +81,9 @@ export class Snelweg {
           }
           void main(){
             float q=vQ.x,s=vQ.y,af=distance(vP,uOog);
-            vec4 r=texture(tRuis,vP.xz*.37),r2=texture(tRuis,vP.xz*.021);
+            vec4 r=texture(tRuis,vP.xz*1.9),r2=texture(tRuis,vP.xz*.021);
             // open asfalt, iets lichter in de rijsporen
-            vec3 a=vec3(.082,.080,.078)*(.80+.40*mix(r.g,.5,smoothstep(20.,120.,af)))*(.9+.2*r2.g);
+            vec3 a=vec3(.071,.075,.078)*(.88+.24*mix(r.g,.5,smoothstep(8.,45.,af)))*(.93+.14*r2.g);
             float spoor=0.;
             for(int i=0;i<3;i++){
               float m=2.75+3.5*float(i);
