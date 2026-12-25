@@ -12,6 +12,9 @@ class P2:
     pass
 
 
+BAD = []  # zwembaden: vlak en kleur
+
+
 # --- gaten in de BGT zonder 3D BAG-gebouw: eenvoudige gebouwen maken ---
 def extra():
     al = unie(
@@ -44,9 +47,15 @@ def extra():
         c = [np.array(x) for x in c]
         if np.linalg.norm(c[1] - c[0]) < np.linalg.norm(c[2] - c[1]):
             c = c[1:] + c[:1]
-        p = Pand()
-        p.id = "x%d" % n
         n += 1
+        if anders.vind(q, anders.LEEG):
+            continue
+        bad = anders.vind(q, anders.BADEN)
+        if bad:
+            BAD.append((Polygon(c), anders.BADEN[bad]))
+            continue
+        p = Pand()
+        p.id = "x%d" % (n - 1)
         p.jaar = 1975 if q.area < 60 else 2005
         p.dak = "slanted"
         A, B_, C, D_ = c

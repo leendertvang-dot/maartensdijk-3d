@@ -98,6 +98,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hoogte.py`                          | Echte plek en hoogte van bomen uit de open hoogtekaart (AHN)                          |
 | `schoorsteen.py`                     | Waar de schoorstenen echt staan, uit dezelfde hoogtekaart                             |
 | `wegfoto.py`                         | Echte kleur van straten en stoepen uit de open luchtfoto                              |
+| `luchtfoto.py`, `boomfoto.py`        | De open luchtfoto ophalen, en daaruit welke bomen altijd groen zijn                   |
+| `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken     |
+| `platdak.py`                         | Zonnepanelen en lichtkoepels op platte daken                                          |
 | `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`       |
 | `afwerking.py`                       | Metselwerk boven ramen, regenpijpen, luifels en lampen bij gewone huizen              |
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
@@ -106,6 +109,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `sportpark.py`                       | Tennis, padel, korfbal en voetbal met lijnen, netten, doelen, hekken en lichtmasten   |
 | `volkstuin.py`                       | De volkstuinen langs het Oostveensepad en de begraafplaats                            |
 | `stelsel.py`                         | Hulpje voor een terrein dat scheef op het noorden ligt                                |
+| `snelweg.py`                         | De A27: hoogte van de weg, vangrails, lichtmasten, portaal en het begroeide scherm    |
 | `tolweg.py`                          | De Tolakkerweg: strepen, zebra's, haaientanden en de wegwijzer op de rotonde          |
 | `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                          |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
