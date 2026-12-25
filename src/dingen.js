@@ -366,6 +366,10 @@ export class Dingen {
         mat.uniforms.uRol.value = rol % (2 * Math.PI);
         mat.uniforms.uRem.value = rem;
       },
+      /** ander nummer voor de bewegingsvector */
+      nummer(n) {
+        mat.uniforms.uNr.value = n;
+      },
       bij(d, f) {
         let gezien = false;
         for (const q of L) {

@@ -815,6 +815,7 @@ export class Motor {
     return Math.min(1, s / 4);
   }
   naam(x, z) {
+    if (this.buitenRand(x, z)) return this.wegennet?.naam(x, z) || '';
     const [x0, y0, x1, y1] = this.I.rand,
       w = Math.floor((x1 - x0) / 4),
       h = Math.floor((y1 - y0) / 4),
