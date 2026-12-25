@@ -1,6 +1,7 @@
 // Bomen (3 niveaus), struiken, heggenrand en gras
 import * as T from 'three';
 import { KOP, LAND, LICHT, VLAKTE } from './glsl.js';
+import { FOTO } from './omgeving.js';
 const RUW = (v, f, U, x = {}) =>
   new T.RawShaderMaterial({
     glslVersion: T.GLSL3,
@@ -299,6 +300,7 @@ const grasVert =
   LICHT +
   VLAKTE +
   LAND +
+  FOTO +
   `
     in vec3 position;
     in vec4 i_g;
@@ -311,8 +313,18 @@ const grasVert =
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
+    uniform sampler2D tVlak,tZonB;
+    uniform float uBuiten;
+    // land rond het dorp: weiland, waar de foto groen is en geen weg of sloot ligt
+    float land(vec2 x){
+      vec2 u=fotob(x);
+      float v=textureLod(tVlak,u,0.).r;
+      vec3 a=textureLod(tFotoB,u,1.).rgb;
+      return v>.74?1.:v<.26?9.:a.g>max(a.r,a.b)*1.04?(v>.52?2.:4.):1.;
+    }
     float gs(vec2 x){
-      return floor(textureLod(tGrond,kuv(x),0.).r*255.+.5);
+      vec2 u=kuv(x);
+      return uBuiten>.5&&buiten(u)?land(x):floor(textureLod(tGrond,u,0.).r*255.+.5);
     }
     void main(){
       float L=uVeld.x;
@@ -431,6 +443,12 @@ const grasVert =
       float ao=textureLod(tAO,kuv(b),0.).r*1.25;
       float g1=texture(tRuis,b*.0131).r,g2=texture(tRuis,b*.057).r;
       vK=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35)*mix(.82,1.18,r3)*tint;
+      if(uBuiten>.5&&buiten(kuv(b))){
+        // het gras krijgt de tint van het weiland op de luchtfoto
+        vec3 f=textureLod(tFotoB,fotob(b),2.).rgb;
+        vK*=clamp(f/vec3(.085,.115,.030),.6,1.9);
+        zl*=textureLod(tZonB,fotob(b),0.).r;
+      }
       vZ=EZ*zl;
       vA_=omgeving(vec3(0.,1.,0.))*ao;
       vH=min(1.,position.y*mix(1.55,1.,hoog));
@@ -440,15 +458,23 @@ const grasVert =
 const grasFrag =
   KOP +
   LICHT +
+  FOTO +
   `
     in vec2 vU;
     in vec3 vP,vZ,vA_,vK;
     in float vH;
-    uniform sampler2D tBlad,tRand;
+    uniform sampler2D tBlad,tRand,tVlak;
+    uniform float uBuiten;
     out vec4 o;
     void main(){
       // rand van het gras: per spriet net wat verder of minder ver, dat geeft een losse overgang naar de weg
-      float ra=textureLod(tRand,kuv(vP.xz),0.).r,sp=fract(sin(floor(vU.x*300.)*12.9898)*43758.5);
+      vec2 kv=kuv(vP.xz);
+      float ra=textureLod(tRand,kv,0.).r;
+      if(uBuiten>.5&&buiten(kv)){
+        float v=textureLod(tVlak,fotob(vP.xz),0.).r;
+        ra=clamp(.5+min(.75-v,v-.25)*6.,0.,1.);
+      }
+      float sp=fract(sin(floor(vU.x*300.)*12.9898)*43758.5);
       if(ra<.50+.20*(sp-.30)-max(vP.y,0.)*(.08+.62*sp))discard;
       float vh=mix(vH,1.,(1.-smoothstep(.50,.88,ra))*.60);
       vec4 t=texture(tBlad,vU,LB);

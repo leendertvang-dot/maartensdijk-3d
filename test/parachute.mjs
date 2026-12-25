@@ -133,7 +133,7 @@ if (!mob) {
   assert.match(await melding(), /Stap in met K/, 'Lopend springen hoort uitleg te geven');
 }
 
-// ---- instappen, en te laag of buiten het dorp gaat het niet door ----
+// ---- instappen, en te laag of voorbij het land gaat het niet door ----
 if (mob) await p.tap('#k_chinook');
 else await p.keyboard.press('k');
 await p.waitForFunction(() => __md.R.v, null, { timeout: 60000, polling: 100 });
@@ -142,10 +142,10 @@ assert.equal(await p.isVisible('#d_spring'), mob, 'De springknop hoort er alleen
 await spring();
 assert.match(await melding(), /Stijg eerst op/);
 assert.equal((await lees()).soort, 'chinook');
-await hang(-300, 700, 300);
+await hang(-300, 2400, 300);
 await stap(5);
 await spring();
-assert.match(await melding(), /boven het dorp/);
+assert.match(await melding(), /Hier houdt het land op/);
 assert.equal((await lees()).soort, 'chinook');
 
 // ---- springen met vaart, terwijl spatie van het stijgen nog is ingedrukt ----
@@ -282,7 +282,7 @@ q = await lees();
 assert.equal(q.landing, 'gewoon', 'Zonder iets te doen hoor je heel beneden te komen');
 await tot('!v', 5);
 
-// ---- een dak: je glijdt eraf. Een muur: je zakt erlangs. De rand: de wind houdt je in het dorp ----
+// ---- een dak: je glijdt eraf. Een muur: je zakt erlangs. De rand van het land: de wind houdt je binnen ----
 await nogeens(wx, wy, 70, 0, 0);
 await tot("v.fase === 'zweef'", 20);
 const dak = await p.evaluate(() => {
@@ -303,7 +303,8 @@ assert.equal(
   false,
   'Na een landing op een dak zit je in een muur',
 );
-const [x0, y0, x1, y1] = await p.evaluate(() => __md.M.I.rand);
+await p.waitForFunction(() => __md.M.compleet, null, { timeout: 90000, polling: 200 });
+const [x0, y0, x1, y1] = await p.evaluate(() => __md.M.land);
 for (const [x, y, kijk] of [
   [x0 + 40, (y0 + y1) / 2, Math.PI / 2],
   [x1 - 40, (y0 + y1) / 2, -Math.PI / 2],
@@ -315,7 +316,7 @@ for (const [x, y, kijk] of [
   await tot('!v', 200);
   await toets('v', 0);
   q = await lees();
-  assert.ok(q.x > x0 + 5 && q.x < x1 - 5 && -q.z > y0 + 5 && -q.z < y1 - 5, 'Buiten het dorp geland');
+  assert.ok(q.x > x0 + 5 && q.x < x1 - 5 && -q.z > y0 + 5 && -q.z < y1 - 5, 'Voorbij het land geland');
   assert.equal(
     await p.evaluate(() => __md.S.raak(__md.S.x, __md.S.z)),
     false,
