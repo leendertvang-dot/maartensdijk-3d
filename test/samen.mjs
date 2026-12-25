@@ -178,7 +178,13 @@ assert.equal(await A.p.evaluate(() => __md.SM.spelers.length), 2);
 assert.equal(await B.p.evaluate(() => __md.SM.id), 1);
 const bij = await B.p.evaluate(() => ({ x: __md.S.x, z: __md.S.z }));
 assert.ok(Math.hypot(bij.x - plein.x, bij.z - plein.z) < 8, 'Wie met een link komt begint niet bij de ander');
-let q = await ziet(B, 0);
+/** wacht tot B speler 0 zo ziet: op een drukke computer kan een model even op zich laten wachten */
+const tot = async (soort) => {
+  let q;
+  for (let i = 0; i < 40 && !((q = await ziet(B, 0))?.beeld && q.soort === soort); i++) await samen(500);
+  return q;
+};
+let q = await tot('loop');
 assert.equal(q.soort, 'loop');
 assert.ok(q.beeld && Math.hypot(q.x - plein.x, q.z - plein.z) < 0.5, JSON.stringify(q));
 assert.ok((await B.p.isVisible('#bordjes div')) || (await B.p.locator('#bordjes div').count()) === 1);
@@ -267,8 +273,7 @@ for (const [soort, gas] of [
   await A.p.evaluate(() => {
     for (const k in __md.S.t) __md.S.t[k] = 0;
   });
-  // op een drukke computer kan het model even op zich laten wachten
-  for (let i = 0; i < 20 && !((q = await ziet(B, 0)).beeld && q.soort === soort); i++) await samen(500);
+  await tot(soort);
   const echt = await A.p.evaluate(() => {
     const { v } = __md.R;
     return { x: v.x, y: v.g.position.y, z: v.z };
@@ -295,7 +300,7 @@ await A.p.evaluate(() => {
 });
 await A.wacht(() => __md.fiets()?.rijdt);
 await samen(1500);
-q = await ziet(B, 0);
+q = await tot('fiets');
 assert.equal(q.soort, 'fiets');
 await B.p.evaluate(() => {
   const g = __md.SM.gasten.G.get(0),
