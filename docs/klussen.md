@@ -117,6 +117,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
   bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
   `bouw/afwerking.py`, `bouw/huis.py`, `bouw/los.py`.
+- `Aan het werk` (Claude, branch `claude/luchtkleur`, sinds 25-12-2026) **De wereld naast de luchtfoto gelegd (hoge prioriteit).**
+  Wens van Wim. Van boven zijn de daken te bruin en grote schuren te licht, weilanden bleek met roze vlekken, en ten noorden
+  van het dorp loopt een rechte naad waar sloten zomaar stoppen. Bestanden: `bouw/dakfoto.py`, `bouw/grond.py`,
+  `bouw/omgeving.py`, `src/glsl.js`.
 - `Afgerond` **Daken zoals ze echt zijn.** Van elk huis zijn de soort dakpan en de zonnepanelen uitgelezen uit de open luchtfoto.
   Zonnepanelen op noordkanten en platte daken worden nog niet herkend (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/huis.py`.
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
