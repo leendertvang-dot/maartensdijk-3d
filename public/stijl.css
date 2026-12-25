@@ -1487,3 +1487,40 @@ summary {
     transition-duration: 0.01s !important;
   }
 }
+
+/* een telefoon die rechtop staat: vraag om hem te draaien */
+#draai {
+  display: none;
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+  #draai:not([hidden]) {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    position: fixed;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    width: min(300px, 80vw);
+    padding: 20px 18px 16px;
+    background: var(--bord);
+    color: var(--wit);
+    border-radius: 12px;
+    box-shadow: 0 8px 26px #0c1f2e4d;
+    text-align: center;
+    line-height: 1.4;
+    z-index: 3;
+  }
+  #draai svg {
+    width: 44px;
+    height: 44px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :is(.foto, .meten) #draai {
+    display: none;
+  }
+}
