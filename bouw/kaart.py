@@ -289,8 +289,9 @@ for n, rr in (
 rast([box(x - 1.6, y - 1.6, x + 1.6, y + 1.6) for x, y in schoolplein.SCHUUR], 1, C_)
 DEEL1.botsing(C_, HX0, HY0, RH)
 gren = np.zeros((HY, HX), np.uint8)
-rast([box(X0 + 12, Y0 + 12, X1 - 12, Y1 - 12)], 1, gren)
-C_[gren == 0] = 1
+# buiten het dorp geldt buiten_grond.bin; alleen een huis op de grens hoort nog bij het dorp
+rast([box(X0, Y0, X1, Y1)], 1, gren)
+C_[(gren == 0) & (GB == 0)] = 0
 # het spoor zelf is dicht, behalve waar een straat eroverheen gaat: daar bewaken de slagbomen in trein.js
 BAAN = unie(
     [LineString(np.array(l) / 100).buffer(2.4) for _, t, c in bgt["spoor"] for l in ([c] if t == "LineString" else c)]

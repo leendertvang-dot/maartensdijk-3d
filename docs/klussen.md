@@ -35,8 +35,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Het land rond Maartensdijk.** Wens van Wim. In een vierkant van vier kilometer staan nu ruim 1500 echte huizen en
   schuren, met wegen, sloten en schaduwen op de grond, en de kleurnaad langs de dorpsrand is weg (Claude). Bestanden:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
-- `Aan het werk` (Claude, branch `claude/buiten-lopen`, sinds 25-12-2026) **Rondlopen in het land rond Maartensdijk.** Je ziet het nu vanuit de lucht en over de rand, maar lopen en rijden kan nog
-  alleen in het dorp. Stem af met De A27 groot.
+- `Afgerond` **Rondlopen in het land rond Maartensdijk.** Lopen, fietsen, rijden, landen en springen kan nu in het hele vierkant van
+  vier kilometer, met gras, asfalt en de minikaart erbij (Claude). `M.land` zegt tot waar, `M.vast` en `M.bodem` werken overal.
+- `Nieuw` **Leven in het land rond Maartensdijk.** Er zijn nog geen auto's, straatnamen, lantaarns, heggen of strepen op de weg, en
+  de grote kaart toont alleen het dorp.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -127,6 +129,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/autolak`, sinds 25-12-2026) **Spiegeling op geparkeerde auto's.** Op de motorkap en de
   ruiten zit een gerafelde lichte rand, alsof er sneeuw op ligt. Maak de weerspiegeling van huizen, bomen en lucht rustig en
   geloofwaardig. Het geldt ook voor het verkeer. Bestand: `src/dingen.js`.
+- `Aan het werk` (Claude, branch `claude/koeien`, sinds 25-12-2026) **Koeien die op koeien lijken.** Van dichtbij is het lijf een ton
+  en hebben de vlekken gerafelde punten. Geef ze een echte vorm, met kop, oren, schoft, uier en hoeven, en vloeiende vlekken.
+  Bestanden: `bouw/model.py`, `bouw/koe.py`, `src/dingen.js`.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.

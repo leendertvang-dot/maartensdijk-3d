@@ -7,7 +7,7 @@ import { Bakens } from './bakens.js';
 import { Torenklok } from './torenklok.js';
 import { Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
-import { Buiten } from './buiten.js';
+import { Buiten, HUIS, WATER, WEG } from './buiten.js';
 import { Kubus } from './voertuig.js';
 import { Beeld } from './beeld.js';
 // uit: beeldpunten op het scherm (miljoen), in: aandeel dat echt berekend wordt
@@ -424,7 +424,8 @@ export class Motor {
       moj = await p.moj;
     this.G = new Groen(this.sc, U, await p.pl, plj, ding, I.dingen);
     this.G.soortGrond = (x, z) => {
-      // buiten de kaart telt de rand, net als in de shader
+      // zolang het land rond het dorp er niet is, telt buiten de kaart de rand, net als in de shader
+      if (this.buiten && this.buitenRand(x, z)) return this.bodem(x, z);
       const [x0, y0] = this.I.rand,
         i = Math.max(0, Math.min(this.KW - 1, Math.floor((x - x0) * 2))),
         j = Math.max(0, Math.min(this.KH - 1, Math.floor((-z - y0) * 2)));
@@ -840,10 +841,20 @@ export class Motor {
       b.close?.();
     }));
   }
+  /** ligt deze plek buiten het dorp, of minder dan ruim meter van de grens */
+  buitenRand(x, z, ruim = 0) {
+    const [x0, y0, x1, y1] = this.I.rand;
+    return !(x >= x0 + ruim && x < x1 - ruim && -z >= y0 + ruim && -z < y1 - ruim);
+  }
+  /** waar je kunt lopen, rijden en landen: west, zuid, oost, noord */
+  get land() {
+    return this.buiten?.rand || this.I.rand;
+  }
   /** hoogste muur, dak of heg op een plek (dak.webp, per vierkante meter) */
   dakhoogte(x, z) {
     const d = this.dak;
     if (!d) return 0;
+    if (this.buitenRand(x, z)) return this.buiten?.hoogte(x, z) || 0;
     const i = Math.floor(x - this.I.rand[0]),
       j = Math.floor(this.I.rand[3] + z);
     return i < 0 || j < 0 || i >= d.b || j >= d.h ? 0 : d.d[j * d.b + i] * 0.25;
@@ -873,8 +884,10 @@ export class Motor {
   vast(x, z) {
     const [x0, y0, w, h, r] = this.I.h,
       i = Math.floor((x - x0) / r),
-      j = Math.floor((-z - y0) / r);
-    if (i < 0 || j < 0 || i >= w || j >= h) return true;
+      j = Math.floor((-z - y0) / r),
+      buiten = this.buitenRand(x, z);
+    if (buiten && (!this.buiten || this.buiten.vast(x, z))) return true;
+    if (i < 0 || j < 0 || i >= w || j >= h) return !buiten;
     return !!((this.bots[j * Math.ceil(w / 8) + (i >> 3)] >> (i & 7)) & 1);
   }
   /** hoeveel de grond hier onder de straat ligt: het verdiepte schoolplein, langs de rand loopt het af */
@@ -903,14 +916,14 @@ export class Motor {
   }
   /** daken, boomkronen en masten samen */
   hoogte(x, z) {
-    return Math.max(
-      this.dakhoogte(x, z),
-      this.G.kroonhoogte(x, z),
-      this.bakens?.hoogte(x, z) || 0,
-      this.buiten?.hoogte(x, z) || 0,
-    );
+    return Math.max(this.dakhoogte(x, z), this.G.kroonhoogte(x, z), this.bakens?.hoogte(x, z) || 0);
   }
+  /** wat er op de grond ligt, zie grond.bin: 1 straat, 2 berm, 4 weiland, 9 water, 0 onbekend */
   bodem(x, z) {
+    if (this.buitenRand(x, z)) {
+      const s = this.buiten?.soort(x, z);
+      return s === undefined ? 0 : s === WEG || s === HUIS ? 1 : s === WATER ? 9 : 4;
+    }
     const [x0, y0] = this.I.rand,
       i = Math.floor((x - x0) * 2),
       j = Math.floor((-z - y0) * 2);
