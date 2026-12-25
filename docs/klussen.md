@@ -211,8 +211,9 @@ een geclaimde taak eruit:
   kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
-- `Aan het werk` (Claude, branch `claude/schoorstenen`, sinds 25-12-2026) **Schoorstenen waar ze echt staan.** Ze worden nu geloot.
-  Lees plek en hoogte per huis van de open hoogtekaart (AHN). Bestanden: `bouw/hoogte.py`, `bouw/huis.py`.
+- `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
+  staat, waar en hoe hoog. Alleen onder bomen is het nog een schatting (Claude). Bestanden: `bouw/schoorsteen.py`,
+  `bouw/huis.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
 - `Afgerond` **Geparkeerde auto's en strepen netter.** Gewone Nederlandse autokleuren, donkere naden in plaats van lichte, en de
   witte strepen op de Dorpsweg lopen door bij de kerk. Gras achter je rug of op straat wordt niet meer getekend: 11% minder
