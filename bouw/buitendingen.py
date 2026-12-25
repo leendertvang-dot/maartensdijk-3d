@@ -7,6 +7,7 @@ dat volgt uit de weg waar het staat. Er gaat niets over bewoners mee.
 import json
 import math
 
+import buitennamen
 import cv2
 import numpy as np
 import shapely
@@ -61,17 +62,18 @@ def haal(west, noord, maat, rand):
                 for l in c if soort == "MultiLineString" else [c]:
                     if buiten(np.mean(l, 0)):
                         uit[json.dumps(l)] = [LIJN[wat], "top" if naam[0] == "i" else "bgt", l]
-    return [uit[k] for k in sorted(uit)]
+    return [uit[k] for k in sorted(uit)] + buitennamen.haal(vak, rand)
 
 
 class Dingen:
     """D = bronnen/buiten.json.gz; weg en huis = kaarten met fijn beeldpunten per meter"""
 
-    def __init__(self, D, weg, huis, fijn, west, noord):
+    def __init__(self, D, weg, huis, fijn, west, noord, rand, fout, water):
         self.fijn, self.west, self.noord = fijn, west, noord
         self.rng = np.random.default_rng(23)
         self.vrij = cv2.distanceTransform(1 - ((weg | huis) > 0).astype(np.uint8), cv2.DIST_L2, 5) / fijn
         self.huis = huis
+        self.water = water
         self.net = [(q[0], q[1], q[3], q[4], LineString(np.array(q[5]) / 100)) for q in D["net"]]
         self.boom = STRtree([q[4] for q in self.net])
         self.lamp, self.bord, self.paaltje, self.heg, self.hek = [], [], [], [], []
@@ -88,14 +90,20 @@ class Dingen:
                 self.zet_hek(np.array(q[2]) / 100)
             elif q[0] == "dam":
                 self.landhek(np.array(q[2]) / 100)
-            else:
+            elif q[0] in PAAL.values():
                 self.paal(q[0], q[1] / 100, q[2] / 100)
+        self.namen = buitennamen.Namen(D, self, rand, fout)
 
     def ruimte(self, x, y):
         """meters tot de dichtstbijzijnde weg of muur, 0 als je erop staat"""
         i, j = int((x - self.west) * self.fijn), int((self.noord - y) * self.fijn)
         h, b = self.vrij.shape
         return self.vrij[j, i] if 0 <= i < b and 0 <= j < h else 0
+
+    def nat(self, x, y, om=0.6):
+        """is hier of vlak ernaast water"""
+        i, j, r = int((x - self.west) * self.fijn), int((self.noord - y) * self.fijn), math.ceil(om * self.fijn)
+        return bool((self.water[max(0, j - r) : j + r + 1, max(0, i - r) : i + r + 1] > 0).any())
 
     def straat(self, x, y, soorten, ver):
         p = Point(x, y)
@@ -241,11 +249,14 @@ class Dingen:
         if not hoogte:
             for x0, y0, x1, y1, *_ in self.hek:
                 cv2.line(m, plek(x0, y0), plek(x1, y1), 1, 1, cv2.LINE_8, 4)
-            for x, y, *_ in self.lamp + self.bord + self.paaltje:
+            for x, y, *_ in self.lamp + self.bord + self.paaltje + self.namen.naam + self.namen.kom:
                 m[int((self.noord - y) * f), int((x - self.west) * f)] = 1
 
     def schrijf(self):
-        """lamp, bord en paaltje: [x, y in dm, draaiing in 256sten, soort, ...]; heg: [x, y, x, y in dm, hoog, dik in cm, ...]"""
+        """lamp, bord en paaltje: [x, y in dm, draaiing in 256sten, soort, ...]; heg: [x, y, x, y in dm, hoog, dik in cm, ...]
+
+        naambord en kombord: hetzelfde met het nummer van de tekst; namen = de teksten na die van het dorp, / is een rode streep
+        """
         rij = lambda L: [
             v
             for x, y, r, k in sorted(L)
@@ -253,7 +264,9 @@ class Dingen:
         ]
         heg = [round(v * s) for h in self.heg for v, s in zip(h, (10, 10, 10, 10, 100, 100))]
         d = dict(lamp=rij(self.lamp), bord=rij(self.bord), paaltje=rij(self.paaltje), heg=heg)
-        t = json.dumps(d, separators=(",", ":"))
+        N = self.namen
+        d.update(naambord=rij(N.naam), kombord=rij(N.kom), namen=N.erbij)
+        t = json.dumps(d, separators=(",", ":"), ensure_ascii=False)
         open(SITE + "/buiten_ding.json", "w").write(t)
         meters = sum(math.hypot(h[2] - h[0], h[3] - h[1]) for h in self.heg)
         soorten = [sum(h[5] == s for h in self.hek) for s in (RASTER, GAAS, LANDHEK)]
@@ -261,4 +274,5 @@ class Dingen:
         print(
             "lantaarns", len(self.lamp), "borden", len(self.bord), "heggen", len(self.heg), round(meters), "m", end=" "
         )
+        print("naamborden", len(N.naam), "komborden", len(N.kom), "namen erbij", len(N.erbij), end=" ")
         print("paaltjes", len(self.paaltje), len(t) // 1000, "kB")

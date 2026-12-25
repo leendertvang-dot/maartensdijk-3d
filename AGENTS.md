@@ -120,6 +120,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                              |
 | `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                       |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                                  |
+| `soepel.js`                 | Rekenwerk achter de automatische beeldkwaliteit, en wat je computer de vorige keer aankon              |
 | `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                                   |
 | `pad.js`                    | Spelcontroller                                                                                         |
 | `taal.js`, `engels.js`      | Vertalen, en de Engelse zinnen                                                                         |
@@ -135,6 +136,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `tabel_straten.py`                   | Per straat en bouwjaar: welke gevelfunctie, steen, dak, kozijnen                      |
 | `tabel_dorpsweg.py`                  | Een regel per los huis, vooral langs de Dorpsweg. De opties staan bovenin het bestand |
 | `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                           |
+| `boerderij.py`                       | De vier grote rieten boerderijen: een tabel met elk raam, anker en luik op maat       |
+| `riet.py`                            | Rieten daken als dikke, ronde kap, met een gesneden rand en vorsten op de nok         |
 | `kerkmaat.py`, `kerk.py`             | De Dorpskerk: maten en dakvlakken; toren, spits, ramen, goten en topgevels            |
 | `leien.py`                           | De leien op die kerk, als eigen plaatje `lagen_x.webp`                                |
 | `groot.py`, `tabel_groot.py`         | Hallen, stallen, scholen, woongebouwen en rijen; de tabel zegt welk pand wat is       |
@@ -167,6 +170,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                            |
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                 |
 | `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG             |
+| `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`      |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen, hoogte en bos, uit NWB, TOP10NL en AHN |
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL          |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)     |
@@ -237,6 +241,8 @@ Een huis aanpassen gaat zo:
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `node test/toren.mjs` meet de toren van de Dorpskerk na en kijkt of de wijzers de goede tijd aanwijzen. Met `beeld` erachter
   maakt hij beelden in `werk/toren_*.jpg`.
+- `node test/boerderij.mjs` meet de rieten daken na: hoogte, dikte van het net, en geen muur die erdoorheen steekt. Met `beeld`
+  erachter maakt hij beelden in `werk/boerderij_*.jpg`.
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.

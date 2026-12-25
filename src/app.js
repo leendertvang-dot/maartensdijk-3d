@@ -37,6 +37,7 @@ import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
 import { FASE } from './samenrace.js';
 import { SamenScherm } from './samenscherm.js';
+import { geheugen, klaar, kleiner, terug } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
@@ -126,8 +127,13 @@ function stand(n) {
   meet.reset();
 }
 /** de stand waarmee je begint bij deze keuze */
-const beginStand = () => (kwal !== 'auto' ? kwal : hoogste ? 'ultra' : tik ? 'laag' : 'midden');
+const beginStand = () => (kwal !== 'auto' ? kwal : (lukte.lees() ?? (hoogste ? 'ultra' : tik ? 'laag' : 'midden')));
 // ---- automatische kwaliteit ----
+const lukte = geheugen(bewaar), // wat deze computer de vorige keer aankon
+  wissel = (n) => {
+    stand(n);
+    lukte.zet(n);
+  };
 const meet = {
   t: [],
   slot: 0,
@@ -140,10 +146,10 @@ const meet = {
   voeg(dt, nu) {
     if (nu < this.wacht || document.hidden) return;
     this.t.push(dt);
-    if (this.t.length < 70) return;
+    if (!klaar(this.t, M.stand)) return;
     const s = [...this.t].sort((a, b) => a - b),
-      m = s[35],
-      z = s[60];
+      m = s[s.length >> 1],
+      z = s[Math.floor(s.length * 0.86)];
     this.t.length = 0;
     this.ms = m;
     const el = $('#meting');
@@ -165,13 +171,13 @@ const meet = {
       // zeer hoog is vooral zwaar in driehoeken, daar helpt een lagere resolutie niet: meteen terug
       this.hoger = false;
       this.slot = 0;
-      stand(m > 34 ? 'midden' : 'hoog');
+      wissel(terug(m));
     } else if (m > 24) {
       const bodem = m > 34 ? 0.46 : 0.56;
-      if (B.schaal > bodem) B.schaal = Math.max(bodem, B.schaal * (m > 34 ? 0.86 : 0.93));
+      if (B.schaal > bodem) B.schaal = kleiner(B.schaal, m, bodem);
       else if (i > 0 && m > 42) {
         this.hoger = false;
-        stand(r[i - 1]);
+        wissel(r[i - 1]);
       }
       this.slot = 0;
       this.wacht = nu + 500;
@@ -179,7 +185,7 @@ const meet = {
       if (++this.slot >= 2) {
         this.slot = 0;
         if (B.schaal < top - 0.01) B.schaal = Math.min(top, B.schaal * 1.07);
-        else if (this.hoger && i < 2 && !(tik && i > 0)) stand(r[i + 1]);
+        else if (this.hoger && i < 2 && !(tik && i > 0)) wissel(r[i + 1]);
         this.wacht = nu + 500;
       }
     } else this.slot = 0;
@@ -2219,8 +2225,8 @@ function lus(nu) {
   const ruw = nu - vorig,
     dt = ruw > 1000 ? 0.05 : Math.max(0, Math.min(LANGSTE, ruw / 1000));
   vorig = nu;
-  // op zeer hoog tellen ook hele trage beelden mee, anders komt een zwakke computer daar niet meer vanaf
-  if (ruw < (M.stand === 'ultra' ? 1000 : 200)) meet.voeg(ruw, nu);
+  // ook hele trage beelden tellen mee, anders komt een zwakke computer nooit op een lichtere stand
+  if (ruw < 1000) meet.voeg(ruw, nu);
   if (staat === 'begin') {
     PAD.lees();
     if (!rustig) rs = (rs + dt * 0.9) % 190;

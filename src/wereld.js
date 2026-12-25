@@ -91,6 +91,12 @@ export const wereldFrag =
         if(door>0.)alb=echtgroen(alb);
         // weilanden krijgen per perceel de kleur van de luchtfoto, zodat ze doorlopen in het land buiten het dorp
         vec3 perceel=li==22&&uFoto>.5&&N.y>.9?texture(tFotoB,fotob(vP.xz)).rgb*vec3(8.2,5.5,30.):vec3(0.);
+        if(li==15){
+          // riet: vegen omlaag van de regen, en mos dat op het noorden dikker is
+          float veeg=texture(tRuis,vec2(vU.x*.21,vU.y*.03+.2)).r,mos=smoothstep(.44,.74,g1*.5+g2*.3+veeg*.2-.16*N.z);
+          alb*=.80+.42*veeg;
+          alb=mix(alb,alb*vec3(.72,1.06,.42),mos*.75);
+        }
         if(li<7&&N.y<.5){
           // muren: donkerder bij de grond, strepen van de regen en vlekken in de steen
           float streep=texture(tRuis,vec2(vU.x*.31,vP.y*.045)).r,vlek=texture(tRuis,vec2(vU.x*.09+.4,vP.y*.13)).r;
@@ -104,11 +110,11 @@ export const wereldFrag =
         alb*=perceel.g>0.?mix(vK,perceel,.8):vK;
       } else{
         float cel=vL-64.,lg=32.+cel;
-        bool rt=abs(cel-20.)<.5;
+        bool rt=abs(cel-20.)<.5,ruit=vL>119.5;
         vec2 m=rt?vec2(1.):max(vM,vec2(.05));
         vec2 q=vU;
         bool dak=abs(N.y)>.2;
-        float D=dak||rt?0.:(cel>11.5&&cel<20.5||cel>25.5&&cel<27.5?.11:.09);
+        float D=dak||rt?0.:ruit?.02:(cel>11.5&&cel<20.5||cel>25.5&&cel<27.5?.11:.09);
         vec3 Tn=normalize(cross(vec3(0.,1.,0.),N)+vec3(1e-5));
         bool rand_=false;
         schijn=.5;
@@ -133,6 +139,45 @@ export const wereldFrag =
           zl=0.;
           hol=.6;
           schijn=0.;
+        } else if(ruit){
+          // raam met kleine ruiten: kozijn, schuifraam en roeden worden hier getekend. Het nummer zegt hoeveel ruiten breed en
+          // hoog, en of het schuifraam donker is met witte roeden of de kleur van het kozijn heeft (bouw/boerderij.py)
+          const float K=.11,R=.05,DIEP=.06;
+          float id=vL-120.,dk=step(31.5,id);
+          id-=32.*dk;
+          vec2 n=vec2(mod(id,4.)+1.,floor(id*.25)+1.),w=max(abs(ux)+abs(uy),vec2(1e-4)),e=min(q,m-q),o1=m-K;
+          vec3 kz=vec3(.69,.69,.66)*vK,d=-V,S=vec3(dot(uZon,Tn),uZon.y,dot(uZon,N));
+          alb=kz*(.78+.22*smoothstep(0.,.018,min(e.x,e.y)));
+          vec2 a=q+vec2(dot(d,Tn),d.y)/max(dot(d,-N),.10)*DIEP;
+          if(min(e.x,e.y)>K){
+            if(min(min(a.x,a.y)-K,min(o1.x-a.x,o1.y-a.y))<0.){
+              alb=kz*.6;
+              zl*=.3;
+              hol=.7;
+            } else{
+              if(S.z>.02){
+                vec2 z=a+S.xy/S.z*DIEP,s=smoothstep(vec2(K-.01),vec2(K+.01),z)*smoothstep(vec2(-.01),vec2(.01),o1-z);
+                zl*=s.x*s.y;
+              }
+              bool tee=n.y>7.5; // boven twee ruiten, onder een
+              if(tee)n.y=2.;
+              vec2 b=m-2.*(K+R),p=a-K-R,c=b/n,l=abs(fract(p/c+.5)-.5)*c;
+              float h=mix(.017,.012,dk);
+              vec2 v=clamp((h+.5*w-l)/w,0.,1.)*min(vec2(1.),2.*h/w);
+              if(tee)v.x*=step(b.y*.5,p.y);
+              float roe=max(v.x,v.y),mid=n.y<1.5?0.:clamp((.026+.5*w.y-abs(p.y-b.y*floor(n.y*.5+.5)/n.y))/w.y,0.,1.)*min(1.,.052/w.y);
+              float st=max(mid,clamp(.5-min(min(p.x,p.y),min(b.x-p.x,b.y-p.y))/max(w.x,w.y),0.,1.));
+              float rw=rand(floor(vP.xz*.55+N.xz*2.)+floor(vP.y*.4)*3.7);
+              vec2 f=clamp(p/b,0.,1.),k=vec2(.84,.82)/b;
+              if(rw>.5)f.x=1.-f.x;
+              vec4 t=textureGrad(tLaag,vec3(.08+.84*f.x,.90-.82*f.y,fract(rw*5.3)>.4?53.:54.),ux*k,uy*k);
+              alb=t.rgb*mix(1.,mix(.55,1.5,fract(rw*7.3)),t.a);
+              alb=mix(alb,mix(kz,vec3(.58,.58,.54),dk),roe);
+              alb=mix(alb,mix(kz*.96,vec3(.010,.017,.015),dk),st);
+              glas=t.a*(1.-max(roe,st));
+              binnen=step(.90,rand(floor(vP.xz*.7+N.xz*3.)+floor(vP.y*.4)));
+            }
+          }
         } else{
           vec2 f=clamp(q/m,vec2(.002),vec2(.998));
           vec2 k=.5/m;
