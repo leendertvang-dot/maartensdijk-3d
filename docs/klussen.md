@@ -137,6 +137,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Wegwijzers in het land rond Maartensdijk.** (Claude). De plekken komen uit de BGT. Wat erop staat is uitgerekend:
   elke arm wijst de kant op waar je het snelst bent, met de afstand over de echte wegen. Langs fietspaden zijn ze wit met rood.
   In het noorden staan nu ook straatnaamborden en komborden. Bestanden: `bouw/wegwijzers.py`, `bouw/model.py`, `src/motor.js`.
+- `Aan het werk` (Claude, branch `claude/rode-fietspaden`, sinds 25-12-2026) **Rode fietspaden en kantstrepen in het land.** Alle wegen en
+  paden buiten het dorp zijn nu even grijs. Op de luchtfoto zijn de fietspaden langs de doorgaande wegen rood met witte
+  streepjes, en hebben die wegen kantstrepen. Bestanden: `bouw/omgeving.py`, `bouw/noord.py`, `src/omgeving.js`, `src/strepen.js`.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -164,8 +167,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Paden en sloten buiten het dorp.** Ruim 600 onverharde paden en bijna 700 greppels uit de open kaart liggen nu op
   hun plek. De grond van het dorp stopt bij de dorpsrand; hij lag 150 meter over het land heen en gaf daar een naad en bruine
   strepen (Claude). Bestanden: `bouw/buiten.py`, `bouw/omgeving.py`, `bouw/bodem.py`.
-- `Aan het werk` (Claude, branch `claude/rechte-randen`, sinds 25-12-2026) **Rechte randen aan erven.** Tussen erf en gras loopt een golvende rand die in het echt recht is. Bestand:
-  `bouw/tuin.py`. Stem af met wie aan de tuinen werkt.
+- `Afgerond` (Claude) **Rechte randen aan erven.** Opritten, terrassen en paden hebben rechte randen, langs of dwars op het huis. Wat
+  op de luchtfoto echt rond of schuin loopt, blijft zo. Bestand: `bouw/tuin.py`.
 - `Afgerond` (Claude) **Zonnepanelen op donkere daken.** Op 171 daken liggen nu de panelen die `bouw/dakfoto.py` niet kan zien, met de
   hand van de luchtfoto gehaald. Panelen op noordkanten, op dakkapellen en op heel onduidelijke daken ontbreken nog. Bestanden:
   `bouw/bronnen/zonnepanelen.json`, `bouw/huis.py`.
@@ -295,7 +298,7 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Nieuw` **Verborgen grapjes en Easter eggs.** Verstop enkele originele, vriendelijke verrassingen in Maartensdijk die spelers zelf kunnen ontdekken, bijvoorbeeld een geheime interactie met een koe, een grappig bord op een afgelegen erf of een verborgen mini-uitdaging met een onverwachte beloning. Houd de locaties en triggers geheim voor spelers, behoud de realistische sfeer en zorg dat de verrassingen ook op mobiel werken.
+- `Aan het werk` (Claude, branch `claude/grapjes`, sinds 25-12-2026) **Verborgen grapjes en Easter eggs.** Verstop enkele originele, vriendelijke verrassingen in Maartensdijk die spelers zelf kunnen ontdekken, bijvoorbeeld een geheime interactie met een koe, een grappig bord op een afgelegen erf of een verborgen mini-uitdaging met een onverwachte beloning. Houd de locaties en triggers geheim voor spelers, behoud de realistische sfeer en zorg dat de verrassingen ook op mobiel werken.
 
 - `Afgerond` **Controller in elk scherm.** Hij werkt nu ook op het startscherm en op de kaart: met het kruisje en A kies
   je een knop of een plek, B sluit de kaart (Claude). Bestand: `src/app.js`. Alleen nagebootst getest.
@@ -311,13 +314,12 @@ een geclaimde taak eruit:
   `src/geluid.js`, `src/app.js`.
 - `Afgerond` **Zelf rijden met de trekker.** Een knop naast de auto, of toets X, met zeven camera's (Claude). Bestanden:
   `src/boer.js`, `src/auto.js`, `src/rit.js`, `src/camera.js`, `src/app.js`.
-- `Nieuw` **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
+- `Aan het werk` (Claude, branch `claude/kipper`, sinds 25-12-2026) **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
   balenwagen (`src/kar.js`, `src/boer.js`). Open: de kipper van de trekker op de Dorpsweg er ook achter kunnen hangen, en
   kiezen welke van de twee je wilt.
-- `Aan het werk` (Claude, branch `claude/eerst-hier`, sinds 25-12-2026) **Even water na een verre sprong.** De rest van het dorp laadt pas na de start (`laadRest` in `src/motor.js`). Wie in de
-  eerste tellen via de kaart ver weg springt, ziet daar water met losse struiken tot dat stuk er is. Laad het stuk waar je heen
-  gaat eerst, en laat de waas van `spring` in `src/app.js` staan tot het er is. Hetzelfde zie je in `npm run beeld` bij de tweede
-  plek; met `ALLES=1` niet.
+- `Afgerond` **Even water na een verre sprong.** Wie vlak na de start via de kaart ver weg sprong, zag daar water met losse
+  struiken. Dat stuk laadt nu eerst, en de waas blijft staan tot het er is, hooguit negen tellen (Claude). In `npm run beeld`
+  zie je het nog wel bij de tweede plek; gebruik daar `ALLES=1`. Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`.
 - `Nieuw` **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
@@ -395,9 +397,11 @@ een geclaimde taak eruit:
   gemaaide gras op een rij achter je vegen. Er raakt niets kwijt. De teller laat zien hoeveel er op rijen ligt, en op de minikaart
   is geel wat nog los ligt (Claude). Bestanden: `src/hark.js`, `src/harkklus.js`, `src/maaiklus.js`, `src/balenklus.js`,
   `bouw/hark.py`, `test/harken.mjs`. Nog niet geprobeerd op een echte telefoon of met een echte controller.
-- `Aan het werk` (Claude, branch `claude/balenpers`, sinds 25-12-2026) **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
-  (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
-- `Nieuw` **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
+- `Afgerond` **Boerderij 4: balenpers.** Na de hark koppelt B bij het weiland de balenpers aan. Rijd over een rij en druk op E. Is de
+  baal klaar, dan stopt de trekker vanzelf, gaat de klep open en rolt hij eruit. Daarna haal je hem op met de balenwagen (Claude).
+  Bestanden: `src/pers.js`, `src/persklus.js`, `src/balen.js`, `src/balenklus.js`, `bouw/pers.py`, `test/persen.mjs`. Nog niet
+  geprobeerd op een echte telefoon of met een echte controller, en het geluid is nog niet beluisterd.
+- `Aan het werk` (Claude, branch `claude/erf`, sinds 25-12-2026) **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
   uitleg en een teller voor het werk. Stem af met de taak voor de kipper. Na Boerderij 2.
 - `Afgerond` (Claude) **Orgel spelen in de dorpskerk.** Idee van Wim: loop door de groene deur in de toren naar binnen en speel op het
   orgel, met vijf registers en vier wijsjes om te horen of mee te spelen. De buitenkant en de toren zijn niet veranderd.

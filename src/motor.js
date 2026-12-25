@@ -44,6 +44,7 @@ export const STAND = {
   hoog: { uit: 2.6, in: 0.76, sch: 2048, gras: 1, kr: 1.15, ver: 950, fijn: 140, grof: 290, omg: 1, ao: true, kub: 1 },
   ultra: { uit: 5, in: 1, sch: 3072, gras: 1, kr: 1.5, ver: 1500, fijn: 260, grof: 520, omg: 1, ao: true, kub: 2 },
 };
+const NABIJ = 260; // meters; wat binnen deze afstand ligt moet er staan voordat je er rondkijkt
 const ZICHT = 11000; // zo ver kijk je vanuit de lucht, in meters
 // beeldkleur <-> licht, zelfde kromme als lin() in glsl.js
 const licht = (d) => (0.105 * Math.pow(d, 0.88)) / Math.pow(1.055 - d, 1.378),
@@ -171,10 +172,11 @@ export class Motor {
     const [x0, y0, x1, y1] = I.rand;
     U.uKaart.value.set(x0, y0, 1 / (x1 - x0), 1 / (y1 - y0));
     const D_ = Object.entries(I.delen)
-        .map(([n, l]) => [Math.min(...l.map((q) => Math.hypot(q[3] - start[0], -q[4] - start[1]))), n, l])
+        .map(([n, l]) => [this.verVan([0, n, l], ...start), n, l])
         .sort((a, b) => a[0] - b[0]),
-      nabij = D_.filter((b) => b[0] < 260);
-    this.rest = D_.filter((b) => b[0] >= 260);
+      nabij = D_.filter((b) => b[0] < NABIJ);
+    this.wachters = [];
+    this.rest = D_.filter((b) => b[0] >= NABIJ);
     L.totaal = 29 + nabij.length;
     const T0 = L.totaal;
     L.stap = () => this.opVoortgang?.(Math.min(1, L.klaar / T0));
@@ -448,22 +450,71 @@ export class Motor {
     m.userData.bol = o.userData.bol;
     this.sch.add(m);
   }
+  /** hoe ver een deel van het dorp van een plek af ligt, in meters */
+  verVan([, , l], x, z) {
+    return Math.min(...l.map((q) => Math.hypot(q[3] - x, -q[4] - z)));
+  }
+  /** is alles rond deze plek er al? */
+  staatEr(x, z) {
+    if (this.buitenRand(x, z) && !this.buitenKlaar) return false;
+    return ![...(this.bezig || []), ...this.rest].some((b) => this.verVan(b, x, z) < NABIJ);
+  }
+  /** de rest van het dorp komt eerst hier; de belofte is klaar als deze plek er staat, of als laden niet lukt */
+  eerst(x, z) {
+    if (this.compleet || this.laadStuk || this.staatEr(x, z)) return Promise.resolve();
+    this.hier = [x, z];
+    return new Promise((klaar) => this.wachters.push({ x, z, klaar }));
+  }
+  seinKlaar(alles) {
+    this.wachters = this.wachters.filter((w) => {
+      if (!alles && !this.staatEr(w.x, w.z)) return true;
+      w.klaar();
+      return false;
+    });
+  }
   async laadRest() {
-    for (let w = this.rest.splice(0, 3); w.length; w = this.rest.splice(0, 3)) {
-      const p = w.map((b) => this.L.bin(b[1] + '.bin', b[2]));
-      for (const q of p)
-        for (const b of await q) {
-          this.blok(b);
-          await new Promise((r) => setTimeout(r, 16));
-        }
-      this.laatst[0] = 1e9;
+    try {
+      await this.laadDelen();
+    } catch (e) {
+      this.laadStuk = true;
+      throw e;
+    } finally {
+      this.seinKlaar(true);
     }
+  }
+  /** alles buiten het dorp: de luchtfoto met bomen, en daarop huizen, wegen en sloten; lukt dat laatste niet, dan blijft de foto */
+  async laadBuiten() {
+    if (this.buitenKlaar) return;
     await this.O.laad(this.L, this.G, { klein: this.klein, an: this.ad });
-    // huizen, wegen en sloten buiten het dorp; lukt dat niet, dan blijft de luchtfoto liggen
     this.buiten = await new Buiten(this.sc, this.U).laad(this.L, this.klein, this.ad).catch(() => null);
     this.noord = new Noord(this);
     if (this.buiten) this.zetBuiten(await this.L.json('buiten_ding.json').catch(() => null));
     if (this.buiten) this.zetBuiten(await this.L.json('wijzers.json').catch(() => null));
+    this.buitenKlaar = true;
+    this.laatst[0] = 1e9;
+    this.seinKlaar();
+  }
+  async laadDelen() {
+    while (this.rest.length) {
+      // wie ver weg springt, ziet eerst het stuk waar hij heen gaat
+      const { hier } = this;
+      if (hier) {
+        if (this.buitenRand(...hier)) await this.laadBuiten();
+        this.rest.sort((a, b) => this.verVan(a, ...hier) - this.verVan(b, ...hier));
+      }
+      this.bezig = this.rest.splice(0, 3);
+      const p = this.bezig.map((b) => this.L.bin(b[1] + '.bin', b[2]));
+      for (const q of p)
+        for (const b of await q) {
+          this.blok(b);
+          // in stukjes, anders hapert het beeld; achter de waas mag het in een keer
+          if (!this.wachters.length) await new Promise((r) => setTimeout(r, 16));
+        }
+      this.bezig = null;
+      this.laatst[0] = 1e9;
+      this.seinKlaar();
+    }
+    await this.laadBuiten();
     this.bakens = new Bakens(this, await this.L.json('bakens.json'));
     // zonder wijzers blijft de toren gewoon staan
     this.torenklok = await this.L.json('klank.json').then(
