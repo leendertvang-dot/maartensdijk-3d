@@ -110,6 +110,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `kerkmaat.py`, `kerk.py`             | De Dorpskerk: maten en dakvlakken; toren, spits, ramen, goten en topgevels            |
 | `leien.py`                           | De leien op die kerk, als eigen plaatje `lagen_x.webp`                                |
 | `groot.py`, `tabel_groot.py`         | Hallen, stallen, scholen, woongebouwen en rijen; de tabel zegt welk pand wat is       |
+| `boerderij.py`                       | De vier grote rieten boerderijen: een tabel met elk raam, anker en luik op maat       |
+| `riet.py`                            | Rieten daken als dikke, ronde kap, met een gesneden rand en vorsten op de nok         |
 | `huis.py`                            | Schrijft muren, daken, goten, dakkapellen en schoorstenen weg                         |
 | `hoogte.py`                          | Echte plek en hoogte van bomen uit de open hoogtekaart (AHN)                          |
 | `schoorsteen.py`                     | Waar de schoorstenen echt staan, uit dezelfde hoogtekaart                             |
@@ -202,6 +204,8 @@ Een huis aanpassen gaat zo:
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
+- `node test/boerderij.mjs` meet de rieten daken na: hoogte, dikte van het net, en geen muur die erdoorheen steekt. Met `beeld`
+  erachter maakt hij beelden in `werk/boerderij_*.jpg`.
 - `node test/toren.mjs` meet de toren van de Dorpskerk na en kijkt of de wijzers de goede tijd aanwijzen. Met `beeld` erachter
   maakt hij beelden in `werk/toren_*.jpg`.
 - `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
