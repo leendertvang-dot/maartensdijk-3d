@@ -1,4 +1,5 @@
 // De vensters van de race: voertuig en parcours kiezen, de stand tijdens het rijden en de uitslag. Onthoudt je beste tijden.
+import { samenLijst } from './samenlijst.js';
 import { t, bijTaal } from './taal.js';
 
 const $ = (s) => document.querySelector(s),
@@ -188,23 +189,11 @@ export class RaceScherm {
     this.open($('#raceuit'));
     $('#cu_weer').focus();
   }
-  /** rijen = [{ naam, kleur, tijd, ik }], de snelste eerst; tijd 0 = nog onderweg */
+  /** rijen = [{ naam, kleur, tijd, klaar, ik }], de snelste eerst */
   stand(rijen) {
     const plaats = rijen.findIndex((r) => r.ik) + 1;
     zet($('#cu_kop'), plaats === 1 ? t('Gewonnen!') : t('{0} geworden', plaatsNaam(plaats || 1)));
-    const lijst = $('#cu_samen');
-    while (lijst.children.length > rijen.length) lijst.lastChild.remove();
-    rijen.forEach((r, i) => {
-      if (!lijst.children[i]) {
-        const li = document.createElement('li');
-        li.append(maak('b', '', ''), maak('span', '', ''));
-        lijst.append(li);
-      }
-      const li = lijst.children[i];
-      li.style.setProperty('--k', r.kleur);
-      zet(li.children[0], r.ik ? t('{0} (jij)', t(r.naam)) : t(r.naam));
-      zet(li.children[1], r.tijd ? tijd(r.tijd) : t('Nog onderweg'));
-    });
+    samenLijst($('#cu_samen'), rijen, (r) => (r.klaar ? tijd(r.tijd) : t('Nog onderweg')));
   }
   /** elk beeld: wie na jou binnenkomt, schuift erbij */
   bij() {
