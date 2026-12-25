@@ -50,7 +50,7 @@ export class Boer extends Auto {
     this.alleen = this.beeld;
     this.mens = kleedAan(this, this.romp, mens);
     this.haakUit = NAAR_VOREN - model.haak; // trekhaak achter het midden
-    this.aan = null; // wat er aan de trekhaak hangt: { kar, verzet(plek), sprong, zwaar, werkt, gekiept }
+    this.aan = null; // wat er aan de trekhaak hangt: { kar, verzet(plek), sprong, zwaar, werkt, gekiept, top }
     this.volgt = null;
   }
   // ---- kar ----
@@ -118,6 +118,7 @@ export class Boer extends Auto {
         maat = { basis: this.wat.basis, haak: this.haakUit, lang: aan.kar.lang, uitslag };
       i.stuur = -stuurMet(-wens * uitslag, terug ? -1 : 1, hoekje(this.kijk - aan.kar.q.kijk), maat) / uitslag;
       // een volle kar trekt zwaarder op, en voor de hydrauliek geeft de motor wat extra toeren
+      this.wat.top = aan.top || MET_KAR.top;
       this.wat.trek = WAT.trek.map((t) => t * (0.88 - 0.3 * (aan.zwaar || 0)));
       this.wat.toeren = { ...WAT.toeren, stil: WAT.toeren.stil + 480 * (aan.werkt || 0) };
       // bij het kiepen gaat de camera achteruit en valt de schaduw wijder, want alles komt achter de kar terecht

@@ -498,6 +498,8 @@ export const EN = {
   'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op RB.':
     'The bales are the yellow dots on the map. Stop the trailer next to a bale and press RB.',
   'De balenwagen staat los.': 'The bale trailer is unhitched.',
+  'De balenwagen staat los. Nog een keer koppelt de maaier aan.':
+    'The bale trailer is unhitched. Once more hitches the mower.',
   'Hier is geen plek voor de wagen. Rijd naar een recht stuk weg of het land in.':
     'There is no room for the trailer here. Drive to a straight piece of road or into the field.',
   'Koppel eerst de balenwagen aan.': 'Hitch the bale trailer first.',
@@ -519,6 +521,29 @@ export const EN = {
   '{0} balen gelost': '{0} bales unloaded',
   'Bij de schuur: {0} erbij, nog {1} in het land.': 'At the barn: {0} more, still {1} in the field.',
   'Alle balen zijn binnen. Goed gewerkt!': 'All the bales are in. Good work!',
+  // maaien
+  Schijven: 'Discs',
+  '% gemaaid': '% mown',
+  'Maaien of optillen': 'Mow or lift',
+  'maaien of optillen': 'mow or lift',
+  'maaier afkoppelen': 'unhitch the mower',
+  'De maaier staat los. Nog een keer koppelt de balenwagen aan.':
+    'The mower is unhitched. Once more hitches the bale trailer.',
+  'Hier is geen plek voor de maaier. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the mower here. Drive to a straight piece of road or into the field.',
+  'Rijd naar het groene weiland op de kaart en tik op de schijven. De maaier werkt rechts naast je.':
+    'Drive to the green meadow on the map and tap the discs. The mower works on your right.',
+  'Rijd naar het groene weiland op de kaart en druk op RB. De maaier werkt rechts naast je.':
+    'Drive to the green meadow on the map and press RB. The mower works on your right.',
+  'Rijd naar het groene weiland op de kaart en druk op E. De maaier werkt rechts naast je.':
+    'Drive to the green meadow on the map and press E. The mower works on your right.',
+  'De maaier kan hier niet opzij. Rijd een stukje verder het land in.':
+    'The mower cannot swing out here. Drive a little further into the field.',
+  'De maaier klapt in. Druk daarna nog een keer.': 'The mower is folding in. Press again after that.',
+  'Hier valt niets te maaien. Het weiland staat groen op de kaart.':
+    'There is nothing to mow here. The meadow is green on the map.',
+  'Het hele weiland is gemaaid. Goed gewerkt! Het gras groeit vanzelf weer.':
+    'The whole meadow is mown. Good work! The grass grows back by itself.',
   // fotostand
   'Bewaar foto': 'Save photo',
   Bezig: 'Working',

@@ -257,8 +257,11 @@ een geclaimde taak eruit:
   landbouwsimulator. In een weiland ten noorden van de Dorpsweg staat een deel van het gras hoog, een deel is gemaaid en een
   deel ligt op rijen. Het land onthoudt dat per halve meter. Maaien, harken, oprapen en teruggroeien werkt in de code, de
   machines die het doen komen in de volgende taken (Claude). Bestanden: `src/land.js`, `src/landbeeld.js`, `src/groen.js`.
-- `Aan het werk` (Claude, branch `claude/maaier`, sinds 25-12-2026) **Boerderij 2: maaier.** Achter je eigen trekker, maait het hoge gras van Boerderij 1. Gebruik `src/kar.js` uit
-  `claude/balen` voor het aankoppelen en meelopen; begin dus pas als die op `main` staat.
+- `Afgerond` **Boerderij 2: maaier.** Rijd met de trekker naar het weiland ten noorden van de Dorpsweg en druk op B: dan hangt de
+  maaier erachter. Met E draait hij opzij, zakt en maait, rechts naast je. Het gras valt echt om, de teller laat zien hoeveel er
+  klaar is en op de minikaart staat groen wat nog moet. Is alles gemaaid, dan groeit het in tien minuten weer aan (Claude).
+  Bestanden: `src/maaier.js`, `src/maaiklus.js`, `src/snippers.js`, `src/balenklus.js`, `bouw/maaier.py`, `test/maaien.mjs`.
+  Nog niet geprobeerd op een echte telefoon of met een echte controller.
 - `Nieuw` **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Na Boerderij 2.
 - `Nieuw` **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
   (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
