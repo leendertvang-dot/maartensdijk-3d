@@ -95,6 +95,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                           |
 | `groot.py`, `tabel_groot.py`         | Hallen, stallen, scholen, woongebouwen en rijen; de tabel zegt welk pand wat is       |
 | `huis.py`                            | Schrijft muren, daken, goten, dakkapellen en schoorstenen weg                         |
+| `wegfoto.py`                         | Echte kleur van straten en stoepen uit de open luchtfoto                              |
 | `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`       |
 | `afwerking.py`                       | Metselwerk boven ramen, regenpijpen, luifels en lampen bij gewone huizen              |
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
