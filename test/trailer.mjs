@@ -132,16 +132,63 @@ const soort = await p.evaluate(() => __md.TR.soort);
 if (soort && !mob) {
   await p.click('#b_film');
   await p.waitForFunction(() => __md.TR.aan, null, { polling: 50 });
-  // eerst tekenen, dan pas op het bestand wachten: op een trage computer duurt tekenen lang
-  const bestand = p.waitForEvent('download', { timeout: 180000 });
-  bestand.catch(() => {});
-  await p.evaluate(() => __md.TR.begin(true));
-  for (let i = 0; i < 6; i++) {
-    await stap(2, false);
-    await p.waitForTimeout(200);
+  // op een trage computer komt een beeld pas seconden later bij de opname; is er nog niets binnen, dan meldt het spel dat en
+  // probeert de test een langere film
+  let d = null;
+  p.on('download', (q) => (d = q));
+  for (let n = 12; n <= 96 && !d; n *= 2) {
+    await p.evaluate(() => __md.TR.begin(true));
+    for (let i = 0; i < n; i += 2) {
+      await stap(2, false);
+      await p.waitForTimeout(100);
+    }
+    await p.evaluate(() => __md.TR.einde());
+    for (let i = 0; i < 300 && !d; i++) {
+      if (await p.evaluate(() => /mislukt/.test(document.querySelector('#film .onder').textContent))) break;
+      await p.waitForTimeout(100);
+    }
+    console.log(`opname van ${n} beelden:`, d ? 'gelukt' : 'nog niets binnen');
   }
-  await p.evaluate(() => __md.TR.einde());
-  const d = await bestand;
+  if (!d) {
+    // zeg erbij wat deze browser wel en niet kan opnemen
+    const kan = await p.evaluate(async () => {
+      const uit = { versie: navigator.userAgent, tekst: document.querySelector('#film .onder').textContent };
+      for (const s of [
+        'video/mp4',
+        'video/mp4;codecs=vp9',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm',
+      ]) {
+        if (!MediaRecorder.isTypeSupported(s)) {
+          uit[s] = 'nee';
+          continue;
+        }
+        const c = document.createElement('canvas'),
+          g = c.getContext('2d');
+        c.width = c.height = 256;
+        const log = [],
+          o = new MediaRecorder(c.captureStream(30), { mimeType: s });
+        o.ondataavailable = (e) => log.push(e.data.size);
+        o.onerror = (e) => log.push(String(e.error));
+        o.start();
+        for (let i = 0; i < 10; i++) {
+          g.fillStyle = `rgb(${i * 20},9,9)`;
+          g.fillRect(0, 0, 256, 256);
+          await new Promise((k) => setTimeout(k, 60));
+        }
+        log.push(o.mimeType, o.state);
+        if (o.state !== 'inactive') {
+          const stil = new Promise((k) => (o.onstop = k));
+          o.stop();
+          await Promise.race([stil, new Promise((k) => setTimeout(k, 5000))]);
+        }
+        uit[s] = log;
+      }
+      return uit;
+    });
+    throw new Error('geen video: ' + JSON.stringify(kan));
+  }
   assert.match(d.suggestedFilename(), /^maartensdijk\.(mp4|webm)$/);
   console.log('opname', soort);
   await p.click('#film .terug');

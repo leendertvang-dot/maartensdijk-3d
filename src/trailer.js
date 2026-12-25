@@ -342,6 +342,7 @@ export class Trailer {
       for (const g of geluid?.getAudioTracks() || []) stroom.addTrack(g);
       const o = new MediaRecorder(stroom, { mimeType: soort, videoBitsPerSecond: 12e6 });
       o.ondataavailable = (e) => e.data.size && delen.push(e.data);
+      o.onerror = (e) => console.warn('opnemen mislukt', soort, e.error?.name, e.error?.message);
       o.onstop = () => {
         for (const q of stroom.getTracks()) q.stop();
         if (!o.heel) return;
@@ -363,7 +364,9 @@ export class Trailer {
     // de browser is er onderweg zelf mee gestopt
     if (o.state === 'inactive') return heel && this.mislukt();
     o.heel = heel;
-    o.stop();
+    // de laatste beelden zijn nog onderweg naar de opname
+    if (heel) setTimeout(() => o.state !== 'inactive' && o.stop(), 500);
+    else o.stop();
   }
   mislukt() {
     this.e.onder.textContent = t('De video opslaan is mislukt.');
