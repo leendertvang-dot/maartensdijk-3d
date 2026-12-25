@@ -130,7 +130,7 @@ een geclaimde taak eruit:
   `src/geluid.js`, `bouw/chinook.py`.
 - `Nieuw` **Ringenspel met de F-35.** Idee van Wim: vlieg door ringen boven het dorp en haal punten, in tien levels.
   Bouwt voort op `src/f35.js`.
-- `Nieuw` **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
+- `Aan het werk` (Claude, branch `claude/parachute`, sinds 25-12-2026) **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
   Bouwt voort op `src/chinook.js`.
 
 ## Leven in het dorp
