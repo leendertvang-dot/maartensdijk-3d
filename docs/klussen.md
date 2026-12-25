@@ -126,9 +126,10 @@ een geclaimde taak eruit:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
 - `Afgerond` **Rondlopen in het land rond Maartensdijk.** Lopen, fietsen, rijden, landen en springen kan nu in het hele vierkant van
   vier kilometer, met gras, asfalt en de minikaart erbij (Claude). `M.land` zegt tot waar, `M.vast` en `M.bodem` werken overal.
-- `Aan het werk` (Claude, branch `claude/mensen`, sinds 25-12-2026) **Mensen op straat.** Er rijden auto's en fietsers, maar er
-  loopt niemand. Laat wandelaars over de stoepen en het plein lopen, met verschillende kleren, en iemand die de hond uitlaat.
-  Ze lopen om je heen, en steken over als het kan. Bestanden: een nieuw bestand in `src/`, `src/spelers.js`.
+- `Afgerond` **Mensen op straat.** In het dorp lopen nu wandelaars over de echte stoepen en over het plein, alleen of met zijn
+  tweeën, met een tas of met de hond. Ze steken over als er geen auto komt, kijken op als je langsloopt en stappen opzij, ook als
+  je met de auto de stoep op rijdt. Het net van 27 kilometer stoep komt uit de basiskaart (Claude). Bestanden:
+  `src/wandelaars.js`, `src/wandelbeeld.js`, `bouw/lopen.py`, `bouw/mensen.py`, `test/mensen.mjs`. De mensen zijn verzonnen.
 - `Afgerond` **Leven in het land rond Maartensdijk.** Buiten het dorp rijden auto's en fietsers op het echte wegennet, je ziet de
   straatnamen, er liggen strepen op de weg en de smalle landwegen zijn getekend (Claude). Bestanden: `src/wegennet.js`,
   `src/buitenverkeer.js`, `src/strepen.js`, `bouw/buiten.py`.
@@ -282,6 +283,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Overal onder de grens voor driehoeken.** Op stand Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420
   gemeten blikken waren het er meer. Bomen die niet in beeld vallen worden niet meer getekend, het beeld is gelijk (Claude).
   Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
+- `Aan het werk` (Claude, branch `claude/leven-lichter`, sinds 25-12-2026) **Ook met verkeer onder de grens (hoge
+  prioriteit).** De meting telt niet mee wat leeft. In het echte spel staan er op stand Normaal op drukke plekken 512.000 tot
+  567.000 driehoeken in beeld. Zoek uit wat het zwaarst is, maak dat in de verte grover zonder dat je het ziet, en laat de test
+  alles meetellen. Bestanden: `src/verkeer.js`, `src/leven.js`, `test/driehoeken.mjs`.
 - `Afgerond` **Spiegeling op geparkeerde auto's.** Op de motorkap en de ruiten zat een gerafelde lichte rand, alsof er sneeuw op
   lag. De lak is nu glad en de horizon erin loopt vloeiend door, ook bij het verkeer (Claude). Bestanden: `src/dingen.js`,
   `test/lak.mjs`.
