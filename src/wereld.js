@@ -256,6 +256,7 @@ export const MATEN = {
   verf: [0, 0.9],
   hout: [0, 0.3],
   schors: [0, 0.1],
+  lei: [0, 0.55],
 };
 export class Wereld {
   constructor(sc, U, info) {
@@ -270,7 +271,7 @@ export class Wereld {
       if (n.startsWith('raam')) return;
       const m = info.laag[i],
         q = MATEN[n] || [0, 0];
-      mt[i < 27 ? i : i - 5].set(m[0], m[1], q[0], q[1]);
+      mt[info.plek?.[n] ?? (i < 27 ? i : i - 5)].set(m[0], m[1], q[0], q[1]);
     });
     U.uMat = { value: mt };
     this.stof = (c) =>
@@ -289,11 +290,13 @@ export class Wereld {
     });
   }
   zicht(p, ver, fijn, grof) {
+    // Op de grond zie je van een blok heel ver weg hooguit nog een dak of een hele muur, uit de lucht ook wat ertussen zit.
+    const verst = p.y < 12 ? grof * 2 : Infinity;
     for (const o of this.blokken) {
       const u = o.userData,
         d = u.bol.distanceToPoint(p);
       o.visible = d < ver;
-      o.geometry.setDrawRange(0, d < fijn ? u.ni : d < grof ? u.ng : u.nl);
+      o.geometry.setDrawRange(0, d < fijn ? u.ni : d < grof ? u.ng : d < verst ? u.nl : u.nver);
     }
   }
   voegToe(b, ng) {
@@ -317,7 +320,7 @@ export class Wereld {
     o.matrixAutoUpdate = false;
     o.frustumCulled = true;
     o.renderOrder = 1;
-    o.userData = { bol, diep: d, mat: m, c, ng, nl: b.nl ?? ng, ni: b.ni };
+    o.userData = { bol, diep: d, mat: m, c, ng, nl: b.nl ?? ng, nver: b.nver ?? ng, ni: b.ni };
     const s = g.boundingSphere;
     s.center.clone();
     this.groep.add(o);
