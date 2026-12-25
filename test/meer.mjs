@@ -272,6 +272,44 @@ assert.ok(
 );
 assert.deepEqual(erin.wei, [4, true], 'In een wei buiten het dorp kun je niet landen');
 assert.deepEqual(erin.einde, [true, true, true, true, false], 'Je kunt van de wereld af lopen');
+// het verkeer daar: vijf minuten in een woonwijk, zonder dat iemand vast blijft staan, en voor jou stopt een auto
+const drukte = await p.evaluate(() => {
+  const { M, V } = __md,
+    B = V.buiten,
+    oog = M.cam.position,
+    was = oog.clone(),
+    r = { auto: 0, weg: 0, wacht: 0, raak: 0, naam: M.naam(-1195, -430), dorp: M.naam(-90, 0) };
+  oog.set(-900, 2, -1500);
+  for (let i = 0; i < 6000; i++) {
+    B.tik(0.05, null, []);
+    const L = B.stukken;
+    for (const a of L) {
+      r.weg += a.v * 0.05;
+      r.wacht = Math.max(r.wacht, a.wacht);
+      for (const b of L) if (b !== a && Math.hypot(a.x - b.x, a.z - b.z) < 1.2) r.raak++;
+    }
+  }
+  r.auto = B.stukken.length;
+  // ga voor een rijdende auto staan
+  const a = B.stukken.find((q) => q.auto && q.v > 4 && !q.route.eind),
+    q = a.route.op(a.s + 26, {}),
+    jij = { x: q.x, z: q.z, vx: 0, vz: 0, maat: [0.6, 0.6, 1.8] };
+  let gat = 1e9;
+  for (let i = 0; i < 300; i++) {
+    B.tik(0.05, jij, []);
+    gat = Math.min(gat, Math.hypot(a.x - q.x, a.z - q.z) - a.maat[0] / 2);
+  }
+  Object.assign(r, { gat, stil: a.v });
+  oog.copy(was);
+  return r;
+});
+console.log('verkeer buiten het dorp', JSON.stringify(drukte));
+assert.equal(drukte.naam, 'Tolakkerweg', 'De straatnaam buiten het dorp ontbreekt');
+assert.equal(drukte.dorp, 'Dorpsweg');
+assert.ok(drukte.auto >= 4 && drukte.weg > 5000, 'Er rijdt niets buiten het dorp: ' + JSON.stringify(drukte));
+assert.ok(drukte.wacht < 40, 'Het verkeer buiten het dorp loopt vast: ' + JSON.stringify(drukte));
+assert.ok(drukte.raak < 60, "Auto's buiten het dorp rijden door elkaar: " + JSON.stringify(drukte));
+assert.ok(drukte.gat > 0.3 && drukte.stil < 0.3, 'Een auto buiten het dorp rijdt je aan: ' + JSON.stringify(drukte));
 const ogen = new Set();
 for (let i = 0; i < 6; i++) {
   await p.keyboard.press('c');
@@ -430,7 +468,9 @@ assert.ok(blauw, 'X pakt de bal niet af');
 console.log('voetbaltoetsen: rennen', gewoon.toFixed(1), 'en', hard.toFixed(1), 'm/s');
 await p.evaluate(() => {
   const [W] = __md.wedstrijd();
-  W.rnd = Math.random;
+  // elke keer dezelfde wedstrijd: met echt toeval blijft Blauw heel soms zonder doelpunt en zakt de test voor niets
+  let g = 7919;
+  W.rnd = () => (g = (g * 16807) % 2147483647) / 2147483647;
   W.opstellen(0);
 });
 const potje = await p.evaluate(() => {

@@ -24,6 +24,9 @@ een geclaimde taak eruit:
   browsers op een computer, nog niet tussen twee huizen.
 - `Nieuw` **Samen spelen proberen tussen twee huizen.** Een op wifi en een op mobiel internet. Sommige netwerken laten geen
   rechtstreekse verbinding toe. Gebeurt dat vaak, dan is een eigen doorgeefserver nodig, en die kost geld.
+- `Nieuw` **De test van samen spelen hapert soms.** Op GitHub bleef `test/samen.mjs` een keer 13 minuten hangen en ging toen fout,
+  opnieuw gestart was hij goed. Zonder videokaart wacht `finish()` niet tot een beeld klaar is. De test vraagt er dan veel meer
+  dan de computer aankan en die stapelen zich op. Met `readPixels` na elk beeld wacht hij wel. Bestand: `test/samen.mjs`.
 - `Nieuw` **Samen spelen via internet 2: samen iets doen.** Wens van Wim. Tegen elkaar racen, en daarna voetballen en het
   ringenspel. Na Samen spelen 1 en Race 1.
 - `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
@@ -33,8 +36,8 @@ een geclaimde taak eruit:
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
   `src/racebaan.js`, `src/racebeeld.js`, `src/racescherm.js`, `src/auto.js`.
-- `Nieuw` **Race over de A27.** Hoort bij Race 1. Kan pas als je zelf over de snelweg kunt rijden, zie De A27 groot.
-- `Nieuw` **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
+- `Aan het werk` (Claude, branch `claude/race-2`, sinds 25-12-2026) **Race over de A27.** Hoort bij Race 1. Kan pas als je zelf over de snelweg kunt rijden, zie De A27 groot.
+- `Aan het werk` (Claude, branch `claude/race-2`, sinds 25-12-2026) **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
   een eigen parcours. Na Race 1.
 - `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
   flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
@@ -49,8 +52,12 @@ een geclaimde taak eruit:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
 - `Afgerond` **Rondlopen in het land rond Maartensdijk.** Lopen, fietsen, rijden, landen en springen kan nu in het hele vierkant van
   vier kilometer, met gras, asfalt en de minikaart erbij (Claude). `M.land` zegt tot waar, `M.vast` en `M.bodem` werken overal.
-- `Aan het werk` (Claude, branch `claude/buiten-leven`, sinds 25-12-2026) **Leven in het land rond Maartensdijk.** Er zijn nog geen auto's, straatnamen, lantaarns, heggen of strepen op de weg, en
-  de grote kaart toont alleen het dorp.
+- `Afgerond` **Leven in het land rond Maartensdijk.** Buiten het dorp rijden auto's en fietsers op het echte wegennet, je ziet de
+  straatnamen, er liggen strepen op de weg en de smalle landwegen zijn getekend (Claude). Bestanden: `src/wegennet.js`,
+  `src/buitenverkeer.js`, `src/strepen.js`, `bouw/buiten.py`.
+- `Aan het werk` (Claude, branch `claude/grote-kaart`, sinds 25-12-2026) **De grote kaart laat ook het land rond het dorp zien.** De minikaart doet dat al.
+- `Aan het werk` (Claude, branch `claude/buiten-dingen`, sinds 25-12-2026) **Lantaarns, heggen en verkeersborden in het land rond
+  Maartensdijk.** Daar staan nu alleen huizen en bomen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
