@@ -47,7 +47,7 @@ een geclaimde taak eruit:
   Getest met twee browsers op een computer, nog niet door mensen gespeeld.
 - `Aan het werk` (Claude, branch `claude/samen-ringen`, sinds 25-12-2026) **Samen spelen via internet 3: het ringenspel.** Wens
   van Wim. Met iedereen in de kamer hetzelfde level, tegelijk beginnen, en samen een uitslag met punten.
-- `Nieuw` **Samen spelen via internet 4: voetballen.** Wens van Wim. Een wedstrijd op het schoolplein tegen elkaar. Na Samen
+- `Aan het werk` (Claude, branch `claude/samen-voetbal`, sinds 25-12-2026) **Samen spelen via internet 4: voetballen.** Wens van Wim. Een wedstrijd op het schoolplein tegen elkaar. Na Samen
   spelen 3.
 - `Nieuw` **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
   balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
@@ -181,7 +181,7 @@ een geclaimde taak eruit:
   browser dat toelaat. Staat hij daarna nog rechtop, dan vraagt een blokje om hem te draaien, dat je kunt wegtikken
   (Claude). Bestanden: `src/liggend.js`, `public/index.html`, `public/stijl.css`. Alleen nagebootst getest, nog niet op
   een echte iPhone of Android.
-- `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
+- `Aan het werk` (Claude, branch `claude/grote-trekker`, sinds 25-12-2026) **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
 - `Afgerond` **Balen halen met de trekker.** In het land en op de erven liggen honderd ronde balen hooi en stro, op de kaart
   zijn het gele stippen. Koppel achter de trekker de balenwagen aan, laad met de kraan tot acht balen, rijd ze naar de
@@ -212,10 +212,10 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude Opus 5.6, 25-12-2026) **Huizen heel ver weg zuiniger.** Wie op de grond staat, krijgt op stand Normaal
   verder dan 420 meter alleen nog daken en hele muren. Dat scheelt 23.000 tot 33.000 driehoeken per blik. In zeven proefbeelden
   van twee miljoen beeldpunten waren er hooguit 41 anders. In `src/laad.js`, `src/wereld.js` en `test/driehoeken.mjs`.
-- `Aan het werk` (Claude, branch `claude/trage-laptop`, sinds 25-12-2026) **Op een trage laptop meteen soepel (hoge prioriteit).** Wens
-  van Wim, op zijn laptop is het spel heel zwaar. Op Automatisch begint een computer op Zeer hoog en zakt pas na zeventig beelden. Op
-  een trage laptop duurt dat lang, en bij elk bezoek opnieuw. Sneller terugschakelen en onthouden wat lukte. De standaard blijft Zeer
-  hoog en een eigen keuze blijft staan. In `src/app.js` alleen de automatische kwaliteit, afgestemd op `claude/kwaliteit-overal`.
+- `Afgerond` (Claude, 25-12-2026) **Op een trage laptop meteen soepel (hoge prioriteit).** Wens van Wim. Op Automatisch schakelt een
+  trage computer nu na ruim drie seconden terug in plaats van na vijftien, en ook onder vijf beelden per seconde. Wat lukte, onthoudt
+  hij een week. De standaard blijft Zeer hoog en een eigen keuze blijft staan. In `src/soepel.js`, `src/app.js` en `test/ui.mjs`. Nog
+  niet gemeten op een echte trage laptop.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
@@ -313,8 +313,11 @@ een geclaimde taak eruit:
   landbouwsimulator. In een weiland ten noorden van de Dorpsweg staat een deel van het gras hoog, een deel is gemaaid en een
   deel ligt op rijen. Het land onthoudt dat per halve meter. Maaien, harken, oprapen en teruggroeien werkt in de code, de
   machines die het doen komen in de volgende taken (Claude). Bestanden: `src/land.js`, `src/landbeeld.js`, `src/groen.js`.
-- `Aan het werk` (Claude, branch `claude/maaier`, sinds 25-12-2026) **Boerderij 2: maaier.** Achter je eigen trekker, maait het hoge gras van Boerderij 1. Gebruik `src/kar.js` uit
-  `claude/balen` voor het aankoppelen en meelopen; begin dus pas als die op `main` staat.
+- `Afgerond` **Boerderij 2: maaier.** Rijd met de trekker naar het weiland ten noorden van de Dorpsweg en druk op B: dan hangt de
+  maaier erachter. Met E draait hij opzij, zakt en maait, rechts naast je. Het gras valt echt om, de teller laat zien hoeveel er
+  klaar is en op de minikaart staat groen wat nog moet. Is alles gemaaid, dan groeit het in tien minuten weer aan (Claude).
+  Bestanden: `src/maaier.js`, `src/maaiklus.js`, `src/snippers.js`, `src/balenklus.js`, `bouw/maaier.py`, `test/maaien.mjs`.
+  Nog niet geprobeerd op een echte telefoon of met een echte controller.
 - `Nieuw` **Boerderij 3: hark.** Veegt gemaaid gras op rijen. Na Boerderij 2.
 - `Nieuw` **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
   (`src/balen.js` uit `claude/balen`). Na Boerderij 3.

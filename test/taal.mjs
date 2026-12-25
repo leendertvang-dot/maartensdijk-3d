@@ -62,7 +62,7 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     lijst('HULP.samen = [', '\n];');
     lijst('const TOETSEN = [', '\n];');
   }
-  if (f === 'balenklus.js') {
+  if (f === 'balenklus.js' || f === 'maaiklus.js') {
     lijst('export const HULP = {', '\n};');
     lijst('const ZIN = {', '\n};');
   }

@@ -108,6 +108,7 @@ export class Landbeeld {
   constructor(M, land) {
     const { U } = M;
     Object.assign(this, { M, L: land, U });
+    M.weiland = land; // voor wie erop werkt
     const { n, m, langs } = land,
       t = new T.DataTexture(land.vak, n, m, T.RGFormat);
     t.unpackAlignment = 1;
