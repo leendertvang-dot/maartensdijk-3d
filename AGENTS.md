@@ -102,6 +102,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `boer.js`                   | De trekkers waar je zelf mee rijdt, een oude en een grote; `VORMEN` zegt welke er zijn                             |
 | `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                                          |
 | `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                                           |
+| `maaier.js`, `snippers.js`  | De schijvenmaaier achter je trekker: opzij draaien, zakken, maaien; en het gras dat wegvliegt                      |
+| `maaiklus.js`               | Maaien op het scherm: knop, uitleg, teller en kaart; `balenklus.js` verdeelt de toetsen                            |
+| `hark.js`, `harkklus.js`    | De dubbele cirkelhark, op dezelfde manier: veegt gemaaid gras op een rij                                           |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
 | `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen                                      |
 | `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                                 |
@@ -166,6 +169,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                                  |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                              |
 | `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                              |
+| `straatding.py`                      | Fietsenrekken, banken, bushokjes en speeltoestellen; `model.py` neemt ze mee                  |
 | `koe.py`                             | De koeien, uit afstandsvelden; `model.py` neemt ze mee                                        |
 | `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer                       |
 | `spoor.py`                           | Rijlijnen voor de treinen, de echte plek van elk portaal, bomen van het spoor halen           |
@@ -181,6 +185,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `trekker.py`                         | De trekker en de kipper                                                                       |
 | `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                   |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                          |
+| `maaier.py`                          | De schijvenmaaier                                                                             |
+| `hark.py`                            | De dubbele cirkelhark                                                                         |
 | `fiets.py`                           | Je eigen fiets en de berijder met losse armen                                                 |
 | `f35.py`                             | De F-35                                                                                       |
 | `chinook.py`                         | De Chinook                                                                                    |
@@ -235,6 +241,10 @@ Een huis aanpassen gaat zo:
   beelden in `werk/trein_*.jpg`.
 - `node test/rotonde.mjs` speelt een kwartier verkeer op de Tolakkerweg na. Met `beeld` erachter maakt hij beelden in
   `werk/rotonde_*.jpg`.
+- `node test/maaien.mjs` maait met de maaier een baan en het hele weiland, en koppelt hem daarna aan en af als bezoeker. Met
+  `beeld` erachter komen er beelden in `werk/maaien_*.jpg`.
+- `node test/harken.mjs` harkt een baan en het hele weiland, en kijkt of er geen gras kwijtraakt. Met `beeld` erachter komen er
+  beelden in `werk/harken_*.jpg`.
 - `node test/land.mjs` maait, harkt en raapt op het weiland van de boerderij. Met `beeld` erachter komen er beelden in
   `werk/land_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
@@ -347,7 +357,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer (tijdens een race de tegenstanders), 8, 27 tot 31 en 35 tot 38 de voetballers (buiten een wedstrijd zijn 8 en 27 tot 31 de andere spelers bij samen spelen), 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`, tot hooguit 53. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal, 49 de maaier, 50 de hark. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`, tot hooguit 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.

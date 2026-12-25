@@ -342,8 +342,8 @@ const drukte = await p.evaluate(() => {
     }
   }
   r.auto = B.stukken.length;
-  // ga voor een rijdende auto staan
-  const a = B.stukken.find((q) => q.auto && q.v > 4 && !q.route.eind),
+  // ga voor een rijdende auto staan, niet voor een aan de rand: die wordt weggehaald als hij te ver is
+  const a = B.stukken.find((q) => q.auto && q.v > 4 && !q.route.eind && Math.hypot(q.x - oog.x, q.z - oog.z) < 350),
     q = a.route.op(a.s + 26, {}),
     jij = { x: q.x, z: q.z, vx: 0, vz: 0, maat: [0.6, 0.6, 1.8] };
   let gat = 1e9;
