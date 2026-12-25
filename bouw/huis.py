@@ -31,6 +31,11 @@ def paneel(p):
 # --- dakkleur en zonnepanelen zoals op de luchtfoto (dakfoto.py) ---
 with open(os.path.join(BRON, "daken.json"), encoding="utf-8") as f:
     DAKEN = json.load(f)
+# met de hand van dezelfde luchtfoto: daken waar dakfoto.py de panelen niet van de pannen kan onderscheiden
+with open(os.path.join(BRON, "zonnepanelen.json"), encoding="utf-8") as f:
+    for k_, z_ in json.load(f).items():
+        d_ = DAKEN.setdefault(k_, {})
+        d_["zon"] = d_.get("zon", []) + z_
 anders = 0
 ROOD = {}  # een rij heeft meestal een soort pannen: de middelste waarde van de rij telt, dat vangt schaduw en bomen op
 for ps in gp.values():
@@ -613,6 +618,7 @@ for q in FA:
         or q.a < (7 if id(q) in ZON else 18)
         or not hasattr(q, "e1")
         or len(q.h)
+        and id(q) not in ZON
     ):
         continue
     c = q.o - q.m
@@ -630,12 +636,14 @@ for q in FA:
         )
     )
     v = r.random()
-    n_ = sum(ok(*c, *m, 0.0) for c, m in ZON.get(id(q), ()))
+    n_ = sum(ok(*c, *m, -0.1) for c, m in ZON.get(id(q), ()))
     if n_:
         for c, m in ZON[id(q)]:
-            if ok(*c, *m, 0.0):
+            if ok(*c, *m, -0.1):
                 opdak(q, *c, *m, "dak", (0.12, 0.13, 0.16), KEYS[p.i], 0.09)
         nz += 1
+    elif len(q.h):
+        pass
     elif (getattr(p, "o", None) or {}).get("dr"):
         if q.n[:2] @ p.front > 0.3 and q.a == max(FA[i].a for i in p.fi if FA[i].n[:2] @ p.front > 0.3):
             s_ = 1 if q.e1[:2] @ np.array([-p.front[1], p.front[0]]) > 0 else -1
