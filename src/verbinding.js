@@ -4,18 +4,25 @@
 import { Peer } from 'peerjs';
 import { PLEK, keurStand, nieuweCode } from './samen.js';
 import { keurBal } from './samenbal.js';
+import { keurBalen } from './samenbalen.js';
 import { keurBriefje } from './samenrace.js';
 
 const VOOR = 'maartensdijk3d-5-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
   HART = 1000, // elke zoveel ms een levensteken, ook als het tabblad op de achtergrond staat
   STIL = 40000, // zo lang niets gehoord: weg. Wie netjes stopt, is meteen weg
   ZOEK = 15000,
-  POGINGEN = 4;
+  POGINGEN = 4,
+  // naast de plek van een speler: naam in een bericht aan de spil, naam in een bericht van de spil, nakijken, seintje
+  POST = [
+    ['race', 'races', keurBriefje, 'brief'],
+    ['bal', 'ballen', keurBal, 'bal'],
+    ['hooi', 'hooien', keurBalen, 'balen'],
+  ];
 
 export class Verbinding {
   /**
    * seintjes: open(), stand(id, s), brief(id, b) over een race, bal(id, b) over een
-   * voetbalwedstrijd, weg(id), eind(reden) met reden 'weg', 'vol', 'onbekend' of 'net'
+   * voetbalwedstrijd, balen(id, b) over balen halen, weg(id), eind(reden) met reden 'weg', 'vol', 'onbekend' of 'net'
    * server: andere server om elkaar te vinden, voor de test
    */
   constructor(seintjes, server) {
@@ -147,15 +154,11 @@ export class Verbinding {
     c.on('data', (d) => {
       if (id === null || this.lijnen.get(id) !== c) return;
       this.gezien.set(id, performance.now());
-      const w = keurBriefje(d?.race);
-      if (w) {
-        this.seintjes.brief?.(id, w);
-        for (const [n, q] of this.lijnen) if (n !== id) this.zeg(q, { races: [[id, w]] });
-      }
-      const v = keurBal(d?.bal);
-      if (v) {
-        this.seintjes.bal?.(id, v);
-        for (const [n, q] of this.lijnen) if (n !== id) this.zeg(q, { ballen: [[id, v]] });
+      for (const [een, alle, keur, seintje] of POST) {
+        const w = keur(d?.[een]);
+        if (!w) continue;
+        this.seintjes[seintje]?.(id, w);
+        for (const [n, q] of this.lijnen) if (n !== id) this.zeg(q, { [alle]: [[id, w]] });
       }
       const s = keurStand(d?.ik);
       if (!s) return;
@@ -174,8 +177,8 @@ export class Verbinding {
       for (const n of [...this.laatste.keys()]) if (!wie.has(n)) this.verloor(n);
     }
     for (const [id, s] of this.vanAnderen(d?.s, keurStand)) this.hoor(id, s);
-    for (const [id, w] of this.vanAnderen(d?.races, keurBriefje)) this.seintjes.brief?.(id, w);
-    for (const [id, v] of this.vanAnderen(d?.ballen, keurBal)) this.seintjes.bal?.(id, v);
+    for (const [, alle, keur, seintje] of POST)
+      for (const [id, w] of this.vanAnderen(d?.[alle], keur)) this.seintjes[seintje]?.(id, w);
   }
   /** wat goedgekeurd is uit een rij [nummer, bericht] */
   vanAnderen(rij, keur) {
@@ -212,11 +215,18 @@ export class Verbinding {
   }
   /** jouw briefje over een race aan iedereen */
   stuurBrief(w) {
-    if (this.open) for (const c of this.lijnen.values()) this.zeg(c, this.spil ? { races: [[0, w]] } : { race: w });
+    this.post(POST[0], w);
   }
   /** een beeld van de wedstrijd of jouw knoppen aan iedereen */
   stuurBal(v) {
-    if (this.open) for (const c of this.lijnen.values()) this.zeg(c, this.spil ? { ballen: [[0, v]] } : { bal: v });
+    this.post(POST[1], v);
+  }
+  /** jouw balenwagen en de balen die je verplaatst aan iedereen */
+  stuurBalen(b) {
+    this.post(POST[2], b);
+  }
+  post([een, alle], w) {
+    if (this.open) for (const c of this.lijnen.values()) this.zeg(c, this.spil ? { [alle]: [[0, w]] } : { [een]: w });
   }
   klop() {
     const nu = performance.now(),

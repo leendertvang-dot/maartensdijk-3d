@@ -55,7 +55,7 @@ export class Erfklus {
   stand() {
     const { B, MK, HK, PK, KK } = this.BK;
     return {
-      balen: B.binnen,
+      balen: B.gebracht,
       kipper: KK.W.vrachten,
       maaier: MK.W.gemaaid,
       hark: HK.W.geharkt,
