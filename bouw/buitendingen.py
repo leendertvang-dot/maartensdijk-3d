@@ -1,4 +1,4 @@
-"""Lantaarns, borden, paaltjes en heggen in het land rond het dorp: public/data/buiten_ding.json. Hoort bij buiten.py.
+"""Lantaarns, borden, paaltjes, heggen en hekken in het land rond het dorp: public/data/buiten_ding.json. Hoort bij buiten.py.
 
 De plekken zijn echt (BGT en TOP10NL). Welk bord er aan een paal hangt en hoe hoog een heg is, staat niet in de open data:
 dat volgt uit de weg waar het staat. Er gaat niets over bewoners mee.
@@ -15,12 +15,14 @@ from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
 
 PAAL = dict(lichtmast="lamp", verkeersbordpaal="bord", haltepaal="halte", afsluitpaal="paaltje")
+LIJN = {"haag": "heg", "heg, haag": "heg", "hek": "hek", "draadraster": "hek", "koedam": "dam"}
 SNELWEG = 28  # zo dicht bij de A27 hoort een mast bij de snelweg
-DORP30, DOORLOPEND, FIETS, VOORRANG, HALTE = 0, 6, 2, 4, 8  # soorten borden, zie model.py
+RASTER, GAAS, LANDHEK = 6, 7, 8  # soorten hek, zie src/buiten.js
+DORP30, DOORLOPEND, FIETS, VOORRANG, HALTE, ZONE60, VOORRANGSWEG = 0, 6, 2, 4, 8, 9, 10  # soorten borden, zie model.py
 
 
 def haal(west, noord, maat, rand):
-    """[soort, x, y] en ['heg', bron, punten], in cm"""
+    """[soort, x, y] en ['heg', 'hek' of 'dam', bron, punten], in cm"""
     from concurrent.futures import ThreadPoolExecutor
 
     from uitbreiden import BGT, OX, OY, TOP, laag
@@ -29,6 +31,7 @@ def haal(west, noord, maat, rand):
         (BGT, "paal", ("plus_type",)),
         (BGT, "vegetatieobject_lijn", ("plus_type",)),
         (BGT, "vegetatieobject_vlak", ("plus_type",)),
+        (BGT, "scheiding_lijn", ("type",)),
         (TOP, "inrichtingselement_lijn", ("typeinrichtingselement",)),
     )
     vak = [
@@ -46,7 +49,7 @@ def haal(west, noord, maat, rand):
             if naam == "paal":
                 if wat in PAAL and buiten(c):
                     uit[json.dumps(c)] = [PAAL[wat], *c]
-            elif wat in ("haag", "heg, haag"):
+            elif wat in LIJN:
                 if soort == "Polygon":  # een smal vlak: de lijn door het midden
                     q = np.array(shapely.Polygon(c[0]).minimum_rotated_rectangle.exterior.coords)[:4]
                     if np.hypot(*(q[0] - q[1])) < np.hypot(*(q[1] - q[2])):
@@ -57,7 +60,7 @@ def haal(west, noord, maat, rand):
                     ]
                 for l in c if soort == "MultiLineString" else [c]:
                     if buiten(np.mean(l, 0)):
-                        uit[json.dumps(l)] = ["heg", "top" if naam[0] == "i" else "bgt", l]
+                        uit[json.dumps(l)] = [LIJN[wat], "top" if naam[0] == "i" else "bgt", l]
     return [uit[k] for k in sorted(uit)]
 
 
@@ -68,9 +71,10 @@ class Dingen:
         self.fijn, self.west, self.noord = fijn, west, noord
         self.rng = np.random.default_rng(23)
         self.vrij = cv2.distanceTransform(1 - ((weg | huis) > 0).astype(np.uint8), cv2.DIST_L2, 5) / fijn
+        self.huis = huis
         self.net = [(q[0], q[1], q[3], q[4], LineString(np.array(q[5]) / 100)) for q in D["net"]]
         self.boom = STRtree([q[4] for q in self.net])
-        self.lamp, self.bord, self.paaltje, self.heg = [], [], [], []
+        self.lamp, self.bord, self.paaltje, self.heg, self.hek = [], [], [], [], []
         kruis = {}
         for i, (_, soort, a, e, _) in enumerate(self.net):
             if soort in ("RB", "HR", "NRB"):
@@ -80,6 +84,10 @@ class Dingen:
         for q in D["ding"]:
             if q[0] == "heg":
                 self.plant(q[1], np.array(q[2]) / 100)
+            elif q[0] == "hek":
+                self.zet_hek(np.array(q[2]) / 100)
+            elif q[0] == "dam":
+                self.landhek(np.array(q[2]) / 100)
             else:
                 self.paal(q[0], q[1] / 100, q[2] / 100)
 
@@ -159,12 +167,16 @@ class Dingen:
             naam = [self.net[i][0] for i in K]
             if naam.count(self.net[q["i"]][0]) < max(naam.count(n) for n in naam):
                 return VOORRANG
+            if ver > 8:
+                return VOORRANGSWEG
         achter = self.kruis.get(a if voor else e, ())
         if len(K) == 1 and len(achter) > 2 and (l.length - ver) < 30:
             return DOORLOPEND
         if self.straat(x, y, ("FP",), 6):
             return FIETS
-        return DORP30 if self.woon(q["i"]) and len(achter) > 2 and (l.length - ver) < 40 else None
+        if len(achter) > 2 and (l.length - ver) < 40:  # net een zijstraat in gereden
+            return DORP30 if self.woon(q["i"]) else ZONE60
+        return None
 
     def plant(self, bron, P):
         """een heg, onderbroken waar een weg of een huis is"""
@@ -174,6 +186,10 @@ class Dingen:
         # langs een tuin staat een geknipte heg, in het veld een hogere
         h = self.rng.uniform(1.5, 2.0) if bron == "top" else self.rng.choice((0.9, 1.1, 1.3, 1.7))
         dik = 1.1 if bron == "top" else 0.7
+        self.heg += [(*a, *b, h, dik) for a, b in self.stukken(P, dik)]
+
+    def stukken(self, P, dik):
+        """de rechte stukken van een lijn waar geen weg of huis ligt"""
         for a, b in zip(P[:-1], P[1:]):
             n = max(1, round(np.hypot(*(b - a)) / 0.5))
             goed = [self.ruimte(*(a + (b - a) * (i + 0.5) / n)) > dik / 2 + 0.1 for i in range(n)] + [False]
@@ -183,8 +199,35 @@ class Dingen:
                     van = i
                 elif not g and van is not None:
                     if (i - van) * 0.5 >= 1:
-                        self.heg.append((*(a + (b - a) * van / n), *(a + (b - a) * i / n), h, dik))
+                        yield a + (b - a) * van / n, a + (b - a) * i / n
                     van = None
+
+    def zet_hek(self, P):
+        """een hek: bij een huis van gaas, in het veld palen met draad"""
+        l = LineString(P)
+        if self.straat(*l.centroid.coords[0], ("snelweg",), 45):
+            return
+        for a, b in self.stukken(P, 0.2):
+            i, j = int(((a + b)[0] / 2 - self.west) * self.fijn), int((self.noord - (a + b)[1] / 2) * self.fijn)
+            r = 14 * self.fijn
+            huis = (self.huis[max(0, j - r) : j + r, max(0, i - r) : i + r] > 0).any()
+            self.hek.append((*a, *b, 1.3 if huis else 1.15, GAAS if huis else RASTER))
+
+    def landhek(self, P):
+        """op een dam over de sloot staat een landhek, open, met twee palen; aan weerszijden een stukje raster"""
+        a, b = P[0], P[-1]
+        l = np.hypot(*(b - a))
+        if l < 3.4 or self.ruimte(*((a + b) / 2)) < 1:
+            return
+        u = (b - a) / l
+        w = np.array([-u[1], u[0]]) * self.rng.choice((-1, 1))
+        d = min(3.6, l - 0.6) / 2
+        p, q = (a + b) / 2 - u * d, (a + b) / 2 + u * d
+        k = self.rng.uniform(-0.3, 0.3)  # nooit helemaal haaks
+        self.hek.append((*p, *(p + (w * math.cos(k) + u * math.sin(k)) * d * 2), 1.15, LANDHEK))
+        for x, y in ((a, p), (q, b)):
+            if np.hypot(*(y - x)) > 0.25:
+                self.hek.append((*x, *y, 1.15, RASTER))
 
     def lijnen(self):
         return [LineString((h[:2], h[2:4])) for h in self.heg]
@@ -196,6 +239,8 @@ class Dingen:
         for x0, y0, x1, y1, h, dik in self.heg:
             cv2.line(m, plek(x0, y0), plek(x1, y1), h if hoogte else 1, math.ceil(dik * f), cv2.LINE_8, 4)
         if not hoogte:
+            for x0, y0, x1, y1, *_ in self.hek:
+                cv2.line(m, plek(x0, y0), plek(x1, y1), 1, 1, cv2.LINE_8, 4)
             for x, y, *_ in self.lamp + self.bord + self.paaltje:
                 m[int((self.noord - y) * f), int((x - self.west) * f)] = 1
 
@@ -211,6 +256,8 @@ class Dingen:
         t = json.dumps(d, separators=(",", ":"))
         open(SITE + "/buiten_ding.json", "w").write(t)
         meters = sum(math.hypot(h[2] - h[0], h[3] - h[1]) for h in self.heg)
+        soorten = [sum(h[5] == s for h in self.hek) for s in (RASTER, GAAS, LANDHEK)]
+        print("raster, gaas, landhek", *soorten, end=" ")
         print(
             "lantaarns", len(self.lamp), "borden", len(self.bord), "heggen", len(self.heg), round(meters), "m", end=" "
         )

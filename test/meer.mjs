@@ -244,13 +244,21 @@ const langs = await p.evaluate(async () => {
     lamp: vast(d.lamp, 4, ([x, y]) => [x / 10, -y / 10]),
     heg: vast(d.heg, 6, ([a, b, x, y]) => [(a + x) / 20, -(b + y) / 20]),
     getekend: M.D.L.reduce((n, q) => n + q.l.filter((i) => M.buitenRand(i[0], i[1])).length, 0),
+    // hekken zijn vlakken met een eigen nummer in het model: 6 raster, 7 gaas, 8 landhek
+    hek: M.buiten.g.children.reduce(
+      (n, m) =>
+        n +
+        [...Array(m.geometry.attributes.a_p.count).keys()].filter((i) => m.geometry.attributes.a_p.getW(i) > 5).length /
+          8,
+      0,
+    ),
     blad: [...M.G.hg.values()].flat().filter((h) => M.buitenRand(h[0], h[1])).length,
   };
 });
 console.log('langs de weg buiten het dorp', JSON.stringify(langs));
 assert.ok(
-  langs.lampen > 300 && langs.getekend >= langs.lampen && langs.blad > 500,
-  'Buiten het dorp ontbreken lantaarns of heggen',
+  langs.lampen > 300 && langs.getekend >= langs.lampen && langs.blad > 500 && langs.hek > 400,
+  'Buiten het dorp ontbreken lantaarns, heggen of hekken',
 );
 assert.ok(langs.lamp > 0.98 && langs.heg > 0.98, 'Je loopt dwars door een lantaarn of heg: ' + JSON.stringify(langs));
 // en je kunt erin: lopend de grens over, met de auto weg en landen in een wei

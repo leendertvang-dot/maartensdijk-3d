@@ -38,6 +38,7 @@ FOUT = {"Rykswg": "Rijksweg A27", "Bilthoven 32": ""}  # geen echte straatnamen 
 BREED = {"0,5 - 3 meter": 1.7, "3 - 6 meter": 4.2, "6 - 12 meter": 8.0}
 DAK, PLAT, MUUR, SCHUUR, GEVEL, HEG = range(6)
 STEEN = ((0.185, 0.092, 0.062), (0.15, 0.08, 0.058), (0.21, 0.135, 0.09), (0.135, 0.085, 0.066), (0.50, 0.485, 0.45))
+STAAL = (0.32, 0.33, 0.33)
 BLAD = (0.056, 0.112, 0.012)  # van een heg, zoals in lagen.json
 HOUT = ((0.050, 0.062, 0.046), (0.075, 0.058, 0.044), (0.040, 0.042, 0.044), (0.16, 0.17, 0.155))
 
@@ -156,8 +157,8 @@ def schaduw(H):
     return s
 
 
-def huizen(P, foto, heggen):
-    """hoekpunten en driehoeken van alle panden en heggen, per vak"""
+def huizen(P, foto, heggen, hekken):
+    """hoekpunten en driehoeken van alle panden, heggen en hekken, per vak"""
     rng = np.random.default_rng(11)
     vakken = {}
 
@@ -281,6 +282,19 @@ def huizen(P, foto, heggen):
             for c, s, t in zip(H, (0, l, l, 0), (0, 0, dik, dik))
         ]
         k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
+    for x0, y0, x1, y1, h, soort in hekken:
+        if min(x0, x1) < WEST or max(x0, x1) > WEST + MAAT or max(y0, y1) > NOORD or min(y0, y1) < NOORD - MAAT:
+            continue
+        # een plat vlak met twee kanten, de shader laat weg waar geen paal of draad is
+        k = vakken.setdefault((int(((x0 + x1) / 2 - WEST) // VAK), int((NOORD - (y0 + y1) / 2) // VAK)), ([], []))
+        zaad = int(rng.integers(256))
+        l = np.hypot(x1 - x0, y1 - y0)
+        for kant, a, b in ((0, (x0, y0), (x1, y1)), (1, (x1, y1), (x0, y0))):
+            n = ((b[1] - a[1]) / l, -(b[0] - a[0]) / l, 0)
+            van, tot = (l, 0) if kant else (0, l)
+            hoek = ((a, van, 0), (b, tot, 0), (b, tot, h), (a, van, h))
+            i = [punt(k, zaad, (*c, z), n, soort, STAAL, t, z, l, h) for c, t, z in hoek]
+            k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
     return vakken
 
 
@@ -456,7 +470,7 @@ def maak():
     zon *= 1 - 0.45 * np.clip(voet * 1.6, 0, 1)
     cv2.imwrite(SITE + "/buiten_zon.webp", (zon * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 74])
 
-    vakken = huizen(D["pand"], foto, dingen.heg)
+    vakken = huizen(D["pand"], foto, dingen.heg, dingen.hek)
     # kop: aantal vakken; per vak x, y, hoekpunten, hoeken. Dan alle hoekpunten, dan alle hoeken, dan de hoogte per 4 m
     kop, pv, pi = [], b"", b""
     for (a, b), (V, I) in sorted(vakken.items()):
