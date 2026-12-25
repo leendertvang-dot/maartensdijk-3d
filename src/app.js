@@ -41,6 +41,7 @@ import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
+import { startproef } from './startproef.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -63,14 +64,15 @@ const graad = Math.PI / 180,
     },
   };
 const gekozen = bewaar.lees('kw', null); // wat de speler zelf koos, anders niets
+const proef = startproef(bewaar);
 let M,
   S,
   P,
   G = new Geluid(),
   staat = 'laden',
   kwal = gekozen ?? 'auto',
-  // op de computer begint wie nog niets koos op de hoogste stand
-  hoogste = gekozen === null && !tik,
+  // wie nog niets koos begint op elk apparaat op de hoogste stand, tenzij dat eerder niet goed ging
+  hoogste = gekozen === null && !proef.teZwaar(),
   plek = null,
   meldT = 0,
   R, // auto, trekker, helikopter, F-35, Chinook en parachute
@@ -2361,6 +2363,7 @@ function leef(dt) {
     };
     doek.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      proef.mislukt();
       document.exitPointerLock?.();
       staat = 'fout';
       $('#begin').hidden = false;
@@ -2629,6 +2632,7 @@ function leef(dt) {
         );
     };
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
+    if (hoogste) proef.begin();
     stand(beginStand());
     addEventListener('resize', maat);
     S.zet(plek.x, -plek.y, -plek.k * graad);

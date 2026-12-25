@@ -119,6 +119,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                   |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                              |
 | `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                               |
+| `startproef.js`             | Zeer hoog is de standaard: een mislukte start gaat de volgende keer een stand lager                |
 | `pad.js`                    | Spelcontroller                                                                                     |
 | `taal.js`, `engels.js`      | Vertalen, en de Engelse zinnen                                                                     |
 | `laad.js`                   | Laden en uitpakken in workers                                                                      |
