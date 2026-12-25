@@ -77,5 +77,27 @@ BANEN.forEach((b, n) => {
   console.log(`  alleen gas geven: plaats ${niets.uitslag?.plaats}`);
   lui += niets.uitslag?.plaats === 1;
 });
+// een drift van een seconde geeft een zetje, een tikje niet
+{
+  const zet = (duur) => {
+    const a = auto({ schans: () => 0 });
+    a.M = { ...a.M, vast: () => false, hinder: () => null };
+    a.neerzetten(0, 0, 0);
+    Object.assign(a, { v: 25, turbo: 0 });
+    for (let t = 0; t < duur; t += DT) {
+      Object.assign(a.in, { gas: 1, stuur: 1, hand: 1 });
+      a.stap(DT);
+    }
+    const voor = Math.hypot(a.v, a.vz);
+    assert.ok(Math.abs(a.glij) > (duur > 1 ? 0.35 : 0), 'Hij gaat niet schuin');
+    Object.assign(a.in, { stuur: 0, hand: 0 });
+    for (let t = 0; t < 0.5; t += DT) a.stap(DT);
+    return Math.hypot(a.v, a.vz) - voor;
+  };
+  const lang = zet(1.3),
+    kort = zet(0.3);
+  console.log(`zetje na een drift: ${lang.toFixed(1)} m/s, na een tikje ${kort.toFixed(1)} m/s`);
+  assert.ok(lang > kort + 3, 'Een lange drift geeft geen zetje');
+}
 assert.equal(lui, 0, 'Je wint zonder te sturen');
 console.log('goed');

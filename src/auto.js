@@ -118,7 +118,7 @@ export class Auto extends Voertuig {
     this.h = this.M.ophoging?.(x, z, h) || 0;
     Object.assign(this, { x, z, kijk, v: 0, vz: 0, draai: 0, stuur: 0, slip: 0, pedaal: 0, terug: 0, vlot: 0 });
     Object.assign(this, { hop: 0, op: 0, zweeft: false, turboAan: false, druk: 0, sprong: true });
-    Object.assign(this, { drift: 0, glij: 0, glijV: 0, bocht: 0, stuurt: 0, trekt: 0, duwV: 0, opzij: 0 }); // zie raceauto.js
+    Object.assign(this, { drift: 0, glij: 0, glijV: 0, driftT: 0, bocht: 0, stuurt: 0, trekt: 0, duwV: 0, opzij: 0 }); // zie raceauto.js
     this.plaats(0);
   }
   get snelheid() {

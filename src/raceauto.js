@@ -6,6 +6,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   RUK = 60, // zoveel mag het optrekken of remmen per seconde veranderen, m/s³
   REM = 17, // m/s²
   OPZIJ = 9, // zo snel wissel je met rijhulp van kant, m/s
+  ZET = { vanaf: 0.7, per: 4, hooguit: 8 }, // seconden, en m/s erbij
   DRIFT = { vanaf: 9, tot: 6, schuin: 0.34, meer: 0.24, bocht: 1.3, kost: 1.6 };
 
 /** hoe snel je bij deze vaart hooguit kunt draaien, in radialen per seconde: eerst telt de draaicirkel, daarna de grip */
@@ -57,6 +58,16 @@ export function soepelStap(a, dt) {
   const hard = V > DRIFT.vanaf && !a.zweeft;
   if (!a.drift && hard && Math.abs(i.stuur) > 0.3 && (i.hand || (i.rem && i.gas))) a.drift = Math.sign(i.stuur);
   if (a.drift && (V < DRIFT.tot || a.zweeft || (!i.hand && i.stuur * a.drift < 0.15))) a.drift = 0;
+  // wie een drift vasthoudt, krijgt bij het uitkomen een zetje; hoe langer, hoe meer
+  if (a.drift) a.driftT = (a.driftT || 0) + dt;
+  else {
+    if (a.driftT > ZET.vanaf && !a.zweeft && V > DRIFT.tot) {
+      a.duwV = (a.duwV || 0) + Math.min(ZET.hooguit, a.driftT * ZET.per);
+      a.druk = 1;
+      a.opTurbo?.();
+    }
+    a.driftT = 0;
+  }
   const d = a.drift || 0,
     in_ = d * i.stuur;
   let draai = d ? -d * (0.55 + 0.45 * in_) * Math.abs(kan) * DRIFT.bocht : -stuurt * kan;
