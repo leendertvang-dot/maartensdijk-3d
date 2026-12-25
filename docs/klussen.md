@@ -43,6 +43,13 @@ een geclaimde taak eruit:
   laten bijna overal 4,2 meter weg vrij. Goten, straatkolken, putdeksels en slijtage in de straat, en verkleuring in de
   gevels (Claude). Je eigen auto is even groot gebleven. Bestanden: `bouw/straatwerk.py`, `bouw/ding.py`, `bouw/bodem.py`,
   `src/dingen.js`, `src/verkeer.js`, `src/wereld.js`.
+- `Afgerond` **Grote gebouwen kloppen.** Een stuk of tien stallen, loodsen en een rij woningen stonden als school of flat in het
+  dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
+  hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
+  `bouw/tabel_groot.py`, `bouw/gevel.py`, `bouw/huis.py`.
+- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
+  `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en
+  verhoudingen. Gebruik echte referenties en bewaak prestaties op telefoons.
 - `Aan het werk` (Claude, branch `claude/echte-tuinen`, sinds 25-12-2026) **Tuinen zoals ze echt liggen.** Gras of tegels, en de
   kleur van de tegels, worden nu geloot. Lees per tuin van de open luchtfoto waar het groen is en waar niet. Bestanden:
   `bouw/tuin.py`, `bouw/wegfoto.py`.
@@ -52,10 +59,6 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/echte-kleuren`, sinds 25-12-2026) **Licht en kleur zoals het dorp echt is.** De zon is
   te oranje, het groen te fel en de straten te rood. Meet de kleuren op de open luchtfoto en stel licht, groen en straten
   daarop af. Bestanden: `src/glsl.js`, `src/groen.js`, `src/wereld.js`, `bouw/bodem.py`.
-- `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen en alle dakkleuren zijn gedaan, zie
-  hierboven. Open: winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp
-  herkenbaarder en realistischer: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties, begin
-  met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
 - `Afgerond` **Snelheid nauwkeurig regelen.** De auto en de trekker trekken geleidelijk op, en hoe ver je het gas intrapt
   bepaalt ook hoe hard je gaat: met weinig gas rij je stapvoets. De joystick remt nu ook geleidelijk (Claude). Bestanden:
   `src/auto.js`, `src/boer.js`, `src/rit.js`, `test/rijden.mjs`. Alleen nagebootst getest; de trekker heeft nog geen kar.
@@ -206,6 +209,6 @@ een geclaimde taak eruit:
   `src/verkeer.js`.
 - `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Fietsers en de trekker verdwijnen vlak voor de rotonde.** Aan de westkant van de Dorpsweg springen ze naar de andere
   kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
-- `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Gevels van de Tolakkerweg nakijken.** Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
+- `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).

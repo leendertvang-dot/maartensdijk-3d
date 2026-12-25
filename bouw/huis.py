@@ -136,7 +136,9 @@ for i in np.where(isw)[0]:
                     cel=ce,
                     k=k,
                 )
-    if NB[i] < 0 and l > 0.5 and z0 < 0.1 and p.s in ("huis", "flat", "groot", "winkel"):  # plint
+    if (
+        NB[i] < 0 and l > 0.5 and z0 < 0.1 and p.s in ("huis", "flat", "groot", "winkel", "zaal", "woon", "rij")
+    ):  # plint
         q = lambda s, z, o: (a[0] + U[i, 0] * s + NO[i, 0] * o, a[1] + U[i, 1] * s + NO[i, 1] * o, z)
         BK.quad(
             (q(0, -0.1, 0.015), q(l, -0.1, 0.015), q(l, 0.28, 0.015), q(0, 0.28, 0.015)),
@@ -191,6 +193,11 @@ for fi, q in enumerate(FA):
     BK.poly(Z, I, q.n, uv, LI[la], t, k=k)
     q.la, q.lt = la, t
     q.e1, q.e2 = e1, e2
+# lichtplaten in stallen en loodsen
+for p in PN:
+    if p.s in ("hal", "stal"):
+        nd += groot.daklicht(p, [FA[i] for i in p.fi if hasattr(FA[i], "la")], KEYS[p.i])
+print("lichtplaten", nd)
 # twee dakvlakken naast elkaar in een vlak: door het afronden op centimeters blijft daar een kier. Leg er een strook onder
 for i in range(len(E)):
     if NB[i] < 0 or drop[i] > 0.28 or L[i] < 0.5:

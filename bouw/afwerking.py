@@ -73,7 +73,7 @@ def maak(PN, sleutels):
     n = dict(rollaag=0, pijp=0, luifel=0, lamp=0)
     for p in PN:
         gaten = getattr(p, "gaten", [])
-        if p.s not in ("huis", "flat", "groot") or not gaten:
+        if p.s not in ("huis", "flat", "groot", "zaal", "woon", "rij") or not gaten:
             continue
         o = getattr(p, "o", None) or {}
         k = sleutels[p.i]
