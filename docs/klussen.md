@@ -128,7 +128,7 @@ een geclaimde taak eruit:
 - `Afgerond` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors die door elkaar draaien. Zwaarder en
   trager dan de helikopter, met een knop, toets K, zes camera's en eigen geluid (Claude). Bestanden: `src/chinook.js`,
   `src/geluid.js`, `bouw/chinook.py`.
-- `Nieuw` **Ringenspel met de F-35.** Idee van Wim: vlieg door ringen boven het dorp en haal punten, in tien levels.
+- `Aan het werk` (Claude, branch `claude/ringenspel`, sinds 25-12-2026) **Ringenspel met de F-35.** Idee van Wim: vlieg door ringen boven het dorp en haal punten, in tien levels.
   Bouwt voort op `src/f35.js`.
 - `Nieuw` **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
   Bouwt voort op `src/chinook.js`.
