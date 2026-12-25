@@ -328,7 +328,7 @@ def bestrating(g):
     laag = (
         "klinkers_rood" if k[0] > 1.32 * k[2] else "grind" if m > 0.20 else "tegels" if m > 0.10 else "klinkers_grijs"
     )
-    k = k * np.clip(m, 0.085, 0.24) / max(m, 1e-3)
+    k = k * np.clip(m, 0.115, 0.24) / max(m, 1e-3)
     return laag, tuple(np.clip(k / np.array(TM[laag]), 0.55, 1.7)), m < 0.062
 
 
@@ -363,6 +363,10 @@ def afscheiding(S_, n):
     br = np.array([np.median(br[max(0, i - 2) : i + 3]) for i in range(m)])
     # onder een boom of naast een schuurtje is de afscheiding zelf niet te zien
     s = np.select([dicht | (glad > 2.7), glad < 0.4, glad < 1.4], [3, 0, 1], 2)
+    # per stuk van een meter of drie wat er het meest staat, anders worden het losse plukjes
+    d_ = max(1, round(m / 6))
+    for q in np.array_split(np.arange(m), d_):
+        s[q] = np.bincount(s[q], minlength=4).argmax()
     return s, glad, br
 
 
@@ -573,7 +577,9 @@ for i, (g, p) in enumerate(KAV):
                 elif t == 5:
                     w = "haag" if r.random() < 0.3 else "geen"
                 if not eigen and wat == 0:
-                    continue  # gemeten: hier staat niets
+                    if t in (1, 3) or groot:
+                        continue  # gemeten: hier staat niets
+                    w = "schutting" if hoog == "haag" else hoog  # een dunne schutting mist de laser vaak, een heg niet
                 if not eigen and wat == 1:  # iets laags: breed is een heg, smal een hekje of muurtje
                     w = "haag" if bm > 0.9 or laag == "geen" else laag
                 elif not eigen and wat == 2:
