@@ -32,8 +32,11 @@ een geclaimde taak eruit:
   klinkt. Bestanden: `bouw/sportwagen.py`, `src/voertuig.js`, `src/auto.js`.
 - `Aan het werk` (Claude, branch `claude/a27-groot`, sinds 25-12-2026) **De A27 groot (hoge prioriteit).** Wens van Wim. Zelf over de snelweg rijden, met op- en afritten en kilometers weg naar
   het noorden en het zuiden. Heeft open data nodig van een grotere strook, zie `bouw/uitbreiden.py`.
-- `Aan het werk` (Claude, branch `claude/land-rondom`, sinds 25-12-2026) **Het land rond Maartensdijk (hoge prioriteit).** Wens van Wim. Rondom het dorp nu alleen een foto op de grond, maak daar echte
-  wegen, huizen, bomen en water van. Splits in stroken, en laad ver weg minder, zodat het op een telefoon blijft lopen.
+- `Afgerond` **Het land rond Maartensdijk.** Wens van Wim. In een vierkant van vier kilometer staan nu ruim 1500 echte huizen en
+  schuren, met wegen, sloten en schaduwen op de grond, en de kleurnaad langs de dorpsrand is weg (Claude). Bestanden:
+  `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
+- `Nieuw` **Rondlopen in het land rond Maartensdijk.** Je ziet het nu vanuit de lucht en over de rand, maar lopen en rijden kan nog
+  alleen in het dorp. Stem af met De A27 groot.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
