@@ -1,6 +1,6 @@
 // Eenvoudige vormen in code: blokken en staven, en draden die van ver niet verdwijnen of gaan flikkeren.
 import * as T from 'three';
-import { KOP, LICHT } from './glsl.js';
+import { KOP, LICHT, VLAKTE } from './glsl.js';
 
 /** driehoeken verzamelen: plek, normaal en soort materiaal */
 export class Vorm {
@@ -129,3 +129,41 @@ export const draadMat = (U, kleur = [0.035, 0.03, 0.026]) =>
         }
       `,
   });
+// ---- vast spul langs het spoor en op de overweg: een kleur per soort ----
+export const VAST_F =
+  KOP +
+  LICHT +
+  VLAKTE +
+  `
+    in vec3 vP,vN,vL;
+    flat in float vK;
+    uniform vec4 uLamp;
+    uniform float uNr;
+    out vec4 o;
+    void main(){
+      vec3 N=normalize(vN),V=normalize(uOog-vP);
+      if(dot(N,V)<0.)N=-N;
+      vec3 a=vec3(.20,.21,.21),licht=vec3(0.);
+      const vec3 rood=vec3(.52,.018,.012),wit=vec3(.66,.66,.64);
+      if(vK>.5&&vK<1.5)a=vec3(.10,.035,.02);
+      else if(vK>1.5&&vK<2.5){
+        // slagboom: rood en wit om en om
+        float f=fwidth(vL.x)+.002,q=abs(fract(vL.x/1.2)-.5)*1.2;
+        a=mix(rood,wit,mix(smoothstep(.3-f,.3+f,q),.5,smoothstep(.3,.9,f)));
+      } else if(vK>2.5&&vK<3.5)a=wit;
+      else if(vK>3.5&&vK<4.5)a=rood;
+      else if(vK>4.5&&vK<5.5)a=vec3(.012);
+      else if(vK>8.5){
+        // beton: verweerd, onderaan donkerder
+        vec2 q=vec2(vL.x+vL.z*2.3,vL.y);
+        a=vec3(.33,.315,.28)*(.68+.42*texture(tRuis,q*vec2(.31,.11)).r+.22*texture(tRuis,q*1.7).b)*mix(.72,1.,smoothstep(0.,1.6,vL.y));
+      } else if(vK>5.5){
+        a=vec3(.10,.006,.005);
+        licht=vec3(2.6,.02,.01)*(vK<6.5?uLamp.x:vK<7.5?uLamp.y:uLamp.z);
+      }
+      vec4 l1,l2;
+      plek(vP,l1,l2);
+      vec3 c=a*(EZ*max(dot(N,uZon),0.)*zonlicht(vP,N)+omgevingp(N,l1,l2))*PI1+licht;
+      o=vec4(klaar(c,vP),1.-uNr/255.);
+    }
+  `;
