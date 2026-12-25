@@ -2,6 +2,7 @@
 
 import sportpark
 import volkstuin
+import werf
 from bodem import *
 
 GAZON = []
@@ -333,7 +334,7 @@ def bestrating(g):
     if laag != "klinkers_rood" and g.area > 260 and g.buffer(-4.5).area > 50:  # breed erf: grind of betonplaten
         laag = "grind" if m > 0.135 else "beton"
     k = k * np.clip(m, 0.115, 0.24) / max(m, 1e-3)
-    return laag, tuple(np.clip(k / np.array(TM[laag]), 0.55, 1.7)), m < 0.062
+    return laag, steentint(k, laag), m < 0.062
 
 
 KROON = [
@@ -698,5 +699,6 @@ for (tp, pl), t, c in bgt["scheiding_lijn"]:
                 lijn(COL, a, b, 0.25)
 sportpark.leg(globals())
 volkstuin.leg(globals())
+werf.leg(globals())
 if __name__ == "__main__":
     BK.schrijf(B + "dorp")

@@ -101,6 +101,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `wegfoto.py`                         | Echte kleur van straten en stoepen uit de open luchtfoto                              |
 | `luchtfoto.py`, `boomfoto.py`        | De open luchtfoto ophalen, en daaruit welke bomen altijd groen zijn                   |
 | `bloesem.py`                         | Welke bomen bloeien of rood blad hebben, met de hand van de luchtfoto                 |
+| `werf.py`                            | Het opslagterrein langs het spoor, het zand ernaast en een pad van betonplaten        |
 | `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken     |
 | `platdak.py`                         | Zonnepanelen en lichtkoepels op platte daken                                          |
 | `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`       |
