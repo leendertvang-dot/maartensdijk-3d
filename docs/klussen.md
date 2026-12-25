@@ -198,9 +198,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Spelcontroller** voor lopen, rijden en vliegen (Claude). Bestand: `src/pad.js`. Alleen nagebootst getest.
 - `Afgerond` **Engelse versie** met een schakelaar op het startscherm en onder Meer (Claude). Bestand: `src/engels.js`.
 - `Afgerond` **Toegankelijkheid.** Kaart en menu met het toetsenbord, betere contrasten en zichtbare focus (Codex).
-- `Aan het werk` (Claude, branch `claude/meer-autos`, sinds 25-12-2026) **Meer soorten auto's.** Er staan er maar vier in het dorp.
-  Er komen een stadsauto, een middenklasser, een sedan en een kleine bestelwagen bij, zonder merk. Bestanden:
-  `bouw/blender/auto2.py`, `bouw/ding.py`, `src/dingen.js`.
+- `Afgerond` **Meer soorten auto's.** Er staan er nu acht in het dorp: ook een stadsauto, een middenklasser, een sedan en een
+  kleine bestelwagen, zonder merk (Claude). Bestanden: `bouw/blender/auto2.py`, `bouw/ding.py`, `src/dingen.js`,
+  `src/motor.js`. Het rijdende verkeer gebruikt nog de eerste vier.
 
 ## Kloppend maken
 
