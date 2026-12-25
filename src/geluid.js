@@ -572,6 +572,17 @@ export class Geluid {
     for (let i = 0; i < 9; i++)
       this.tikje(620 + Math.random() * 900, 0.09, 0.9 + Math.random() * 0.7, 3, this.uit, 0.2 + Math.random() * 0.35);
   }
+  /** door een ring gevlogen: elke ring op rij klinkt een stapje hoger */
+  ring(reeks) {
+    if (!this.c || !this.aan) return;
+    const f = 620 * 2 ** (Math.min(12, reeks) / 12);
+    this.toon(f, 0.12, 0.16, 'triangle');
+    this.toon(f * 1.5, 0.12, 0.34, 'triangle', this.uit, 0.09);
+  }
+  ringMis() {
+    if (!this.c || !this.aan) return;
+    this.toon(230, 0.12, 0.35, 'triangle', this.uit, 0, 150);
+  }
   /** geroezemoes langs het veld, 0 is stil; elk beeld opnieuw */
   menigte(k) {
     if (!this.c || !this.aan) return;

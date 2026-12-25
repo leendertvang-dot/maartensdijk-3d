@@ -752,6 +752,138 @@ button {
 :is(#schop, #pass, #hoog, #truc, #veldje, #herhaling, #stand, #roep, #vooraf, #einde, #kracht)[hidden] {
   display: none;
 }
+/* ringenspel: de stand bovenaan, en de vensters voor de levels en de uitslag */
+.ringspel :is(#straat, #boven, #gids) {
+  display: none !important;
+}
+#ringstand {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: stretch;
+  background: var(--plaat);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 5px 16px #0c1f2e4d;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#ringstand[hidden] {
+  display: none;
+}
+#ringstand > * {
+  padding: 10px 14px 7px;
+}
+#ringstand .haast {
+  background: var(--rood);
+  color: var(--wit);
+}
+#rg_stop {
+  background: var(--bord);
+  color: var(--wit);
+  font-weight: 650;
+}
+@media (max-width: 480px) {
+  #ringstand > * {
+    padding-inline: 9px;
+    font-size: 15px;
+  }
+}
+.ringen[open] {
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  margin: auto;
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+.ringen > p {
+  margin-top: 8px;
+  line-height: 1.42;
+}
+.ster {
+  color: #a85a00;
+  letter-spacing: 2px;
+}
+#rk_lijst {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 10px;
+}
+#rk_lijst button {
+  width: 100%;
+  height: 100%;
+  min-height: 66px;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 8px;
+  align-content: center;
+  text-align: left;
+  background: var(--wit);
+  border-radius: 8px;
+  padding: 10px 12px 7px;
+}
+#rk_lijst button:hover:enabled {
+  background: #dfeaf3;
+}
+#rk_lijst button:disabled {
+  background: #e4e9eb;
+  color: var(--grijs);
+  cursor: default;
+}
+#rk_lijst b {
+  grid-row: span 3;
+  align-self: center;
+  font-size: 25px;
+  color: var(--bord);
+}
+#rk_lijst :disabled b {
+  color: var(--grijs);
+}
+#rk_lijst .naam {
+  font-weight: 700;
+}
+#rk_lijst :is(small, .slot) {
+  font-size: 14.5px;
+  color: var(--grijs);
+}
+#ringuit {
+  text-align: center;
+}
+#ringuit[open] {
+  width: min(440px, calc(100vw - 24px));
+}
+#ru_ster {
+  font-size: 46px;
+  line-height: 1;
+}
+#ru_punten {
+  font-size: 25px;
+  font-weight: 750;
+}
+#ringuit .rij {
+  justify-content: center;
+  margin-top: 18px;
+}
+#ringuit .rij button {
+  border-radius: 8px;
+  padding: 12px 16px 9px;
+  font-weight: 650;
+  background: #e0e6e9;
+}
+#ringuit .rij :is(#ru_verder, #ru_verder[hidden] + #ru_weer) {
+  background: var(--bord);
+  color: var(--wit);
+}
+#ringuit [hidden] {
+  display: none;
+}
 /* rondleiding: het informatiebord */
 #gids {
   position: fixed;
@@ -843,13 +975,28 @@ button {
 }
 
 /* tijdens het meten hoeft er niets op het scherm behalve de voortgang */
-.meten :is(#straat, #boven, #mini, #meter, #helm, #rijhulp, #gids, #duim, #schop, #pass, #kracht) {
+.meten :is(#straat, #boven, #mini, #meter, #helm, #rijhulp, #gids, #duim, #schop, #pass, #kracht, #ringstand) {
   display: none !important;
 }
 
 /* fotostand: alles weg behalve een smalle balk */
 .foto
-  :is(#straat, #boven, #mini, #meter, #helm, #rijhulp, #gids, #d_flare, #d_laag, #d_hand, #d_toet, #schop, #kracht) {
+  :is(
+    #straat,
+    #boven,
+    #mini,
+    #meter,
+    #helm,
+    #rijhulp,
+    #gids,
+    #d_flare,
+    #d_laag,
+    #d_hand,
+    #d_toet,
+    #schop,
+    #kracht,
+    #ringstand
+  ) {
   display: none !important;
 }
 .foto :is(#duim, #d_op, #d_neer) {
