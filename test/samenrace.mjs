@@ -264,7 +264,8 @@ const naar = (q, deel) =>
   }, deel);
 await naar(B, 0.5);
 await tot(() => __md.RC.plaats === 2, 'A ziet dat B voor ligt', [A]);
-assert.equal(await B.p.evaluate(() => __md.RC.plaats), 1);
+// op een trage computer heeft B zijn eigen plaats nog niet uitgerekend als A hem al voorbij ziet komen
+await tot(() => __md.RC.plaats === 1, 'B ziet dat hij voor ligt', [B]);
 await naar(B, 1.001);
 await tot(() => document.querySelector('#raceuit').open, 'de uitslag van B', [B]);
 assert.match(await B.p.textContent('#cu_kop'), /Gewonnen/);

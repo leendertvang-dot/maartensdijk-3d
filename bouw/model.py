@@ -574,6 +574,13 @@ m.quad((-0.04, 0.47, 2.24), (-0.04, -0.47, 2.24), (-0.04, -0.47, 2.48), (-0.04, 
 m.quad((0.04, -0.47, 2.24), (0.04, 0.47, 2.24), (0.04, 0.47, 2.48), (0.04, -0.47, 2.48), (1, 1, 1), 7)
 m.doos((0, 0, 2.36), (0.07, 0.95, 0.25), WI)
 m.klaar("naambord0_0")
+# kombord: aan een kant een tekst, op twee palen
+m = M()
+for y in (-0.62, 0.62):
+    m.buis((0.03, y, 0), (0.03, y, 2.5), 0.03, 0.03, (0.55, 0.56, 0.57), 0, 6)
+m.quad((-0.02, 0.84, 2.08), (-0.02, -0.84, 2.08), (-0.02, -0.84, 2.5), (-0.02, 0.84, 2.5), (1, 1, 1), 7)
+m.doos((0, 0, 2.29), (0.03, 1.7, 0.44), (0.55, 0.56, 0.57))
+m.klaar("kombord0_0")
 # koeien
 from koe import koeien
 
@@ -704,7 +711,7 @@ vlk([(50, 17), (83, 50), (50, 83), (17, 50)], (0.95, 0.66, 0.02))
 sf.write_to_png(WERK + "/bord.png")
 # straatnaamborden
 D = json.load(open(OUT + "dorp.json"))
-nm = D["namen"]
+nm = D["namen"] + json.load(open(SITE + "/buiten_ding.json"))["namen"]  # eerst bouw/buiten.py, zie bouw/buitennamen.py
 K = 4
 RI = math.ceil(len(nm) / K)
 W_, H_ = 512, 128
@@ -712,7 +719,8 @@ sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W_ * K, H_ * RI)
 c = cairo.Context(sf)
 c.set_source_rgb(0.02, 0.16, 0.50)
 c.paint()
-for i, n in enumerate(nm):
+for i, tk in enumerate(nm):
+    n = tk.lstrip("/")
     c.identity_matrix()
     c.translate((i % K) * W_, (i // K) * H_)
     c.set_source_rgb(1, 1, 1)
@@ -729,6 +737,12 @@ for i, n in enumerate(nm):
         s -= 2
     c.move_to((W_ - e[2]) / 2 - e[0], H_ / 2 - e[3] / 2 - e[1])
     c.show_text(n)
+    if tk != n:  # einde van de bebouwde kom
+        c.set_source_rgb(0.80, 0.05, 0.06)
+        c.set_line_width(13)
+        c.move_to(14, H_ - 14)
+        c.line_to(W_ - 14, 14)
+        c.stroke()
 sf.write_to_png(WERK + "/namen.png")
 print("\nnaamborden", len(nm), W_ * K, H_ * RI)
 

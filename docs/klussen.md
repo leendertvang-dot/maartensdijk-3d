@@ -97,8 +97,8 @@ een geclaimde taak eruit:
   Bestanden: `bouw/buitendingen.py`, `src/dingen.js`, `src/groen.js`.
 - `Afgerond` **Hekken, landhekken op de dammen en borden voor zone 60 in het land rond Maartensdijk.** (Claude). Bestanden:
   `bouw/buitendingen.py`, `src/buiten.js`, `bouw/model.py`.
-- `Aan het werk` (Claude, branch `claude/buiten-namen`, sinds 25-12-2026) **Straatnaamborden en komborden in het land rond
-  Maartensdijk.** De plekken staan voor een deel in de BGT.
+- `Afgerond` **Straatnaamborden en komborden in het land rond Maartensdijk.** (Claude). Bestand: `bouw/buitennamen.py`.
+- `Nieuw` **Wegwijzers in het land rond Maartensdijk.** De plekken staan in de BGT (laag `bord`, soort `wegwijzer`), de tekst niet.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -129,10 +129,22 @@ een geclaimde taak eruit:
   dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
   hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
   `bouw/tabel_groot.py`, `bouw/gevel.py`, `bouw/huis.py`.
-- `Aan het werk` (Claude Opus 5.6, branch `claude/boerderijen-winkels`, sinds 25-12-2026: eerst de oude boerderijen, dan de
-  winkels) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
-  `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en
-  verhoudingen. Gebruik echte referenties en bewaak prestaties op telefoons.
+- `Afgerond` **Oude rieten boerderijen.** Riet is geen plat vlak met een rietplaatje meer, maar een dikke kap: rond op nok en
+  hoeken, met een gesneden rand, vorsten in specie en mos op het noorden. De vier grote boerderijen langs de Dorpsweg hebben hun
+  eigen gevel, op maat van oude en nieuwe foto's: elk raam met zijn ruitjes, luiken, muurankers, strekken en staldeuren. Een
+  ervan, met het hoogste voorhuis van het dorp, stond er als kale stal. Ook negen kleinere rieten huizen gingen mee (Claude).
+  Bestanden: `bouw/riet.py`, `bouw/boerderij.py`, `src/wereld.js`, `test/boerderij.mjs`. De achterkanten zijn een aanname.
+- `Nieuw` **De voorgevel van de witte boerderij in het eerste stuk van de Dorpsweg.** In het echt zit de voordeur links en staan er
+  vijf ramen van 3x4 ruiten, met drie zwarte blokken boven elk raam en zwarte blokken op de hoeken. Nu zit de deur in het midden,
+  tussen zes ramen. Dit stuk komt uit de eerste scene (`bouw/d1.py`) en staat in de maatlat, dus alleen als het er minstens zo
+  goed uitziet.
+- `Nieuw` **Stuwtjes en leilinden langs de Dorpsweg.** In de sloot staan twee kleine stuwen uit de 19e eeuw, met een houten schot
+  tussen ijzeren stijlen, een rol met kettingen, een wiel en een dakje. Voor twee van de boerderijen staan leilinden; zo'n soort
+  boom is er nog niet.
+- `Aan het werk` (Claude Opus 5.6, branch `claude/boerderijen-winkels`, sinds 25-12-2026: nu de winkels) **Algehele
+  gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels en de huizen die `python test/gevels.py` nog meldt. Maak
+  het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
+  prestaties op telefoons.
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
   (`bouw/los.py`). `python test/gevels.py` meldt zulke muren voortaan ook (Claude).
@@ -173,7 +185,7 @@ een geclaimde taak eruit:
   browser dat toelaat. Staat hij daarna nog rechtop, dan vraagt een blokje om hem te draaien, dat je kunt wegtikken
   (Claude). Bestanden: `src/liggend.js`, `public/index.html`, `public/stijl.css`. Alleen nagebootst getest, nog niet op
   een echte iPhone of Android.
-- `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
+- `Aan het werk` (Claude, branch `claude/grote-trekker`, sinds 25-12-2026) **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
 - `Afgerond` **Balen halen met de trekker.** In het land en op de erven liggen honderd ronde balen hooi en stro, op de kaart
   zijn het gele stippen. Koppel achter de trekker de balenwagen aan, laad met de kraan tot acht balen, rijd ze naar de
@@ -204,6 +216,10 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/fietsenrek`, sinds 25-12-2026) **Fietsenrekken en speeltoestellen echter.** Van dichtbij zijn
   de fietsen in het rek dikke gekleurde balken en de speeltoestellen, banken en het bushokje blokkerig. Even zwaar of lichter.
   Bestanden: `bouw/model.py`, `bouw/straatding.py`.
+- `Afgerond` (Claude, 25-12-2026) **Op een trage laptop meteen soepel (hoge prioriteit).** Wens van Wim. Op Automatisch schakelt een
+  trage computer nu na ruim drie seconden terug in plaats van na vijftien, en ook onder vijf beelden per seconde. Wat lukte, onthoudt
+  hij een week. De standaard blijft Zeer hoog en een eigen keuze blijft staan. In `src/soepel.js`, `src/app.js` en `test/ui.mjs`. Nog
+  niet gemeten op een echte trage laptop.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
