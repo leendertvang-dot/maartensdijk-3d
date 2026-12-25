@@ -164,7 +164,9 @@ export class Klokken {
     c.fillText(eenheid, x + 40, H - 22);
     c.restore();
   }
+  /** a.wat.klok = { kmu, toeren }: hoe ver de wijzers gaan, de stap ertussen en waar het rood begint */
   auto(a, tekst) {
+    const { kmu = [240, 40, 200], toeren = [8, 1, 7] } = a.wat.klok || {};
     this.tik(a.tijd, (c) => {
       const B = this.c.width,
         H = this.c.height / 2,
@@ -225,8 +227,8 @@ export class Klokken {
         c.font = LETTER(12, 600);
         c.fillText(naam, x, y + 24);
       };
-      klok(B * 0.2, kmh, 240, 40, 200, 'km/h');
-      klok(B * 0.8, a.toeren / 1000, 8, 1, 7, 'x 1000');
+      klok(B * 0.2, kmh, ...kmu, 'km/h');
+      klok(B * 0.8, a.toeren / 1000, ...toeren, 'x 1000');
       c.fillStyle = '#fff';
       c.textAlign = 'center';
       c.font = LETTER(56, 800);

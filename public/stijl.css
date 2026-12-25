@@ -442,13 +442,16 @@ button {
 .boert #d_hand {
   order: 3;
 }
+#d_vorm {
+  order: 0;
+}
 #d_los {
   order: 4;
 }
 #d_laad {
   order: 5;
 }
-.balen #d_toet {
+.balen :is(#d_toet, #d_vorm) {
   display: none;
 }
 #d_laad.kan {
@@ -790,7 +793,7 @@ button {
   display: none;
 }
 /* ringenspel en race: de stand bovenaan, en de vensters om te kiezen en voor de uitslag */
-:is(.ringspel, .racet) :is(#straat, #boven, #gids, #d_kar) {
+:is(.ringspel, .racet) :is(#straat, #boven, #gids, #d_kar, #d_vorm) {
   display: none !important;
 }
 :is(#ringstand, #racestand) {

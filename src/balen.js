@@ -541,7 +541,7 @@ export class Balen {
   /** de trekker en de wagen duwen losse balen voor zich uit; zit zo'n baal klem, dan stopt de trekker */
   duw(dt, t) {
     const { wagen: w } = this,
-      ding = [[t.x, t.z, t.kijk, 1.07, 2.12, t]];
+      ding = [[t.x, t.z, t.kijk, t.voet[0] + 0.05, t.voet[1], t]];
     if (w.trekker === t) ding.push([...w.uit(0.68, 0), w.kijk, 1.15, 3.05, w]);
     const { maaier: m } = this;
     if (m?.trekker === t) ding.push([...m.uit(0.6, 0), m.kijk, 1.5, 1.05, m]);
