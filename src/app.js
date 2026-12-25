@@ -38,6 +38,7 @@ import { KerkBeeld } from './kerkbeeld.js';
 import { Dorpswegje } from './dorpswegje.js';
 import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
+import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
@@ -1034,6 +1035,7 @@ function huizenAan() {
     };
   erbij(Koffiehuis, $('#k_koffie'));
   erbij(Schuurbezoek, $('#k_schuur'));
+  erbij(Grapbezoek, $('#k_grap'));
 }
 function huisUit() {
   if (!huis()) return;
@@ -2984,6 +2986,9 @@ function leef(dt) {
       },
       get SB() {
         return HZ[1];
+      },
+      get GB() {
+        return HZ[2];
       },
       get RC() {
         return RC;
