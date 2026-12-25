@@ -253,7 +253,14 @@ export class Boer extends Auto {
   }
   /** voor geluid.js */
   get klank() {
-    return { x: this.x, z: this.z, v: this.snelheid, toeren: this.toeren, gas: this.in.gas };
+    return {
+      x: this.x,
+      z: this.z,
+      v: this.snelheid,
+      toeren: this.toeren,
+      gas: this.in.gas,
+      groot: this.vorm === 'groot',
+    };
   }
   plaats(dt) {
     // zonder jou zit er niemand in, en van binnen kijk je door zijn ogen

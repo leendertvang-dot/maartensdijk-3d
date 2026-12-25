@@ -392,12 +392,21 @@ export class Geluid {
         k.start();
         return k;
       });
+      // de turbo van de grote trekker: een hoge fluittoon die achter het gas aan komt
+      const fluit = c.createOscillator(),
+        fg = c.createGain();
+      fluit.type = 'triangle';
+      fg.gain.value = 0;
+      fluit.connect(fg).connect(P);
+      fluit.start();
       // tikkende verstuivers en banden op de weg
       this.B = {
         uit,
         F,
         P,
         q,
+        fluit,
+        fg,
         tik: this.lus(1900, 1.8, 'bandpass', 0, false, F),
         rol: this.lus(210, 0.8, 'bandpass', 0, false, P),
       };
@@ -405,13 +414,18 @@ export class Geluid {
     const B = this.B,
       zet = (p, w, k = 0.07) => p.setTargetAtTime(w, t, k),
       ver = d > 140 ? 0 : o.zit ? 1 : 1.3 / (1 + (d / 10) ** 1.3),
-      { toeren = 0, gas = 0, v = 0, binnen = 0 } = o || {};
-    if (ver) for (const k of B.q) zet(k.frequency, Math.max(4, toeren / 120));
+      { toeren = 0, gas = 0, v = 0, binnen = 0, groot = false } = o || {};
+    // zes cilinders in plaats van vier: anderhalf keer zoveel klappen, dus rustiger en voller
+    const klap = groot ? 80 : 120,
+      druk = groot ? gas * Math.min(1, toeren / 1700) : 0;
+    if (ver) for (const k of B.q) zet(k.frequency, Math.max(4, toeren / klap));
     zet(B.uit.gain, ver * (0.1 + gas * 0.08) * (toeren > 200 ? 1 : 0));
     zet(B.F.frequency, (520 + gas * 900 + toeren * 0.3) * (binnen ? 0.5 : 1));
     zet(B.tik.G.gain, ver * (0.02 + gas * 0.02));
     zet(B.rol.G.gain, ver * Math.min(0.12, v * 0.011));
     if (B.P.pan) zet(B.P.pan, o?.zit ? 0 : pan);
+    zet(B.fluit.frequency, 2100 + 2600 * druk, 0.5);
+    zet(B.fg.gain, ver * 0.012 * druk * (binnen ? 0.5 : 1), 0.4);
   }
   // ---- balenwagen: zoemende pomp en ruisende olie zolang de kraan of de vloer beweegt ----
   tikKraan(o) {
