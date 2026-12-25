@@ -46,12 +46,13 @@ const foto = (n) => p.screenshot({ path: path.join(WERK, `meer_${n}.png`), timeo
   reken = (tellen, klaar = 'false') =>
     p.evaluate(
       ([tellen, klaar]) => {
-        const { R, RL, V } = __md,
-          stop = new Function('R', 'RL', 'V', 'return ' + klaar);
+        const { R, RL, V, BK } = __md,
+          stop = new Function('R', 'RL', 'V', 'BK', 'return ' + klaar);
         let t = 0;
-        for (; t < tellen && !stop(R, RL, V); t += 0.033) {
+        for (; t < tellen && !stop(R, RL, V, BK); t += 0.033) {
           R.stil(0.033);
           if (R.v) R.tik(0.033);
+          BK.beweeg(0.033);
         }
         __md.M.belVers = true;
         return t;
@@ -664,6 +665,50 @@ for (let i = 0; i < 7; i++) {
   if (i === 0) await foto('trekker_stuur');
 }
 assert.equal(standen.size, 7, 'De trekker heeft minder dan zeven camerastanden');
+
+// ---- balenwagen: aankoppelen, laden, kiepen en weer los; het rijden zelf staat in test/balen.mjs ----
+await reken(4);
+assert.equal(await p.isVisible('#m_baalvak'), false, 'Er is een teller voor balen zonder wagen');
+await p.keyboard.press('b');
+await stap(1);
+assert.ok(await p.isVisible('#m_baalvak'), 'B koppelt de balenwagen niet aan');
+assert.match(await p.textContent('#rijhulp'), /kiepen/, 'Geen uitleg bij de balenwagen');
+// naast twee balen in het weiland gaan staan
+await p.evaluate(() => {
+  const { R, BK } = __md,
+    [a, b] = BK.B.L.filter((q) => q.groep === 'land'),
+    k = Math.atan2(-(b.p.x - a.p.x), -(b.p.z - a.p.z));
+  // de kraan zit achter de trekker, dus die staat een stuk voorbij de baal
+  R.v.neerzetten(a.p.x - Math.cos(k) * 4 - Math.sin(k) * 4, a.p.z + Math.sin(k) * 4 - Math.cos(k) * 4, k);
+  R.R.begin(R.v);
+});
+await reken(0.5);
+await stap(2);
+assert.ok(await p.isVisible('#m_kan'), 'Je ziet niet dat er een baal te laden is');
+await foto('balen');
+await p.keyboard.press('e');
+await reken(3);
+await stap(2);
+await foto('balen_kraan');
+await reken(16, '!BK.B.laadt && !BK.B.bezig');
+await stap(1);
+const geladen = +(await p.textContent('#m_baal'));
+console.log('balen geladen', geladen);
+assert.ok(geladen > 0, 'De kraan laadt geen baal');
+await p.keyboard.press('b');
+assert.ok(await p.evaluate(() => __md.BK.hangt), 'De wagen laat los terwijl de kraan nog beweegt');
+await reken(6, 'BK.B.wagen.rustig');
+await p.keyboard.press('q');
+await reken(5);
+await stap(2);
+await foto('balen_kiepen');
+await reken(20, 'BK.B.wagen.rustig');
+await stap(1);
+assert.equal(await p.textContent('#m_baal'), '0', 'De balen rollen niet van de wagen');
+await p.keyboard.press('b');
+await stap(1);
+assert.equal(await p.isVisible('#m_baalvak'), false, 'B koppelt de wagen niet af');
+assert.ok(await p.evaluate(() => __md.BK.B.wagen.zichtbaar && !__md.BK.hangt), 'De losse wagen verdwijnt');
 await p.keyboard.press('x');
 await reken(12, '!R.v');
 assert.equal(await soort(), null, 'Uitstappen uit de trekker lukt niet');

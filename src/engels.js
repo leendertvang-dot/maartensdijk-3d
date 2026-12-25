@@ -267,6 +267,8 @@ export const EN = {
   'Boven de laan': 'Above the avenue',
   'Boven het dorp': 'Above the village',
   Weilanden: 'Meadows',
+  Hooiland: 'Hay field',
+  Voetbalveld: 'Football pitch',
   // toetsen
   'Lopen en fietsen': 'Walking and cycling',
   lopen: 'walk',
@@ -467,6 +469,56 @@ export const EN = {
     'The graphics card stopped drawing. Reload the page, or choose a lower image quality afterwards.',
   'Je browser kan geen WebGL 2 tonen. Probeer een recente versie van Chrome, Edge, Firefox of Safari.':
     'Your browser cannot show WebGL 2. Try a recent version of Chrome, Edge, Firefox or Safari.',
+  // balen halen
+  Wagen: 'Trailer',
+  Kraan: 'Crane',
+  'Schuine vloer': 'Tilted bed',
+  'van 8 balen': 'of 8 bales',
+  laden: 'load',
+  'Baal laden': 'Load a bale',
+  'Kiepen en lossen': 'Tip and unload',
+  'Balenwagen aan- en afkoppelen': 'Hitch or unhitch the bale trailer',
+  'balenwagen aan- en afkoppelen': 'hitch or unhitch the bale trailer',
+  'balenwagen aankoppelen': 'hitch the bale trailer',
+  'wagen afkoppelen': 'unhitch the trailer',
+  afkoppelen: 'unhitch',
+  'baal laden': 'load a bale',
+  'baal laden met de kraan': 'load a bale with the crane',
+  'kiepen en lossen': 'tip and unload',
+  'sturen, ook achteruit': 'steer, also in reverse',
+  'Balen halen? Druk op B om de balenwagen aan te koppelen.': 'Want to fetch bales? Press B to hitch the bale trailer.',
+  'Balen halen? Tik op de wagen om de balenwagen aan te koppelen.':
+    'Want to fetch bales? Tap the trailer button to hitch the bale trailer.',
+  'Balen halen? Koppel met kruisje rechts de balenwagen aan.':
+    'Want to fetch bales? Hitch the bale trailer with D-pad right.',
+  'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op E.':
+    'The bales are the yellow dots on the map. Stop the trailer next to a bale and press E.',
+  'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en tik op de kraan.':
+    'The bales are the yellow dots on the map. Stop the trailer next to a bale and tap the crane.',
+  'De balen zijn de gele stippen op de kaart. Zet de wagen naast een baal en druk op RB.':
+    'The bales are the yellow dots on the map. Stop the trailer next to a bale and press RB.',
+  'De balenwagen staat los.': 'The bale trailer is unhitched.',
+  'Hier is geen plek voor de wagen. Rijd naar een recht stuk weg of het land in.':
+    'There is no room for the trailer here. Drive to a straight piece of road or into the field.',
+  'Koppel eerst de balenwagen aan.': 'Hitch the bale trailer first.',
+  'Zet de trekker eerst stil.': 'Stop the tractor first.',
+  'Hier ligt geen baal binnen bereik. Zet de kraan er vlakbij, links of rechts.':
+    'No bale within reach here. Stop with the crane close to one, on the left or right.',
+  'Verder ligt hier niets. Rijd naar de volgende baal.': 'Nothing else here. Drive on to the next bale.',
+  'De wagen is vol. Breng de balen naar de groene schuur en kiep ze daar.':
+    'The trailer is full. Take the bales to the green barn and tip them out there.',
+  'De kraan stopt na deze baal.': 'The crane stops after this bale.',
+  'Blijf staan tot de kraan de baal vastheeft.': 'Stay put until the crane has hold of the bale.',
+  'De kraan is nog bezig.': 'The crane is still busy.',
+  'Wacht tot de vloer weer plat ligt.': 'Wait until the bed is level again.',
+  'Er liggen geen balen op de wagen.': 'There are no bales on the trailer.',
+  'Achter de wagen is geen plek. Rijd een stukje naar voren.': 'No room behind the trailer. Drive forward a little.',
+  'Niet alles paste erachter. Rijd een stukje naar voren en kiep nog een keer.':
+    'Not everything fitted behind it. Drive forward a little and tip again.',
+  'Eén baal gelost': 'One bale unloaded',
+  '{0} balen gelost': '{0} bales unloaded',
+  'Bij de schuur: {0} erbij, nog {1} in het land.': 'At the barn: {0} more, still {1} in the field.',
+  'Alle balen zijn binnen. Goed gewerkt!': 'All the bales are in. Good work!',
   // fotostand
   'Bewaar foto': 'Save photo',
   Bezig: 'Working',
