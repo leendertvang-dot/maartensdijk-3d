@@ -165,8 +165,27 @@ for x, y, h, k in STRUIK:
         int(r.integers(80, 190)),
     )
 # ---- bomen in tuinen, bos en weiland, op hun gemeten plek ----
+PADT = STRtree(PADEN)
+
+
+def naast_pad(x, y, ruim):
+    """de top van een kroon staat zelden precies boven de stam: een boom die op een looppad valt, schuift ernaast"""
+    for _ in range(3):
+        k = [PADEN[j] for j in PADT.query(Point(x, y).buffer(ruim), predicate="intersects")]
+        if not k:
+            break
+        g = unary_union(k).buffer(ruim + 0.05)
+        q = g.exterior if g.geom_type == "Polygon" else g.boundary
+        b = q.interpolate(q.project(Point(x, y)))
+        if np.hypot(b.x - x, b.y - y) > 3 or not vrij(b.x, b.y, 0.6):
+            break
+        x, y = b.x, b.y
+    return x, y
+
+
 nt = 0
 for x, y, h, straal in ECHT["los"]:
+    x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
     if hs(COL, x, y) or schoolplein.RAND.buffer(3).contains(Point(x, y)):
         continue
     t = int(r.integers(60, 195))
