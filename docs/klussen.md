@@ -17,6 +17,8 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Nieuw` **Landhuizen Eyckenstein en Rustenhoven toevoegen (hoge prioriteit).** Neem beide historische landhuizen bij Maartensdijk op in de speelwereld, op hun werkelijke locatie, met herkenbare gevels, daken, ramen, kleuren en verhoudingen op basis van referentiefoto's. Modelleer ook de karakteristieke oprijlanen en directe omgeving; breid de kaart uit waar nodig en maak de locaties bereikbaar voor de speler.
+
 - `Nieuw` **Beeldkwaliteit standaard altijd Zeer hoog (hoge prioriteit).** Stel op alle apparaten, inclusief telefoons en desktops, de standaardkwaliteit in op Zeer hoog. Dit vervangt de eerdere desktop-only standaard. Behoud de mogelijkheid om de kwaliteit handmatig te verlagen en respecteer een expliciet opgeslagen gebruikerskeuze.
 
 - `Afgerond` **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. Knop Samen, toets U: maak een kamer en
