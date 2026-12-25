@@ -50,6 +50,9 @@ een geclaimde taak eruit:
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
   `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en
   verhoudingen. Gebruik echte referenties en bewaak prestaties op telefoons.
+- `Nieuw` **Hoge muren zonder raam boven.** Smalle muurdelen aan de voorkant hebben boven geen raam, onder meer in de
+  Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Tuinlaan. Los stuk van de taak hierboven. Bestanden: `bouw/los.py`,
+  `test/gevels.py`.
 - `Aan het werk` (Claude, branch `claude/echte-tuinen`, sinds 25-12-2026) **Tuinen zoals ze echt liggen.** Gras of tegels, en de
   kleur van de tegels, worden nu geloot. Lees per tuin van de open luchtfoto waar het groen is en waar niet. Bestanden:
   `bouw/tuin.py`, `bouw/wegfoto.py`.
