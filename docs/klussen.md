@@ -153,7 +153,7 @@ een geclaimde taak eruit:
 - `Afgerond` **Scherpe tuinen en erven in het land.** (Claude). Waar een tuin of plantsoen ligt komt uit de BGT, wat erin ligt uit
   de luchtfoto en infrarood: gazon, struiken, aarde, tegels en klinkers, met rechte randen langs het huis. Bestanden:
   `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/groen.js`, `test/noord.mjs`.
-- `Nieuw` **Struiken in de tuinen buiten het dorp.** Waar `bouw/erfland.py` struiken ziet, ligt nu alleen donkergroene grond met wat
+- `Aan het werk` (Claude, branch `claude/struiken-land`, sinds 25-12-2026) **Struiken in de tuinen buiten het dorp.** Waar `bouw/erfland.py` struiken ziet, ligt nu alleen donkergroene grond met wat
   losse planten. Zet er echte struiken neer, zoals in het dorp, zonder boven de 450.000 driehoeken te komen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
