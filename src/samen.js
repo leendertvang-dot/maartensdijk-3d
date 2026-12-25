@@ -70,6 +70,8 @@ export class Volger {
     // de snelste berichten zeggen het meest over de klok; langzaam bijtrekken als de lijn trager wordt
     if (this.klok === null || Math.abs(gat - this.doel) > 5000) this.klok = this.doel = gat;
     else this.doel = Math.min(gat, this.doel + 0.4);
+    // na vastlopen komt er een stapel oude berichten: loopt hij daarna ver achter, dan in een keer weer bij
+    if (this.klok - this.doel > 1000) this.klok = this.doel;
     this.rij.push(s);
     if (this.rij.length > 40) this.rij.shift();
   }

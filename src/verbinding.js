@@ -6,7 +6,7 @@ import { PLEK, keurStand, nieuweCode } from './samen.js';
 
 const VOOR = 'maartensdijk3d-1-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
   HART = 1000, // elke zoveel ms een levensteken, ook als het tabblad op de achtergrond staat
-  STIL = 15000, // zo lang niets gehoord: weg
+  STIL = 40000, // zo lang niets gehoord: weg. Wie netjes stopt, is meteen weg
   ZOEK = 15000,
   POGINGEN = 4;
 
@@ -119,7 +119,7 @@ export class Verbinding {
   }
   begin() {
     this.open = true;
-    this.gezien.set(0, performance.now());
+    this.gezien.set(0, (this.geklopt = performance.now()));
     clearInterval(this.hart);
     this.hart = setInterval(() => this.klop(), HART);
     this.seintjes.open?.();
@@ -191,7 +191,11 @@ export class Verbinding {
     for (const c of this.lijnen.values()) this.zeg(c, this.spil ? { s: [[0, s]] } : { ik: s });
   }
   klop() {
-    const nu = performance.now();
+    const nu = performance.now(),
+      stond = nu - this.geklopt - HART;
+    this.geklopt = nu;
+    // stonden we zelf stil (laden, slaapstand), dan liggen de berichten van de anderen nog te wachten: die tijd telt niet
+    if (stond > HART) for (const [n, t] of this.gezien) this.gezien.set(n, Math.min(nu, t + stond));
     if (this.spil) {
       for (const n of [...this.lijnen.keys()]) if (nu - this.gezien.get(n) > STIL) this.verloor(n);
       for (const [n, c] of this.lijnen) this.zeg(c, { jij: n, wie: [0, ...this.lijnen.keys()] });

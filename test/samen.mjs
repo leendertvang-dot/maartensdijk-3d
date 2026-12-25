@@ -53,6 +53,12 @@ import { SOORTEN, Volger, keurStand, leesCode, maakStand, nieuweCode } from '../
   w.voeg(s(0, 0, 'loop', 3.1), 0);
   w.voeg(s(100, 0, 'loop', -3.1), 100);
   assert.ok(Math.abs(Math.abs(w.op(180).s[5]) - Math.PI) < 0.1);
+  // achttien tellen vastgelopen: alle berichten komen in een klap, en daarna loopt hij meteen weer gelijk
+  const z = new Volger();
+  z.voeg(s(0, 0), 20);
+  z.op(20);
+  for (let t = 50; t <= 18000; t += 50) z.voeg(s(t, t / 100), 18020);
+  assert.ok(Math.abs(z.op(18040).s[2] - 179) < 2, 'Loopt achter na vastlopen');
   // verplaatst via de kaart: niet door het hele dorp schuiven
   const m = new Volger();
   m.voeg(s(0, 0), 0);
@@ -201,6 +207,35 @@ await kijkNaar(B, 0);
 await samen(150);
 await B.foto('rennen');
 await A.p.evaluate(() => __md.S.stop());
+
+// ---- een computer die even vastloopt, raakt de ander niet kwijt ----
+await Promise.all([
+  B.p.evaluate((ms) => {
+    for (const eind = performance.now() + ms; performance.now() < eind;);
+  }, 18000),
+  (async () => {
+    for (const eind = Date.now() + 17000; Date.now() < eind;) {
+      await A.stap();
+      await A.p.waitForTimeout(200);
+    }
+  })(),
+]);
+await samen(1500);
+assert.ok(await ziet(B, 0), 'B is A kwijt na even vastlopen');
+assert.ok(await ziet(A, 1), 'A is B kwijt terwijl die even vastliep');
+// en na slaapstand: een minuut lang niets gehoord, maar ook zelf niets gedaan
+for (const [w, id] of [
+  [A, 1],
+  [B, 0],
+]) {
+  await w.p.evaluate(() => {
+    const { lijn } = __md.SM;
+    lijn.geklopt -= 60000;
+    for (const [n, t] of lijn.gezien) lijn.gezien.set(n, t - 60000);
+    lijn.klop();
+  });
+  assert.ok(await ziet(w, id), 'Na slaapstand is de ander weg');
+}
 
 // ---- in elk voertuig zien ze elkaar ----
 for (const [soort, gas] of [
