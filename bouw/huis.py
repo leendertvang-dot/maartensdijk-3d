@@ -6,6 +6,7 @@ import os
 import afwerking
 import platdak
 import riet
+import schuurdak
 from bijzonder import *
 
 KEYS = {p.i: BK.key(*p.c) for p in PN}
@@ -169,6 +170,10 @@ for i in np.where(isw)[0]:
         )
 # --- dakvlakken ---
 nd = 0
+straatkleur = lambda k: np.maximum(lin(k) - (0, 0, 0.03), 0.01) * (0.42, 0.435, 0.50)  # zelfde ijking als de straten
+SCHUREN = schuurdak.laad()
+for q in FA:
+    q.schuur = schuurdak.zoek(SCHUREN, q) if PN[q.pi].s in ("hal", "stal") else None
 for fi, q in enumerate(FA):
     p = PN[q.pi]
     k = KEYS[p.i]
@@ -184,7 +189,11 @@ for fi, q in enumerate(FA):
         if e2[2] < 0:
             e1, e2 = -e1, -e2
         if p.s in ("hal", "stal") and q.a > 25:
-            la, t = ("golfplaat", tuple(np.clip(lin(p.kl) * 0.8 / TM["golfplaat"], 0.6, 2)))
+            r = [(FA[i].a, FA[i].schuur[0]) for i in p.fi if FA[i].schuur]
+            # half het dakvlak zelf en half het hele pand: zo valt de zonkant van de foto er grotendeels uit
+            kl = np.average([k for _, k in r], 0, [a for a, _ in r]) if r else p.kl
+            kl = (kl + q.schuur[0]) / 2 if q.schuur else kl
+            la, t = "golfplaat", tuple(np.clip(straatkleur(kl) / TM["golfplaat"], 0.2, 2))
         elif p.s == "schuur" and S_.pf < 0.35 and q.pitch < 28:
             la, t = "dakleer", (0.8, 0.8, 0.8)
         elif p.s == "kas, warenhuis":
@@ -197,7 +206,7 @@ for fi, q in enumerate(FA):
         e1 = np.array([1.0, 0, 0])
         e2 = np.array([0, 1.0, 0])
         kl = platdak.kleur(DAKEN, p, q)
-        c = np.maximum(lin(kl) - (0, 0, 0.03), 0.01) * (0.42, 0.435, 0.50)  # zelfde ijking als de straten
+        c = straatkleur(kl)
         v = kl.mean()
         if kl[1] - max(kl[0], kl[2]) > 0.03 and v < 0.5:
             la, t = "gras", (0.8, 0.8, 0.7)
@@ -584,7 +593,13 @@ for p in PN:
                 ZON.setdefault(id(q), []).append(((c @ q.e1, c @ q.e2), (1.63, 0.96) if ligt else (0.96, 1.63)))
                 break
 for q in FA:  # panelen op stallen en hallen
-    if PN[q.pi].s != "huis":
+    if q.schuur:
+        for x, y, b, h in q.schuur[2] if hasattr(q, "e1") else ():
+            nx, ny = schuurdak.panelen(b, h)
+            for i, j in np.ndindex(nx, ny):
+                c = (x + ((i + 0.5) / nx - 0.5) * b, y + ((j + 0.5) / ny - 0.5) * h)
+                opdak(q, *c, b / nx - 0.03, h / ny - 0.03, "dak", (0.12, 0.13, 0.16), KEYS[q.pi], 0.09)
+    elif PN[q.pi].s != "huis":
         for c, m in ZON.get(id(q), ()):
             opdak(q, *c, *m, "dak", (0.12, 0.13, 0.16), KEYS[q.pi], 0.09)
 for q in FA:

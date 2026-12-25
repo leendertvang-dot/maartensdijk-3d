@@ -119,10 +119,15 @@ een geclaimde taak eruit:
 - `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
   bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
   `bouw/afwerking.py`, `bouw/huis.py`, `bouw/los.py`.
-- `Aan het werk` (Claude, branch `claude/luchtkleur`, sinds 25-12-2026) **De wereld naast de luchtfoto gelegd (hoge prioriteit).**
-  Wens van Wim. Van boven zijn de daken te bruin en grote schuren te licht, weilanden bleek met roze vlekken, en ten noorden
-  van het dorp loopt een rechte naad waar sloten zomaar stoppen. Bestanden: `bouw/dakfoto.py`, `bouw/grond.py`,
-  `bouw/omgeving.py`, `src/glsl.js`.
+- `Afgerond` **De wereld naast de luchtfoto gelegd (hoge prioriteit).** Wens van Wim. Twintig vakken van boven vergeleken met de
+  nieuwste open luchtfoto. Weilanden hebben nu de kleur van het voorjaar in plaats van een droge zomer, en de naad ten noorden
+  van het dorp valt bijna weg. Op 47 schuren en loodsen kloppen de kleur, de lichtstraten, de lichtplaten en de grote velden
+  zonnepanelen (Claude). Bestanden: `bouw/omgeving.py`, `bouw/schuurdak.py`, `bouw/luchtfoto.py`, `src/wereld.js`.
+- `Nieuw` **Erven en sloten zoals op de luchtfoto.** Vervolg op de vorige. Boerenerven zijn in het echt beton, zand en
+  steenslag met een rechte rand; nu liggen er overal dezelfde tegels met een golvende rand. Paden houden ten noorden van het
+  dorp zomaar op, en smalle sloten ontbreken daar. Bestanden: `bouw/grond.py`, `bouw/bodem.py`, `bouw/buiten.py`.
+- `Nieuw` **Zonnepanelen op donkere daken.** `bouw/dakfoto.py` slaat huizen met een donker dak over, daardoor ontbreken er veel.
+  In `bouw/schuurdak.py` worden panelen herkend aan hun raster; dat werkt ook op een donker dak.
 - `Afgerond` **Daken zoals ze echt zijn.** Van elk huis zijn de soort dakpan en de zonnepanelen uitgelezen uit de open luchtfoto.
   Zonnepanelen op noordkanten en platte daken worden nog niet herkend (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/huis.py`.
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
