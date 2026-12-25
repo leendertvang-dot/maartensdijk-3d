@@ -306,7 +306,7 @@ HULP.f35 = tik
       ['L', 'laag over de daken scheren'],
       ['T', 'flares'],
       ['C', 'andere camera'],
-      ['O', 'ringenspel'],
+      ['I', 'ringenspel'],
       ['J', 'landen en uitstappen'],
     ];
 HULP.f35Pad = [
@@ -1200,12 +1200,11 @@ addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyE' && orgelBegin()) return;
   if (RG.aan) {
-    if (e.code === 'KeyO' || e.code === 'Escape') return ringStop();
+    if (e.code === 'KeyI' || e.code === 'Escape') return ringStop();
     // een toets ernaast mag je niet uit het spel halen
-    if (/^Key[MFRXHKVNB]$/.test(e.code)) return;
+    if (/^Key[MFRXHKVNBO]$/.test(e.code)) return;
   }
-  // in de Chinook en onder de parachute is O springen, verder het ringenspel
-  if (e.code === 'KeyO') return parachute() || ringspel();
+  if (e.code === 'KeyI') return ringspel();
   if (e.code === 'KeyV') return wedstrijd();
   if (e.code === 'KeyM') openKaart();
   else if (e.code === 'KeyF') fiets(!S.fiets);
@@ -1217,6 +1216,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyP') foto(true);
   else if (e.code === 'KeyT') flares() || toeter(true);
   else if (e.code === 'KeyL') scheer();
+  else if (e.code === 'KeyO') parachute() || melding(t('Springen kan uit een vliegende Chinook. Stap in met K.'), 3600);
   else if (RL.aan && e.code === 'KeyN') RL.ga(RL.i + 1);
   else if (RL.aan && e.code === 'KeyB') RL.ga(RL.i - 1);
   else if (e.code === 'KeyC') camera(undefined, e.shiftKey);
@@ -1690,7 +1690,7 @@ const TOETSEN = [
     ['W vasthouden', 'naverbrander'],
     ['L', 'laag over de daken scheren'],
     ['T', 'flares'],
-    ['O', 'ringenspel beginnen en stoppen'],
+    ['I', 'ringenspel beginnen en stoppen'],
   ],
   [
     'Dorpskerk',
