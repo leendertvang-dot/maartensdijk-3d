@@ -306,10 +306,7 @@ export class Auto extends Voertuig {
         z = this.z + (-c * this.v - s * this.vz) * d,
         raak = this.vast(x, z, kijk);
       if (!raak.length) {
-        this.x = x;
-        this.z = z;
-        this.kijk = kijk;
-        this.h = this.M.ophoging?.(x, z, this.h) || 0;
+        this.verzet(x, z, kijk);
         continue;
       }
       if (Math.abs(this.v) < 1.5 && this.wring(dt)) return;
@@ -347,8 +344,7 @@ export class Auto extends Voertuig {
       }
       for (const m of [0.05, 0.12, 0.25])
         if (!this.vast(this.x + nx * m, this.z + nz * m, this.kijk).length) {
-          this.x += nx * m;
-          this.z += nz * m;
+          this.verzet(this.x + nx * m, this.z + nz * m, this.kijk);
           return;
         }
       // echt klem: dan loopt de snelheid niet op, en kan hij zich eruit wringen
@@ -365,10 +361,18 @@ export class Auto extends Voertuig {
         x = this.x - Math.sin(kijk) * stap,
         z = this.z - Math.cos(kijk) * stap;
       if (this.vast(x, z, kijk).length) continue;
-      Object.assign(this, { x, z, kijk, vz: 0, draai: 0 });
+      this.verzet(x, z, kijk);
+      this.vz = this.draai = 0;
       return true;
     }
     return false;
+  }
+  /** naar een plek waar vast() net niets vond; de trekker neemt hier zijn kar mee */
+  verzet(x, z, kijk) {
+    this.x = x;
+    this.z = z;
+    this.kijk = kijk;
+    this.h = this.M.ophoging?.(x, z, this.h) || 0;
   }
   plaats(dt) {
     const weg = this.v * dt,

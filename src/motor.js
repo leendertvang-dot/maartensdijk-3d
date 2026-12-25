@@ -867,7 +867,7 @@ export class Motor {
   hinder(x, z, zelf) {
     const h = zelf?.h || 0;
     for (const q of this.leven) {
-      const r = q.raak?.(x, z, h);
+      const r = q.raak?.(x, z, h, zelf);
       if (r) return r;
     }
     for (const v of this.vloot) {
