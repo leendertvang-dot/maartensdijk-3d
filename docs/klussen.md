@@ -132,7 +132,7 @@ een geclaimde taak eruit:
   lastiger worden. Met sterren, een beste score per level en een wijzer in de helm (Claude). Knop Ringen, toets O. Bestanden:
   `src/ringen.js`, `src/ringbeeld.js`, `src/ringscherm.js`, `src/helm.js`. Met een automatische piloot en een nagebootste
   telefoon getest, nog niet door iemand gespeeld.
-- `Nieuw` **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
+- `Aan het werk` (Claude, branch `claude/parachute`, sinds 25-12-2026) **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
   Bouwt voort op `src/chinook.js`.
 
 ## Leven in het dorp
