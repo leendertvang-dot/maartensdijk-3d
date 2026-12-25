@@ -25,7 +25,7 @@ export const LICHT = `
   const vec3 EZ=vec3(9.3,7.7,5.9);
   // blad en gras zijn grijzer dan je denkt: gemeten op de luchtfoto is er veel meer blauw in het groen
   vec3 echtgroen(vec3 c){
-    return mix(vec3(dot(c,vec3(.30,.60,.10))),c,vec3(.72,.72,.80))*vec3(1.03,.98,1.);
+    return mix(vec3(dot(c,vec3(.30,.60,.10))),c,vec3(.72,.72,.80))*vec3(.98,1.,1.02);
   }
   const float PI1=.31831;
   vec2 kuv(vec2 xz){

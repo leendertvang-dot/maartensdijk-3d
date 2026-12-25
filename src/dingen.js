@@ -90,7 +90,10 @@ const frag =
         if(vM>10.5&&vM<11.5)q.y=400.+abs(q.y);
         vec4 t=texture(tAuto,(vec2(mod(vS,2.),floor(vS*.5))*1024.+q)/2048.,LB);
         vec3 hk=mix(vec3(1.),mix(vec3(1.,.62,.05),vec3(1.,.03,.02),smoothstep(.5,1.,t.a)),smoothstep(0.,.5,t.a));
-        a=mix(hk*t.b*t.b,vT*vT*t.b*1.25,t.r);
+        // naden, rubber en grille zijn donker, ook op een zwarte auto; alleen velgen en kentekens blijven licht
+        float velg=step(800.,q.x)*step(600.,q.y);
+        float naad=(1.-smoothstep(0.,.05,t.a))*(1.-smoothstep(.30,.60,t.g))*(1.-velg);
+        a=mix(hk*t.b*t.b*mix(1.,.12,naad),vT*vT*t.b*1.25,t.r);
         float gs=smoothstep(.70,.95,t.g);
         gl=mix(t.g*t.g*.8+gs*.4,.9,t.r);
         ru=mix(smoothstep(.1,.6,t.g),1.,t.r);
@@ -160,18 +163,19 @@ const diepV =
     `,
   diepF = KOP + `out vec4 o;void main(){o=vec4(1.);}`;
 export const LAK = [
-  [0.9, 0.9, 0.89],
-  [0.9, 0.9, 0.89],
-  [0.1, 0.1, 0.11],
-  [0.12, 0.12, 0.13],
-  [0.42, 0.43, 0.45],
-  [0.62, 0.63, 0.65],
-  [0.62, 0.63, 0.65],
-  [0.09, 0.14, 0.3],
-  [0.12, 0.19, 0.36],
-  [0.4, 0.06, 0.07],
-  [0.3, 0.33, 0.3],
-  [0.62, 0.55, 0.42],
+  // grijs, zwart, wit en blauw: zo staan ze in Nederland ook langs de stoep
+  [0.86, 0.86, 0.85],
+  [0.82, 0.82, 0.81],
+  [0.14, 0.14, 0.15],
+  [0.16, 0.16, 0.17],
+  [0.4, 0.41, 0.43],
+  [0.6, 0.61, 0.63],
+  [0.3, 0.31, 0.33],
+  [0.12, 0.16, 0.28],
+  [0.17, 0.24, 0.36],
+  [0.4, 0.08, 0.08],
+  [0.24, 0.27, 0.26],
+  [0.5, 0.5, 0.49],
 ];
 const VER = {
   auto: [24, 70, 150, 700],

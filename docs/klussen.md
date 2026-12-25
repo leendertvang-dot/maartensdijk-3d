@@ -214,6 +214,6 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/schoorstenen`, sinds 25-12-2026) **Schoorstenen waar ze echt staan.** Ze worden nu geloot.
   Lees plek en hoogte per huis van de open hoogtekaart (AHN). Bestanden: `bouw/hoogte.py`, `bouw/huis.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
-- `Aan het werk` (Claude, branch `claude/autos-en-strepen`, sinds 25-12-2026) **Geparkeerde auto's en strepen netter.** Gewone
-  Nederlandse autokleuren, donkere naden in plaats van lichte, en de witte strepen op de Dorpsweg lopen door bij de kerk.
-  Bestanden: `src/dingen.js`, `bouw/bodem.py`.
+- `Afgerond` **Geparkeerde auto's en strepen netter.** Gewone Nederlandse autokleuren, donkere naden in plaats van lichte, en de
+  witte strepen op de Dorpsweg lopen door bij de kerk. Gras achter je rug of op straat wordt niet meer getekend: 11% minder
+  driehoeken op de laan, het beeld is gelijk (Claude). Bestanden: `src/dingen.js`, `src/groen.js`, `bouw/bodem.py`.
