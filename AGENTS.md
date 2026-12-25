@@ -107,7 +107,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `baalbeeld.js`              | Hoe de balen eruitzien, met hun schaduw                                                            |
 | `balenklus.js`              | Balen halen op het scherm: knoppen, toetsen, teller, uitleg en stippen op de kaart                 |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp                    |
-| `snelweg.js`                | Verkeer op de A27, dat remt voor wie er rijdt, en het geluidsscherm                                |
+| `snelweg.js`                | Verkeer op de A27 in beeld, en het geluidsscherm                                                   |
+| `snelwegverkeer.js`         | Hoe dat verkeer rijdt: afstand houden, inhalen, afslagen en remmen voor jou; weet niets van beeld  |
 | `rijdek.js`                 | De A27 met afslagen: hoogte, vangrails en waar je rijdt; vraag altijd met je hoogte erbij          |
 | `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                           |
 | `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                                 |

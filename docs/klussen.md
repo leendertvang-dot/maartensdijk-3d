@@ -75,8 +75,12 @@ een geclaimde taak eruit:
   voorbij Hilversum. Bij afslag Bilthoven (32) en Hilversum (33) kun je eraf, over het viaduct en weer terug. Met rotonde,
   natuurbrug, bos, vangrails, borden en verkeer dat voor je remt. Op de kaart staat Oprit A27 in de lijst (Claude). Bestanden:
   `bouw/a27.py`, `src/rijdek.js`, `src/rijdekbeeld.js`, `src/snelweg.js`, `test/a27.mjs`.
-- `Aan het werk` (Claude, branch `claude/a27-verkeer`, sinds 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
-  snelweg over de hele lengte. Bestanden: `src/snelweg.js`, `test/a27.mjs`; in `src/app.js` alleen de afstand voor het geluid.
+- `Afgerond` (Claude, 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Auto's halen links in en houden
+  daarna weer rechts, vrachtwagens blijven rechts. Bij drie afslagen gaat een deel eraf, de kruising over en er weer op. Het
+  geluid van de snelweg hoor je over de hele lengte. Bestanden: `src/snelwegverkeer.js`, `src/snelweg.js`, `test/a27.mjs`; in
+  `src/app.js` het geluid en de race. In de race over de A27 houdt iedereen als vanouds zijn strook.
+- `Nieuw` **Afslag Hilversum richting Utrecht voor het verkeer.** Hoort bij De A27 groot. Daar zit boven aan de afrit een
+  scherpe knik naar de oprit, daarom neemt het verkeer die afslag niet. Bestanden: `src/snelwegverkeer.js`.
 - `Nieuw` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Scherpere grond ten noorden van Hollandsche Rading en
   huizen van Hilversum in de verte.
 - `Afgerond` **Het land rond Maartensdijk.** Wens van Wim. In een vierkant van vier kilometer staan nu ruim 1500 echte huizen en

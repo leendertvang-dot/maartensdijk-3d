@@ -797,7 +797,7 @@ function werkGeluidBij() {
     q = leeft && V.dichtbij(c.x, c.z);
   G.tik({
     boom: M.groenheid(c.x, c.z),
-    weg: Math.max(0, c.x + 1120),
+    weg: V?.klaar ? V.snelweg.afstand(c.x, c.z) : Math.max(0, c.x + 1120),
     fiets: S.fiets && !v ? S.snelheid : 0,
     oor: { x: c.x, y: c.y, z: c.z, kijk: M.kijk },
     binnen,
@@ -1092,7 +1092,10 @@ async function raceNaar(n, samen = null) {
     M.schans = (x, z) => RC.schans(x, z);
   }
   if (v) R.R.begin(v);
-  if (V.klaar) V.verkeer.toon(false);
+  if (V.klaar) {
+    V.verkeer.toon(false);
+    V.snelweg.alsVanouds(!!wat.a27);
+  }
   S.stop();
   waas();
   M.belVers = true;
@@ -1109,7 +1112,10 @@ function raceOp() {
   M.schans = null;
   if (R.vloot.auto) R.vloot.auto.wat = SPORT;
   if (R.vloot.trekker) R.vloot.trekker.wat = TREKKER;
-  if (V.klaar) V.verkeer.toon(V.aan);
+  if (V.klaar) {
+    V.verkeer.toon(V.aan);
+    V.snelweg.alsVanouds(false);
+  }
 }
 function raceStop() {
   if (!RC?.aan) return;

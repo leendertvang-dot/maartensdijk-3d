@@ -1,10 +1,12 @@
 // Rijdt zelf een rondje over de A27: vanaf de rotonde bij Maartensdijk de snelweg op, bij Hilversum eraf en weer terug.
+// Daarvoor speelt hij een kwartier verkeer na zonder beeld: inhalen, afslagen en remmen voor wie er rijdt.
 //   node test/a27.mjs
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { browser, luister, server, WORTEL } from './gereedschap.mjs';
 import { Rijdek, BAAN, RIT, WEG } from '../src/rijdek.js';
+import { Snelwegverkeer } from '../src/snelwegverkeer.js';
 
 const dorp = (x, z) => x >= -1378 && x < 670 && -z >= -920 && -z < 360,
   D = new Rijdek(
@@ -40,6 +42,8 @@ assert.ok(D.hoogte(bx, bz, 7) > 5 && !(D.hoogte(bx, bz, 0) > 1));
 // aan het eind keer je om, verder niet
 assert.ok(D.keer(...D.plek(noord, noord.lang - 50, 2).slice(0, 2), D.plek(noord, noord.lang - 50, 0)[3]));
 assert.equal(D.keer(...D.plek(noord, 5000, 2).slice(0, 2), D.plek(noord, 5000, 0)[3]), null);
+
+verkeer();
 
 const s = await server(),
   b = await browser(),
@@ -170,3 +174,93 @@ assert.ok(uitslag.dicht > 4.3 && uitslag.dicht < 40, 'het verkeer stopt niet net
 await b.close();
 s.stop();
 console.log('goed');
+
+/** rijden er twee door elkaar heen? */
+function botsen(A) {
+  const P = [...A].sort((p, q) => p.x - q.x),
+    eind = (a) => (a.vracht ? [-13.4, 2.95] : [-2.15, 2.15]);
+  for (let i = 0; i < P.length; i++)
+    for (let j = i + 1; j < P.length && P[j].x - P[i].x < 17; j++) {
+      const a = P[i],
+        c = P[j],
+        dx = c.x - a.x,
+        dz = c.z - a.z,
+        lang = dx * Math.cos(a.r) - dz * Math.sin(a.r),
+        dwars = dx * Math.sin(a.r) + dz * Math.cos(a.r),
+        [a0, a1] = eind(a),
+        [c0, c1] = eind(c);
+      if (Math.abs(a.y - c.y) < 1.5 && Math.abs(dwars) < 1.75 && lang + c1 > a0 && lang + c0 < a1)
+        return `${a.b}/${a.baan} en ${c.b}/${c.baan} op ${a.x.toFixed(0)},${a.z.toFixed(0)}`;
+    }
+  return null;
+}
+
+function verkeer() {
+  const V = new Snelwegverkeer(D),
+    oog = { x: 0, z: 0 },
+    opRit = new Map(),
+    afslagen = new Set(),
+    vorig = [];
+  assert.equal(V.uit.length, 3, 'drie afslagen waar je er weer op kunt');
+  for (let t = 0; t < 900; t += 0.1) {
+    V.tik(0.1, null, oog);
+    V.A.forEach((a, i) => {
+      assert.ok(Number.isFinite(a.x + a.y + a.z + a.r + a.v), 'geen plek meer');
+      if (a.rit) {
+        afslagen.add(a.rit.u.naam);
+        if (!opRit.has(a)) opRit.set(a, t);
+        assert.ok(t - opRit.get(a) < 240, `blijft op afslag ${a.rit.u.naam} hangen`);
+      } else opRit.delete(a);
+      // niemand verspringt, behalve wie aan het eind van de A27 weer vooraan begint
+      const p = vorig[i],
+        ver = p ? Math.hypot(a.x - p[0], a.z - p[1]) : 0;
+      assert.ok(ver < a.v * 0.1 + 1 || ver > 3000, `verspringt ${ver.toFixed(1)} m`);
+      vorig[i] = [a.x, a.z];
+    });
+    if (Math.round(t * 10) % 5 === 0) assert.equal(botsen(V.A), null, `botsing na ${t.toFixed(0)} s`);
+  }
+  assert.ok(V.tel.wissel > 1000, 'er wordt niet ingehaald');
+  assert.equal(afslagen.size, 3, 'niet elke afslag wordt gebruikt');
+  assert.ok(V.tel.erop > 50 && V.tel.eraf - V.tel.erop < 40, `eraf ${V.tel.eraf}, erop ${V.tel.erop}`);
+  // het geluid hoor je over de hele lengte
+  for (const s of [500, 5000, 10000]) {
+    const [x, z] = D.plek(D.banen[1], s, 30);
+    assert.ok(V.afstand(x, z) < 35, `ver van de snelweg bij ${s}`);
+  }
+  // wie op de rechter strook langzaam rijdt, wordt links ingehaald; wie stilstaat wordt niet geraakt
+  for (const vaart of [12, 0]) {
+    const W = new Snelwegverkeer(D),
+      achter = new Set();
+    let s = 5000,
+      voorbij = 0,
+      dicht = 1e9;
+    for (let t = 0; t < 120; t += 0.05) {
+      s += vaart * 0.05;
+      const [x, z, , h] = D.plek(D.banen[1], s, 2.5),
+        [x1, z1] = D.plek(D.banen[1], s + 1, 2.5);
+      W.tik(0.05, { x, z, vx: (x1 - x) * vaart, vz: (z1 - z) * vaart, maat: [4.5, 2, 1.3], h }, oog);
+      const mij = W.lijn[1].bij(x, z)[0];
+      for (const a of W.A) {
+        if (a.b !== 1 || a.rit) continue;
+        if (a.s < mij - 5 && a.s > mij - 100) achter.add(a);
+        if (a.s > mij + 5 && a.s < mij + 100 && achter.delete(a)) voorbij++;
+        const d = Math.hypot(a.x - x, a.z - z);
+        if (Math.abs(W.lijn[1].bij(a.x, a.z)[1] - W.lijn[1].bij(x, z)[1]) < 1.6) dicht = Math.min(dicht, d);
+      }
+    }
+    assert.ok(dicht > 4.3, `verkeer rijdt tegen je aan bij ${vaart} m/s: ${dicht.toFixed(1)} m`);
+    assert.ok(voorbij > 5, `niemand komt voorbij bij ${vaart} m/s`);
+  }
+  // in de race over de A27 houdt iedereen zijn strook en slaat niemand af
+  V.alsVanouds(true);
+  const wissels = V.tel.wissel;
+  for (let t = 0; t < 120; t += 0.1) {
+    V.tik(0.1, null, oog);
+    if (Math.round(t * 10) % 5 === 0) assert.equal(botsen(V.A), null, `botsing in de race na ${t.toFixed(0)} s`);
+  }
+  assert.ok(
+    V.tel.wissel === wissels && V.A.every((a) => !a.rit && a.v === a.wens),
+    'de race krijgt verkeer dat stuurt',
+  );
+  console.log('verkeer: goed', JSON.stringify(V.tel));
+}
