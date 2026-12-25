@@ -347,6 +347,8 @@ const drukte = await p.evaluate(() => {
     q = a.route.op(a.s + 26, {}),
     jij = { x: q.x, z: q.z, vx: 0, vz: 0, maat: [0.6, 0.6, 1.8] };
   let gat = 1e9;
+  // de camera is waar jij bent; anders kan de auto te ver weg raken en ergens anders opnieuw beginnen
+  oog.set(q.x, 2, q.z);
   for (let i = 0; i < 300; i++) {
     B.tik(0.05, jij, []);
     gat = Math.min(gat, Math.hypot(a.x - q.x, a.z - q.z) - a.maat[0] / 2);
