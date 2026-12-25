@@ -33,6 +33,7 @@ import { Landbeeld } from './landbeeld.js';
 import { Trailer } from './trailer.js';
 import { Kerk } from './kerk.js';
 import { KerkBeeld } from './kerkbeeld.js';
+import { Dorpswegje } from './dorpswegje.js';
 import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
@@ -2564,6 +2565,7 @@ function landAan() {
   const land = new Land();
   land.halverwege();
   LB = new Landbeeld(M, land);
+  new Dorpswegje(M);
 }
 function leef(dt) {
   LB?.tik();

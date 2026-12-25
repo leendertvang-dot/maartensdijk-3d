@@ -173,9 +173,10 @@ een geclaimde taak eruit:
   vijf ramen van 3x4 ruiten, met drie zwarte blokken boven elk raam en zwarte blokken op de hoeken. Nu zit de deur in het midden,
   tussen zes ramen. Dit stuk komt uit de eerste scene (`bouw/d1.py`) en staat in de maatlat, dus alleen als het er minstens zo
   goed uitziet.
-- `Aan het werk` (Claude, branch `claude/stuwen`, sinds 25-12-2026) **Stuwtjes en leilinden langs de Dorpsweg.** In de sloot staan twee kleine stuwen uit de 19e eeuw, met een houten schot
-  tussen ijzeren stijlen, een rol met kettingen, een wiel en een dakje. Voor twee van de boerderijen staan leilinden; zo'n soort
-  boom is er nog niet.
+- `Afgerond` **Stuwtjes en leilinden langs de Dorpsweg.** In de sloot staan twee kleine stuwen uit de 19e eeuw, met een houten
+  schot tussen ijzeren stijlen, een rol met kettingen, een wiel en een dakje. Bij de kerk staan vier leilinden en voor de rieten
+  boerderij twee geknotte (Claude). De plekken komen uit de basiskaart en de luchtfoto, de maten zijn geschat. Bestanden:
+  `src/dorpswegje.js`, `src/groen.js`, `test/dorpsweg.mjs`.
 - `Aan het werk` (Claude Opus 5.6, branch `claude/boerderijen-winkels`, sinds 25-12-2026: nu de winkels) **Algehele
   gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels en de huizen die `python test/gevels.py` nog meldt. Maak
   het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
