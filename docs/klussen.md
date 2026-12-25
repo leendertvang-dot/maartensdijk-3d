@@ -17,20 +17,37 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Aan het werk` (Claude, branch `claude/desktop-kwaliteit`, sinds 24-12-2026) **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Start de desktopversie standaard met de
-  hoogste beschikbare grafische kwaliteitsstand, zonder dat de speler die handmatig hoeft te kiezen. Respecteer een
-  expliciet opgeslagen gebruikerskeuze, behoud de mogelijkheid om kwaliteit te verlagen en wijzig de mobiele standaard niet.
+- `Aan het werk` (Claude, branch `claude/overweg-open`, sinds 25-12-2026) **Spoorwegovergang daadwerkelijk passeerbaar (hoge prioriteit).** Zorg dat de speler bij de overweg aan de
+  Dorpsweg het spoor in beide richtingen kan oversteken wanneer geen trein nadert en de slagbomen open zijn. Verwijder
+  onterechte botsingsblokkades, behoud de beveiliging bij naderende treinen en test te voet, op de fiets en met voertuigen.
+
+- `Aan het werk` (Claude, branch `claude/bovenleiding`, sinds 25-12-2026) **Iconische spoorbovenleiding van Maartensdijk (hoge prioriteit).** Verbeter de bestaande bovenleiding langs het
+  spoor bij Maartensdijk naar de echte situatie: herkenbare masten, portalen, draagarmen, isolatoren en rijdraden, met
+  kloppende afmetingen en plaatsing op basis van referentiefoto's. Zorg dat het geheel ook vanaf de overweg herkenbaar is.
+
+- `Afgerond` **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Wie nog niets koos, begint op de computer
+  op Zeer hoog. Houdt de computer dat niet bij, dan gaat hij zelf terug naar Hoog of Normaal. Een eigen keuze en de
+  telefoon zijn niet veranderd (Claude). Bestand: `src/app.js`.
 
 - `Afgerond` **Afwerking van gewone huizen.** Gemetselde randen boven de ramen, regenpijpen, luifels en lampen bij de voordeur,
   bij een deel van de huizen zonder voordeur alsnog een deur, en geen kieren of witte lijntjes meer in rijen daken (Claude). Bestanden:
   `bouw/afwerking.py`, `bouw/huis.py`, `bouw/los.py`.
-- `Aan het werk` (Claude, branch `claude/dorp-echter`, sinds 24-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen zijn gedaan, zie hierboven. Open:
-  winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder en realistischer:
-  gevels, daken, ramen, deuren, materialen, kleuren en verhoudingen van woningen, winkels, scholen en boerderijen.
-  Gebruik echte referenties, begin met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
-- `Aan het werk` (Claude, branch `claude/gas-doseren`, sinds 24-12-2026) **Snelheid nauwkeurig regelen (hoge prioriteit).** Spelers melden dat voertuigen te snel te hard gaan. Voeg
-  doseerbaar gas en remmen toe, bijvoorbeeld een analoog gaspedaal op mobiel en controller, met geleidelijke acceleratie
-  en een bruikbare lage snelheid voor manoeuvreren. Test vooral auto en trekker, ook met kar.
+- `Afgerond` **Daken zoals ze echt zijn.** Van elk huis zijn de soort dakpan en de zonnepanelen uitgelezen uit de open luchtfoto.
+  Zonnepanelen op noordkanten en platte daken worden nog niet herkend (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/huis.py`.
+- `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
+  lange bungalow aan de Tolakkerweg heeft gele steen, dakramen en een laag muurtje (Claude). Bestanden: `bouw/recept.py`,
+  `bouw/tabel_dorpsweg.py`.
+- `Aan het werk` (Claude, branch `claude/straten-netter`, sinds 25-12-2026) **Ruimte en kwaliteit in alle straten.** Geparkeerde
+  en rijdende auto's iets kleiner en dichter langs de stoeprand, zodat je elkaar kunt passeren. Straten en gewone huizen
+  van dichtbij netter. Bestanden: `bouw/ding.py`, `bouw/bodem.py`, `bouw/afwerking.py`, `src/dingen.js`, `src/verkeer.js`,
+  `src/wereld.js`.
+- `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De gewone huizen en alle dakkleuren zijn gedaan, zie
+  hierboven. Open: winkels, scholen, boerderijen en de huizen die `python test/gevels.py` nog meldt. Maak het hele dorp
+  herkenbaarder en realistischer: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties, begin
+  met opvallende gebouwen en de Dorpsweg, en bewaak prestaties op telefoons.
+- `Afgerond` **Snelheid nauwkeurig regelen.** De auto en de trekker trekken geleidelijk op, en hoe ver je het gas intrapt
+  bepaalt ook hoe hard je gaat: met weinig gas rij je stapvoets. De joystick remt nu ook geleidelijk (Claude). Bestanden:
+  `src/auto.js`, `src/boer.js`, `src/rit.js`, `test/rijden.mjs`. Alleen nagebootst getest; de trekker heeft nog geen kar.
 
 - `Afgerond` **Je eigen fiets in beeld.** Een zwarte Hollandse stadsfiets, zonder merknaam: je ziet je handen op het stuur, het stuur
   draait en de fiets helt mee in de bocht, je benen trappen. Met C kijk je van achteren. Na het afstappen blijft hij op zijn
@@ -48,8 +65,10 @@ een geclaimde taak eruit:
   in plaats van pannen, topgevels, steunberen, goten en de ramen van het koor (Claude). Bestanden: `bouw/kerkmaat.py`,
   `bouw/kerk.py`, `bouw/leien.py`, `src/torenklok.js`, `test/toren.mjs`. Geschat en nog niet met een foto vergeleken: de zuidkant
   van de toren, de hoogte van het traptorentje en de ramen van het schip.
-- `Aan het werk` (Claude, branch `claude/liggend`, sinds 24-12-2026) **Telefoon standaard horizontaal (hoge prioriteit).** Start het spel bij voorkeur in landscape; probeer de
-  schermoriëntatie te vergrendelen waar ondersteund en toon anders een duidelijke draaiaanwijzing. Test iPhone en Android.
+- `Afgerond` **Telefoon standaard horizontaal.** Bij het begin gaat de telefoon op volledig scherm en liggend waar de
+  browser dat toelaat. Staat hij daarna nog rechtop, dan vraagt een blokje om hem te draaien, dat je kunt wegtikken
+  (Claude). Bestanden: `src/liggend.js`, `public/index.html`, `public/stijl.css`. Alleen nagebootst getest, nog niet op
+  een echte iPhone of Android.
 - `Nieuw` **Luxe moderne Fendt-trekker (hoge prioriteit).** Voeg een zelf bestuurbare, gedetailleerde nieuwe Fendt toe,
   met luxe cabine en realistisch rijgedrag. Stem af met de lopende trekkerklus en bouw pas na vrijgave van overlappende bestanden.
 - `Aan het werk` (Claude, branch `claude/balen`, sinds 24-12-2026) **Zichtbare balen en balen ophalen bij boerderijen (hoge prioriteit).** De trekker is volgens de speler al
@@ -71,12 +90,13 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Aan het werk` (Claude, branch `claude/controller-schermen`, sinds 24-12-2026) **Controller in elk scherm.** Hij werkt niet op het startscherm en kan de kaart niet sluiten. Bestand:
-  `src/app.js`.
+- `Afgerond` **Controller in elk scherm.** Hij werkt nu ook op het startscherm en op de kaart: met het kruisje en A kies
+  je een knop of een plek, B sluit de kaart (Claude). Bestand: `src/app.js`. Alleen nagebootst getest.
 - `Afgerond` **Rennen op de telefoon.** Sleep de duim voorbij de rand van de joystick; op de fiets trap je dan door (Claude).
   Bestand: `src/speler.js`. Alleen nagebootst getest.
-- `Aan het werk` (Claude, branch `claude/geen-slowmotion`, sinds 24-12-2026) **Geen slow motion op trage apparaten.** Onder 20 beelden per seconde vertraagt het hele spel. Ook duwt een muur de
-  helikopter harder weg bij meer beelden per seconde. Bestanden: `src/app.js`, `src/heli.js`, `src/trein.js`.
+- `Afgerond` **Geen slow motion op trage apparaten.** Het spel loopt nu tot 4 beelden per seconde op echte tijd; auto,
+  helikopter en F-35 rekenen daarbij in kleine stappen. Een muur duwt de helikopter bij elke beeldsnelheid even hard weg
+  (Claude). Bestanden: `src/stappen.js`, `src/app.js`, `src/auto.js`, `src/heli.js`, `src/f35.js`, `src/voetbal.js`.
 - `Afgerond` **Plek voor meer bewegende dingen, met een trekker als eerste.** Er is plek voor 31 nummers, 26 tot en met 31 zijn
   vrij. Over de Dorpsweg rijdt een trekker met kipper, auto's halen hem in (Claude). Bestanden: `src/beeld.js`,
   `src/trekker.js`, `src/verkeer.js`, `bouw/trekker.py`.
@@ -112,6 +132,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Chinook.** Idee van Wim: een grote transporthelikopter met twee rotors die door elkaar draaien. Zwaarder en
   trager dan de helikopter, met een knop, toets K, zes camera's en eigen geluid (Claude). Bestanden: `src/chinook.js`,
   `src/geluid.js`, `bouw/chinook.py`.
+- `Nieuw` **Ringenspel met de F-35.** Idee van Wim: vlieg door ringen boven het dorp en haal punten, in tien levels.
+  Bouwt voort op `src/f35.js`.
+- `Nieuw` **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
+  Bouwt voort op `src/chinook.js`.
 
 ## Leven in het dorp
 
@@ -132,11 +156,18 @@ een geclaimde taak eruit:
   koppen, steekpasses, schijnbewegingen, conditie, publiek, herhaling na een doelpunt, een radar, cijfers na afloop en met
   z'n tweeën spelen (Claude).
   Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `src/app.js`, `bouw/voetbal.py`.
-- `Aan het werk` (Claude, branch `claude/voetbal-vijf`, sinds 24-12-2026) **Voetbal: 5 tegen 5 zonder kooi.** Wens van Wim: geen
-  hekken om het veld maar gewone blauwe doelen, vijf tegen vijf, rood tegen blauw en meer publiek. Bestanden: `src/wedstrijd.js`,
-  `src/spelers.js`, `src/voetbal.js`, `bouw/voetbal.py`.
+- `Afgerond` **Voetbal: 5 tegen 5 zonder kooi.** Wens van Wim: geen kooi maar hoekige blauwe doelen, vijf
+  tegen vijf, rood tegen blauw en ruim zestig man publiek. Het veld is nu gewoon het grijze schoolplein, met de doelen op
+  hun echte plek (luchtfoto PDOK, twee glijbanen die daar stonden zijn weg). Het plein ligt nu ook echt verdiept, met
+  traptreden rondom, en links staan de drie groene schuurtjes met een puntdak (hoogtekaart AHN). De bal kan nu uit, dus er zijn inworpen, corners en
+  doeltrappen (Claude). Bestanden: `src/wedstrijd.js`, `src/spelers.js`, `src/voetbal.js`, `bouw/voetbal.py`, `bouw/schoolplein.py`.
 - `Afgerond` **Andere toetsen bij voetbal.** Wens van Wim: X is passen, en zonder bal vasthouden om hem af te pakken; C is
   schieten, Z is rennen. De oude toetsen werken ook nog (Claude). Bestanden: `src/app.js`, `src/wedstrijd.js`.
+- `Nieuw` **Boerderij met werkende machines (grote taak).** Idee van Wim: een boerderij waar je zelf het land bewerkt, zoals in een
+  landbouwsimulator, met onder meer een maaier, een hark en een balenpers. Splits dit in kleinere taken voordat je begint
+  en stem af met de lopende taken voor de balen en de kipper (`claude/balen`).
+- `Nieuw` **Orgel spelen in de dorpskerk.** Idee van Wim: loop de kerk in naar het orgel en bespeel het zelf. Daarvoor moet de
+  kerk ook een binnenkant krijgen. Stem af met de lopende taak voor de kerktoren (`claude/kerktoren`).
 
 ## Gebruik
 
@@ -157,7 +188,7 @@ een geclaimde taak eruit:
 - `Afgerond` **Tolakkerweg netjes.** Het dorp loopt nu 158 meter verder naar het westen, met open data van PDOK en 3D BAG: de hele weg
   met rotonde, zebra's, fietspad, bushaltes, het oude raadhuis, twee woongebouwen en ruim zestig huizen en schuren (Claude).
   Bestanden: `bouw/uitbreiden.py`, `bouw/tolweg.py`, `bouw/basis.py`, `bouw/bijzonder.py`, `bouw/tabel_straten.py`.
-- `Nieuw` **Verkeer op de Tolakkerweg.** De weg is nog leeg. Laat er auto's rijden die de rotonde nemen. Bestand: `src/verkeer.js`.
-- `Nieuw` **Gevels van de Tolakkerweg nakijken.** Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
+- `Aan het werk` (Claude, branch `claude/tolakker-verkeer`, sinds 25-12-2026) **Verkeer op de Tolakkerweg.** De weg is nog leeg. Laat er auto's rijden die de rotonde nemen. Bestand: `src/verkeer.js`.
+- `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Gevels van de Tolakkerweg nakijken.** Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).

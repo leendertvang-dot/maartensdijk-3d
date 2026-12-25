@@ -249,7 +249,7 @@ export class F35 extends Heli {
       h: d < 1.4 && this.snelheid < 2 ? -1 : klem((hoog - this.pos.y) * 0.09, d < 45 ? -0.7 : -0.5, 1),
     };
   }
-  tik(dt) {
+  stap(dt) {
     const i = this.in,
       { v, pos } = this;
     this.tijd += dt;
@@ -347,7 +347,7 @@ export class F35 extends Heli {
       const n = Math.max(1, Math.ceil((v.length() * dt) / 1.5));
       for (let k = 0; k < n; k++) {
         pos.addScaledVector(v, dt / n);
-        this.bots();
+        this.bots(dt / n);
       }
       this.grond = this.bodem();
       if (pos.y <= this.grond + 0.02) this.raakGrond(dt, hef);
@@ -364,7 +364,6 @@ export class F35 extends Heli {
     if (snel && !this.wasSnel) this.opEffect?.('knal');
     this.wasSnel = snel || (this.wasSnel && this.snelheid > GELUID - 12);
     this.schok *= Math.exp(-dt * 5);
-    this.plaats(dt);
   }
   /** neerkomen: zacht en langzaam is landen, anders rolt of stuitert hij door */
   raakGrond(dt, hef) {
@@ -382,9 +381,9 @@ export class F35 extends Heli {
       if (this.staat) this.stoot(0.12);
     } else v.y = Math.max(0, v.y);
   }
-  bots() {
+  bots(dt = 1 / 60) {
     const vaart = this.snelheid;
-    if (vaart < 25) return super.bots();
+    if (vaart < 25) return super.bots(dt);
     const { pos, v, M } = this,
       ux = v.x / vaart,
       uz = v.z / vaart;

@@ -10,10 +10,12 @@ import { Wedstrijd } from './wedstrijd.js';
 import { Spelers } from './spelers.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
+import { inStappen, LANGSTE } from './stappen.js';
 import { Helm } from './helm.js';
 import { Rondleiding } from './rondleiding.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
+import { zetLiggend } from './liggend.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -35,12 +37,15 @@ const graad = Math.PI / 180,
       } catch {}
     },
   };
+const gekozen = bewaar.lees('kw', null); // wat de speler zelf koos, anders niets
 let M,
   S,
   P,
   G = new Geluid(),
   staat = 'laden',
-  kwal = bewaar.lees('kw', 'auto'),
+  kwal = gekozen ?? 'auto',
+  // op de computer begint wie nog niets koos op de hoogste stand
+  hoogste = gekozen === null && !tik,
   plek = null,
   meldT = 0,
   R, // auto, trekker, helikopter, F-35 en Chinook
@@ -82,6 +87,8 @@ function stand(n) {
   maat();
   meet.reset();
 }
+/** de stand waarmee je begint bij deze keuze */
+const beginStand = () => (kwal !== 'auto' ? kwal : hoogste ? 'ultra' : tik ? 'laag' : 'midden');
 // ---- automatische kwaliteit ----
 const meet = {
   t: [],
@@ -112,11 +119,16 @@ const meet = {
       );
     if (kwal !== 'auto') return;
     // eerst de berekende resolutie laten meebewegen (onzichtbaar door het optellen), pas daarna de stand
-    const r = ['laag', 'midden', 'hoog'],
+    const r = ['laag', 'midden', 'hoog', 'ultra'],
       i = r.indexOf(M.stand),
       B = M.B,
       top = M.s.in;
-    if (m > 24) {
+    if (M.stand === 'ultra' && m > 24) {
+      // zeer hoog is vooral zwaar in driehoeken, daar helpt een lagere resolutie niet: meteen terug
+      this.hoger = false;
+      this.slot = 0;
+      stand(m > 34 ? 'midden' : 'hoog');
+    } else if (m > 24) {
       const bodem = m > 34 ? 0.46 : 0.56;
       if (B.schaal > bodem) B.schaal = Math.max(bodem, B.schaal * (m > 34 ? 0.86 : 0.93));
       else if (i > 0 && m > 42) {
@@ -154,6 +166,7 @@ function spring(p, vlot) {
 }
 /** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
+  zetLiggend();
   staat = 'lopen';
   body.classList.remove('start');
   $('#begin').hidden = true;
@@ -298,8 +311,8 @@ HULP.voetbalPad = [
 ];
 HULP.samen = [
   ['Blauw', 'W A S D, Z, C, X, Q, F'],
-  ['Oranje', 'pijlen, rechter Shift, Enter, punt, komma, streep'],
-  ['Of Oranje', 'met een spelcontroller'],
+  ['Rood', 'pijlen, rechter Shift, Enter, punt, komma, streep'],
+  ['Of Rood', 'met een spelcontroller'],
   ['Volgorde', 'rennen, sprinten, schieten, overspelen, voorzet, schijnbeweging'],
 ];
 HULP.samenPad = HULP.samen;
@@ -1060,6 +1073,10 @@ async function wedstrijd(niveau) {
         G.fluitje(1);
         roep(t('Overtreding!'), 1100);
       },
+      uit(soort) {
+        G.fluitje(1);
+        roep(t({ inworp: 'Uit!', corner: 'Corner!', doeltrap: 'Doeltrap' }[soort]), 1000);
+      },
       redding: () => G.publiek(0.8, 0.9),
       doel(ploeg) {
         G.doelpunt();
@@ -1070,15 +1087,7 @@ async function wedstrijd(niveau) {
       klaar() {
         const [a, b] = W.stand;
         $('#einde h2').textContent = t(
-          a === b
-            ? 'Gelijkspel'
-            : W.samen
-              ? a > b
-                ? 'Blauw wint!'
-                : 'Oranje wint!'
-              : a > b
-                ? 'Gewonnen!'
-                : 'Verloren',
+          a === b ? 'Gelijkspel' : W.samen ? (a > b ? 'Blauw wint!' : 'Rood wint!') : a > b ? 'Gewonnen!' : 'Verloren',
         );
         const { schoten, reddingen, bezit } = W.cijfers,
           deel = Math.round((100 * bezit[0]) / (bezit[0] + bezit[1] || 1));
@@ -1089,7 +1098,7 @@ async function wedstrijd(niveau) {
         ]
           .map(([x, n, y]) => `<tr><td>${x}</td><th scope="row">${n}</th><td>${y}</td></tr>`)
           .join('');
-        $('#einde p').textContent = `${t('Blauw')} ${a} - ${b} ${t('Oranje')}`;
+        $('#einde p').textContent = `${t('Blauw')} ${a} - ${b} ${t('Rood')}`;
         $('#einde').hidden = false;
         for (const id of ['#schop', '#pass', '#hoog', '#truc', '#veldje']) $(id).hidden = true;
         rijhulp();
@@ -1177,7 +1186,7 @@ function veldje() {
   x.lineTo(b / 2, h - 8);
   x.arc(b / 2, h / 2, 22, -Math.PI / 2, Math.PI * 1.5);
   x.stroke();
-  for (const s of W.spelers) stip(s, 8, s.keeper ? '#9fb0a6' : s.ploeg ? '#f07a26' : '#3f8cf0', W.isBaas(s) && '#fff');
+  for (const s of W.spelers) stip(s, 8, s.keeper ? '#9fb0a6' : s.ploeg ? '#e2383f' : '#3f8cf0', W.isBaas(s) && '#fff');
   stip(VB.p, 5, '#fff');
   $('#veldje i').style.scale = `${W.jij.adem} 1`;
 }
@@ -1185,7 +1194,7 @@ function veldje() {
 function speelWedstrijd(dt) {
   const T_ = S.t,
     q = S.pad,
-    // met z'n tweeen zijn de pijltjes en de controller van Oranje
+    // met z'n tweeen zijn de pijltjes en de controller van Rood
     { samen } = W,
     q1 = samen ? null : q,
     op = (samen ? in_('KeyW') - in_('KeyS') : (T_.v || 0) - (T_.a || 0)) - S.joy[1] - (q1?.ly || 0),
@@ -1204,25 +1213,26 @@ function speelWedstrijd(dt) {
   // een open venster zet de wedstrijd stil
   if (!$('dialog[open]') && $('#vooraf').hidden) {
     // de camera kijkt naar het oosten: vooruit is x, rechts is z
-    W.tik(
-      dt,
-      {
-        x: op,
-        z: opzij,
-        sprint: in_('KeyZ') || (samen ? in_('ShiftLeft') : T_.snel || S.ren || q?.snel),
-        schiet: in_('KeyC') || T_.op || (!samen && schopPad) || schopDuim,
-        pak: in_('KeyX'),
-        pass: T_.e || (!samen && passPad) || passDuim,
-        hoog: T_.q || (!samen && ook.hoogPad) || ook.hoog,
-        truc: in_('KeyF') || (!samen && ook.trucPad) || ook.truc,
-      },
-      wil2 || undefined,
-    );
+    const wil = {
+      x: op,
+      z: opzij,
+      sprint: in_('KeyZ') || (samen ? in_('ShiftLeft') : T_.snel || S.ren || q?.snel),
+      schiet: in_('KeyC') || T_.op || (!samen && schopPad) || schopDuim,
+      pak: in_('KeyX'),
+      pass: T_.e || (!samen && passPad) || passDuim,
+      hoog: T_.q || (!samen && ook.hoogPad) || ook.hoog,
+      truc: in_('KeyF') || (!samen && ook.trucPad) || ook.truc,
+    };
+    // in deelstappen, net als de voertuigen: keeper en duels kunnen niet met een kwart seconde tegelijk rekenen
+    inStappen(dt, (h) => {
+      W.tik(h, wil, wil2 || undefined);
+      if (W.fase !== 'herhaling') VB.stap(h, null);
+    });
     if (W.fase !== was && (W.fase === 'herhaling' || was === 'herhaling')) {
       waas();
       M.belVers = true;
     }
-    if (W.fase !== 'herhaling') VB.tik(dt, null);
+    if (W.fase !== 'herhaling') VB.zet();
     G.menigte(0.25 + 0.75 * W.spanning);
     SP.tik(dt);
   } else {
@@ -1253,11 +1263,12 @@ const ALS = {
   loop(stap) {
     const d = $('dialog[open]') || (staat === 'begin' ? $('#begin') : W && !$('#vooraf').hidden ? $('#vooraf') : null);
     if (!d) return false;
+    // alles wat te zien is; offsetParent is leeg bij een vaste knop zoals de taalknop
     const l = [...d.querySelectorAll('button,input,a,summary')].filter(
-        (e) => !e.disabled && e.offsetParent && e.tabIndex >= 0,
+        (e) => !e.disabled && e.getClientRects().length && e.tabIndex >= 0,
       ),
       i = l.indexOf(document.activeElement);
-    l[(i + stap + l.length) % l.length]?.focus({ focusVisible: true });
+    l[(Math.max(i, stap < 0 ? 0 : -1) + stap + l.length) % l.length]?.focus({ focusVisible: true });
     return true;
   },
 };
@@ -1292,7 +1303,7 @@ const PAD = new Pad({
   x: (in_) => (W ? (ook.hoogPad = in_) : staat === 'lopen' && ((in_ && !$('dialog[open]') && flares()) || toeter(in_))),
   y: (in_) => (W ? (ook.trucPad = in_) : in_ && staat === 'lopen' && !$('dialog[open]') && camera()),
   start: (in_) => in_ && staat === 'lopen' && (W ? wedstrijdStop() : $('#menu').open ? $('#menu').close() : openMenu()),
-  terug: (in_) => in_ && staat === 'lopen' && !W && (kaart.open ? kaart.close() : openKaart()),
+  terug: (in_) => in_ && staat === 'lopen' && !W && (kaart.open ? kaart.close() : !$('dialog[open]') && openKaart()),
   op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && rijd('heli'),
   neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && foto(!F.aan),
   links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && rijd('auto'),
@@ -1302,9 +1313,10 @@ document.querySelectorAll('[name=kw]').forEach((r) => {
   r.checked = r.value === kwal;
   r.onchange = () => {
     kwal = r.value;
+    hoogste = false;
     bewaar.zet('kw', kwal);
     meet.hoger = true;
-    stand(kwal === 'auto' ? (tik ? 'laag' : 'midden') : kwal);
+    stand(beginStand());
   };
 });
 $('#gevoel').value = bewaar.lees('gevoel', 1);
@@ -1508,14 +1520,20 @@ const route = (s) => {
 function lus(nu) {
   requestAnimationFrame(lus);
   if (document.hidden || kaart.open) {
+    // ook op de kaart de controller uitlezen, anders kan B hem niet sluiten
+    if (!document.hidden) PAD.lees();
     vorig = nu;
     return;
   }
+  // Echte tijd, tot LANGSTE per beeld, dus ook op een trage computer geen slow motion. Na een lange
+  // onderbreking, zoals een ander tabblad, springt er niets vooruit.
   const ruw = nu - vorig,
-    dt = Math.min(0.05, ruw / 1000);
+    dt = ruw > 1000 ? 0.05 : Math.max(0, Math.min(LANGSTE, ruw / 1000));
   vorig = nu;
-  if (ruw < 200) meet.voeg(ruw, nu);
+  // op zeer hoog tellen ook hele trage beelden mee, anders komt een zwakke computer daar niet meer vanaf
+  if (ruw < (M.stand === 'ultra' ? 1000 : 200)) meet.voeg(ruw, nu);
   if (staat === 'begin') {
+    PAD.lees();
     if (!rustig) rs = (rs + dt * 0.9) % 190;
     const [x, y, h] = route(62 + rs),
       [, , h2] = route(74 + rs);
@@ -1670,7 +1688,7 @@ function leef(dt) {
     V.toon($('#leven').checked);
     VB = new Voetbal(M, {
       schop: (k) => G.schop(k),
-      stuit: (k, hek) => G.balstuit(k, hek),
+      stuit: (k, paal) => G.balstuit(k, paal),
       doelpunt(n) {
         G.doelpunt();
         PAD.tril(0.6, 300);
@@ -1737,7 +1755,7 @@ function leef(dt) {
       else melding(t('Geland'), 1500);
     };
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
-    stand(kwal === 'auto' ? (tik ? 'laag' : 'midden') : kwal);
+    stand(beginStand());
     addEventListener('resize', maat);
     S.zet(plek.x, -plek.y, -plek.k * graad);
     staat = 'begin';

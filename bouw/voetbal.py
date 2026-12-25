@@ -1,4 +1,4 @@
-"""Het straatvoetbalveld op het plein van de Kingschool, met hekken, doelen, een bal en de spelers.
+"""Het voetbalveld op het plein van de Kingschool: vloer, twee blauwe doelen, een bal en de spelers.
 
 python bouw/voetbal.py   maakt voetbal.bin en speler.bin, met hun json, in public/data
 
@@ -10,69 +10,40 @@ from leven import stel
 from trekker import blok, pijp
 from voertuig import *
 
-HALF = 0.5
-PUBLIEK = 0.4  # het publiek staat nog verder uit elkaar
+HALF = 0.4
+PUBLIEK = 0.35  # het publiek staat nog verder uit elkaar
 PLEK = (-853.5, -262.0)  # middenstip in lokale meters: x en noord
-B, L = 8.0, 14.0  # halve breedte en halve lengte
+B, L = 10.0, 17.6  # halve breedte en halve lengte; de echte doelen staan hier ook (luchtfoto PDOK)
 VLOER = 0.07  # net boven de tegels van het plein
-ZIJ, KOP = 1.0, 3.0  # hoogte van het hek langs de zijkant en achter de doelen
 DOEL = (1.5, 2.0, 1.0)  # halve breedte, hoogte, diepte
-POORT = (9.0, 10.4)  # opening in de zijkant; schuin tegenover elkaar
 BAL = 0.11
 m = np.maximum
 
 
-def spijlen(M, deel, van, naar, laag, hoog, mat="metaal", stap=0.125, r=0.009):
-    """rij staande spijlen van van naar naar (x, y)"""
-    a, b = np.array(van, float), np.array(naar, float)
-    n = max(1, round(np.linalg.norm(b - a) / stap))
-    for t in np.arange(1, n) / n:
-        p = a + (b - a) * t
-        pijp(M, deel, [(*p, laag), (*p, hoog)], r, mat, 4)
-
-
-def hekdeel(M, van, naar, hoog, laag=0.0, vak=2.3):
-    """frame met palen, liggers en spijlen"""
-    a, b = np.array(van, float), np.array(naar, float)
-    n = max(1, round(np.linalg.norm(b - a) / vak))
-    z = [laag + (0.10 if laag == 0 else 0.0), hoog]
-    if hoog - laag > 1.6:
-        z.insert(1, (laag + hoog) / 2)
-    for h in z:
-        pijp(M, "hek", [(*a, h), (*b, h)], 0.024, "metaal", 7)
-    if laag == 0:
-        for t in np.arange(n + 1) / n:
-            p = a + (b - a) * t
-            blok(M, "hek", (p[0] - 0.035, p[1] - 0.035, 0), (p[0] + 0.035, p[1] + 0.035, hoog + 0.04), "kunststof")
-    spijlen(M, "hek", a, b, z[0], hoog)
-
-
-def hekken(M):
+def doelen(M):
+    """twee blauwe doelen van vierkante buis met spijlen, zonder net, zoals op een schoolplein"""
     b, h, d = DOEL
+    k_ = 0.04  # halve dikte van een paal
     for s in (1, -1):
-        # zijkant met een poort: links en rechts van de opening
-        hekdeel(M, (-L * s, B * s), (POORT[0] * s, B * s), ZIJ)
-        hekdeel(M, (POORT[1] * s, B * s), (L * s, B * s), ZIJ)
-        # achter de doelen hoog, met het doel als uitbouw
+        X = lambda x: (L + x) * s
+
+        def staaf(p, q, r, deel="doel", mat="lak2"):
+            """vierkante buis langs een as"""
+            blok(M, deel, np.minimum(p, q) - r, np.maximum(p, q) + r, mat)
+
         for k in (1, -1):
-            hekdeel(M, (L * s, b * k), (L * s, B * k), KOP)
-            spijlen(M, "hek", (L * s, b * k), ((L + d) * s, b * k), 0.10, h, "lak2")
-        hekdeel(M, (L * s, -b), (L * s, b), KOP, h + 0.02)
-        spijlen(M, "hek", ((L + d) * s, -b), ((L + d) * s, b), 0.10, h, "lak2")
-        # dak van het doel
-        for y in np.arange(-b + 0.125, b, 0.125):
-            pijp(M, "hek", [(L * s, y, h), ((L + d) * s, y, h)], 0.009, "lak2", 4)
-        for z in (0.10, h / 2, h):
-            P = [(L * s, -b, z), ((L + d) * s, -b, z), ((L + d) * s, b, z), (L * s, b, z)]
-            for p, q in zip(P, P[1:]):
-                pijp(M, "hek", [p, q], 0.02, "lak2", 6)
-        for k in (1, -1):
-            x, y = (L + d) * s, b * k
-            pijp(M, "hek", [(x, y, 0), (x, y, h)], 0.028, "lak2", 7)
-        # blauwe palen en lat
-        for k in (1, -1):
-            pijp(M, "doel", [((L - 0.03) * s, b * k, 0), ((L - 0.03) * s, b * k, h + 0.05)], 0.05, "lak2", 14)
-        pijp(M, "doel", [((L - 0.03) * s, -b - 0.05, h), ((L - 0.03) * s, b + 0.05, h)], 0.05, "lak2", 14)
+            staaf((X(0), b * k, 0), (X(0), b * k, h), k_)
+            staaf((X(d), b * k, 0), (X(d), b * k, h - 0.01), k_ * 0.7)
+            for z in (0.10, h / 2, h - 0.01):
+                staaf((X(0), b * k, z), (X(d), b * k, z), 0.018)
+            for x in np.linspace(0, d, 9)[1:-1]:
+                staaf((X(x), b * k, 0.10), (X(x), b * k, h - 0.01), 0.008, "spijl")
+        staaf((X(0), -b, h), (X(0), b, h), k_)
+        for z in (0.10, h / 2, h - 0.01):
+            staaf((X(d), -b, z), (X(d), b, z), 0.018)
+        for y in np.linspace(-b, b, 25)[1:-1]:
+            staaf((X(d), y, 0.10), (X(d), y, h - 0.01), 0.008, "spijl")
+            staaf((X(0), y, h - 0.01), (X(d), y, h - 0.01), 0.008, "spijl")
 
 
 def bal(M):
@@ -262,8 +233,8 @@ def speler(M):
 
 
 def publiek(M):
-    """toeschouwers langs het hek, in vijf groepen, elk in rust en juichend; verzonnen mensen"""
-    kleding = ["jas", "snavel", "leer", "veer", "muts", "stof", "dons", "bruin", "jas", "plaat"]
+    """toeschouwers langs de lijn, in vijf groepen, elk in rust en juichend; verzonnen mensen"""
+    kleding = ["jas", "snavel", "leer", "veer", "muts", "stof", "snavel", "bruin", "jas", "plaat"]
     vormen = {}
     for stand in ("rust", "juich"):
         for i, breed in enumerate((1.0, 1.12)):
@@ -298,14 +269,18 @@ def publiek(M):
             ]
             G, kies = soorten(R, *alles)
             N = Model()
-            stel(N, "x", R, G, 720, kies, binnen=0)
+            stel(N, "x", R, G, 600, kies, binnen=0)
             vormen[stand, i] = N.delen["x"][0]
     toeval = np.random.default_rng(5)
-    # x = noord, y = west: de verre kant is oost, dus y negatief; ook achter allebei de doelen
-    plek = [(x, -B - 0.75) for x in (-9.6, -8.7, -7.9, -5.2, -4.4, -3.5, -0.9, 0.0, 0.8, 3.1, 3.9, 6.6, 7.4, 8.3)]
-    plek += [(k * (L + 1.75), y) for k in (1, -1) for y in (-6.4, -5.5, -4.6, -3.7)]
-    for n, (x, y) in enumerate(plek):
-        x, y = x + toeval.uniform(-0.12, 0.12), y + toeval.uniform(-0.25, 0.05)
+    # x = noord, y = west: de verre kant is oost, dus y negatief. De eerste rij staat in de kuil, de tweede erachter op de
+    # rand; daar blijven de bomen vrij. Achter de doelen staan er ook een paar.
+    bomen, rand = (-17.4, -12.4, -5.1, 6.6, 11.6), 0.45 + 0.02
+    plek = [(x, -B - 1.5, 0) for x in np.arange(-16.4, 16.5, 1.12)]
+    plek += [(x, -B - 3.25, rand) for x in np.arange(-16.9, 17, 1.3) if min(abs(x - b) for b in bomen) > 0.6]
+    plek += [(k * (L + 0.7), y, 0) for k in (1, -1) for y in (-8.8, -7.8, -6.7, -5.5, -4.4, -3.3, 3.4, 4.5, 5.6, 6.6)]
+    plek.sort(key=lambda q: np.arctan2(q[0], -q[1]))  # buren in dezelfde groep
+    for n, (x, y, op) in enumerate(plek):
+        x, y = x + toeval.uniform(-0.12, 0.12), y + toeval.uniform(-0.15, 0.05)
         kijk = np.arctan2(-y * 0.8, -x * 0.5) + toeval.uniform(-0.2, 0.2)
         c, s, maat = np.cos(kijk), np.sin(kijk), toeval.uniform(0.9, 1.05)
         for stand in ("rust", "juich"):
@@ -315,7 +290,7 @@ def publiek(M):
             mat[q["m1"] == MAT["broek"]] = MAT[("broek", "stof", "broek", "bruin")[n % 4]]
             M.bij(
                 f"{stand}{n * 5 // len(plek)}",
-                (q["V"] * maat @ draai_ + (x, y, 0.02)) * PUBLIEK,
+                (q["V"] * maat @ draai_ + (x, y, 0.02 + op)) * PUBLIEK,
                 q["T"],
                 q["N"] @ draai_,
                 mat,
@@ -327,18 +302,18 @@ def publiek(M):
 if __name__ == "__main__":
     M = Model()
     vloer(M)
-    hekken(M)
-    for d in ("vloer", "hek", "doel"):
+    doelen(M)
+    for d in ("vloer", "spijl", "doel"):
         for q in M.delen[d]:
             q["V"] = q["V"] * HALF
     bal(M)
     M.schrijf(
         "voetbal",
-        dict(plek=PLEK, schaal=1 / HALF, half=(B, L), vloer=VLOER, zij=ZIJ, kop=KOP, doel=DOEL, poort=POORT, bal=BAL),
+        dict(plek=PLEK, schaal=1 / HALF, half=(B, L), vloer=VLOER, doel=DOEL, bal=BAL),
     )
     M = Model()
     speler(M)
     M.schrijf("speler", dict(heup=HEUP, schouder=SCHOUDER, dij=DIJ, boven=BOVEN, huid=MAT["huid"]))
     M = Model()
     publiek(M)
-    M.schrijf("publiek", dict(schaal=1 / PUBLIEK))
+    M.schrijf("publiek", dict(schaal=1 / PUBLIEK, rood=MAT["snavel"]))

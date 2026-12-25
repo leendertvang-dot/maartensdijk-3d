@@ -1,5 +1,8 @@
 """Muren, daken, goten, dakkapellen en schoorstenen wegschrijven."""
 
+import json
+import os
+
 import afwerking
 from bijzonder import *
 
@@ -21,6 +24,31 @@ def paneel(p):
         else ("hout_schutting", (0.7, 0.72, 0.7))
     )
 
+
+# --- dakkleur en zonnepanelen zoals op de luchtfoto (dakfoto.py) ---
+with open(os.path.join(BRON, "daken.json"), encoding="utf-8") as f:
+    DAKEN = json.load(f)
+anders = 0
+ROOD = {}  # een rij heeft meestal een soort pannen: de middelste waarde van de rij telt, dat vangt schaduw en bomen op
+for ps in gp.values():
+    w = [k[0] for k in (DAKEN.get(str(p.id)[-6:], {}).get("k") for p in ps) if k]
+    for p in ps:
+        ROOD[p.i] = float(np.median(w)) if len(w) > 2 else None
+for p in PN:
+    k = DAKEN.get(str(p.id)[-6:], {}).get("k")
+    if not k and ROOD.get(p.i) is not None:  # helemaal vol panelen: zoals de buren
+        k = [ROOD[p.i], 0, 0.5, 0.5, 0.5]
+    if not k or p.s != "huis" or p.pan == "riet":
+        continue
+    rood, licht = k[0] if ROOD.get(p.i) is None else ROOD[p.i], sum(k[2:]) / 3
+    soort = "pan_oranje" if rood > 0.24 else "pan_bruin" if rood > 0.13 else "pan_donker"
+    # wat vanaf de straat is gezien blijft staan, behalve als de foto duidelijk iets anders laat zien
+    if (soort == "pan_oranje") != (p.pan == "pan_oranje") or soort == "pan_bruin" and p.pan == "pan_donker":
+        anders += 1
+        p.pan = soort
+        t = {"pan_oranje": (0.88, 0.84, 0.88), "pan_bruin": (0.80, 0.74, 0.74), "pan_donker": (1.08, 1.05, 1.03)}[soort]
+        p.pt = tuple(np.array(t) * np.clip(licht / 0.5, 0.85, 1.15))
+print("daken met een andere kleur dan gedacht", anders)
 
 uoff = lambda x, y, u: float((x * u[0] + y * u[1]) % 50)
 DKP = {}
@@ -495,11 +523,29 @@ for p in PN:
     for f, w, z0, cel in lijst:
         nk += dakkapel(q, p, f, w, z0, cel)
 print("dakkapellen erbij", nk)
+# elk zonnepaneel bij zijn dakvlak zoeken; op dakvlakken met een dakkapel erin past het vaak niet meer
+ZON = {}
+for p in PN:
+    for x, y, ligt in DAKEN.get(str(p.id)[-6:], {}).get("zon", ()):
+        for i in p.fi:
+            q = FA[i]
+            if hasattr(q, "e1") and 14 < q.pitch < 62 and not getattr(q, "vol", False) and q.poly.contains(Point(x, y)):
+                z = q.m[2] - ((x - q.m[0]) * q.n[0] + (y - q.m[1]) * q.n[1]) / q.n[2]
+                c = np.array([x, y, z]) - q.m
+                ZON.setdefault(id(q), []).append(((c @ q.e1, c @ q.e2), (1.63, 0.96) if ligt else (0.96, 1.63)))
+                break
 for q in FA:
     p = PN[q.pi]
     if getattr(q, "vol", False):
         continue
-    if p.s != "huis" or q.pitch < 24 or q.pitch > 58 or q.a < 18 or not hasattr(q, "e1") or len(q.h):
+    if (
+        p.s != "huis"
+        or q.pitch < (14 if id(q) in ZON else 24)
+        or q.pitch > 62
+        or q.a < (7 if id(q) in ZON else 18)
+        or not hasattr(q, "e1")
+        or len(q.h)
+    ):
         continue
     c = q.o - q.m
     x = c @ q.e1
@@ -507,7 +553,7 @@ for q in FA:
     W_ = x.max() - x.min()
     H_ = y.max() - y.min()
     r = p.st.r
-    ok = lambda cx, cy, w, h: q.poly.buffer(-0.35).contains(
+    ok = lambda cx, cy, w, h, rand=0.35: q.poly.buffer(0.02 - rand).contains(
         Polygon(
             [
                 (q.m + q.e1 * (cx + a * w / 2) + q.e2 * (cy + b * h / 2))[:2]
@@ -515,27 +561,20 @@ for q in FA:
             ]
         )
     )
-    zuid = q.n[1] < 0.25 * np.hypot(*q.n[:2])
     v = r.random()
-    if zuid and v < 0.24 and p.st.pan != "riet":
-        nx, ny = int(min(6, (W_ - 1.2) // 1.04)), int(min(3, (H_ - 1.0) // 1.72))
-        while nx > 1 and ny > 0 and not ok(0, 0, nx * 1.04, ny * 1.72):
-            nx, ny = (nx - 1, ny) if nx >= ny * 2 else (nx, ny - 1)
-        if nx > 1 and ny > 0:
-            for ix in range(nx):
-                for iy in range(ny):
-                    opdak(
-                        q,
-                        (ix - (nx - 1) / 2) * 1.04,
-                        (iy - (ny - 1) / 2) * 1.72,
-                        1.0,
-                        1.68,
-                        "dak",
-                        (0.12, 0.13, 0.16),
-                        KEYS[p.i],
-                        0.09,
-                    )
-            nz += 1
+    n_ = sum(ok(*c, *m, 0.0) for c, m in ZON.get(id(q), ()))
+    if n_:
+        for c, m in ZON[id(q)]:
+            if ok(*c, *m, 0.0):
+                opdak(q, *c, *m, "dak", (0.12, 0.13, 0.16), KEYS[p.i], 0.09)
+        nz += 1
+    elif (getattr(p, "o", None) or {}).get("dr"):
+        if q.n[:2] @ p.front > 0.3 and q.a == max(FA[i].a for i in p.fi if FA[i].n[:2] @ p.front > 0.3):
+            s_ = 1 if q.e1[:2] @ np.array([-p.front[1], p.front[0]]) > 0 else -1
+            for f, g_ in p.o["dr"]:
+                cx = (x.min() + x.max()) / 2 + s_ * (f - 0.5) * W_
+                opdak(q, cx, y.min() + g_ * H_, 0.78, 1.0, "dak", (0.3, 0.3, 0.32), KEYS[p.i])
+                nv += 1
     elif v > 0.74 and p.st.pan != "riet":
         for cx in ([0] if W_ < 6 else [-W_ * 0.22, W_ * 0.22] if r.random() < 0.5 else [W_ * 0.2]):
             if ok(cx, H_ * 0.05, 0.78, 1.18):
@@ -557,8 +596,6 @@ print(
     sum(p.s == "huis" for p in PN),
 )
 if __name__ == "__main__":
-    import os
-
     os.makedirs(B + "dorp", exist_ok=True)
     BK.schrijf(B + "dorp")
 import d1 as DEEL1

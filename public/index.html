@@ -236,13 +236,13 @@
       </div>
       <p id="herhaling" hidden>Herhaling</p>
       <section id="stand" aria-label="Wedstrijd" hidden>
-        <p><span class="blauw">Blauw</span><b id="st_punten">0 - 0</b><span class="oranje">Oranje</span></p>
+        <p><span class="blauw">Blauw</span><b id="st_punten">0 - 0</b><span class="rood">Rood</span></p>
         <b id="st_tijd">0:00</b>
         <button id="st_stop">Stoppen</button>
       </section>
       <p id="roep" aria-live="assertive" hidden></p>
       <section id="vooraf" aria-label="Niveau kiezen" hidden>
-        <h2>Hoe goed is Oranje?</h2>
+        <h2>Hoe goed is Rood?</h2>
         <button data-niveau="makkelijk">Makkelijk</button>
         <button data-niveau="normaal">Normaal</button>
         <button data-niveau="moeilijk">Moeilijk</button>
@@ -280,6 +280,14 @@
       </div>
       <div id="melding" role="status"></div>
       <div id="joy" aria-hidden="true"><i></i></div>
+      <div id="draai" role="status">
+        <svg viewBox="0 0 24 24">
+          <rect x="8" y="2.500" width="10" height="17" rx="2" />
+          <path d="M3 14a7 7 0 0 0 7 7M10 21l-2.700.8M10 21l-.8-2.700" />
+        </svg>
+        <p>Draai je telefoon een kwartslag, dan zie je meer van het dorp.</p>
+        <button class="kaal">Toch staand spelen</button>
+      </div>
     </div>
 
     <dialog id="kaart" aria-label="Kaart van Maartensdijk">

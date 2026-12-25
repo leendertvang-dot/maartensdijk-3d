@@ -1,4 +1,4 @@
-// De voetballers in beeld: zes poppen die rennen, schieten en duiken, en de camera langs de zijlijn.
+// De voetballers in beeld: tien poppen die rennen, schieten en duiken, en de camera langs de zijlijn.
 import * as T from 'three';
 import { Voertuig, laadModel } from './voertuig.js';
 import { KOP } from './glsl.js';
@@ -7,10 +7,10 @@ import { HERHAAL, TRUC } from './wedstrijd.js';
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   hoekje = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
   demp = (van, naar, dt, k) => van + (naar - van) * (1 - Math.exp(-dt * k));
-const NRS = [27, 28, 29, 30, 31, 8], // bewegingsnummers
+const NRS = [27, 28, 29, 30, 31, 8, 35, 36, 37, 38], // bewegingsnummers
   SHIRT = [
     [0.012, 0.075, 0.42],
-    [0.72, 0.16, 0.012],
+    [0.52, 0.008, 0.012],
   ],
   KEEPER = [
     [0.5, 0.46, 0.03],
@@ -44,7 +44,7 @@ class Pop extends Voertuig {
       };
     // huidskleur per speler; de rest van de materialen blijft gedeeld
     const huid = model.huid;
-    U.uMa.value[huid].set(...HUID[(s.i + s.ploeg * 2) % 3], 0.55);
+    U.uMa.value[huid].set(...HUID[(s.i * 2 + s.ploeg) % 3], 0.55);
     this.romp = groep([0, 0, model.heup[2]], this.lijf);
     this.deel('romp', this.romp, o).material = mat;
     this.deel('hoofd' + ((s.i + s.ploeg) % 2), this.romp, o);
@@ -299,12 +299,13 @@ const pijlFrag =
 
 const PUBLIEK = 33, // bewegingsnummer
   GROEPEN = 5;
-/** toeschouwers achter het hek; ze springen op bij een doelpunt */
+/** toeschouwers langs de lijn; ze springen op bij een doelpunt */
 class Publiek extends Voertuig {
   constructor(M, model, veld) {
     super(M, model, PUBLIEK);
     this.U.uLak.value.set(...SHIRT[0]);
     this.U.uLak2.value.set(0.035, 0.055, 0.1); // spijkerbroek
+    this.U.uMa.value[model.rood].set(...SHIRT[1], 0.7); // supporters van rood
     this.g.scale.setScalar(model.schaal);
     this.groepen = Array.from({ length: GROEPEN }, (_, i) => {
       const g = new T.Group();
@@ -316,7 +317,7 @@ class Publiek extends Voertuig {
         k: 0,
       };
     });
-    this.p.set(veld.x, 0, veld.z);
+    this.p.set(veld.x, veld.y, veld.z);
   }
   p = new T.Vector3();
   q = new T.Quaternion();
@@ -400,7 +401,10 @@ export class Spelers {
     const { sch } = this.publiek,
       { x, z, m } = this.veld,
       [b, l] = m.half;
-    sch.userData.bol = new T.Box3(new T.Vector3(x - b, 0, z - l - 3), new T.Vector3(x + b + 2, 2.5, z + l + 3));
+    sch.userData.bol = new T.Box3(
+      new T.Vector3(x - b, this.veld.y, z - l - 3),
+      new T.Vector3(x + b + 4, 2.5, z + l + 3),
+    );
     if (aan) {
       this.publiek.zet(this.publiek.p, this.publiek.q);
       this.M.sch.add(sch);
@@ -467,8 +471,10 @@ export class Spelers {
       for (const n of ['x', 'z', 'loop', 'truc', 'schop', 'kop'])
         if (Math.abs(b[n] - a[n]) < 0.5) p.s[n] = tussen(a[n], b[n]);
       const { s } = p;
-      p.beweeg(veld.x, veld.z, veld.m.vloer, this.tijd, dt * HERHAAL.traag, { laadt: i === f.laadt ? f.kracht : 0 });
-      veld.vloer.uSpeler.value[i].set(s.x + veld.x, veld.m.vloer, s.z + veld.z, 1);
+      p.beweeg(veld.x, veld.z, veld.y + veld.m.vloer, this.tijd, dt * HERHAAL.traag, {
+        laadt: i === f.laadt ? f.kracht : 0,
+      });
+      veld.vloer.uSpeler.value[i].set(s.x + veld.x, veld.y + veld.m.vloer, s.z + veld.z, 1);
       p.s = echt;
     });
     this.hp = [x, y, z];
@@ -497,17 +503,17 @@ export class Spelers {
       t = doel ? w.sinds : 0;
     this.poppen.forEach((p, i) => {
       const s = w.spelers[i];
-      p.beweeg(veld.x, veld.z, veld.m.vloer, this.tijd, Math.min(dt, 0.1), {
+      p.beweeg(veld.x, veld.z, veld.y + veld.m.vloer, this.tijd, Math.min(dt, 0.1), {
         laadt: s === w.heeft && w.isBaas(s) ? w.kracht : 0,
         feest: doel && s.juich > 0 && !s.keeper,
         sip: doel && !s.juich && !s.keeper && t > 0.6,
         t,
       });
-      U.uSpeler.value[i].set(s.x + veld.x, veld.m.vloer, s.z + veld.z, 1);
+      U.uSpeler.value[i].set(s.x + veld.x, veld.y + veld.m.vloer, s.z + veld.z, 1);
     });
     this.mik.visible = w.mikt;
     if (w.mikt) {
-      this.mik.position.set(w.mik.x + veld.x, w.mik.y + veld.m.vloer, veld.m.half[1] * w.mikKant + veld.z);
+      this.mik.position.set(w.mik.x + veld.x, w.mik.y + veld.y + veld.m.vloer, veld.m.half[1] * w.mikKant + veld.z);
       this.mik.scale.setScalar(0.3 - 0.12 * w.kracht);
       this.mik.lookAt(this.M.cam.position);
       this.MU.uKracht.value = w.kracht;
@@ -516,7 +522,7 @@ export class Spelers {
       const s = w.baas[i];
       m.visible = !!s && !doel;
       if (!s) return;
-      m.position.set(s.x + veld.x, veld.m.vloer + 2.02 + 0.04 * Math.sin(this.tijd * 4), s.z + veld.z);
+      m.position.set(s.x + veld.x, veld.y + veld.m.vloer + 2.02 + 0.04 * Math.sin(this.tijd * 4), s.z + veld.z);
       m.scale.setScalar(0.17);
       m.quaternion.copy(this.M.cam.quaternion);
     });
@@ -526,7 +532,7 @@ export class Spelers {
   /** camera schuin van boven langs de westelijke zijlijn, loopt mee met de bal; geeft wat M.teken nodig heeft */
   camera(dt, staand) {
     if (this.terug >= 0) {
-      // achter het doel over het hek, of laag naast de paal
+      // hoog achter het doel, of laag naast de paal
       const [bx, by, bz] = this.hp,
         kant = Math.sign(this.film.at(-1).bal[2]) || 1,
         l = this.veld.m.half[1],
@@ -535,7 +541,7 @@ export class Spelers {
         dz = bz - z;
       return {
         x: x + this.veld.x,
-        y,
+        y: y + this.veld.y,
         z: z + this.veld.z,
         kijk: Math.atan2(-dx, -dz),
         hoogte: Math.atan2(Math.max(0.7, by) - y, Math.max(1.5, Math.hypot(dx, dz))),
@@ -547,7 +553,12 @@ export class Spelers {
       feest = fase === 'doel' && this.w.sinds > 0.9 ? 1 : 0,
       // bij het mikken schuift het beeld naar het doel
       voor = this.w.mikt ? 1.6 : 0,
-      mik = feest ? [held.x, held.z] : [p.x * 0.55 + jij.x * 0.12, klem(p.z * 0.8 + jij.z * 0.12 + voor, -10.5, 10.5)],
+      mik = feest
+        ? [held.x, held.z]
+        : [
+            p.x * 0.55 + jij.x * 0.12,
+            klem(p.z * 0.8 + jij.z * 0.12 + voor, 3.5 - this.veld.m.half[1], this.veld.m.half[1] - 3.5),
+          ],
       k = 1 - Math.exp(-dt * 3.2);
     this.oog ||= [...mik];
     this.dicht = demp(this.dicht || 0, feest, dt, feest ? 2.6 : 6);
@@ -562,7 +573,7 @@ export class Spelers {
       dz = mz - z;
     return {
       x: x + this.veld.x,
-      y,
+      y: y + this.veld.y,
       z: z + this.veld.z,
       kijk: Math.atan2(-dx, -dz),
       hoogte: -Math.atan2(y - tussen(0.6, 1), Math.hypot(dx, dz)),

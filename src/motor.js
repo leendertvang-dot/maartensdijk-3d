@@ -833,6 +833,30 @@ export class Motor {
     if (i < 0 || j < 0 || i >= w || j >= h) return true;
     return !!((this.bots[j * Math.ceil(w / 8) + (i >> 3)] >> (i & 7)) & 1);
   }
+  /** hoeveel de grond hier onder de straat ligt: het verdiepte schoolplein, langs de rand loopt het af */
+  diepte(x, z) {
+    const { rand, diep, trap } = this.I.kuil,
+      y = -z;
+    this.kuilDoos ||= [0, 1].flatMap((i) => [Math.min(...rand.map((p) => p[i])), Math.max(...rand.map((p) => p[i]))]);
+    const [x0, x1, y0, y1] = this.kuilDoos;
+    if (x < x0 || x > x1 || y < y0 || y > y1) return 0;
+    let binnen = false,
+      d = 1e9;
+    for (let i = 0, j = rand.length - 1; i < rand.length; j = i++) {
+      const [ax, ay] = rand[i],
+        [bx, by] = rand[j],
+        ux = bx - ax,
+        uy = by - ay,
+        t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy)));
+      if (ay > y !== by > y && x < ax + (ux * (y - ay)) / uy) binnen = !binnen;
+      d = Math.min(d, Math.hypot(x - ax - ux * t, y - ay - uy * t));
+    }
+    return binnen ? -diep * Math.min(1, (d + 0.1) / trap) : 0;
+  }
+  /** hoogte van de grond waar je op loopt of rijdt; de overweg in trein.js doet daar iets bij */
+  ophoging(x, z) {
+    return this.diepte(x, z);
+  }
   /** daken, boomkronen en masten samen */
   hoogte(x, z) {
     return Math.max(this.dakhoogte(x, z), this.G.kroonhoogte(x, z), this.bakens?.hoogte(x, z) || 0);

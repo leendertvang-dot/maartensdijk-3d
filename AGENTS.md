@@ -57,11 +57,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                     |
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                  |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat         |
+| `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                      |
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen             |
 | `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                              |
 | `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                         |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar        |
-| `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: hek, doelen, bal, dribbelen, schieten   |
+| `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: doelen, bal, dribbelen, schieten, uit   |
 | `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen     |
 | `spelers.js`                | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling      |
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                    |
@@ -76,6 +77,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                       |
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                               |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                   |
+| `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                    |
 | `pad.js`                    | Spelcontroller                                                                          |
 | `taal.js`, `engels.js`      | Vertalen, en de Engelse zinnen                                                          |
 | `laad.js`                   | Laden en uitpakken in workers                                                           |
@@ -93,8 +95,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `kerkmaat.py`, `kerk.py`             | De Dorpskerk: maten en dakvlakken; toren, spits, ramen, goten en topgevels            |
 | `leien.py`                           | De leien op die kerk, als eigen plaatje `lagen_x.webp`                                |
 | `huis.py`                            | Schrijft muren, daken, goten, dakkapellen en schoorstenen weg                         |
+| `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`       |
 | `afwerking.py`                       | Metselwerk boven ramen, regenpijpen, luifels en lampen bij gewone huizen              |
 | `bodem.py`, `tuin.py`, `ding.py`     | Straten en water, tuinen en heggen, bomen en straatmeubilair                          |
+| `schoolplein.py`                     | Het verdiepte plein van de Kingschool: traptreden en drie groene schuurtjes           |
 | `tolweg.py`                          | De Tolakkerweg: strepen, zebra's, haaientanden en de wegwijzer op de rotonde          |
 | `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                          |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
@@ -136,6 +140,8 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/f35.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
+
+`python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
 
 Gebruik `snel` zolang gebouwen op hun plek blijven. Reken het licht opnieuw uit als gebouwen, bomen of hoge heggen
 erbij komen of verdwijnen.
@@ -239,10 +245,10 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
 - De belichting past zich aan de plek aan. Vergelijk helderheid daarom nooit met een enkel beeld direct na een sprong:
   `test/beeld.mjs` wacht daar zelf op.
 - Alles wat beweegt heeft een nummer dat in de alfa van de kleurbuffer staat (`1 - nummer / 255`), zodat `beeld.js` weet
-  hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8 een voetballer, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
+  hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8, 27 tot 31 en 35 tot 38 de voetballers, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  27 tot 31 de andere voetballers, 32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.

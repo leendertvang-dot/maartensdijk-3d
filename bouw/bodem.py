@@ -1,5 +1,6 @@
 """Straten, stoepen, groen, water, oevers, bruggen, snelweg en spoor."""
 
+import schoolplein
 from huis import *
 
 RH = 0.25
@@ -119,7 +120,7 @@ for e in T:
         T2 += [(e[0], e[1].intersection(ROOD), "asfalt_rood", e[3], e[4]), (e[0], e[1].difference(ROOD), *e[2:])]
     else:
         T2.append(e)
-T = T2
+T = schoolplein.graaf(T2)
 BT_ = dict(
     klinkers_rood=(1.0, 1.0, 1.0),
     klinkers_grijs=(0.92, 0.91, 0.89),
@@ -153,6 +154,8 @@ rast(ERF, 8, SO)
 for s, g, l, t, z in T:
     rast([g], 100 + round(ZS[s] * 100), HZ)
     rast([g], CODE[s], SO)
+rast([schoolplein.RAND], 103, HZ)
+rast([schoolplein.RAND], CODE["plein"], SO)
 rast(OEV, 90, HZ)
 rast(OEV, 20, SO)
 rast(W, 40, HZ)
@@ -233,6 +236,7 @@ if 1:
                         n=(0, 0, 1),
                     )
     print("streepjes", nm)
+    schoolplein.leg(globals())
     # ---- water: bodemwand en oevers ----
     WU = unie(W)
     wt = shapely.prepare(WU)
@@ -530,7 +534,7 @@ TE = [(x[0][0], geo(x[1], x[2])) for x in D["top"]["terrein_vlak"]]
 BOS2 = []
 print(collections.Counter(a for a, b in TE))
 for a, g in TE:
-    g = g.intersection(BU).difference(BIN)
+    g = g.intersection(BU).difference(BIN).difference(schoolplein.RAND)
     if g.is_empty:
         continue
     l, t = LT.get(a, ("weide", (1, 1, 1)) if "bos" not in a else ("aarde", (0.8, 0.86, 0.62)))

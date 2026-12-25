@@ -16,12 +16,15 @@ await p.addInitScript(() => {
   let rij = [],
     t = 0;
   window.requestAnimationFrame = (f) => rij.push(f);
-  window.__frame = (n = 1) => {
+  let nu = 0;
+  // met ms erbij duurt het beeld voor het spel precies zo lang, voor het nabootsen van een traag apparaat
+  window.__frame = (n = 1, ms) => {
     for (let i = 0; i < n; i++) {
       t += 33;
+      nu = ms ? nu + ms : performance.now() + t;
       const l = rij;
       rij = [];
-      for (const f of l) f(performance.now() + t);
+      for (const f of l) f(nu);
       window.__md?.M.R.getContext().finish();
     }
   };
@@ -60,8 +63,32 @@ await wacht(() => window.__md?.R.vloot.chinook && __md.V.klaar);
 await p.evaluate(() => __md.M.maat(innerWidth, innerHeight, 1));
 await stap(2);
 
-// ---- helikopter ----
-await p.click('#b_heli');
+const knoppen = (o = {}) =>
+  p.evaluate((o) => {
+    __pad = {
+      connected: true,
+      mapping: 'standard',
+      axes: o.as || [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, (_, i) => ({ value: o.in?.includes(i) ? 1 : 0 })),
+    };
+    __frame(1);
+  }, o);
+/** een knop indrukken en weer loslaten */
+const druk = async (nr) => {
+    await knoppen({ in: [nr] });
+    await knoppen();
+  },
+  PAD_KNOP = { a: 0, b: 1, y: 3, terug: 8, start: 9, op: 12, neer: 13, links: 14, rechts: 15 },
+  actief = () => p.evaluate(() => document.activeElement?.id || document.activeElement?.textContent);
+
+// ---- helikopter, gekozen met de controller op het startscherm ----
+await druk(PAD_KNOP.links);
+assert.equal(await actief(), 'taalknop', 'Omhoog of links begint niet onderaan');
+await druk(PAD_KNOP.rechts);
+assert.equal(await actief(), 'loop', 'Het kruisje loopt niet rond op het startscherm');
+for (let i = 0; i < 10 && (await actief()) !== 'b_heli'; i++) await druk(PAD_KNOP.rechts);
+assert.equal(await actief(), 'b_heli', 'Het kruisje komt niet bij de helikopter');
+await druk(PAD_KNOP.a);
 await wacht(() => __md.R.v);
 assert.equal(await soort(), 'heli');
 await stap(2);
@@ -191,7 +218,7 @@ await p.keyboard.press('k');
 console.log('Chinook geland na', (await reken(120, '!R.v')).toFixed(1), 's');
 assert.equal(await soort(), null, 'De Chinook landt niet');
 
-// ---- voetbalveld: door de poort naar binnen, dribbelen, schieten en scoren, de bal blijft binnen het hek ----
+// ---- voetbalveld: dribbelen, schieten en scoren, en de bal komt terug als hij wegrolt ----
 await p.evaluate(() => {
   const { S, VB } = __md;
   S.zet(VB.x, VB.z + 5, 0);
@@ -217,45 +244,51 @@ const voet = await p.evaluate(() => {
   r.zij = Math.abs(VB.p.x);
   // van zes meter voor het doel hard schieten met de spatiebalk
   VB.opnieuw();
-  VB.p.z = -8;
-  S.zet(VB.x, VB.z - 6.8, 0);
+  VB.p.z = -11.8;
+  S.zet(VB.x, VB.z - 10.6, 0);
   __voetbal(2, (t) => (S.t.op = t < 0.5 ? 1 : 0));
   r.doelpunten = VB.doelpunten;
   __voetbal(3);
   r.terug = Math.hypot(VB.p.x, VB.p.z);
-  // honderd lage schoten alle kanten op: nooit door het hek heen
-  r.door = 0;
+  // honderd lage schoten alle kanten op: zonder hek rollen ze weg, maar ze komen altijd terug op de stip
+  r.weg = r.kwijt = 0;
   for (let i = 0; i < 100; i++) {
     VB.opnieuw();
     VB.p.x = ((i * 37) % 14) - 7;
     VB.p.z = ((i * 53) % 24) - 12;
     const a = i * 2.4;
     VB.v.set(Math.cos(a) * 24, 0.5, Math.sin(a) * 24);
-    for (let j = 0; j < 90; j++) {
+    let ver = 0;
+    for (let j = 0; j < 240; j++) {
       VB.tik(1 / 30, null);
-      const { x, z } = VB.p,
-        u = z * Math.sign(x);
-      if (Math.abs(x) > 8.05 && VB.waar === 'veld' && !(u > 8.9 && u < 10.5)) r.door++;
-      if (Math.abs(z) > 14.05 && VB.waar === 'veld') r.door++;
+      ver = Math.max(ver, Math.abs(VB.p.x));
     }
+    if (ver > 10.2) r.weg++;
+    if (Math.abs(VB.p.x) > 17.5 || Math.abs(VB.p.z) > 25.3) r.kwijt++;
   }
   VB.opnieuw();
-  // het hek houdt je tegen, door de poort kun je erin
-  S.zet(VB.x + 10, VB.z, Math.PI / 2);
+  // er staat geen hek: je loopt overal zo het veld op, maar niet door het doel
+  S.zet(VB.x + 12.5, VB.z, Math.PI / 2);
   __voetbal(4, () => (S.t.v = 1));
-  r.hek = S.x - VB.x;
-  S.zet(VB.x + 10, VB.z + 9.7, Math.PI / 2);
+  r.op = S.x - VB.x;
+  S.zet(VB.x, VB.z - 19.6, Math.PI);
   __voetbal(4, () => (S.t.v = 1));
-  r.poort = S.x - VB.x;
+  r.net = S.z - VB.z;
+  // het plein ligt verdiept en de schuurtjes zijn dicht
+  const { M } = __md;
+  r.diep = [M.ophoging(VB.x, VB.z), M.ophoging(VB.x + 12.3, VB.z + 10), M.ophoging(VB.x + 20, VB.z)];
+  r.schuur = S.vast(VB.x - 18.5, VB.z - 11.6);
   return r;
 });
 console.log('voetbal', JSON.stringify(voet));
 assert.ok(voet.dribbel > 4 && voet.zij < 1.5, 'De bal gaat niet mee met dribbelen');
 assert.ok(voet.doelpunten >= 1, 'Een schot voor het doel telt niet');
 assert.ok(voet.terug < 0.5, 'De bal komt niet terug op de stip');
-assert.equal(voet.door, 0, 'De bal vliegt door het hek');
-assert.ok(voet.hek > 8, 'Je loopt door het hek');
-assert.ok(voet.poort < 7, 'Je kunt niet door de poort naar binnen');
+assert.ok(voet.weg > 20 && voet.kwijt === 0, 'De bal komt niet terug als hij van het veld rolt');
+assert.ok(voet.op < 9, 'Je kunt niet zo het veld op lopen');
+assert.ok(voet.net < -18.5, 'Je loopt dwars door het doel');
+assert.ok(voet.diep[0] < -0.4 && voet.diep[1] < -0.1 && voet.diep[1] > -0.4 && !voet.diep[2], 'Het plein is niet diep');
+assert.ok(voet.schuur, 'Je loopt door het schuurtje');
 
 // ---- wedstrijd: begint met V, twee ploegen spelen, klok en punten, einde en terug naar lopen ----
 await p.keyboard.press('v');
@@ -266,6 +299,20 @@ await p.click('#vooraf [data-niveau=makkelijk]');
 await stap(4);
 assert.equal(await p.isVisible('#vooraf'), false);
 await foto('wedstrijd');
+// op een traag apparaat rekent de wedstrijd in kleine stappen, niet met een kwart seconde tegelijk
+const stappen = await p.evaluate(() => {
+  const [W] = __md.wedstrijd(),
+    echt = W.stap,
+    uit = [];
+  W.stap = (dt, ...rest) => (uit.push(dt), echt.call(W, dt, ...rest));
+  __frame(1, 250);
+  delete W.stap;
+  return uit;
+});
+assert.ok(
+  stappen.length === 5 && Math.max(...stappen) < 0.0501 && Math.abs(stappen.reduce((a, b) => a + b, 0) - 0.25) < 1e-6,
+  'De wedstrijd rekent op een traag apparaat niet in kleine stappen: ' + stappen,
+);
 // de toetsen: X passen en afpakken, C schieten, Z rennen
 const bal = (wie) =>
   p.evaluate((wie) => {
@@ -275,7 +322,7 @@ const bal = (wie) =>
     W.rnd = () => 0.3;
     const h = W.spelers[wie];
     W.pak(h);
-    if (wie > 2) {
+    if (wie > 4) {
       const j = W.jij;
       j.x = h.x;
       j.z = h.z - 3; // voor hem, aan de kant van je eigen doel
@@ -306,7 +353,7 @@ const vaart = async (...k) => {
 const gewoon = await vaart('KeyD'),
   hard = await vaart('KeyD', 'KeyZ');
 assert.ok(hard > gewoon + 0.5, `Z rent niet harder: ${gewoon} en ${hard}`);
-await bal(3);
+await bal(5);
 await p.keyboard.down('KeyX');
 let blauw = false;
 for (let i = 0; i < 15 && !blauw; i++) {
@@ -324,7 +371,7 @@ await p.evaluate(() => {
 const potje = await p.evaluate(() => {
   const [W, SP] = __md.wedstrijd(),
     { VB, S } = __md,
-    r = { herhaling: 0, kop: 0, truc: 0, slidings: 0, feest: 0, schoten: 0, oranje: 0, buiten: 0, stil: 0 },
+    r = { herhaling: 0, kop: 0, truc: 0, slidings: 0, feest: 0, schoten: 0, rood: 0, buiten: 0, uit: 0, stil: 0 },
     schop = W.op.schop;
   W.op.schop = (k) => (r.schoten++, schop(k));
   W.op.glij = () => r.slidings++;
@@ -341,7 +388,7 @@ const potje = await p.evaluate(() => {
       x,
       z,
       sprint: true,
-      schiet: bal ? j.z > 4 && i % 60 < 30 : W.naar === j && VB.p.y > 0.8 ? i % 6 < 3 : i % 400 === 0,
+      schiet: bal ? j.z > 8 && i % 60 < 30 : W.naar === j && VB.p.y > 0.8 ? i % 6 < 3 : i % 400 === 0,
       hoog: bal && i % 170 < 2,
       truc: bal && i % 110 < 2,
     });
@@ -357,8 +404,9 @@ const potje = await p.evaluate(() => {
     if (i % 6 === 0) SP.tik(0.1);
     if (W.fase === 'doel' && W.held.v > 3) r.feest++;
     VB.tik(1 / 60, null);
-    if (W.heeft?.ploeg === 1) r.oranje++;
-    if (VB.waar === 'veld' && Math.abs(VB.p.x) > 8.05 && VB.p.y < 1) r.buiten++;
+    if (W.heeft?.ploeg === 1) r.rood++;
+    if (W.fase === 'uit') r.uit++;
+    if (VB.waar === 'veld' && Math.abs(VB.p.x) > 10.2 && VB.p.y < 1) r.buiten++;
     if (Math.hypot(VB.p.x - lx, VB.p.z - lz) < 1.5) r.stil = Math.max(r.stil, ++vast / 60);
     else [vast, lx, lz] = [0, VB.p.x, VB.p.z];
   }
@@ -368,18 +416,19 @@ const potje = await p.evaluate(() => {
 });
 console.log('wedstrijd', JSON.stringify(potje));
 assert.equal(potje.fase, 'klaar', 'De wedstrijd stopt niet');
-assert.ok(potje.stand[0] > 0 && potje.schoten > 20 && potje.oranje > 300, 'Er wordt niet echt gespeeld');
+assert.ok(potje.stand[0] > 0 && potje.schoten > 20 && potje.rood > 300, 'Er wordt niet echt gespeeld');
 assert.ok(potje.slidings > 3 && potje.feest > 30, 'Geen slidings of niemand juicht');
 assert.ok(potje.kop > 0 && potje.truc > 3, 'Niemand kopt of maakt een schijnbeweging');
 assert.ok(potje.herhaling > 60, 'Geen herhaling na een doelpunt');
-assert.ok(potje.stil < 12 && !potje.buiten, 'De bal blijft ergens hangen of gaat door het hek');
+assert.ok(potje.uit > 0, 'De bal gaat nooit uit');
+assert.ok(potje.stil < 12 && !potje.buiten, 'De bal blijft ergens hangen of blijft buiten het veld');
 await stap(2);
 assert.ok(await p.isVisible('#einde'), 'Geen uitslag');
 assert.equal(await p.locator('#e_cijfers tr').count(), 3);
 await p.click('#e_weer');
 await stap(2);
 assert.equal(await p.textContent('#st_punten'), '0 - 0');
-// met z'n tweeen: de pijltjes besturen Oranje en niet Blauw
+// met z'n tweeen: de pijltjes besturen Rood en niet Blauw
 await p.keyboard.press('v');
 await stap(2);
 await p.keyboard.press('v');
@@ -576,16 +625,6 @@ for (let i = 0; i < 8; i++) {
 assert.equal(await p.isVisible('#gids'), false);
 
 // ---- spelcontroller ----
-const knoppen = (o = {}) =>
-  p.evaluate((o) => {
-    __pad = {
-      connected: true,
-      mapping: 'standard',
-      axes: o.as || [0, 0, 0, 0],
-      buttons: Array.from({ length: 17 }, (_, i) => ({ value: o.in?.includes(i) ? 1 : 0 })),
-    };
-    __frame(1);
-  }, o);
 const y0 = await p.evaluate(() => __md.R.v.pos.y);
 await knoppen({ in: [7] });
 await reken(1.5);
@@ -602,6 +641,18 @@ assert.ok(await p.isVisible('#menu'));
 await knoppen({ in: [1] });
 await knoppen();
 assert.equal(await p.isVisible('#menu'), false);
+// de knop terug opent de kaart en B sluit hem weer
+await druk(PAD_KNOP.terug);
+assert.ok(await p.isVisible('#kaart'), 'De controller opent de kaart niet');
+await druk(PAD_KNOP.b);
+assert.equal(await p.isVisible('#kaart'), false, 'De controller sluit de kaart niet');
+// op de kaart kies je met het kruisje een plek
+await druk(PAD_KNOP.terug);
+for (let i = 0; i < 20 && !(await actief()).startsWith('Dorpskerk'); i++) await druk(PAD_KNOP.neer);
+assert.match(await actief(), /^Dorpskerk/, 'Het kruisje komt niet bij de borden op de kaart');
+await druk(PAD_KNOP.a);
+assert.equal(await p.isVisible('#kaart'), false, 'A kiest de plek niet');
+await wacht(() => Math.hypot(__md.R.v.pos.x + 974.5, __md.R.v.pos.z + 15.5) < 40);
 await p.evaluate(() => (__pad = null));
 
 // ---- Engels ----
@@ -627,6 +678,53 @@ assert.deepEqual(
   terug.filter((x) => en.includes(x) && !nl.includes(x) && /[a-z]{2}/.test(x) && !/\d/.test(x)),
   [],
   'Terug naar het Nederlands laat iets Engels staan',
+);
+// ---- traag apparaat: beelden van een kwart tel geven hetzelfde als beelden van een zestigste ----
+const traag = await p.evaluate(() => {
+  const { R, M, VB } = __md,
+    { auto, heli, f35, chinook } = R.vloot;
+  // een lege, vlakke wereld
+  Object.assign(M, { vast: () => false, hinder: () => false, bodem: () => 1, hoogte: () => -100, dakhoogte: () => 0 });
+  const rij = (v, dt, pedalen, meet) => {
+    v.neerzetten(0, 0, 0);
+    Object.assign(v, { versnelling: 1, schakel: 0, toeren: 1, motor: true });
+    if (v.traag) Object.assign(v.traag, { v: 0, z: 0, d: 0, h: 0 }); // de Chinook reageert vertraagd
+    Object.assign(v.in, pedalen);
+    for (let t = 0; t < 4 - 1e-9; t += dt) v.tik(dt);
+    return meet(v);
+  };
+  const beide = (v, pedalen, meet) => [1 / 60, 0.25].map((dt) => +rij(v, dt, pedalen, meet).toFixed(2));
+  const uit = {
+    auto: beide(auto, { gas: 1, rem: 0, stuur: 0, hand: 0 }, (v) => v.snelheid),
+    heli: beide(heli, { v: 0, d: 0, z: 0, h: 1 }, (v) => v.pos.y),
+    f35: beide(f35, { v: 0, d: 0, z: 0, h: 1 }, (v) => v.pos.y),
+    chinook: beide(chinook, { v: 0, d: 0, z: 0, h: 1 }, (v) => v.pos.y),
+  };
+  // de voetbal rolt in een tel even ver
+  uit.bal = [1 / 60, 0.25].map((dt) => {
+    VB.opnieuw();
+    VB.v.set(0, 0, -6);
+    for (let t = 0; t < 1 - 1e-9; t += dt) VB.tik(dt, null);
+    return +(-VB.p.z).toFixed(2);
+  });
+  // een muur die steeds half in de rotor zit duwt per tel even hard, bij elke beeldsnelheid
+  M.hoogte = (x) => (x > heli.pos.x ? 1000 : -100);
+  uit.duw = [1 / 60, 1 / 30, 1 / 20].map((dt) => {
+    heli.pos.set(0, 5, 0);
+    heli.v.set(0, 0, 0);
+    for (let t = 0; t < 1 - 1e-9; t += dt) heli.bots(dt);
+    return +-heli.pos.x.toFixed(2);
+  });
+  return uit;
+});
+console.log('traag apparaat', JSON.stringify(traag));
+for (const soort of ['auto', 'heli', 'f35', 'chinook', 'bal']) {
+  const [vlot, sloom] = traag[soort];
+  assert.ok(vlot > 1 && Math.abs(sloom - vlot) < vlot * 0.08, `${soort} gedraagt zich anders op een traag apparaat`);
+}
+assert.ok(
+  traag.duw.every((d) => Math.abs(d - 7.2) < 0.2),
+  'Een muur duwt niet bij elke beeldsnelheid even hard',
 );
 await b.close();
 s.stop();
