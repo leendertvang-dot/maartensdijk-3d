@@ -1,4 +1,5 @@
 // Bomen (3 niveaus), struiken, heggenrand en gras
+import { dunner } from './dunner.js';
 import * as T from 'three';
 import { KOP, LAND, LICHT, VLAKTE } from './glsl.js';
 import { FOTO } from './omgeving.js';
@@ -538,6 +539,30 @@ function raak(g) {
   g.setAttribute('a_t', new T.BufferAttribute(A, 4, true));
   g.setAttribute('a_b', new T.BufferAttribute(B, 4, true));
 }
+/** hoe ver een model reikt vanaf zijn plek op de grond, in meters */
+export function reik(g) {
+  const p = g.attributes.position;
+  let r = 0;
+  for (let i = 0; i < p.count; i++) r = Math.max(r, Math.hypot(p.getX(i), p.getY(i), p.getZ(i)) * 0.001);
+  return r;
+}
+/** Zet vooraan in de lijst wat in beeld is; van de rest blijft bewaard waar het staat. Geeft hoeveel, en of er iets schoof. */
+export function vooraan(a, b, n, ziet) {
+  const A = new Uint32Array(a.buffer, a.byteOffset, n * 4),
+    B = new Uint32Array(b.buffer, b.byteOffset, n);
+  let v = 0,
+    anders = false;
+  for (let i = 0; i < n; i++) {
+    if (!ziet(a[i * 4], a[i * 4 + 1], a[i * 4 + 3])) continue;
+    if (i !== v) {
+      anders = true;
+      for (let k = 0; k < 4; k++) [A[v * 4 + k], A[i * 4 + k]] = [A[i * 4 + k], A[v * 4 + k]];
+      [B[v], B[i]] = [B[i], B[v]];
+    }
+    v++;
+  }
+  return [v, anders];
+}
 class Bos {
   // instanties van een model
   constructor(geo, mat, max) {
@@ -585,22 +610,8 @@ class Bos {
     this.b[i + 3] = t3;
     this.n++;
   }
-  // zet vooraan wat in beeld is en teken alleen dat; van de rest blijft bewaard waar het staat
   snij(ziet) {
-    const { a, n } = this,
-      A = new Uint32Array(a.buffer, a.byteOffset, n * 4),
-      B = new Uint32Array(this.b.buffer, this.b.byteOffset, n);
-    let v = 0,
-      anders = false;
-    for (let i = 0; i < n; i++) {
-      if (!ziet(a[i * 4], a[i * 4 + 1], a[i * 4 + 3])) continue;
-      if (i !== v) {
-        anders = true;
-        for (let k = 0; k < 4; k++) [A[v * 4 + k], A[i * 4 + k]] = [A[i * 4 + k], A[v * 4 + k]];
-        [B[v], B[i]] = [B[i], B[v]];
-      }
-      v++;
-    }
+    const [v, anders] = vooraan(this.a, this.b, this.n, ziet);
     this.g.instanceCount = v;
     if (anders) this.stuur();
   }
@@ -627,6 +638,7 @@ export class Groen {
     this.U = U;
     this.info = info;
     this.kr = 1;
+    this.eng = 1; // korter dan 1 waar veel bomen op een kluit staan, zie druk()
     const geo = {},
       V = new Uint8Array(buf);
     for (const n in info.mesh) {
@@ -644,7 +656,10 @@ export class Groen {
             )
           : new T.BufferAttribute(new Uint16Array(buf, u, nv * 2), 2, true),
       );
-      g.setIndex(new T.BufferAttribute(new Uint16Array(buf, i, ni), 1));
+      const I = new Uint16Array(buf, i, ni);
+      // hout van bomen verderop: 2 cm verschil is daar een half beeldpunt, en het scheelt de helft van de driehoeken
+      const licht = n.endsWith('_1_hout') ? Uint16Array.from(dunner(g.attributes.position.array, I, 0.3, 20)) : I;
+      g.setIndex(new T.BufferAttribute(licht, 1));
       if (!hout) raak(g);
       geo[n] = g;
     }
@@ -759,37 +774,31 @@ export class Groen {
       H = new Int16Array(ding, ho, hn * 8);
     this.hg = new Map();
     for (let i = 0; i < hn; i++) {
-      const q = H.subarray(i * 8, i * 8 + 8),
-        x0 = q[0] * 0.05,
-        y0 = q[1] * 0.05,
-        x1 = q[2] * 0.05,
-        y1 = q[3] * 0.05,
-        L = Math.hypot(x1 - x0, y1 - y0),
-        m = Math.max(1, Math.ceil(L / 12));
-      for (let j = 0; j < m; j++) {
-        const a = j / m,
-          b = (j + 1) / m,
-          s = [
-            x0 + (x1 - x0) * a,
-            -(y0 + (y1 - y0) * a),
-            x0 + (x1 - x0) * b,
-            -(y0 + (y1 - y0) * b),
-            q[4] * 0.01,
-            q[5] * 0.01,
-            (q[6] >> 8) / 50,
-            (q[6] & 255) / 50,
-            q[7] / 50,
-          ],
-          k = (Math.floor((s[0] + s[2]) / 40) + 500) * 1000 + Math.floor((s[1] + s[3]) / 40) + 500;
-        let r = this.hg.get(k);
-        r || this.hg.set(k, (r = []));
-        r.push(s);
-      }
+      const q = H.subarray(i * 8, i * 8 + 8);
+      this.heg(...[...q.subarray(0, 4)].map((v) => v * 0.05), q[4] * 0.01, q[5] * 0.01, [
+        (q[6] >> 8) / 50,
+        (q[6] & 255) / 50,
+        q[7] / 50,
+      ]);
     }
     this.maakRand();
     this.maakGras();
     this.diep = RUW(diepBlad[0], diepBlad[1], { tBlad: U.tBlad, uDruk: { value: 1 } }, { side: T.DoubleSide });
     this.diepH = RUW(diepBlad[0], diepBlad[1], { tBlad: U.tBlad, uDruk: { value: 0 } });
+  }
+  /** losse blaadjes op een heg van x0,y0 naar x1,y1 in meters, in vakken van 20 m */
+  heg(x0, y0, x1, y1, hoog, dik, tint) {
+    const L = Math.hypot(x1 - x0, y1 - y0),
+      m = Math.max(1, Math.ceil(L / 12));
+    for (let j = 0; j < m; j++) {
+      const a = j / m,
+        b = (j + 1) / m,
+        s = [x0 + (x1 - x0) * a, -(y0 + (y1 - y0) * a), x0 + (x1 - x0) * b, -(y0 + (y1 - y0) * b), hoog, dik, ...tint],
+        k = (Math.floor((s[0] + s[2]) / 40) + 500) * 1000 + Math.floor((s[1] + s[3]) / 40) + 500;
+      let r = this.hg.get(k);
+      r || this.hg.set(k, (r = []));
+      r.push(s);
+    }
   }
   // bomen in vakken van 40 m, zodat alleen de buurt wordt bekeken
   plant(b) {
@@ -858,25 +867,35 @@ export class Groen {
   }
   /**
    * Alleen de bomen van dichtbij die in dit beeld vallen. De lijst van bij() is ruimer, want die blijft een paar stappen
-   * staan. Hier komt wat in beeld is vooraan en wordt de rest niet getekend.
+   * staan. Hier komt wat in beeld is vooraan en wordt de rest niet getekend. Rond de grens tussen twee niveaus staat een
+   * boom in beide lijsten; het model dat overgang() toch helemaal wegpoetst, valt hier ook af.
    */
   snij(cam) {
     if (cam.parent) return; // de spiegeling op een auto tekent alleen plaatjes
     const F = (this.F ||= new T.Frustum()).setFromProjectionMatrix(
         (this.FM ||= new T.Matrix4()).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
       ),
-      bol = (this.Fb ||= new T.Sphere());
+      bol = (this.Fb ||= new T.Sphere()),
+      oog = this.U.uOog.value,
+      hoog = this.U.uVlieg.value.z;
+    const kies = (q, lod, midden, r) => {
+      const { x: van, y: tot, w: rand } = lod.value,
+        d0 = van > 0 ? van - rand - 0.01 : -1,
+        d1 = tot + rand + 0.01;
+      q.snij((x, z, s) => {
+        const d = Math.hypot(x - oog.x, z - oog.z, hoog);
+        if (d < d0 || d > d1) return false;
+        bol.center.set(x, midden * s, z);
+        bol.radius = r * s + 0.5;
+        return F.intersectsSphere(bol);
+      });
+    };
     for (const k of this.soorten) {
       const { R, H } = this.info.boom[k],
         r = Math.hypot(R * 1.3, H * 0.55);
-      for (const l of this.V[k].l)
-        for (const q of [l.blad, l.hout])
-          q.snij((x, z, s) => {
-            bol.center.set(x, H * 0.5 * s, z);
-            bol.radius = r * s + 0.5;
-            return F.intersectsSphere(bol);
-          });
+      for (const l of this.V[k].l) for (const q of [l.blad, l.hout]) kies(q, l.UL.uLod, H * 0.5, r);
     }
+    for (const l of this.S) for (const q of l) kies(q.b, q.UL.uLod, 0, (q.reik ||= reik(q.b.g)));
   }
   /**
    * De plaatjes aan de kant waar je heen kijkt, in een eigen korte lijst. De spiegeling op een auto kijkt alle kanten op en
@@ -945,8 +964,21 @@ export class Groen {
       l === 0 ? u.value.set(0, d0, 0, 2.5) : l === 1 ? u.value.set(d0, d1, 0, 3) : u.value.set(d1, 9999, 0, 3);
     }
   }
+  /**
+   * Midden tussen de bomen staan er zo veel dichtbij dat het te zwaar wordt. Daar begint het lichtere model wat eerder, tot
+   * 0,7 van de gewone afstand. Het loopt geleidelijk mee met waar je bent, dus je ziet het niet verspringen. Van boven niet.
+   */
+  druk(cx, cz, hh) {
+    let w = 0;
+    for (let i = Math.floor((cx - 90) / 40); i <= Math.floor((cx + 90) / 40); i++)
+      for (let j = Math.floor((cz - 90) / 40); j <= Math.floor((cz + 90) / 40); j++)
+        for (const b of this.rb.get((i + 500) * 1000 + j + 500) || [])
+          w += Math.max(0, 1 - Math.hypot(b.x - cx, b.z - cz) / 90);
+    const eng = Math.min(1, Math.max(0.7, Math.sqrt(65 / Math.max(w, 1))));
+    return 1 - (1 - eng) * Math.max(0, 1 - hh / 10);
+  }
   grens(H) {
-    const f = this.kr;
+    const f = this.kr * this.eng;
     return [(9 + H * 1.55) * f, (30 + H * 5.2) * f];
   }
   // plaatjes van elke boom vanuit 8 richtingen, gemaakt met dezelfde shader; px voor ooghoogte, pxh voor drie hoogten daarboven
@@ -1271,6 +1303,14 @@ export class Groen {
   bij(cx, cz, kx, kz, hoek, alles, hh = 0) {
     // lijsten opnieuw vullen; kx,kz = kijkrichting, hoek = cos halve openingshoek, hh = hoogte boven de kronen
     const { V } = this;
+    // de schaduwkaart vraagt zijn eigen lijsten op, om een ander midden; die houdt de afstand van het beeld
+    if (kx || kz) {
+      const eng = this.druk(cx, cz, hh);
+      if (eng !== this.eng) {
+        this.eng = eng;
+        this.zetLod(this.kr);
+      }
+    }
     for (const o of this.gr) o.visible = this.gras && hh < 18;
     this.kiesGras(cx, cz, kx, kz, hoek, alles);
     this.kiesPlaatjes(cx, cz, kx, kz, hoek, alles, hh);

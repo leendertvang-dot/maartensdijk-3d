@@ -417,8 +417,8 @@ m = M()
 m.buis((0, 0, 0), (0, 0, 3.5), 0.06, 0.04, LG, 0, 4, False)
 m.buis((0, 0, 3.7), (0, 0, 3.86), 0.42, 0.2, KP, 0, 6)
 m.klaar("lamp2_1")
-# borden: 9 soorten, uv-vak in atlas 4x4
-for k in range(9):
+# borden: 11 soorten, uv-vak in atlas 4x4
+for k in range(11):
     m = M()
     h = 2.35
     m.buis((0, 0, 0), (0, 0, h + 0.25), 0.03, 0.03, (0.55, 0.56, 0.57), 0, 6)
@@ -575,27 +575,9 @@ m.quad((0.04, -0.47, 2.24), (0.04, 0.47, 2.24), (0.04, 0.47, 2.48), (0.04, -0.47
 m.doos((0, 0, 2.36), (0.07, 0.95, 0.25), WI)
 m.klaar("naambord0_0")
 # koeien
-sys.path.insert(0, DEEL1_BRON)
-src = open(DEEL1_BRON + "/cows.py").read()
-g = dict(np=np, nrm=nrm)
-exec(src[: src.index("def m_cow")], g)
-rg = np.random.default_rng(3)
-for k in range(6):
-    V, F, U_, Mi = g["cow"](40 + k, k not in (1, 4))
-    m = M()
-    ph = rg.uniform(0, 6, (4, 3))
-    fr = rg.normal(0, 2.6, (4, 3))
+from koe import koeien
 
-    def vl(p):
-        return sum(math.sin(fr[i] @ p + ph[i, 0]) for i in range(4)) > 0.25
-
-    dk = (0.12, 0.05, 0.03) if k in (2, 5) else (0.025, 0.022, 0.02)
-    for f, mi in zip(F, Mi):
-        p = V[list(f)]
-        c = p.mean(0)
-        kl = [dk if vl(c) else (0.74, 0.71, 0.64), (0.70, 0.67, 0.60), (0.04, 0.035, 0.03), (0.66, 0.42, 0.36)][mi]
-        m.tri(*p, kl)
-    print("koe", m.klaar(f"koe{k}_0", 70), end=" ")
+UIT.update(koeien())
 # bordenatlas
 import cairocffi as cairo
 
@@ -709,6 +691,16 @@ vlk([(29, 22), (71, 22), (71, 38), (29, 38)], w)
 rond(35, 58, 6, (0.1, 0.12, 0.3))
 rond(65, 58, 6, (0.1, 0.12, 0.3))
 tekst("BUS", 50, 82, 18, (0.1, 0.12, 0.3))
+vak(9)
+vlk([(4, 2), (96, 2), (96, 98), (4, 98)], w)
+rond(50, 42, 36, ro)
+rond(50, 42, 27, w)
+tekst("60", 50, 42, 32, zw)
+tekst("ZONE", 50, 88, 16, zw)
+vak(10)
+vlk([(50, 1), (99, 50), (50, 99), (1, 50)], zw)
+vlk([(50, 3), (97, 50), (50, 97), (3, 50)], w)
+vlk([(50, 17), (83, 50), (50, 83), (17, 50)], (0.95, 0.66, 0.02))
 sf.write_to_png(WERK + "/bord.png")
 # straatnaamborden
 D = json.load(open(OUT + "dorp.json"))
@@ -763,8 +755,7 @@ def grof(bron, doel, c):  # lichter model voor veraf: punten samenvoegen per vak
 
 
 for i in range(6):
-    grof(f"koe{i}_0", f"koe{i}_1", 0.10)
-    grof(f"koe{i}_0", f"koe{i}_2", 0.22)
+    grof(f"koe{i}_1", f"koe{i}_2", 0.22)
 grof("fietsenrek0_0", "fietsenrek0_1", 0.12)
 buf = b""
 meta = {}

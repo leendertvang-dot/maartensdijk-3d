@@ -3,10 +3,10 @@ import * as T from 'three';
 import { KOP, LICHT } from './glsl.js';
 
 // zelfde indeling als in bouw/buiten.py: west, noord, breedte en vak in meters
-const WEST = -2324,
+export const WEST = -2324,
   NOORD = 1770,
-  MAAT = 4096,
-  VAK = 512,
+  MAAT = 4096;
+const VAK = 512,
   GROF = 4,
   PUNT = 24, // bytes per hoekpunt
   RAND = 40, // zover van het einde van dit land houdt het op
@@ -56,12 +56,54 @@ const frag =
       vec2 d=clamp((h-abs(p))/w+.5,0.,1.);
       return d.x*d.y;
     }
+    // hoeveel van een beeldpunt een staaf van 2*d breed bedekt, op afstand p van zijn midden
+    float staaf(float p,float d,float w){
+      return clamp((d-abs(p))/w+.5,0.,1.)*min(1.,2.*d/w+.35);
+    }
+    // kleur van een hek; waar geen paal, buis of draad is wordt niets getekend
+    vec3 hek(vec2 w){
+      vec3 hout=vec3(.13,.10,.072)*(.8+.4*vZ),k=hout;
+      float d=0.,x=vU.x,y=vU.y,L=vM.x,H=vM.y;
+      if(vS<6.5){
+        // palen met drie draden
+        float n=max(1.,floor(L/3.+.5)),q=L/n;
+        d=staaf(x-floor(x/q+.5)*q,.05,w.x);
+        float z=(H-.12)/3.,r=clamp(floor(y/z+.5),1.,3.),t=staaf(y-r*z,.006,w.y);
+        k=mix(vec3(.30),hout,step(t,d));
+        d=max(d,t);
+      } else if(vS<7.5){
+        // groen gaas tussen stalen palen
+        float n=max(1.,floor(L/2.5+.5)),q=L/n;
+        d=max(staaf(x-floor(x/q+.5)*q,.03,w.x),staaf(y-H+.03,.02,w.y));
+        d=max(d,max(staaf(fract(x*10.)*.1-.05,.004,w.x),staaf(fract(y*10.)*.1-.05,.004,w.y)*.9));
+        k=vec3(.022,.052,.034);
+      } else{
+        // landhek: vijf buizen, staanders en een schoor
+        float r=min(floor(y/(H/5.)),4.);
+        d=staaf(y-(r+.72)*H/5.,.022,w.y);
+        d=max(d,max(staaf(x-.05,.05,w.x),max(staaf(x-L+.03,.025,w.x),staaf(x-L*.5,.02,w.x))));
+        d=max(d,staaf(y-H*.14-(H*.8)*x/L,.018,w.y+w.x*H/L));
+        k=vK;
+      }
+      if(d<.04+.92*ign(gl_FragCoord.xy))discard;
+      return k;
+    }
     void main(){
       vec3 N=normalize(vN),V=normalize(uOog-vP),a=vK;
       vec2 w=max(fwidth(vU),vec2(.004));
+      if(vS>5.5){
+        a=hek(w);
+        if(dot(N,V)<0.)N=-N;
+      }
       float ao=1.,glas=0.,vlek=texture(tRuis,vP.xz*.09+vP.y*.13).r;
       if(vS<.5)a*=mix(vec3(1.),stof(vU*vec2(.5,.5),10.),.8)*(.82+.36*vlek);
       else if(vS<1.5)a*=.84+.32*vlek;
+      else if(vS>5.5)a*=.9+.2*vlek;
+      else if(vS>4.5){
+        // een heg: blad uit het dorp, onderin donker
+        a*=mix(vec3(1.),stof(vU*.625,23.),.9)*(.8+.4*vlek);
+        ao=N.y>.5?1.:mix(.45,1.,smoothstep(-.1,1.,vP.y));
+      }
       else{
         ao=mix(.55,1.,smoothstep(-.2,2.6,vP.y))*mix(1.,.72,smoothstep(.5,.0,vM.y-vU.y));
         a*=.86+.28*vlek;

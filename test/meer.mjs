@@ -8,6 +8,8 @@ const s = await server(),
   b = await browser(),
   c = await b.newContext({ viewport: { width: 960, height: 540 }, acceptDownloads: true }),
   p = await c.newPage();
+// zonder videokaart duurt een klik soms een halve minuut: Playwright wacht op een echt beeld, en dat staat dan in de rij
+p.setDefaultTimeout(90000);
 let fouten = 0;
 p.on('pageerror', () => fouten++);
 luister(p);
@@ -44,12 +46,13 @@ const foto = (n) => p.screenshot({ path: path.join(WERK, `meer_${n}.png`), timeo
   reken = (tellen, klaar = 'false') =>
     p.evaluate(
       ([tellen, klaar]) => {
-        const { R, RL, V } = __md,
-          stop = new Function('R', 'RL', 'V', 'return ' + klaar);
+        const { R, RL, V, BK } = __md,
+          stop = new Function('R', 'RL', 'V', 'BK', 'return ' + klaar);
         let t = 0;
-        for (; t < tellen && !stop(R, RL, V); t += 0.033) {
+        for (; t < tellen && !stop(R, RL, V, BK); t += 0.033) {
           R.stil(0.033);
           if (R.v) R.tik(0.033);
+          BK.beweeg(0.033);
         }
         __md.M.belVers = true;
         return t;
@@ -226,6 +229,41 @@ assert.equal(buiten.aan, 1, 'De wegen en sloten buiten het dorp ontbreken');
 assert.ok(buiten.schuur > 3, 'Je vliegt dwars door een schuur buiten het dorp: ' + JSON.stringify(buiten));
 assert.deepEqual([buiten.dorp, buiten.ver], [0, 0]);
 assert.ok(buiten.dichtbij < buiten.alles / 2, 'Verre huizen worden altijd getekend: ' + JSON.stringify(buiten));
+// lantaarns, borden en heggen staan er echt: je ziet ze en je loopt er niet doorheen
+const langs = await p.evaluate(async () => {
+  const { M } = __md,
+    d = await M.L.json('buiten_ding.json'),
+    vast = (l, n, plek) => {
+      let q = 0;
+      for (let i = 0; i < l.length; i += n) {
+        const [x, z] = plek(l.slice(i, i + n));
+        // de plek is op een decimeter afgerond
+        q += [-0.1, 0.1].some((a) => [-0.1, 0.1].some((b) => M.vast(x + a, z + b)));
+      }
+      return q / (l.length / n);
+    };
+  return {
+    lampen: d.lamp.length / 4,
+    lamp: vast(d.lamp, 4, ([x, y]) => [x / 10, -y / 10]),
+    heg: vast(d.heg, 6, ([a, b, x, y]) => [(a + x) / 20, -(b + y) / 20]),
+    getekend: M.D.L.reduce((n, q) => n + q.l.filter((i) => M.buitenRand(i[0], i[1])).length, 0),
+    // hekken zijn vlakken met een eigen nummer in het model: 6 raster, 7 gaas, 8 landhek
+    hek: M.buiten.g.children.reduce(
+      (n, m) =>
+        n +
+        [...Array(m.geometry.attributes.a_p.count).keys()].filter((i) => m.geometry.attributes.a_p.getW(i) > 5).length /
+          8,
+      0,
+    ),
+    blad: [...M.G.hg.values()].flat().filter((h) => M.buitenRand(h[0], h[1])).length,
+  };
+});
+console.log('langs de weg buiten het dorp', JSON.stringify(langs));
+assert.ok(
+  langs.lampen > 300 && langs.getekend >= langs.lampen && langs.blad > 500 && langs.hek > 400,
+  'Buiten het dorp ontbreken lantaarns, heggen of hekken',
+);
+assert.ok(langs.lamp > 0.98 && langs.heg > 0.98, 'Je loopt dwars door een lantaarn of heg: ' + JSON.stringify(langs));
 // en je kunt erin: lopend de grens over, met de auto weg en landen in een wei
 const erin = await p.evaluate(async () => {
   const { M, R, S } = __md,
@@ -271,6 +309,44 @@ assert.ok(
 );
 assert.deepEqual(erin.wei, [4, true], 'In een wei buiten het dorp kun je niet landen');
 assert.deepEqual(erin.einde, [true, true, true, true, false], 'Je kunt van de wereld af lopen');
+// het verkeer daar: vijf minuten in een woonwijk, zonder dat iemand vast blijft staan, en voor jou stopt een auto
+const drukte = await p.evaluate(() => {
+  const { M, V } = __md,
+    B = V.buiten,
+    oog = M.cam.position,
+    was = oog.clone(),
+    r = { auto: 0, weg: 0, wacht: 0, raak: 0, naam: M.naam(-1195, -430), dorp: M.naam(-90, 0) };
+  oog.set(-900, 2, -1500);
+  for (let i = 0; i < 6000; i++) {
+    B.tik(0.05, null, []);
+    const L = B.stukken;
+    for (const a of L) {
+      r.weg += a.v * 0.05;
+      r.wacht = Math.max(r.wacht, a.wacht);
+      for (const b of L) if (b !== a && Math.hypot(a.x - b.x, a.z - b.z) < 1.2) r.raak++;
+    }
+  }
+  r.auto = B.stukken.length;
+  // ga voor een rijdende auto staan
+  const a = B.stukken.find((q) => q.auto && q.v > 4 && !q.route.eind),
+    q = a.route.op(a.s + 26, {}),
+    jij = { x: q.x, z: q.z, vx: 0, vz: 0, maat: [0.6, 0.6, 1.8] };
+  let gat = 1e9;
+  for (let i = 0; i < 300; i++) {
+    B.tik(0.05, jij, []);
+    gat = Math.min(gat, Math.hypot(a.x - q.x, a.z - q.z) - a.maat[0] / 2);
+  }
+  Object.assign(r, { gat, stil: a.v });
+  oog.copy(was);
+  return r;
+});
+console.log('verkeer buiten het dorp', JSON.stringify(drukte));
+assert.equal(drukte.naam, 'Tolakkerweg', 'De straatnaam buiten het dorp ontbreekt');
+assert.equal(drukte.dorp, 'Dorpsweg');
+assert.ok(drukte.auto >= 4 && drukte.weg > 5000, 'Er rijdt niets buiten het dorp: ' + JSON.stringify(drukte));
+assert.ok(drukte.wacht < 40, 'Het verkeer buiten het dorp loopt vast: ' + JSON.stringify(drukte));
+assert.ok(drukte.raak < 60, "Auto's buiten het dorp rijden door elkaar: " + JSON.stringify(drukte));
+assert.ok(drukte.gat > 0.3 && drukte.stil < 0.3, 'Een auto buiten het dorp rijdt je aan: ' + JSON.stringify(drukte));
 const ogen = new Set();
 for (let i = 0; i < 6; i++) {
   await p.keyboard.press('c');
@@ -281,6 +357,36 @@ assert.equal(ogen.size, 6, 'De Chinook heeft minder dan zes camerastanden');
 await p.keyboard.press('k');
 console.log('Chinook geland na', (await reken(120, '!R.v')).toFixed(1), 's');
 assert.equal(await soort(), null, 'De Chinook landt niet');
+// de grote kaart toont het land eromheen: uitzoomen, ergens in het bos tikken, en daar sta je
+await p.keyboard.press('m');
+await p.waitForFunction(() => document.querySelector('#kaartland')?.naturalWidth, null, { polling: 100 });
+const tikplek = await p.evaluate(() => {
+  const v = document.querySelector('.kaartvlak'),
+    r = v.getBoundingClientRect(),
+    [west, , , noord] = __md.M.I.rand;
+  v.dispatchEvent(
+    new WheelEvent('wheel', {
+      deltaY: 4000,
+      clientX: r.x + r.width / 2,
+      clientY: r.y + r.height / 2,
+      cancelable: true,
+    }),
+  );
+  const m = new DOMMatrix(getComputedStyle(document.querySelector('#blad')).transform);
+  return {
+    x: r.x + m.e + (1000 - west) * m.a,
+    y: r.y + m.f + (noord + 300) * m.a,
+    namen: document.querySelectorAll('#kaartnamen span:not([hidden])').length,
+  };
+});
+await foto('kaart');
+await p.mouse.click(tikplek.x, tikplek.y);
+await p.waitForTimeout(400);
+await stap(2);
+const bos = await p.evaluate(() => ({ x: __md.S.x, z: __md.S.z, vast: __md.S.raak(__md.S.x, __md.S.z) }));
+console.log('kaart buiten het dorp', JSON.stringify({ ...tikplek, ...bos }));
+assert.ok(tikplek.namen > 5, 'Er staan geen straatnamen op de kaart');
+assert.ok(Math.hypot(bos.x - 1000, bos.z - 300) < 20 && !bos.vast, 'Via de kaart kom je niet buiten het dorp');
 
 // ---- voetbalveld: dribbelen, schieten en scoren, en de bal komt terug als hij wegrolt ----
 await p.evaluate(() => {
@@ -429,7 +535,9 @@ assert.ok(blauw, 'X pakt de bal niet af');
 console.log('voetbaltoetsen: rennen', gewoon.toFixed(1), 'en', hard.toFixed(1), 'm/s');
 await p.evaluate(() => {
   const [W] = __md.wedstrijd();
-  W.rnd = Math.random;
+  // elke keer dezelfde wedstrijd: met echt toeval blijft Blauw heel soms zonder doelpunt en zakt de test voor niets
+  let g = 7919;
+  W.rnd = () => (g = (g * 16807) % 2147483647) / 2147483647;
   W.opstellen(0);
 });
 const potje = await p.evaluate(() => {
@@ -542,6 +650,50 @@ for (let i = 0; i < 7; i++) {
   if (i === 0) await foto('trekker_stuur');
 }
 assert.equal(standen.size, 7, 'De trekker heeft minder dan zeven camerastanden');
+
+// ---- balenwagen: aankoppelen, laden, kiepen en weer los; het rijden zelf staat in test/balen.mjs ----
+await reken(4);
+assert.equal(await p.isVisible('#m_baalvak'), false, 'Er is een teller voor balen zonder wagen');
+await p.keyboard.press('b');
+await stap(1);
+assert.ok(await p.isVisible('#m_baalvak'), 'B koppelt de balenwagen niet aan');
+assert.match(await p.textContent('#rijhulp'), /kiepen/, 'Geen uitleg bij de balenwagen');
+// naast twee balen in het weiland gaan staan
+await p.evaluate(() => {
+  const { R, BK } = __md,
+    [a, b] = BK.B.L.filter((q) => q.groep === 'land'),
+    k = Math.atan2(-(b.p.x - a.p.x), -(b.p.z - a.p.z));
+  // de kraan zit achter de trekker, dus die staat een stuk voorbij de baal
+  R.v.neerzetten(a.p.x - Math.cos(k) * 4 - Math.sin(k) * 4, a.p.z + Math.sin(k) * 4 - Math.cos(k) * 4, k);
+  R.R.begin(R.v);
+});
+await reken(0.5);
+await stap(2);
+assert.ok(await p.isVisible('#m_kan'), 'Je ziet niet dat er een baal te laden is');
+await foto('balen');
+await p.keyboard.press('e');
+await reken(3);
+await stap(2);
+await foto('balen_kraan');
+await reken(16, '!BK.B.laadt && !BK.B.bezig');
+await stap(1);
+const geladen = +(await p.textContent('#m_baal'));
+console.log('balen geladen', geladen);
+assert.ok(geladen > 0, 'De kraan laadt geen baal');
+await p.keyboard.press('b');
+assert.ok(await p.evaluate(() => __md.BK.hangt), 'De wagen laat los terwijl de kraan nog beweegt');
+await reken(6, 'BK.B.wagen.rustig');
+await p.keyboard.press('q');
+await reken(5);
+await stap(2);
+await foto('balen_kiepen');
+await reken(20, 'BK.B.wagen.rustig');
+await stap(1);
+assert.equal(await p.textContent('#m_baal'), '0', 'De balen rollen niet van de wagen');
+await p.keyboard.press('b');
+await stap(1);
+assert.equal(await p.isVisible('#m_baalvak'), false, 'B koppelt de wagen niet af');
+assert.ok(await p.evaluate(() => __md.BK.B.wagen.zichtbaar && !__md.BK.hangt), 'De losse wagen verdwijnt');
 await p.keyboard.press('x');
 await reken(12, '!R.v');
 assert.equal(await soort(), null, 'Uitstappen uit de trekker lukt niet');

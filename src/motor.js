@@ -459,6 +459,7 @@ export class Motor {
     await this.O.laad(this.L, this.G, { klein: this.klein, an: this.ad });
     // huizen, wegen en sloten buiten het dorp; lukt dat niet, dan blijft de luchtfoto liggen
     this.buiten = await new Buiten(this.sc, this.U).laad(this.L, this.klein, this.ad).catch(() => null);
+    if (this.buiten) this.zetBuiten(await this.L.json('buiten_ding.json').catch(() => null));
     this.bakens = new Bakens(this, await this.L.json('bakens.json'));
     // zonder wijzers blijft de toren gewoon staan
     this.torenklok = await this.L.json('klank.json').then(
@@ -467,6 +468,17 @@ export class Motor {
     );
     this.laatst[0] = 1e9;
     this.compleet = true;
+  }
+  /** lantaarns, borden, paaltjes en heggen buiten het dorp, zie bouw/buitendingen.py */
+  zetBuiten(d) {
+    if (!d) return;
+    const per = (l, n) => Array.from({ length: l.length / n }, (_, i) => l.slice(i * n, i * n + n));
+    for (const n of ['lamp', 'bord', 'paaltje'])
+      this.D.erbij(
+        n,
+        per(d[n], 4).map(([x, y, r, k]) => [x / 10, -y / 10, (r / 256) * 2 * Math.PI, 1, k, 0]),
+      );
+    for (const h of per(d.heg, 6)) this.G.heg(...h.map((v, i) => v / (i < 4 ? 10 : 100)), [0.95, 1, 0.9]);
   }
   schaduwLijst() {
     const zet = (g, m) => {
@@ -679,7 +691,7 @@ export class Motor {
     R.render(this.schV, scv);
     R.setRenderTarget(null);
     if (this.s.kub && v.spiegelt !== false) {
-      this.kubus ||= new Kubus(this);
+      this.kubus ||= new Kubus(this, this.s.kub > 1 ? 256 : 128);
       U.tKubus.value = null;
       this.kubus.teken(p, this.s.kub);
       U.tKubus.value = this.kubus.rt.texture;
@@ -825,6 +837,7 @@ export class Motor {
     return Math.min(1, s / 4);
   }
   naam(x, z) {
+    if (this.buitenRand(x, z)) return this.wegennet?.naam(x, z) || '';
     const [x0, y0, x1, y1] = this.I.rand,
       w = Math.floor((x1 - x0) / 4),
       h = Math.floor((y1 - y0) / 4),
@@ -862,7 +875,7 @@ export class Motor {
   /** staat hier iets dat kan bewegen: verkeer of je eigen geparkeerde auto en helikopter */
   hinder(x, z, zelf) {
     for (const q of this.leven) {
-      const r = q.raak?.(x, z);
+      const r = q.raak?.(x, z, zelf);
       if (r) return r;
     }
     for (const v of this.vloot) {

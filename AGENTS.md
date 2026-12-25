@@ -52,11 +52,21 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                                    |
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                          |
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js` |
+| `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                          |
+| `wegennet.js`               | Straatnamen, kruispunten en routes buiten het dorp, zonder beeld                                   |
+| `buitenverkeer.js`          | Auto's en fietsers buiten het dorp, altijd bij jou in de buurt                                     |
+| `strepen.js`                | Witte strepen op de wegen buiten het dorp                                                          |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                           |
 | `torenklok.js`              | De wijzers op de Dorpskerk, op de echte tijd                                                       |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                      |
+| `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                            |
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                                |
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                             |
+| `samenspel.js`              | Samen spelen via internet: jouw plek de lijn op, de anderen in beeld                               |
+| `samen.js`                  | Kamercodes, berichten nakijken en vloeiend volgen; weet niets van internet of beeld                |
+| `verbinding.js`             | De lijn tussen de spelers (WebRTC via PeerJS): kamer maken, meedoen, doorgeven                     |
+| `gasten.js`                 | De andere spelers in beeld, met naambordje en schaduw                                              |
+| `samenscherm.js`            | Het venster van samen spelen                                                                       |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                    |
 | `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                                 |
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen                        |
@@ -65,6 +75,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `ringen.js`                 | Ringenspel met de F-35: de tien levels, de punten en de tijd; weet niets van beeld                 |
 | `ringbeeld.js`              | De ringen in beeld                                                                                 |
 | `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                          |
+| `race.js`                   | De race: tegenstanders, ronden, plaats, tijd en schansen; weet niets van beeld                     |
+| `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                   |
+| `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                       |
+| `racescherm.js`             | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                              |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar                   |
 | `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                                  |
 | `valscherm.js`              | Het doek en de lijnen van de parachute, in code gemaakt                                            |
@@ -83,6 +97,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen                         |
 | `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                          |
 | `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                           |
+| `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen               |
+| `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen                      |
+| `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                 |
+| `kraan.js`                  | Het rekenwerk van de kraan: hoe staan giek en arm, en hoe komt hij daar                            |
+| `baalbeeld.js`              | Hoe de balen eruitzien, met hun schaduw                                                            |
+| `balenklus.js`              | Balen halen op het scherm: knoppen, toetsen, teller, uitleg en stippen op de kaart                 |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp                    |
 | `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                                    |
 | `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                                 |
@@ -133,15 +153,18 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `uitbreiden.py`                      | Een extra strook open data ophalen, als het dorp groter moet                          |
 | `kaart.py`, `licht.c`                | Licht- en schaduwkaart, botsingskaart, minikaart                                      |
 | `model.py`, `plekken.py`, `inpak.py` | Losse modellen, startplekken, alles klaarzetten in `public/data`                      |
+| `koe.py`                             | De koeien, uit afstandsvelden; `model.py` neemt ze mee                                |
 | `dakhoogte.py`, `wegen.py`           | Hoogte van daken en heggen voor het vliegen, rijlijnen voor het verkeer               |
 | `spoor.py`                           | Rijlijnen voor de treinen, de echte plek van elk portaal, bomen van het spoor halen   |
 | `bakens.py`                          | Plek van hoogspanningsmasten, zendmasten en de Domtoren                               |
 | `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                            |
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                 |
 | `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG             |
+| `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL          |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)     |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                |
 | `trekker.py`                         | De trekker en de kipper                                                               |
+| `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                  |
 | `fiets.py`                           | Je eigen fiets en de berijder met losse armen                                         |
 | `f35.py`                             | De F-35                                                                               |
 | `chinook.py`                         | De Chinook                                                                            |
@@ -170,7 +193,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
 ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/f35.py`,
-`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
+`python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
 
@@ -206,10 +229,18 @@ Een huis aanpassen gaat zo:
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `node test/toren.mjs` meet de toren van de Dorpskerk na en kijkt of de wijzers de goede tijd aanwijzen. Met `beeld` erachter
   maakt hij beelden in `werk/toren_*.jpg`.
+- `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
+  een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
+- `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.
+  `MOB=1` geeft de tweede een telefoon, `BEELD=0` slaat de beelden over. Beelden in `werk/samen_*.png`.
+- `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
+  bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
+  `MOB=1` als telefoon. Beelden in `werk/race_*.png`.
 - `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
   Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
 - `node test/driehoeken.mjs` kijkt of er op stand Normaal nergens te veel driehoeken in beeld zijn, en of het beeld gelijk is
-  aan dat met alle bomen. Met `ALLES=1` telt hij bij alle kijkpunten, vier kanten op.
+  aan dat met alles erin. Met `ALLES=1` telt hij bij alle kijkpunten, vier kanten op.
+- `node test/lak.mjs` kijkt of de lak van de geparkeerde auto's glad is, zonder dat randen vervagen.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
 - De vier plekken voor de maatlat:
@@ -288,10 +319,10 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
 - De belichting past zich aan de plek aan. Vergelijk helderheid daarom nooit met een enkel beeld direct na een sprong:
   `test/beeld.mjs` wacht daar zelf op.
 - Alles wat beweegt heeft een nummer dat in de alfa van de kleurbuffer staat (`1 - nummer / 255`), zodat `beeld.js` weet
-  hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8, 27 tot 31 en 35 tot 38 de voetballers, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
+  hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer (tijdens een race de tegenstanders), 8, 27 tot 31 en 35 tot 38 de voetballers (buiten een wedstrijd zijn 8 en 27 tot 31 de andere spelers bij samen spelen), 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal. Buiten het dorp leent het verkeer daar 26, 33 en 35 tot 38. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`, tot hooguit 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.
