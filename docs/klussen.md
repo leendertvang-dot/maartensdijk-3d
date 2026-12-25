@@ -64,9 +64,12 @@ een geclaimde taak eruit:
   eerste die ja zegt speelt tegen je, de rest kijkt toe. Stopt je tegenstander, dan speelt de computer verder (Claude).
   Bestanden: `src/samenbal.js`, `src/wedstrijd.js`, `src/verbinding.js`, `test/samenbal.mjs`. Getest met twee browsers op een
   computer, nog niet door mensen gespeeld.
-- `Aan het werk` (Claude, branch `claude/samen-balen`, sinds 25-12-2026) **Samen balen halen.** Bij samen spelen zie je de trekker van een ander wel, maar de balenwagen erachter niet, en de
-  balen liggen bij ieder op een eigen plek. Stuur ook de wagen, de kraan en de balen mee. Bestanden: `src/samen.js`,
-  `src/gasten.js`, `src/balen.js`, `src/balenwagen.js`.
+- `Afgerond` **Samen balen halen.** In een kamer liggen de balen bij iedereen op dezelfde plek. Je ziet de balenwagen van een
+  ander in zijn eigen kleur, met de kraan, de vloer en de balen erop, en iedereen kan elke baal pakken. Wie erbij komt ziet de
+  balen van de kamer (Claude). Bestanden: `src/samenbalen.js`, `src/balenploeg.js`, `src/gastwagen.js`, `src/balen.js`,
+  `src/verbinding.js`, `test/samenbalen.mjs`. Nog niet door mensen samen gespeeld.
+- `Nieuw` **Samen op het hooiland.** De maaier, hark, balenpers en kipper van een ander zie je nog niet, en het gemaaide gras is
+  bij ieder anders. Bestanden: `src/balenploeg.js`, `src/gastwagen.js`, `src/weiland.js`.
 - `Afgerond` **De auto stuurt goed door de bocht (hoge prioriteit).** Wens van Wim. Meer grip, het stuur reageert vlotter en te
   hard insturen kost vaart. In de race is er rijhulp, met een vinkje om hem uit te zetten (Claude). Bestanden: `src/auto.js`,
   `src/race.js`, `src/rit.js`, `test/coureur.mjs`.

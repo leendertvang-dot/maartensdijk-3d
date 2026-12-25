@@ -613,6 +613,8 @@ export const EN = {
   '{0} balen gelost': '{0} bales unloaded',
   'Bij de schuur: {0} erbij, nog {1} in het land.': 'At the barn: {0} more, still {1} in the field.',
   'Alle balen zijn binnen. Goed gewerkt!': 'All the bales are in. Good work!',
+  'Die baal is net door een ander gepakt.': 'Someone else just took that bale.',
+  '{0}: {1} erbij bij de schuur, nog {2} in het land.': '{0}: {1} more at the barn, {2} left in the field.',
   // snelheidsregeling van de auto
   Snelheidsregeling: 'Speed control',
   'Doelsnelheid lager': 'Lower target speed',

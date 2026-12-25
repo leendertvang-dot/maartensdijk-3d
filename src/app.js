@@ -2853,7 +2853,10 @@ function leef(dt) {
           melding(t('{0} doet mee', t(KLEUREN[id][0])), 2600);
           volgMaker();
         },
-        eraf: (id) => melding(t('{0} is weg', t(KLEUREN[id][0])), 2600),
+        eraf(id) {
+          BK.ploeg?.weg(id);
+          melding(t('{0} is weg', t(KLEUREN[id][0])), 2600);
+        },
         eind(reden) {
           SV.eind(reden);
           if (!SV.d.open) melding($('#sm_fout').textContent, 5000);
@@ -2863,6 +2866,8 @@ function leef(dt) {
           autoKleur();
         },
         bal: balHoor,
+        balen: (id, b) => BK.ploeg?.hoor(id, b),
+        hart: () => BK.ploeg?.stuur(),
         race: {
           nodig: nodigUit,
           af(reden) {
@@ -2882,6 +2887,7 @@ function leef(dt) {
       },
       window.__samen,
     );
+    BK.lijn = { SM, melding, verstopt: () => !!W || KB.binnen || !!huis() || RC.aan };
     SV = new SamenScherm({
       spel: SM,
       open: openVenster,

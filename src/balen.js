@@ -47,8 +47,10 @@ export function overProfiel(P, r, d, grond = 0) {
 }
 
 class Baal {
-  constructor(i, [x, y, graden, laag, stro, groep], maat, grond) {
-    Object.assign(this, { i, maat, groep, stro: !!stro });
+  /** kring = { ik, bezet }: met wie je samen balen haalt, zie samenbalen.js */
+  constructor(i, [x, y, graden, laag, stro, groep], maat, grond, kring) {
+    Object.assign(this, { i, maat, groep, stro: !!stro, kring });
+    this.n = this.van = 0; // hoe vaak hij van zijn plek ging, en door wie het laatst
     this.kijk = (-graden * Math.PI) / 180; // hier rolt hij heen, de as ligt dwars
     this.rol = i * 1.7;
     this.grond = grond;
@@ -64,8 +66,12 @@ class Baal {
     this.zet('ligt');
   }
   zet(waar) {
+    if (this.waar === 'ligt' && waar !== 'ligt' && waar !== 'ver') {
+      this.n++;
+      this.van = this.kring.ik;
+    }
     this.waar = waar;
-    this.nr = NUMMER[waar];
+    this.nr = NUMMER[waar] ?? 19;
     this.beweegt = waar !== 'ligt';
   }
   /** plek op de grond naar plek in beeld */
@@ -88,8 +94,11 @@ export class Balen {
     this.bezig = null; // baal die de kraan nu pakt of vasthoudt
     this.rest = 0;
     this.binnen = 0;
+    this.gebracht = 0; // hoeveel jij er zelf thuisbracht
     this.bereik = 0;
     this.gerold = 0; // hoeveel balen er al van de wagen rolden
+    this.kring = { ik: 0, bezet: new Map() }; // jouw nummer bij samen spelen, en balen waar een ander net naar reikt
+    this.gasten = null; // de wagens van de anderen, zie gastwagen.js
     this.m4 = new T.Matrix4();
     this.schaal = new T.Vector3();
   }
@@ -114,9 +123,8 @@ export class Balen {
     this.m = m;
     this.maat = m.baal;
     this.beeld = beeld;
-    this.L = m.plekken.map((p, i) => new Baal(i, p, m.baal, M.ophoging?.(p[0], -p[1]) || 0));
-    this.stapels();
-    for (const b of this.L) b.leg();
+    this.trekkermodel = trekker;
+    this.leg();
     this.wagen = new Balenwagen(M, m, trekker);
     // wat rolt of op de wagen ligt, hoort bij de schaduw van de wagen
     if (beeld.los) this.wagen.sch.add(beeld.los.o);
@@ -127,15 +135,54 @@ export class Balen {
     this.tik(0);
     return this;
   }
+  /** alle balen op de plek waar ze in het begin liggen */
+  leg() {
+    const { m, M, kring } = this;
+    this.L = m.plekken.map((p, i) => new Baal(i, p, m.baal, M.ophoging?.(p[0], -p[1]) || 0, kring));
+    this.stapels();
+    for (const b of this.L) b.leg();
+  }
+  /** opnieuw beginnen, ook met een lege wagen */
+  opnieuw() {
+    const { wagen: w } = this;
+    this.leg();
+    this.vakken.fill(null);
+    this.bezig = null;
+    this.reikt = this.laadt = w.wilKiep = false;
+    this.gelost = 0;
+    if (!w.kraan.rust) w.kraan.vouw();
+    this.binnen = this.tel();
+    this.beeld.schaduw(this.L);
+  }
+  /** zoveel balen kunnen er hooguit zijn */
+  get meest() {
+    return this.m.plekken.length + ERBIJ;
+  }
+  /** een baal van de pers erbij, met nummer i */
+  erbij(i, x = 0, z = 0) {
+    const b = new Baal(i, [x, -z, 0, 0, 0, 'land'], this.maat, 0, this.kring);
+    b.gemaakt = this.gemaakt = (this.gemaakt || 0) + 1;
+    this.L.push(b);
+    return b;
+  }
+  /** een vrij nummer voor een baal van de pers; iedere speler begint ergens anders te zoeken */
+  nummer() {
+    const van = this.m.plekken.length,
+      op = new Set(this.L.map((b) => b.i));
+    for (let k = 0; k < ERBIJ; k++) {
+      const i = van + ((this.kring.ik * 5 + k) % ERBIJ);
+      if (!op.has(i)) return i;
+    }
+    return -1;
+  }
   /** er rolt een baal uit de pers: kijk = de richting van de pers, y = hoogte van zijn midden */
   uitPers(x, z, kijk, y) {
     const { M, maat } = this,
-      gemaakt = this.L.filter((b) => b.gemaakt);
+      gemaakt = this.L.filter((b) => b.gemaakt),
+      i = this.nummer();
     let b;
-    if (gemaakt.length < ERBIJ) {
-      b = new Baal(this.L.length, [x, -z, 0, 0, 0, 'land'], maat, 0);
-      this.L.push(b);
-    } else {
+    if (i >= 0) b = this.erbij(i, x, z);
+    else {
       // liever een die al bij de schuur ligt
       const vrij = gemaakt.filter((q) => q.waar === 'ligt' && !q.draagt).sort((p, q) => p.gemaakt - q.gemaakt);
       b = vrij.find((q) => this.thuis(q)) || vrij[0];
@@ -192,8 +239,9 @@ export class Balen {
     const { wagen: w } = this;
     if (!w?.trekker) return [];
     const uit = [];
+    const bezet = new Set(this.kring.bezet.values());
     for (const b of this.L) {
-      if (b.waar !== 'ligt' || b.draagt) continue;
+      if (b.waar !== 'ligt' || b.draagt || bezet.has(b.i)) continue;
       const d = w.reikt(b.p.x, b.p.z);
       if (d) uit.push([d + 0.8 * Math.abs(hoekje(w.boven(b.p.x, b.p.z, 0, 0).om - w.kraan.p.om)), b]);
     }
@@ -275,6 +323,41 @@ export class Balen {
   los(b) {
     for (const q of b.steunt) q.draagt--;
     b.steunt = [];
+  }
+  /** een ander heeft deze baal: haal hem uit de kraan of van de wagen */
+  verlies(b) {
+    const w = this.wagen;
+    this.los(b);
+    if (this.vakken[b.vak] === b) this.vakken[b.vak] = null;
+    b.vak = -1;
+    if (this.bezig !== b) return;
+    this.bezig = null;
+    this.reikt = this.laadt = false;
+    w.kraan.vouw();
+  }
+  /** stil op de grond, waar hij nu is */
+  neer(b) {
+    b.vak = -1;
+    b.laag = b.val = 0;
+    b.v = [0, 0];
+    b.zet('ligt');
+    this.opGrond(b);
+    b.opWeg = this.M.bodem?.(b.p.x, b.p.z) === 1;
+  }
+  opGrond(b, h) {
+    b.grond = this.M.ophoging?.(b.p.x, b.p.z) || 0;
+    b.leg(h);
+  }
+  /** een baal gaat mee met een wagen, op zijn vak of in de klauw */
+  mee(b, w, klauw) {
+    const { m4 } = this;
+    if (klauw) w.greep(m4);
+    else w.vak(b.vak, this.maat.straal, m4);
+    b.nr = klauw ? w.G.nr : w.W.nr;
+    m4.decompose(b.p, b.q, this.schaal);
+    b.q.multiply(QX.setFromAxisAngle(XAS, b.rol));
+    b.grond = this.M.ophoging?.(b.p.x, b.p.z) || 0;
+    b.kijk = w.kijk;
   }
   /** de wagen rijdt weg terwijl de kraan nog naar een baal reikt */
   breekAf() {
@@ -358,17 +441,7 @@ export class Balen {
       } else this.rest = 0;
     }
     // wat op de wagen of in de klauw zit, gaat mee
-    const s = this.schaal,
-      { m4 } = this;
-    for (const b of this.L) {
-      if (b.waar === 'kar') w.vak(b.vak, this.maat.straal, m4);
-      else if (b.waar === 'klauw') w.greep(m4);
-      else continue;
-      m4.decompose(b.p, b.q, s);
-      b.q.multiply(QX.setFromAxisAngle(XAS, b.rol));
-      b.grond = this.M.ophoging?.(b.p.x, b.p.z) || 0;
-      b.kijk = w.kijk;
-    }
+    for (const b of this.L) if (b.waar === 'kar' || b.waar === 'klauw') this.mee(b, w, b.waar === 'klauw');
     if ((this.wacht = (this.wacht || 0) - dt) <= 0) {
       this.wacht = 0.15;
       this.bereik = w.trekker && !this.vol && Math.abs(w.v) < 4 ? this.pakbaar().length : 0;
@@ -458,7 +531,7 @@ export class Balen {
     // tegen elkaar
     for (const b of L) {
       for (const o of this.L) {
-        if (o === b || o.waar === 'kar' || o.waar === 'klauw' || (o.beweegt && o.i < b.i)) continue;
+        if (o === b || o.waar === 'kar' || o.waar === 'klauw' || o.waar === 'ver' || (o.beweegt && o.i < b.i)) continue;
         if (Math.abs(o.p.x - b.p.x) < 1.4 && Math.abs(o.p.z - b.p.z) < 1.4) this.bots(b, o, L);
       }
     }
@@ -561,6 +634,7 @@ export class Balen {
     // alles ligt stil: hoeveel zijn er thuis?
     const was = this.binnen;
     this.binnen = this.tel();
+    this.gebracht += Math.max(0, this.binnen - was);
     if (this.gelost)
       this.op.zeg?.(
         this.binnen > was ? 'binnen' : 'gelost',
@@ -662,7 +736,8 @@ export class Balen {
         dz < -0.9 ||
         b.waar === 'kar' ||
         b.waar === 'klauw' ||
-        b.waar === 'vloer'
+        b.waar === 'vloer' ||
+        b.waar === 'ver'
       )
         continue;
       if (boer && !b.draagt && !b.laag) continue;
@@ -674,7 +749,7 @@ export class Balen {
   }
   /** wat het verkeer in de weg kan staan: de wagen, en balen op straat */
   hindernis() {
-    const uit = this.werktuigen.flatMap((m) => m.hindernis()),
+    const uit = [...this.werktuigen.flatMap((m) => m.hindernis()), ...(this.gasten?.hindernis() || [])],
       { wagen: w } = this;
     if (w?.zichtbaar) {
       const [x, z] = w.uit(0.7, 0);

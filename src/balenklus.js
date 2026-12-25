@@ -1,6 +1,7 @@
 // Werken met de trekker op het scherm: knoppen, toetsen, uitleg, de teller en de stippen op de kaart. Balen halen zelf doet
 // balen.js, maaien, harken, persen en kiepen doen maaiklus.js, harkklus.js, persklus.js en kipklus.js.
 import { Balen } from './balen.js';
+import { Balenploeg } from './balenploeg.js';
 import { Erfklus } from './erfklus.js';
 import { Harkklus } from './harkklus.js';
 import { Kipklus } from './kipklus.js';
@@ -73,6 +74,8 @@ export class Balenklus {
     this.KK = new Kipklus(app);
     this.klussen = [this.MK, this.HK, this.PK, this.KK];
     this.EK = new Erfklus(app, this); // kiezen op het erf
+    this.lijn = null; // { SM, verstopt, melding } voor samen spelen, zie balenploeg.js
+    this.ploeg = null;
     this.volgende = null; // wat B hierna aankoppelt: 'balen', 'kipper', 'maaier', 'hark' of 'pers'
     this.klaar = false;
     this.verteld = false; // de uitleg bij de eerste keer
@@ -301,6 +304,8 @@ export class Balenklus {
     if (!this.klaar) return;
     const { B } = this;
     B.tik(dt);
+    if (this.lijn?.SM.aan) this.ploeg ||= new Balenploeg(this, this.lijn.SM, this.lijn);
+    this.ploeg?.tik(dt);
     // het weiland komt later dan de balen; zonder maaier kun je nog wel balen halen
     if (!this.maaiT && this.M.weiland)
       this.maaiT = Promise.all(this.klussen.map((k) => k.laad())).then(
