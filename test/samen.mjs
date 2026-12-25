@@ -137,8 +137,9 @@ await B.wacht(() => __md.SM.aan);
 await samen(2200);
 assert.equal(await A.p.evaluate(() => __md.SM.spelers.length), 2);
 assert.equal(await B.p.evaluate(() => __md.SM.id), 1);
-const bij = await B.p.evaluate(() => ({ x: __md.S.x, z: __md.S.z }));
-assert.ok(Math.hypot(bij.x - plein.x, bij.z - plein.z) < 8, 'Wie met een link komt begint niet bij de ander');
+// op een drukke computer komt die sprong pas als de beelden erdoor zijn
+await B.wacht(({ x, z }) => Math.hypot(__md.S.x - x, __md.S.z - z) < 8, plein);
+await samen(300);
 /** wacht tot B speler 0 zo ziet: op een drukke computer kan een model even op zich laten wachten */
 const tot = async (soort) => {
   let q;
@@ -204,6 +205,21 @@ for (const [w, id] of [
   assert.ok(await ziet(w, id), 'Na slaapstand is de ander weg');
 }
 
+/** A drukt kort op de toeter: B hoort dat, en daarna is het weer stil */
+const toetert = async (soort) => {
+  const wacht = async (aan) => {
+    for (let i = 0; i < 40; i++) {
+      await samen(300);
+      q = await B.p.evaluate(() => __md.SM.gasten.klank[0]);
+      if (q?.toeter === aan && q.soort === soort) return;
+    }
+    assert.fail(`${soort}: de toeter hoort ${aan ? 'aan' : 'uit'} te zijn ` + JSON.stringify(q));
+  };
+  await A.p.keyboard.down('t');
+  await wacht(true);
+  await A.p.keyboard.up('t');
+  await wacht(false);
+};
 // ---- in elk voertuig zien ze elkaar ----
 for (const [soort, gas] of [
   ['auto', () => (__md.S.t.v = 1)],
@@ -253,6 +269,7 @@ for (const [soort, gas] of [
   if (process.env.BEELD !== '0') await samen(500);
   await B.foto(soort);
   console.log(soort, JSON.stringify(q));
+  if (soort === 'auto') await toetert('auto');
 }
 // ---- fietsen ----
 await A.p.evaluate(() => {
@@ -263,6 +280,7 @@ await A.wacht(() => __md.fiets()?.rijdt);
 await samen(1500);
 q = await tot('fiets');
 assert.equal(q.soort, 'fiets');
+await toetert('fiets');
 await B.p.evaluate(() => {
   const g = __md.SM.gasten.G.get(0),
     { S } = __md;
