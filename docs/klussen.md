@@ -85,8 +85,10 @@ een geclaimde taak eruit:
   de stoep kratten met planten, tafeltjes, stoepborden en winkelwagens. Tien soorten winkels op het Maertensplein, langs de
   Dorpsweg, de Molenweg en de Koningin Julianalaan, zonder namen of logo's (Claude). Bestanden: `src/winkel.js`,
   `bouw/winkel.py`, `bouw/los.py`, `test/winkel.mjs`. Welke winkel waar zit is een aanname.
-- `Nieuw` **De laatste huizen met een kale voorkant.** `python test/gevels.py` meldt er nog 75, verspreid over het dorp. Vaak
-  zit de voordeur in het echt opzij. Kijk op straat hoe het zit en pas de regel aan in `bouw/tabel_straten.py`.
+- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** De oude boerderijen en de winkels zijn klaar. Open: de
+  75 huizen die `python test/gevels.py` nog meldt, verspreid over het dorp; vaak zit de voordeur in het echt opzij. Maak het
+  hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en verhoudingen. Gebruik echte referenties en bewaak
+  prestaties op telefoons.
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
   (`bouw/los.py`). `python test/gevels.py` meldt zulke muren voortaan ook (Claude).
