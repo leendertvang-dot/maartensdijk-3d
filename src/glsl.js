@@ -21,7 +21,12 @@ export const LICHT = `
   float ign(vec2 p){
     return fract(52.9829189*fract(dot(floor(p),vec2(.06711056,.00583715)))+uRuis*.61803399);
   }
-  const vec3 EZ=vec3(10.5,7.45,4.5);
+  // zon op 22 graden hoogte: warm, maar geen zonsondergang (even helder als het licht waarmee de kaarten zijn gemaakt)
+  const vec3 EZ=vec3(9.3,7.7,5.9);
+  // blad en gras zijn grijzer dan je denkt: gemeten op de luchtfoto is er veel meer blauw in het groen
+  vec3 echtgroen(vec3 c){
+    return mix(vec3(dot(c,vec3(.30,.60,.10))),c,vec3(.72,.72,.80))*vec3(1.03,.98,1.);
+  }
   const float PI1=.31831;
   vec2 kuv(vec2 xz){
     return vec2((xz.x-uKaart.x)*uKaart.z,(-xz.y-uKaart.y)*uKaart.w);
@@ -79,7 +84,10 @@ export const LICHT = `
     return pow(max(c,vec3(0.)),vec3(uBel.y));
   }
   vec3 afwerking(vec3 c){
-    vec3 t=clamp((log2(max(c*uBel.x,vec3(1e-6)))+9.)/15.,0.,1.);
+    c=max(c*uBel.x,vec3(1e-6));
+    // een oog en een camera halen de schaduwen op: donker krijgt meer licht, de zonkant blijft zoals hij is
+    c*=1.+.75*(1.-smoothstep(-6.,-.5,log2(dot(c,vec3(.2126,.7152,.0722)))));
+    vec3 t=clamp((log2(c)+9.)/15.,0.,1.);
     return texture(tLut,t*(47./48.)+.5/48.).rgb;
   }
   // terug van beeldkleur naar licht, zodat spiegelingen in echt licht opgeteld worden
@@ -91,7 +99,7 @@ export const LICHT = `
   vec3 nevel(vec3 c,vec3 p){
     float d=distance(p,uOog);
     float f=(1.-exp(-max(d-uNevel.z,0.)/uNevel.x))*uNevel.y*(12./max(uOog.y,12.));
-    return mix(c,vec3(1.08,.842,.60),f);
+    return mix(c,vec3(.97,.875,.77),f);
   }
   vec3 horizon(vec3 k,vec3 p){
     vec3 v=p-uOog;
