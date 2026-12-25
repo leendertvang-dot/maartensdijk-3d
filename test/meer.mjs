@@ -612,10 +612,17 @@ await stap(3);
 const plekken = () => p.evaluate(() => __md.wedstrijd()[0].baas.map((s) => s.x));
 const van = await plekken();
 await p.keyboard.down('ArrowUp');
-await stap(20);
+// hoe lang een beeld duurt verschilt per computer: wacht tot hij een halve meter verder is
+let naar = van;
+for (let i = 0; i < 40 && naar[1] <= van[1] + 0.5; i++) {
+  await stap(5);
+  naar = await plekken();
+}
 await p.keyboard.up('ArrowUp');
-const naar = await plekken();
-assert.ok(naar[1] > van[1] + 0.5 && Math.abs(naar[0] - van[0]) < 0.4, 'De tweede speler doet het niet');
+assert.ok(
+  naar[1] > van[1] + 0.5 && Math.abs(naar[0] - van[0]) < 0.4,
+  'De tweede speler doet het niet: ' + JSON.stringify([van, naar]),
+);
 await p.keyboard.press('v');
 await stap(2);
 assert.equal(await p.evaluate(() => __md.wedstrijd()[0]), null);
