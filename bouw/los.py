@@ -590,7 +590,7 @@ def touten(p):
 
 
 # fmt: off
-OKER = ("steen_geel", (1.28, 1.12, 0.52))      # de gele steen van het Maertensplein
+OKER = ("steen_geel", (1.20, 1.10, 0.80))      # de gele steen van het Maertensplein
 HAL = ("steen_oud", (1.15, 0.92, 1.05))        # paarsrood
 HALDAK = ("golfplaat", (0.42, 0.52, 0.44))
 # bijzondere gebouwen: functie, steen, dak (None = zoals op de luchtfoto), bekleding van muren boven lagere daken
@@ -598,8 +598,8 @@ GROOT = {
     "679769": (maertens, OKER, None, ("verf", V("antraciet"))),
     "660305": (maertens, OKER, None, ("verf", V("antraciet"))),
     "680878": (maertens, OKER, None, ("verf", V("antraciet"))),
-    "664982": (dijck, ("steen_geel", (1.12, 0.98, 0.56)), None, None),
-    "660313": (dijck, ("steen_geel", (1.12, 0.98, 0.56)), None, None),
+    "664982": (dijck, ("steen_geel", (1.08, 0.98, 0.76)), None, None),
+    "660313": (dijck, ("steen_geel", (1.08, 0.98, 0.76)), None, None),
     "661165": (schoolb, ("stuc", (0.95, 0.90, 0.78)), None, None),
     "679764": (gezond, ("rabat", R("paars")), ("golfplaat", (0.80, 0.85, 0.95)), None),
     "660333": (martin, ("steen_bruin", (1.12, 1.42, 1.55)), ("pan_donker", (1.3, 1.5, 1.0)), None),

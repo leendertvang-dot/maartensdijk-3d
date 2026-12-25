@@ -195,6 +195,14 @@ LOS = {
     "658708": RV(S1, RT, ro="roede", luik=R("groen"), plint=Z_, dk="flesgroen"),
     "660380": RV(S1, RT, ro="roede", luik=R("groen"), plint=Z_, dk="flesgroen"),
     "660378": RV(S2, OR, ro="stolp", straat=0),
+    # ---- oude boerderijen en grote huizen, soort en dak afgelezen van de open luchtfoto ----
+    "662255": RV(S2, OR, ro="stolp", maat=(1.1, 1.5), nb=4, luik=R("groen"), plint=Z_, dk="flesgroen", nt=2, rt="slaap", mt=(0.9, 1.1), straat=0),
+    "674479": RV(S2, ("pan_donker", (0.92, 0.94, 0.88)), ro="roede", maat=(1.2, 1.4), nb=4, luik=R("groen"), plint=Z_, dk="flesgroen", nt=2, rt="roede", mt=(0.95, 1.2), straat=0),
+    "728844": RV(ST, DP, koz=A_, goot=V("grijs"), ro="een2", maat=(1.9, 1.7), dk="antraciet", rb="een", m2=(1.6, 1.4), straat=0, schoor=0),
+    "660342": RV(ST, ("pan_donker", (1.35, 1.40, 1.48)), ro="een2", maat=(1.2, 1.9), nb=3, dp=0.5, dk="flesgroen", rb="een2", m2=(1.1, 1.6), sier=WIT, plint=A_),
+    "660348": RV(S1, DP, ro="schuif", maat=(1.15, 1.75), nb=5, dp=0.5, luik=R("groen"), plint=A_, dk="flesgroen", rb="schuif", m2=(1.0, 1.4), nt=1, rt="slaap", mt=(1.1, 1.2)),
+    "661318": RV(S2, OR, ro="stolp", maat=(1.25, 1.65), nb=3, dp=0.5, luik=R("groen"), plint=A_, dk="flesgroen", rb="slaap", m2=(1.1, 1.3), nt=2, rt="slaap", mt=(1.0, 1.25)),
+    "744282": RV(S2, OR, ro="slaap3", maat=(2.0, 1.35), dk="groen", rb="slaap", m2=(1.2, 1.2), straat=0),
     # ---- elders in het dorp ----
     "664983": RV(("rabat", R("babyblauw")), OR2, dk="zwart", goot=V("grijs"), rc=F_houthuis, voor=(0.32, 0.95), schoor=2, vast=1),
     "660310": RV(("steen_geel", (0.72, 0.80, 0.98)), DP, dk="wit", ro="smalr", maat=(2.0, 1.4), nt=1, rt="slaap", mt=(1.7, 1.2), voor=(0.32, 0.95), schoor=2),
