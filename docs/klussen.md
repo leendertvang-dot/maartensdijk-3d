@@ -144,9 +144,9 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 25-12-2026) **Ook tussen de kijkpunten onder de grens voor driehoeken.** Langs alle wegen gemeten: het hoogste
   was 521.000, nu 446.000. Hout van bomen verderop is lichter, struiken en losse dingen buiten beeld worden niet getekend, en midden
   in een bosje begint het lichtere model eerder. In `src/groen.js`, `src/dunner.js`, `src/dingen.js` en `test/driehoeken.mjs`.
-- `Aan het werk` (Claude, branch `claude/fietsenrek`, sinds 25-12-2026) **Fietsenrekken en speeltoestellen echter.** Van dichtbij zijn
-  de fietsen in het rek dikke gekleurde balken en de speeltoestellen, banken en het bushokje blokkerig. Even zwaar of lichter.
-  Bestanden: `bouw/model.py`, `bouw/straatding.py`.
+- `Afgerond` (Claude, 25-12-2026) **Fietsenrekken en speeltoestellen echter.** Echte fietsen in het rek, met spaken, spatborden en soms
+  een krat of mand. Het bushokje heeft helder glas. Banken, afvalbakken, brievenbussen, de glijbaan, de schommel en het klimrek zijn
+  opnieuw gemaakt, en er is een wipkip. In `bouw/straatding.py` en `bouw/model.py`.
 - `Nieuw` **Snelheid meten op een oudere laptop en een telefoon.** Kies in de site Meer, dan Meet de snelheid. Na een halve
   minuut staat er een uitslag die je kunt kopieren. Zet hem in een issue. Loopt het ergens niet soepel, dan pas je
   `STAND` in `src/motor.js` aan.
