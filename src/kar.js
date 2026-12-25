@@ -52,16 +52,18 @@ export const rondom = (hoeken, stap = 0.19) =>
 
 export class Kar {
   /**
-   * lang = haak tot midden van de assen, omtrek = punten [rechts, achteruit] die nergens tegenaan mogen, neus = zo ver voor
-   * de assen begint de kar zelf, vast = (x, z) => staat hier iets?
+   * lang = haak tot midden van de assen, omtrek = punten [rechts, achteruit] die nergens tegenaan mogen,
+   * vast = (x, z) => staat hier iets?
    */
-  constructor({ lang, omtrek, neus, vast }) {
+  constructor({ lang, omtrek, vast }) {
     this.lang = lang;
     this.omtrek = omtrek;
     this.vast = vast;
-    // tussen de trekker en de kar mag bij het neerzetten geen paaltje staan
+    // Bij het neerzetten mag er ook niets onder de kar of de dissel staan. De omtrek alleen ziet geen paaltje dat er middenin
+    // staat, en dan zit hij daar vast.
     this.gat = [];
-    for (let a = -1; a <= 1; a += 0.2) for (let b = -lang; b < -neus; b += 0.2) this.gat.push([a, b]);
+    const eind = Math.max(...omtrek.map((p) => p[1]));
+    for (let a = -1; a <= 1; a += 0.2) for (let b = -lang; b < eind; b += 0.2) this.gat.push([a, b]);
     this.q = { x: 0, z: 0, kijk: 0 };
   }
   /** plek van het oog van de dissel */

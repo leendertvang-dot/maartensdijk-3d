@@ -31,7 +31,6 @@ export class Balenwagen {
     this.trekker = null; // waar hij aan hangt
     this.kar = new Kar({
       lang: model.dissel,
-      neus: 3.7,
       // iets smaller dan hij is: hij mag overal door waar de trekker ook past
       omtrek: [
         ...rondom([
