@@ -278,11 +278,13 @@ for x_ in bgt["bak"]:
 
 # ---- auto's ----
 AUTO_MAAT = 0.9  # iets kleiner dan echt, dan kun je elkaar in de straat goed passeren; gelijk aan die in src/dingen.js
+# hatchback, stationwagen, hoge gezinsauto, bus, stadsauto, middenklasser, sedan, kleine bestelwagen (auto2.py)
+AUTO_SOORT = [0.16, 0.14, 0.18, 0.04, 0.17, 0.18, 0.08, 0.05]
 RUIM = 4.2  # zoveel meter weg moet er naast een geparkeerde auto vrij blijven
 
 
 def auto(x, y, ro):
-    zet("auto", x, y, ro, AUTO_MAAT, int(r.choice([0, 1, 2, 3], p=[0.46, 0.28, 0.2, 0.06])), int(r.integers(0, 12)))
+    zet("auto", x, y, ro, AUTO_MAAT, int(r.choice(8, p=AUTO_SOORT)), int(r.integers(0, 12)))
 
 
 np_ = 0
