@@ -33,9 +33,10 @@ await p.addInitScript(() => {
     if (blind)
       M.teken = (...a) => {
         window.__cam = a;
-        // de camera mag nergens in zitten
+        // de camera mag niet in een huis of een boom zitten
         const [x, y, z] = a;
-        if (y < 0.3 || M.dakhoogte(x, z) > y + 0.3) (window.__in ||= []).push([__md.TR.i, x, y, z]);
+        if (y < 0.3 || M.dakhoogte(x, z) > y + 0.3 || (y > 4 && M.G.kroonhoogte(x, z) > y - 0.5))
+          (window.__in ||= []).push([__md.TR.i, x, y, z]);
       };
     window.__t ??= performance.now() + 1e4;
     for (let i = 0; i < n; i++) window.__f?.((window.__t += 1000 / 60));
@@ -104,7 +105,7 @@ for (let i = 0; i < SCENES.length; i++) {
   }
 }
 assert.equal(botsingen, 0, 'er botst iets');
-assert.deepEqual(await p.evaluate(() => window.__in || []), [], 'de camera zit in een gebouw');
+assert.deepEqual(await p.evaluate(() => window.__in || []), [], 'de camera zit in een gebouw of boom');
 // tot het eind, nog een keer, en dan stoppen met Escape
 await stap(60 * 6);
 let q = await lees();

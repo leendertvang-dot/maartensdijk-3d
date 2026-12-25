@@ -138,7 +138,7 @@ export const SCENES = [
       return kijk([m.x - Math.sin(w) * 26, m.y + 5, m.z - Math.cos(w) * 26], [m.x, m.y, m.z], 50);
     },
   },
-  { naam: 'voetbalveld', duur: 3.5, zicht: rond([-853, 268, 34, 15, 1], 0.6, 1.1, 52) },
+  { naam: 'voetbalveld', duur: 3.5, zicht: rond([-853, 268, 30, 27, 0], 0.6, 1.1, 52) },
   {
     naam: 'slot',
     duur: 7,
