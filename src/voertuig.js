@@ -52,6 +52,8 @@ const STOF = {
 };
 const SOORTEN = Object.values(STOF),
   N = SOORTEN.length;
+/** plek van een stof in uMa en uMb, voor vormen die in code gemaakt worden */
+export const stofNr = (naam) => Object.keys(STOF).indexOf(naam);
 
 const vert =
   KOP +

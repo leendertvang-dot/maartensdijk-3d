@@ -5,7 +5,10 @@ import { Heli } from './heli.js';
 const SCHIJF = 1.83, // de draaiende schijf van heli.js is 5 meter, deze rotor 9,15
   TOEREN = 23.6, // radialen per seconde: 225 omwentelingen per minuut
   HART = 1.9, // zo hoog zit het zwaartepunt
-  MIDDEN = 5.95; // van het midden naar het hart van elke rotor
+  MIDDEN = 5.95, // van het midden naar het hart van elke rotor
+  KLEP_VLAK = 0.5, // zover klapt de laadklep in de lucht open, in radialen
+  KLEP_GROND = 0.68, // en zover op de grond, dan is het een oprit
+  KLEP_TIJD = 1.6; // zo lang duurt het openen
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   naar = (dt, k) => 1 - Math.exp(-dt * k);
 const WAT = {
@@ -45,12 +48,19 @@ export class Chinook extends Heli {
     super(M, model, WAT);
     this.beeld = { neus: [0, 0.35, -6.6], ver: 27, op: 1.6, ruim: 12, boven: 82, langs: 16, buig: -0.2 };
     this.traag = { v: 0, z: 0, d: 0, h: 0 };
+    this.klepStand = 0; // 0 dicht, 1 open
+    this.klepOpen = false; // open houden om te springen
   }
   bouw(model) {
     super.bouw(model);
     // mat donkergroen
     this.U.uLak.value.set(0.042, 0.06, 0.03);
     this.U.uLak2.value.set(0.03, 0.042, 0.023);
+    this.klep = new T.Group();
+    const [kx, ky, kz] = model.klep;
+    this.klep.position.set(-ky, kz, -kx);
+    this.g.add(this.klep);
+    this.deel('klep', this.klep);
     // achterste rotor: dezelfde schijf in spiegelbeeld
     this.rotor2 = this.deel('rotor2', this.vin, { mat: this.bladMat });
     for (const m of [this.rotor, this.kop, this.rotor2, this.staart]) m.scale.setScalar(model.schaal);
@@ -82,6 +92,18 @@ export class Chinook extends Heli {
     this.in = traag;
     super.tik(dt);
     this.in = echt;
+  }
+  /** de laadklep: open voor een sprong, en als hij geparkeerd staat */
+  beweegKlep(dt) {
+    const doel = this.klepOpen || (this.staat && !this.motor && this.toeren < 0.4) ? 1 : 0,
+      was = this.klepStand;
+    this.klepStand = klem(was + Math.sign(doel - was) * (dt / KLEP_TIJD), 0, 1);
+    if (this.sprong) this.klepStand = doel;
+    const t = this.klepStand,
+      hoek = t * t * (3 - 2 * t) * (this.staat ? KLEP_GROND : KLEP_VLAK);
+    this.klep.rotation.x += (hoek - this.klep.rotation.x) * (this.sprong ? 1 : naar(dt, 12));
+    // zijn schaduw hoort bij de vaste dingen: nog een keer tekenen als de klep stilhangt
+    if (was !== t && t === doel) this.M.schp = null;
   }
   /** beide rotoren hebben ruimte nodig, dus om allebei heen voelen */
   bots(dt) {
@@ -128,6 +150,7 @@ export class Chinook extends Heli {
       k.rotation.x += (-i.v * 0.16 - k.rotation.x) * kn;
       k.rotation.z += ((-i.z - i.d * 0.6) * 0.14 - k.rotation.z) * kn;
     }
+    this.beweegKlep(dt);
     this.U.uFlits.value = t > 0.05 && this.tijd % 1.5 < 0.09 ? 1 : 0;
     this.U.uLamp.value.set(t > 0.05 ? 1 : 0, 0, 0, 0);
     // de zware rotoren laten de romp zachtjes schudden

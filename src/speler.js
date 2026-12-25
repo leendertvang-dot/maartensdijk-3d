@@ -34,6 +34,7 @@ export class Speler {
     this.bind(el);
   }
   vast(x, z) {
+    if (this.zaal) return this.zaal(x, z); // binnen in een gebouw gelden andere muren
     const i = Math.floor((x - this.x0) / this.r),
       j = Math.floor((-z - this.y0) / this.r);
     if (i < 0 || j < 0 || i >= this.w || j >= this.hh) return true;

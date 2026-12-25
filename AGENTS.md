@@ -60,15 +60,27 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen              |
 | `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                               |
 | `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                          |
+| `ringen.js`                 | Ringenspel met de F-35: de tien levels, de punten en de tijd; weet niets van beeld       |
+| `ringbeeld.js`              | De ringen in beeld                                                                       |
+| `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar         |
+| `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                        |
+| `valscherm.js`              | Het doek en de lijnen van de parachute, in code gemaakt                                  |
 | `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: doelen, bal, dribbelen, schieten, uit    |
 | `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen      |
 | `spelers.js`                | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling       |
+| `kerk.js`                   | De Dorpskerk van binnen: waar je loopt, waar je tegenaan stoot, en de deur               |
+| `kerkbeeld.js`              | Muren, gewelf, banken en orgel in beeld, met eigen licht (`Motor.zaal`)                  |
+| `orgel.js`                  | Toetsen, registers en wijsjes van het orgel; weet niets van beeld of geluid              |
+| `orgelscherm.js`            | Het klavier in beeld, met registers, voorspelen en meespelen                             |
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                     |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                    |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                       |
 | `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad |
+| `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is       |
 | `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen               |
+| `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                |
+| `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                 |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp          |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen     |
 | `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen            |
@@ -83,6 +95,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is       |
 | `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                        |
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                |
+| `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video         |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                    |
 | `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                     |
 | `pad.js`                    | Spelcontroller                                                                           |
@@ -184,11 +197,19 @@ Een huis aanpassen gaat zo:
   beelden in `werk/trein_*.jpg`.
 - `node test/rotonde.mjs` speelt een kwartier verkeer op de Tolakkerweg na. Met `beeld` erachter maakt hij beelden in
   `werk/rotonde_*.jpg`.
+- `node test/land.mjs` maait, harkt en raapt op het weiland van de boerderij. Met `beeld` erachter komen er beelden in
+  `werk/land_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
+- `node test/trailer.mjs` speelt de film van het startscherm af. Een beeld per scène in `werk/film_*.jpg`.
+- `node test/orgel.mjs` loopt de Dorpskerk in, speelt op het orgel en loopt weer naar buiten. Beelden in `werk/orgel_*.jpg`.
+- `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
+  `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
+- `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
+  Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
   het beeld werkt.
 - De vier plekken voor de maatlat:
@@ -270,7 +291,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8, 27 tot 31 en 35 tot 38 de voetballers, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
-  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal. Nummer 45 is voor de parachute. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`, tot hooguit 53. Doorzichtige lagen mogen de alfa niet
+  32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute, 46 de balenwagen met zijn lading, 47 de kraan, 48 de klauw met een baal. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`, tot hooguit 53. Doorzichtige lagen mogen de alfa niet
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.

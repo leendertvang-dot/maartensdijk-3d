@@ -4,7 +4,7 @@ python bouw/dakfoto.py        ophalen (ongeveer 40 MB, in werk/lucht_hr) en uitl
 
 Bron: https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0, laag Actueel_orthoHR (Beeldmateriaal Nederland, CC BY 4.0).
 Alleen getallen komen in de repo: per pand de soort dakpan en de plek van elk zonnepaneel. De foto zelf niet.
-Van platte daken komt de plek van de lichtkoepels mee; de zonnepanelen daar staan in platdak.py.
+Van platte daken komen de kleur per dakvlak (plat) en de plek van de lichtkoepels mee; de zonnepanelen daar staan in platdak.py.
 Hoort niet bij wereld.py: alleen opnieuw draaien als de luchtfoto of de panden veranderen.
 """
 
@@ -126,6 +126,23 @@ def platdak(im, m, wx, wy):
     return velden(b, 0.5, 9, 0.78, 0.6, 2.6)
 
 
+def platkleur(q):
+    """kleur van een plat dakvlak als [x, y, rood, groen, blauw], of None als het in de schaduw ligt"""
+    a, b = np.asarray(q.o)[:, :2].min(0), np.asarray(q.o)[:, :2].max(0)
+    xx, yy = np.meshgrid(np.arange(a[0] + 0.1, b[0], 0.2), np.arange(a[1] + 0.1, b[1], 0.2))
+    k = shapely.contains_xy(q.poly.buffer(-0.35), xx, yy)  # de lichte dakrand telt niet mee
+    i, j = ((WY + NJ * TEGEL - yy[k]) * PM).astype(int), ((xx[k] - WX) * PM).astype(int)
+    k = (i >= 0) & (j >= 0) & (i < FOTO.shape[0]) & (j < FOTO.shape[1])
+    c = FOTO[i[k], j[k]] / 255.0
+    if len(c) < 30:
+        return None
+    l = c.mean(1)
+    if np.percentile(l, 70) < 0.345:
+        return None
+    c = c[(l >= np.percentile(l, 45)) & (l <= np.percentile(l, 85))]
+    return [round(float(q.m[0]), 1), round(float(q.m[1]), 1), *(round(float(v), 3) for v in np.median(c, 0))]
+
+
 FOTO = luchtfoto.haal()
 uit = {}
 for p in PN:
@@ -162,7 +179,8 @@ for p in PN:
     koepel = []
     for q in (FA[i] for i in p.fi if FA[i].pitch < 8 and FA[i].a > 40):
         koepel += platdak(*vlakfoto(q))
-    if not kleur and not zon and not koepel:
+    plat = [k for k in (platkleur(FA[i]) for i in p.fi if FA[i].pitch <= 11 and FA[i].a > 6) if k]
+    if not kleur and not zon and not koepel and not plat:
         continue
     d = {}
     if kleur:
@@ -175,6 +193,8 @@ for p in PN:
         d["zon"] = zon
     if koepel:
         d["koepel"] = koepel
+    if plat:
+        d["plat"] = plat
     uit[str(p.id)[-6:]] = d
 with open(os.path.join(BRON, "daken.json"), "w", encoding="utf-8") as f:
     f.write(
