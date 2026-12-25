@@ -22,9 +22,10 @@ een geclaimde taak eruit:
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
   Bestanden: `bouw/kaart.py`, `test/meer.mjs`.
 
-- `Aan het werk` (Claude, branch `claude/bovenleiding`, sinds 25-12-2026) **Iconische spoorbovenleiding van Maartensdijk (hoge prioriteit).** Verbeter de bestaande bovenleiding langs het
-  spoor bij Maartensdijk naar de echte situatie: herkenbare masten, portalen, draagarmen, isolatoren en rijdraden, met
-  kloppende afmetingen en plaatsing op basis van referentiefoto's. Zorg dat het geheel ook vanaf de overweg herkenbaar is.
+- `Afgerond` **Iconische spoorbovenleiding van Maartensdijk.** De stalen masten zijn vervangen door de betonnen spitsbogen over
+  beide sporen, die in het echt een rijksmonument zijn: open en gesloten, met de stalen V, isolatoren, draagkabel en
+  hangers. De 21 bogen langs het dorp staan op hun echte plek, afgelezen van de luchtfoto; verderop loopt de rij gelijkmatig
+  door. De hoogte van de boog is geschat uit de schaduw (Claude). Bestanden: `src/bovenleiding.js`, `bouw/spoor.py`.
 
 - `Afgerond` **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Wie nog niets koos, begint op de computer
   op Zeer hoog. Houdt de computer dat niet bij, dan gaat hij zelf terug naar Hoog of Normaal. Een eigen keuze en de

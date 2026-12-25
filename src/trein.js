@@ -2,7 +2,8 @@
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { Lijn } from './weg.js';
-import { Vorm, draadMat } from './vorm.js';
+import { Vorm, VAST_F } from './vorm.js';
+import { Bovenleiding } from './bovenleiding.js';
 import { Schaduwen } from './verkeer.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -250,44 +251,9 @@ const TREIN_V =
       }
     `;
 
-// ---- vast spul langs het spoor en op de overweg: een kleur per soort ----
-const VAST_F =
-  KOP +
-  LICHT +
-  VLAKTE +
-  `
-    in vec3 vP,vN,vL;
-    flat in float vK;
-    uniform vec4 uLamp;
-    uniform float uNr;
-    out vec4 o;
-    void main(){
-      vec3 N=normalize(vN),V=normalize(uOog-vP);
-      if(dot(N,V)<0.)N=-N;
-      vec3 a=vec3(.20,.21,.21),licht=vec3(0.);
-      const vec3 rood=vec3(.52,.018,.012),wit=vec3(.66,.66,.64);
-      if(vK>.5&&vK<1.5)a=vec3(.10,.035,.02);
-      else if(vK>1.5&&vK<2.5){
-        // slagboom: rood en wit om en om
-        float f=fwidth(vL.x)+.002,q=abs(fract(vL.x/1.2)-.5)*1.2;
-        a=mix(rood,wit,mix(smoothstep(.3-f,.3+f,q),.5,smoothstep(.3,.9,f)));
-      } else if(vK>2.5&&vK<3.5)a=wit;
-      else if(vK>3.5&&vK<4.5)a=rood;
-      else if(vK>4.5&&vK<5.5)a=vec3(.012);
-      else if(vK>5.5){
-        a=vec3(.10,.006,.005);
-        licht=vec3(2.6,.02,.01)*(vK<6.5?uLamp.x:vK<7.5?uLamp.y:uLamp.z);
-      }
-      vec4 l1,l2;
-      plek(vP,l1,l2);
-      vec3 c=a*(EZ*max(dot(N,uZon),0.)*zonlicht(vP,N)+omgevingp(N,l1,l2))*PI1+licht;
-      o=vec4(klaar(c,vP),1.-uNr/255.);
-    }
-  `;
-
 export class Trein {
   /** spoor uit spoor.json, weg = Lijn van de Dorpsweg uit verkeer.js */
-  constructor(M, { sporen }, weg) {
+  constructor(M, { sporen, portalen }, weg) {
     this.M = M;
     this.g = new T.Group();
     M.voertuigen.add(this.g);
@@ -312,7 +278,8 @@ export class Trein {
       return t;
     });
     this.maakBakken();
-    this.maakLeiding();
+    this.leiding = new Bovenleiding(M, this.lijn, portalen, this.overweg);
+    this.g.add(this.leiding.g);
     this.maakVer();
     this.schaduw = new Schaduwen(M, 12, 0.215);
     this.g.add(this.schaduw.o);
@@ -351,110 +318,6 @@ export class Trein {
       this.g.add(o);
       return { g, A, B, o };
     });
-  }
-  /** masten met arm, en draden die in elk vak iets doorhangen */
-  maakLeiding() {
-    const VAK = 60,
-      V = new Vorm();
-    // +x wijst naar het spoor
-    V.doos(-0.11, 0.11, 0, 7.9, -0.11, 0.11, 0);
-    V.doos(-0.3, 0.3, 0, 0.35, -0.3, 0.3, 0);
-    const staaf = (a, b, r, k) => {
-      const d = b.map((q, i) => (q - a[i]) / 2),
-        l = Math.hypot(...d);
-      V.blok(
-        a.map((q, i) => q + d[i]),
-        d,
-        [(-d[1] / l) * r, (d[0] / l) * r, 0],
-        [0, 0, r],
-        k,
-      );
-    };
-    staaf([0.1, 6.35, 0], [2.95, 7.25, 0], 0.03, 0);
-    staaf([0.1, 7.35, 0], [2.95, 7.25, 0], 0.025, 0);
-    staaf([1.1, 6.6, 0], [2.95, 5.84, 0], 0.02, 0);
-    staaf([0.1, 6.35, 0], [0.5, 6.476, 0], 0.075, 1);
-    staaf([0.1, 7.35, 0], [0.5, 7.336, 0], 0.075, 1);
-    const g = V.klaar(new T.InstancedBufferGeometry()),
-      M_ = [],
-      u = {},
-      P = [],
-      R = [],
-      S = [],
-      I = [];
-    this.lijn.forEach((l, b) => {
-      // de vakken beginnen bij de overweg, zodat daar geen mast op de weg staat
-      const nul = this.overweg.kruis[b] - VAK / 2,
-        van = -Math.floor(nul / VAK),
-        tot = Math.floor((l.lang - nul) / VAK);
-      for (let i = van; i <= tot; i++) {
-        const s = nul + i * VAK;
-        // rijdend spoor ligt links van de mast: de mast staat aan de buitenkant
-        l.op(s, 2.95, u);
-        M_.push([u.x, u.z, Math.atan2(u.dx, u.dz)]);
-        if (i === tot) continue;
-        for (const [h, zak] of [
-          [5.82, 0.03],
-          [7.25, 0.95],
-        ])
-          for (let k = 0; k <= 10; k++) {
-            const t = k / 10;
-            l.op(s + t * VAK, 0, u);
-            const y = h - zak * 4 * t * (1 - t),
-              hel = (-zak * 4 * (1 - 2 * t)) / VAK,
-              n = S.length;
-            for (const z of [-1, 1]) {
-              P.push(u.x, y, u.z);
-              R.push(u.dx, hel, u.dz);
-              S.push(z * 0.012);
-            }
-            if (k) I.push(n - 2, n - 1, n, n, n - 1, n + 1);
-          }
-      }
-    });
-    this.masten = M_;
-    this.mastA = new T.InstancedBufferAttribute(new Float32Array(M_.length * 3), 3).setUsage(T.DynamicDrawUsage);
-    g.setAttribute('i_m', this.mastA);
-    g.instanceCount = 0;
-    this.mastG = g;
-    const mast = new T.Mesh(
-      g,
-      new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        uniforms: { ...this.M.U, uLamp: { value: new T.Vector4() }, uNr: { value: 0 } },
-        side: T.DoubleSide,
-        vertexShader:
-          KOP +
-          `
-            in vec3 position,a_n,i_m;
-            in float a_k;
-            uniform mat4 viewMatrix,projectionMatrix;
-            out vec3 vP,vN,vL;
-            flat out float vK;
-            void main(){
-              float c=cos(i_m.z),s=sin(i_m.z);
-              mat2 R=mat2(c,-s,s,c);
-              vL=position;
-              vP=vec3(R*position.xz,position.y).xzy+vec3(i_m.x,0.,i_m.y);
-              vN=vec3(R*a_n.xz,a_n.y).xzy;
-              vK=a_k;
-              gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
-            }
-          `,
-        fragmentShader: VAST_F,
-      }),
-    );
-    mast.frustumCulled = false;
-    this.g.add(mast);
-    const d = new T.BufferGeometry();
-    d.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
-    d.setAttribute('a_r', new T.BufferAttribute(new Float32Array(R), 3));
-    d.setAttribute('a_s', new T.BufferAttribute(new Float32Array(S), 1));
-    d.setIndex(I);
-    const draad = new T.Mesh(d, draadMat(this.M.U));
-    draad.frustumCulled = false;
-    draad.renderOrder = 8;
-    this.g.add(draad);
   }
   /** buiten het dorp ligt er nog geen spoor: ballast, bielzen en rails op een vlakke strook */
   maakVer() {
@@ -629,20 +492,12 @@ export class Trein {
       q.A.needsUpdate = q.B.needsUpdate = true;
     });
     this.schaduw.zet(dicht, oog);
-    // masten alleen opnieuw uitzoeken als je een eind verder bent
-    const p = this.mastBij;
-    if (!p || Math.hypot(p[0] - oog.x, p[1] - oog.z) > 40 || p[2] !== f) {
-      this.mastBij = [oog.x, oog.z, f];
-      let i = 0;
-      for (const m of this.masten) if (Math.hypot(m[0] - oog.x, m[1] - oog.z) < 1500 * f) this.mastA.setXYZ(i++, ...m);
-      this.mastG.instanceCount = i;
-      this.mastA.needsUpdate = true;
-    }
+    this.leiding.bij(oog, f);
   }
   dingen() {
     return this.aan ? this.terug.map((m, i) => [NR + i, this.nul, m]) : [];
   }
-  /** staat hier een trein of een dichte slagboom? */
+  /** staat hier een trein, een dichte slagboom of de voet van een portaal? */
   raak(x, z) {
     if (!this.aan) return null;
     for (const t of this.stellen)
@@ -654,7 +509,7 @@ export class Trein {
           c = Math.cos(k.kijk);
         if (Math.abs(dx * c - dz * s) < 1.5 && Math.abs(dx * s + dz * c) < BAK / 2) return t;
       }
-    return this.overweg.raak(x, z);
+    return this.overweg.raak(x, z) || this.leiding.raak(x, z);
   }
   /** het dichtstbijzijnde stuk trein, voor het geluid */
   dichtbij(x, z) {
@@ -790,8 +645,9 @@ class Overweg {
                 vec2 uv=vP.xz*vec2(1.,1.)/3.;
                 vec4 t0=texture(tLaag,vec3(uv,16.),LB),t1=texture(tLaag,vec3(uv,17.),LB);
                 float rd=smoothstep(${ROOD.toFixed(2)}-f,${ROOD.toFixed(2)}+f,q);
-                vec3 a=mix(t0.rgb*vec3(1.17,1.11,1.02),t1.rgb,rd);
+                vec3 a=mix(t0.rgb*vec3(1.17,1.11,1.02),t1.rgb,rd)*1.4; // met de glans van de weg erbij, op het oog gelijk gemaakt
                 a*=.78+.44*(texture(tRuis,vP.xz*.0131).r*.55+texture(tRuis,vP.xz*.057).r*.45);
+                a*=1.-.26*smoothstep(.58,.82,texture(tRuis,vP.xz*.19+.3).r);
                 float hol=mix(t0.a,t1.a,rd);
                 // onderbroken streep naast de rode strook, stopstreep voor de slagboom
                 float st=smoothstep(.06+f,.06-f,abs(q-${ROOD.toFixed(2)}))*smoothstep(.25+fa,.25-fa,abs(fract(vQ.x/3.)-.5)*.66);
@@ -811,7 +667,7 @@ class Overweg {
                 vec4 l1,l2;
                 vec3 up=vec3(0.,1.,0.);
                 plek(vP,l1,l2);
-                vec3 c=a*(EZ*uZon.y*zonlicht(vP,up)+omgevingp(up,l1,l2)*voerao(vP))*mix(.8,1.,hol)*PI1;
+                vec3 c=a*(EZ*uZon.y*zonlicht(vP,up)*mix(1.,smoothstep(0.,.6,hol),.8)+omgevingp(up,l1,l2)*voerao(vP)*hol)*PI1;
                 o=vec4(klaar(c,vP),1.);
               }
             `,
