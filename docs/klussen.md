@@ -140,9 +140,9 @@ een geclaimde taak eruit:
   strepen (Claude). Bestanden: `bouw/buiten.py`, `bouw/omgeving.py`, `bouw/bodem.py`.
 - `Nieuw` **Rechte randen aan erven.** Tussen erf en gras loopt een golvende rand die in het echt recht is. Bestand:
   `bouw/tuin.py`. Stem af met wie aan de tuinen werkt.
-- `Aan het werk` (Claude, branch `claude/zonnepanelen`, sinds 25-12-2026) **Zonnepanelen op donkere daken.** `bouw/dakfoto.py` slaat huizen met een donker dak over, daardoor ontbreken er veel.
-  Het raster zoeken zoals in `bouw/schuurdak.py` is geprobeerd: bij huizen is de helft van de treffers een schaduw of dakrand,
-  dus de ruim dertig goede moeten met de hand worden uitgekozen.
+- `Afgerond` (Claude) **Zonnepanelen op donkere daken.** Op 171 daken liggen nu de panelen die `bouw/dakfoto.py` niet kan zien, met de
+  hand van de luchtfoto gehaald. Panelen op noordkanten, op dakkapellen en op heel onduidelijke daken ontbreken nog. Bestanden:
+  `bouw/bronnen/zonnepanelen.json`, `bouw/huis.py`.
 - `Afgerond` **Daken zoals ze echt zijn.** Van elk huis zijn de soort dakpan en de zonnepanelen uitgelezen uit de open luchtfoto.
   Zonnepanelen op noordkanten en platte daken worden nog niet herkend (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/huis.py`.
 - `Afgerond` **Drie huizen naar het echt.** Het houten huisje tegenover het Maertensplein is babyblauw, de buurman licht, en de
