@@ -227,6 +227,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Oude boerderijen en bomen op het tuinpad.** Zeven grote oude huizen en boerderijen hadden een moderne flatgevel en
   hebben nu een eigen gevel, met de soort en het dak van de luchtfoto. Bomen staan niet meer op een looppad (Claude). Ramen en
   luiken zijn een aanname. Bestanden: `bouw/tabel_dorpsweg.py`, `bouw/tabel_groot.py`, `bouw/tuin.py`, `bouw/ding.py`.
+- `Aan het werk` (Claude, branch `claude/volkstuinen`, sinds 25-12-2026) **Volkstuinen en begraafplaats.** Langs het Oostveensepad
+  ligt nu een kaal wit vlak. In het echt zijn dat moestuinen met schuurtjes en kasjes, met de begraafplaats ernaast. Bestanden:
+  `bouw/volkstuin.py` (nieuw), `bouw/tuin.py`, `bouw/wereld.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
 - `Afgerond` **Geparkeerde auto's en strepen netter.** Gewone Nederlandse autokleuren, donkere naden in plaats van lichte, en de
   witte strepen op de Dorpsweg lopen door bij de kerk. Gras achter je rug of op straat wordt niet meer getekend: 11% minder
