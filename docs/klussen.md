@@ -149,8 +149,9 @@ een geclaimde taak eruit:
   `src/geluid.js`, `bouw/chinook.py`.
 - `Aan het werk` (Claude, branch `claude/ringenspel`, sinds 25-12-2026) **Ringenspel met de F-35.** Idee van Wim: vlieg door ringen boven het dorp en haal punten, in tien levels.
   Bouwt voort op `src/f35.js`.
-- `Aan het werk` (Claude, branch `claude/parachute`, sinds 25-12-2026) **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
-  Bouwt voort op `src/chinook.js`.
+- `Afgerond` **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit met toets O, open de parachute
+  met spatie, stuur en rem vlak voor de grond. De Chinook landt daarna zelf bij je in de buurt (Claude). Bestanden:
+  `src/parachute.js`, `src/valscherm.js`, `src/rit.js`, `src/camera.js`, `src/app.js`, `test/parachute.mjs`.
 - `Aan het werk` (Claude, branch `claude/laadklep`, sinds 25-12-2026) **Laadklep van de Chinook.** Laat de klep opengaan als je met de parachute springt. Het model heeft nog geen losse
   klep. Bestanden: `bouw/chinook.py`, `src/chinook.js`.
 
