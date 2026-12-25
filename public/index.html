@@ -54,6 +54,13 @@
               /></svg
             >F-35
           </button>
+          <button id="b_ringen" class="kaal">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="5.500" />
+              <path d="M12 9.500l2 5-2-1-2 1z" /></svg
+            >Ringenspel
+          </button>
           <button id="b_chinook" class="kaal">
             <svg viewBox="0 0 24 24">
               <path
@@ -75,6 +82,12 @@
               <circle cx="12" cy="10" r="2.200" /></svg
             >Rondvlucht
           </button>
+          <button id="b_film" class="kaal">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="M10 9l5 3-5 3z" /></svg
+            ><span>Film</span>
+          </button>
           <button id="plekstart" class="kaal" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" /></svg>Kies een plek
           </button>
@@ -87,6 +100,17 @@
       <button id="taalknop" class="kaal" lang="en">English</button>
     </main>
 
+    <section id="film" aria-label="Film" hidden>
+      <div class="zwart"></div>
+      <h2></h2>
+      <p class="onder"></p>
+      <button class="stop">Stoppen</button>
+      <div class="eind" hidden>
+        <button class="terug">Terug naar het begin</button>
+        <button class="weer">Nog een keer</button>
+        <button class="bewaar">Bewaar als video</button>
+      </div>
+    </section>
     <div id="spel" hidden>
       <div id="straat" class="straatbord" aria-live="polite"><span></span></div>
       <div id="boven">
@@ -96,6 +120,20 @@
               <path d="M3 8h4l1.500-2.500h7L17 8h4v11H3z" />
               <circle cx="12" cy="13" r="3.600" /></svg
             ><b>Camera</b>
+          </button>
+          <button
+            id="k_ringen"
+            title="Ringenspel (O)"
+            aria-label="Ringenspel"
+            aria-keyshortcuts="O"
+            aria-haspopup="dialog"
+            hidden
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="5.500" />
+              <path d="M12 9.500l2 5-2-1-2 1z" /></svg
+            ><b>Ringen</b>
           </button>
           <button id="k_kaart" title="Kaart (M)" aria-label="Kaart" aria-keyshortcuts="M" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" /></svg><b>Kaart</b>
@@ -248,6 +286,12 @@
         <b id="st_tijd">0:00</b>
         <button id="st_stop">Stoppen</button>
       </section>
+      <section id="ringstand" aria-label="Ringenspel" hidden>
+        <span id="rg_ring"></span>
+        <b id="rg_punten"></b>
+        <b id="rg_tijd"></b>
+        <button id="rg_stop">Stoppen</button>
+      </section>
       <p id="roep" aria-live="assertive" hidden></p>
       <section id="vooraf" aria-label="Niveau kiezen" hidden>
         <h2>Hoe goed is Rood?</h2>
@@ -286,6 +330,21 @@
         <button id="f_klaar" class="kaal">Terug</button>
         <p id="f_hulp"></p>
       </div>
+      <button id="k_orgel" aria-keyshortcuts="E" hidden><span>Speel orgel</span> <kbd>E</kbd></button>
+      <section id="orgel" aria-label="Orgel" hidden>
+        <div class="rij">
+          <div class="registers" role="group" aria-label="Registers"></div>
+          <div class="wijsjes" role="group" aria-label="Wijsjes">
+            <select aria-label="Wijsje kiezen"></select>
+            <button class="voor">Voorspelen</button>
+            <button class="mee">Meespelen</button>
+            <button class="af">Stoppen</button>
+          </div>
+        </div>
+        <p class="uitslag" role="status"></p>
+        <div class="deel" aria-hidden="true"><i></i></div>
+        <div class="klavier" role="group" aria-label="Klavier"></div>
+      </section>
       <div id="melding" role="status"></div>
       <div id="joy" aria-hidden="true"><i></i></div>
       <div id="draai" role="status">
@@ -326,6 +385,32 @@
         <p id="kaartplek" role="status"></p>
         <ul id="plekken"></ul>
       </aside>
+    </dialog>
+
+    <dialog id="ringkies" class="ringen" aria-labelledby="rk_kop">
+      <header>
+        <h2 id="rk_kop">Ringenspel met de F-35</h2>
+        <button class="dicht" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <p>
+        Vlieg door de oranje ring. Recht door het midden en veel ringen op rij geven meer punten. Rem af voor een
+        scherpe bocht.
+      </p>
+      <ol id="rk_lijst"></ol>
+    </dialog>
+    <dialog id="ringuit" class="ringen" aria-labelledby="ru_kop">
+      <h2 id="ru_kop"></h2>
+      <p id="ru_ster" class="ster" role="img"></p>
+      <p id="ru_punten"></p>
+      <p id="ru_uitleg"></p>
+      <div class="rij">
+        <button id="ru_verder">Volgend level</button>
+        <button id="ru_weer">Nog een keer</button>
+        <button id="ru_lijst" class="kaal">Alle levels</button>
+        <button class="kaal dichtknop">Vrij vliegen</button>
+      </div>
     </dialog>
 
     <dialog id="menu" aria-label="Instellingen">
