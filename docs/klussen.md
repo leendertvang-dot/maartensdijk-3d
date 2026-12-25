@@ -146,7 +146,7 @@ een geclaimde taak eruit:
 - `Afgerond` **Paden en sloten buiten het dorp.** Ruim 600 onverharde paden en bijna 700 greppels uit de open kaart liggen nu op
   hun plek. De grond van het dorp stopt bij de dorpsrand; hij lag 150 meter over het land heen en gaf daar een naad en bruine
   strepen (Claude). Bestanden: `bouw/buiten.py`, `bouw/omgeving.py`, `bouw/bodem.py`.
-- `Nieuw` **Rechte randen aan erven.** Tussen erf en gras loopt een golvende rand die in het echt recht is. Bestand:
+- `Aan het werk` (Claude, branch `claude/rechte-randen`, sinds 25-12-2026) **Rechte randen aan erven.** Tussen erf en gras loopt een golvende rand die in het echt recht is. Bestand:
   `bouw/tuin.py`. Stem af met wie aan de tuinen werkt.
 - `Aan het werk` (Claude, branch `claude/zonnepanelen`, sinds 25-12-2026) **Zonnepanelen op donkere daken.** `bouw/dakfoto.py` slaat huizen met een donker dak over, daardoor ontbreken er veel.
   Het raster zoeken zoals in `bouw/schuurdak.py` is geprobeerd: bij huizen is de helft van de treffers een schaduw of dakrand,
