@@ -132,7 +132,8 @@ een geclaimde taak eruit:
   Net voor Hollandsche Rading staat nu een onzichtbare muur. Maak het land in het noorden begaanbaar: lopen, rijden en landen,
   met straatnamen, verkeer, strepen, de minikaart en de grote kaart. Bestanden: `bouw/noord.py`, `src/noord.js`,
   `src/buiten.js`, `src/wegennet.js`, `src/kaartland.js`.
-- `Nieuw` **Wegwijzers in het land rond Maartensdijk.** De plekken staan in de BGT (laag `bord`, soort `wegwijzer`), de tekst niet.
+- `Aan het werk` (Claude, branch `claude/wegwijzers`, sinds 25-12-2026) **Wegwijzers in het land rond Maartensdijk.** De plekken
+  staan in de BGT (laag `bord`, soort `wegwijzer`), de tekst niet.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
