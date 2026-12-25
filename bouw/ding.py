@@ -165,8 +165,27 @@ for x, y, h, k in STRUIK:
         int(r.integers(80, 190)),
     )
 # ---- bomen in tuinen, bos en weiland, op hun gemeten plek ----
+PADT = STRtree(PADEN)
+
+
+def naast_pad(x, y, ruim):
+    """de top van een kroon staat zelden precies boven de stam: een boom die op een looppad valt, schuift ernaast"""
+    for _ in range(3):
+        k = [PADEN[j] for j in PADT.query(Point(x, y).buffer(ruim), predicate="intersects")]
+        if not k:
+            break
+        g = unary_union(k).buffer(ruim + 0.05)
+        q = g.exterior if g.geom_type == "Polygon" else g.boundary
+        b = q.interpolate(q.project(Point(x, y)))
+        if np.hypot(b.x - x, b.y - y) > 3 or not vrij(b.x, b.y, 0.6):
+            break
+        x, y = b.x, b.y
+    return x, y
+
+
 nt = 0
 for x, y, h, straal in ECHT["los"]:
+    x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
     if hs(COL, x, y) or schoolplein.RAND.buffer(3).contains(Point(x, y)):
         continue
     t = int(r.integers(60, 195))
@@ -278,11 +297,13 @@ for x_ in bgt["bak"]:
 
 # ---- auto's ----
 AUTO_MAAT = 0.9  # iets kleiner dan echt, dan kun je elkaar in de straat goed passeren; gelijk aan die in src/dingen.js
+# hatchback, stationwagen, hoge gezinsauto, bus, stadsauto, middenklasser, sedan, kleine bestelwagen (auto2.py)
+AUTO_SOORT = [0.16, 0.14, 0.18, 0.04, 0.17, 0.18, 0.08, 0.05]
 RUIM = 4.2  # zoveel meter weg moet er naast een geparkeerde auto vrij blijven
 
 
 def auto(x, y, ro):
-    zet("auto", x, y, ro, AUTO_MAAT, int(r.choice([0, 1, 2, 3], p=[0.46, 0.28, 0.2, 0.06])), int(r.integers(0, 12)))
+    zet("auto", x, y, ro, AUTO_MAAT, int(r.choice(8, p=AUTO_SOORT)), int(r.integers(0, 12)))
 
 
 np_ = 0

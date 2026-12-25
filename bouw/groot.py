@@ -55,7 +55,7 @@ def lijst(g, kl, h=0.26, uit=0.07):
 
 def deurgat(g, p, naam, s, w, h, kl, z0=0.03):
     """deur met een stalen kozijn eromheen"""
-    raam(g, naam, s, z0, w, h, kl if naam == "winkel" else WIT_, None, 0.02)
+    raam(g, naam, s, z0, w, h, kl if naam == "pui3" else WIT_, None, 0.02)
     for a, b in ((s - 0.12, s), (s + w, s + w + 0.12)):
         kist(g, a, b, 0, z0 + h + 0.12, 0.09, "verf", kl, f="new")
     kist(g, s, s + w, z0 + h, z0 + h + 0.12, 0.09, "verf", kl, f="tnb")
@@ -76,7 +76,7 @@ def hal(p, g, c, t):
         top_ = min(t - 0.3, 6.3 if t > 5.9 else 3.2)
         bekleed(g, 0, w, 0, top_, *steen, 0.03)
         kist(g, 0, w, top_, top_ + 0.14, 0.09, "verf", rand, f="tnewb")
-        deurgat(g, p, "winkel", w - 2.2, 1.7, 2.35, rand)
+        deurgat(g, p, "pui3", w - 2.2, 1.7, 2.35, rand)
         kist(g, w - 2.6, w - 0.1, 2.62, 2.78, 1.3, "verf", rand, f="tnewb")
         for z in (0.95, 3.95) if top_ > 6 else (0.95,):
             b = w - (2.9 if z < 2 else 0.9)
@@ -164,7 +164,7 @@ def zaal(p, g, c, t):
         dicht = {m}
         w = min(b - 0.3, 3.0)
         s = (m + 0.5) * b - w / 2
-        deurgat(g, p, "winkel", s, w, min(2.55, t - 0.3), kz)
+        deurgat(g, p, "pui3", s, w, min(2.55, t - 0.3), kz)
         d, z = 2.2, min(2.72, t - 0.1)
         kist(g, s - 0.8, s + w + 0.8, z, z + 0.22, d, "verf", VF(0.55, 0.55, 0.53), f="tnewb")
         for x in (s - 0.7, s + w + 0.6):  # paaltjes onder de luifel
@@ -194,7 +194,7 @@ def woon(p, g, c, t):
         for f in range(nv):
             z = 2.9 * f
             if f == 0 and p.deur is None and (c > 0.7 or lang) and i == n // 2 and b > 2.4:
-                deurgat(g, p, "winkel", m - 1.0, 2.0, 2.35, kz)
+                deurgat(g, p, "pui3", m - 1.0, 2.0, 2.35, kz)
                 kist(g, m - 1.5, m + 1.5, 2.55, 2.7, 1.4, "verf", kz, f="tnewb")
                 p.deur = p.deur or (pt(g, m, 0, 1.0), g.n)
                 continue
