@@ -53,9 +53,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/blinde-muren`, sinds 25-12-2026) **Hoge muren zonder raam boven.** Smalle muurdelen aan de voorkant hebben boven geen raam, onder meer in de
   Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Tuinlaan. Los stuk van de taak hierboven. Bestanden: `bouw/los.py`,
   `test/gevels.py`.
-- `Aan het werk` (Claude, branch `claude/echte-tuinen`, sinds 25-12-2026) **Tuinen zoals ze echt liggen.** Gras of tegels, en de
-  kleur van de tegels, worden nu geloot. Lees per tuin van de open luchtfoto waar het groen is en waar niet. Bestanden:
-  `bouw/tuin.py`, `bouw/wegfoto.py`.
+- `Afgerond` **Tuinen zoals ze echt liggen.** Gras, tegels en de kleur ervan komen per tuin van de open luchtfoto. Heggen en
+  schuttingen staan waar de hoogtekaart ze meet, laag of hoog, en waar niets staat blijft het open (Claude). Bestanden:
+  `bouw/tuin.py`, `bouw/wegfoto.py`, `bouw/hoogte.py`.
 - `Afgerond` **Bomen op hun echte plek en hoogte.** Ruim 7.600 bomen in tuinen, bos en weiland en 2.000 straatbomen staan en
   zijn zo hoog als op de open hoogtekaart van Nederland (AHN). De soort is een schatting uit hoogte en breedte (Claude).
   Bestanden: `bouw/hoogte.py`, `bouw/ding.py`.
