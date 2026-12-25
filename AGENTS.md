@@ -98,6 +98,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hoogte.py`                          | Echte plek en hoogte van bomen uit de open hoogtekaart (AHN)                          |
 | `schoorsteen.py`                     | Waar de schoorstenen echt staan, uit dezelfde hoogtekaart                             |
 | `wegfoto.py`                         | Echte kleur van straten en stoepen uit de open luchtfoto                              |
+| `luchtfoto.py`, `boomfoto.py`        | De open luchtfoto ophalen, en daaruit welke bomen altijd groen zijn                   |
 | `anders.py`                          | Wat er sinds de open data veranderd is: gesloopte panden, zwembaden, lege plekken     |
 | `platdak.py`                         | Zonnepanelen en lichtkoepels op platte daken                                          |
 | `dakfoto.py`                         | Echte dakkleur en zonnepanelen uit de open luchtfoto, naar `bronnen/daken.json`       |
