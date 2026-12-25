@@ -14,7 +14,7 @@ const DT = 1 / 60,
   klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   M = dorp(),
   S = { x: 0, z: 0, kijk: 0, t: {}, joy: [0, 0], zet: (x, z, kijk) => Object.assign(S, { x, z, kijk }) },
-  R = new Rit({ M, S, kaart: null, naam: () => '' }),
+  R = Object.assign(new Rit({ M, S, kaart: null, naam: () => '' }), { vorm: process.env.VORM || 'klein' }),
   t = await R.haal('trekker'),
   land = new Land(),
   gezegd = [],
@@ -50,7 +50,7 @@ function rijd(p, q, dt = DT) {
     if ((q - b) * kant <= 0) return true;
     const doel = langs + (kant < 0 ? Math.PI : 0) - klem((p - a) * kant * 0.16, -0.5, 0.5);
     t.in.stuur = klem(hoekje(t.kijk - doel) * 2.2, -1, 1);
-    t.in.gas = 1;
+    t.in.gas = t.v < 8 ? 1 : 0;
     stap(dt);
   }
   return false;
