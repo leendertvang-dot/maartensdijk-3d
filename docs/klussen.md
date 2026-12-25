@@ -23,14 +23,14 @@ een geclaimde taak eruit:
   verandert de architectuur: pas `docs/sdd.md` mee aan.
 - `Nieuw` **Samen spelen via internet 2: samen iets doen.** Wens van Wim. Tegen elkaar racen, en daarna voetballen en het
   ringenspel. Na Samen spelen 1 en Race 1.
-- `Nieuw` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim: een snelle arcaderace, met turbo, driften, springen over
+- `Aan het werk` (Claude, branch `claude/race`, sinds 25-12-2026) **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim: een snelle arcaderace, met turbo, driften, springen over
   schansen, tegenstanders, een aftelling, plaats en rondetijd. Parcoursen door het dorp en over de A27. Geen namen of
   merken uit andere spellen.
 - `Nieuw` **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
   een eigen parcours. Na Race 1.
-- `Nieuw` **De auto nog echter (hoge prioriteit).** Wens van Wim. Vorm, lak, lampen, banden en interieur, en hoe hij veert, stuurt en
+- `Aan het werk` (Claude, branch `claude/auto-echter`, sinds 25-12-2026) **De auto nog echter (hoge prioriteit).** Wens van Wim. Vorm, lak, lampen, banden en interieur, en hoe hij veert, stuurt en
   klinkt. Bestanden: `bouw/sportwagen.py`, `src/voertuig.js`, `src/auto.js`.
-- `Nieuw` **De A27 groot (hoge prioriteit).** Wens van Wim. Zelf over de snelweg rijden, met op- en afritten en kilometers weg naar
+- `Aan het werk` (Claude, branch `claude/a27-groot`, sinds 25-12-2026) **De A27 groot (hoge prioriteit).** Wens van Wim. Zelf over de snelweg rijden, met op- en afritten en kilometers weg naar
   het noorden en het zuiden. Heeft open data nodig van een grotere strook, zie `bouw/uitbreiden.py`.
 - `Nieuw` **Het land rond Maartensdijk (hoge prioriteit).** Wens van Wim. Rondom het dorp nu alleen een foto op de grond, maak daar echte
   wegen, huizen, bomen en water van. Splits in stroken, en laad ver weg minder, zodat het op een telefoon blijft lopen.
