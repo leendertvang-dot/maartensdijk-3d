@@ -50,6 +50,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `beeld.js`                  | Nabewerking: contactschaduw, opschalen over de tijd, gloed, eindkleur                              |
 | `glsl.js`                   | Gedeelde shadercode voor licht, schaduw en nevel                                                   |
 | `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                                    |
+| `winkel.js`                 | Wat je door een winkelruit ziet, per beeldpunt berekend: schappen, toonbank en etalage             |
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                          |
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js` |
 | `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                          |
@@ -134,6 +135,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `tabel_straten.py`                   | Per straat en bouwjaar: welke gevelfunctie, steen, dak, kozijnen                      |
 | `tabel_dorpsweg.py`                  | Een regel per los huis, vooral langs de Dorpsweg. De opties staan bovenin het bestand |
 | `los.py`, `bijzonder.py`             | Kerken, scholen, winkelcentrum, boerderijen                                           |
+| `winkel.py`                          | Winkelpuien met zonwering en stoep, en welke kamer er achter het glas zit             |
 | `boerderij.py`                       | De vier grote rieten boerderijen: een tabel met elk raam, anker en luik op maat       |
 | `riet.py`                            | Rieten daken als dikke, ronde kap, met een gesneden rand en vorsten op de nok         |
 | `kerkmaat.py`, `kerk.py`             | De Dorpskerk: maten en dakvlakken; toren, spits, ramen, goten en topgevels            |
@@ -241,6 +243,8 @@ Een huis aanpassen gaat zo:
   maakt hij beelden in `werk/toren_*.jpg`.
 - `node test/boerderij.mjs` meet de rieten daken na: hoogte, dikte van het net, en geen muur die erdoorheen steekt. Met `beeld`
   erachter maakt hij beelden in `werk/boerderij_*.jpg`.
+- `node test/winkel.mjs` kijkt of elke winkelruit bij een kamer hoort en of de winkel achter het glas meeschuift als je erlangs
+  loopt. Met `beeld` erachter maakt hij beelden in `werk/winkel_*.jpg`.
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.

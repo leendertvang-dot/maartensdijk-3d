@@ -14,6 +14,8 @@ Zo lees je een regel:  "659912": RV(steen, dak, koz=kozijnkleur, dk=deurkleur, g
   bx, tx            vaste plekken voor de ramen beneden en in de topgevel, zelfde soort lijst als kp maar alleen de plek
   kt, minl          kozijnkleur in de topgevel; geveldelen smaller dan minl meter blijven leeg
   erk, ekoz         erker: (plek, breedte) en de kleur van het kozijn
+  winkel            kleur van de band boven een winkelpui; soort = wat voor winkel (SOORTEN in winkel.py), wkoz = kleur van
+                    de stijlen, pui = opties voor winkel.pui: zon (doek), licht (lampen boven de band), plint
   loggia            (van, tot) als deel van de breedte: witte pui over twee lagen met een balkon ertussen
   bloembak, luifel  bak onder de ramen in de topgevel; donkere band boven de ramen beneden (allebei een kleur)
   laag3=1           bovenste laag met planken bekleed; kpf=1: kp ook als de open data al een dakkapel heeft
@@ -68,7 +70,7 @@ LOS = {
     "659914": RV(S2, DP, ro="schuif", maat=(1.05, 2.05), zs=0.75, m2=(1.05, 1.9), band=(0.7, 1.6, 2.75, 3.3, 4.2, 5.2), dk="flesgroen", n2=2, nb=3),
     "660134": RV(("steen_oud", (0.88, 0.89, 0.85)), DP, ro="smalr", maat=(2.0, 1.4), **kw()),
     "729253": RV(S2, DP, ro="een", maat=(1.6, 1.6), koz=A_),
-    "659910": RV(S3, DB, winkel=NAVY, wkoz=NAVY, rb="smalr", n2=5, m2=(1.85, 1.45), koz=V("creme"), z2=3.5),
+    "659910": RV(S3, DB, soort="kleding", winkel=NAVY, wkoz=NAVY, rb="smalr", n2=5, m2=(1.85, 1.45), koz=V("creme"), z2=3.5),
     "659902": RV(ST, DP, goot=Z_, top_hout=R("zwart"), th=2.1, ro="roede", maat=(1.35, 1.6), nb=4, dp=None, nt=1, rt="slaap3", mt=(1.9, 1.2), mans=3.0),
     "659903": RV(S2, OR, ro="stolp"),
     "659535": RV(("steen_bruin", (0.91, 0.84, 0.72)), OR, ro="stolp", luik=R("flesgroen"), dk="flesgroen"),
@@ -125,7 +127,7 @@ LOS = {
     "681013": RV(ST, MOS, koz=NAVY, ro="schuif", dk="wit", goot=NAVY, plint=NAVY, ph=0.25, **kw(NAVY, "slaap", 1.5)),
     "664986": RV(S2, DP, ro="een", maat=(1.7, 1.5), goot=NAVY, nt=1, rt="slaap", mt=(1.3, 1.3)),
     "660341": RV(ST, DB, ro="een", maat=(1.6, 1.7), nt=1, rt="slaap", mt=(1.4, 1.2), dk="bruin"),
-    "682187": RV(("beton", (0.95, 0.95, 1.0)), DB, koz=V("groen"), winkel=V("wit"), wkoz=WIT, rb="smalr", m2=(1.7, 1.1), goot=V("groen"), **kw(V("groen"), "slaap3", 3.0)),
+    "682187": RV(("beton", (0.95, 0.95, 1.0)), DB, koz=V("groen"), soort="kapper", winkel=V("wit"), wkoz=WIT, rb="smalr", m2=(1.7, 1.1), goot=V("groen"), **kw(V("groen"), "slaap3", 3.0)),
     "660334": RV(S1, DB, ro="een", maat=(1.6, 1.35), luik=R("zwart"), sier=Z_, golf=False, dp=None, nb=3, nt=0),
     "664984": RV(ST, DB, ro="een", maat=(1.6, 1.7), nt=1, rt="slaap", mt=(1.4, 1.2), dk="bruin", plint=VF(0.16, 0.07, 0.05), ph=0.7),
     "677909": RV(S2, DP, ro="klein", maat=(0.9, 0.95), zs=1.2, dk="flesgroen"),
@@ -147,15 +149,15 @@ LOS = {
     "660160": RV(S1, DP, ro="slaap3", maat=(2.1, 1.45)),
     "682350": RV(S1, DP, ro="een", maat=(2.6, 1.6), rb="smalr", m2=(2.3, 1.3), n2=2, nb=3, dp=0.9),
     "664980": RV(("steen_bruin", (0.62, 0.62, 0.67)), ("pan_donker", (0.85, 0.85, 0.85)), koz=A_, ro="stolp", maat=(1.05, 1.6), bb=1.75, boog=1, kp=[(0.17, 1.3, 3.9, "slaap"), (0.83, 1.3, 3.9, "slaap")], **kw(WIT, "slaap", 1.5)),
-    "660161": RV(S2, DB, winkel=A_, rb="smalr", m2=(1.9, 1.3)),
+    "660161": RV(S2, DB, soort="slager", pui=dict(zon=True), winkel=A_, rb="smalr", m2=(1.9, 1.3)),
     "657611": RV(("stuc", (1.05, 1.03, 0.98)), DP, koz=CREME, kt=A_, goot=Z_, plint=V("blauw"), ph=0.5, ro="schuif", maat=(1.25, 1.85), dp=None, bx=[-2.45], rt="een2", mt=(0.95, 1.05), tx=[-1.1]),
     "662322": RV(("stuc", (1.05, 1.03, 0.98)), DP, koz=CREME, kt=A_, goot=Z_, plint=V("blauw"), ph=0.5, ro="schuif", maat=(1.25, 1.85), dp=None, bx=[-2.45], rt="een2", mt=(0.95, 1.05), tx=[-1.1]),
     "661377": RV(ST, OR, koz=A_, goot=Z_, ro="slaap", straat=0),
-    "661376": RV(S2, DB, winkel=V("bruin"), top_hout=R("bruin"), rb="smalr", m2=(2.2, 1.2), n2=2, straat=0),
-    "660299": RV(ST, DB, winkel=V("groen"), rb="slaap", m2=(1.35, 1.3), n2=2, tx=[0.26, 0.70], rt="slaap", mt=(1.25, 1.25), luik=R("zwart"), laag3=1, **kw()),
-    "671514": RV(S1, DB, winkel=WIT, rb="slaap", m2=(1.35, 1.3), n2=2, laag3=1, **kw()),
-    "671515": RV(S3, DB, winkel=V("grijs"), rb="smalr", m2=(1.5, 1.4), n2=2),
-    "660141": RV(S1, OR2, winkel=V("donkerrood"), rb="slaap3", m2=(2.0, 1.3)),
+    "661376": RV(S2, DB, soort="bloemist", winkel=V("bruin"), top_hout=R("bruin"), rb="smalr", m2=(2.2, 1.2), n2=2, straat=0),
+    "660299": RV(ST, DB, soort="bakker", pui=dict(zon=True, licht=V("zwart")), winkel=V("groen"), rb="slaap", m2=(1.35, 1.3), n2=2, tx=[0.26, 0.70], rt="slaap", mt=(1.25, 1.25), luik=R("zwart"), laag3=1, **kw()),
+    "671514": RV(S1, DB, soort="boeken", pui=dict(licht=V("navy")), winkel=WIT, rb="slaap", m2=(1.35, 1.3), n2=2, laag3=1, **kw()),
+    "671515": RV(S3, DB, soort="eetzaak", winkel=V("grijs"), rb="smalr", m2=(1.5, 1.4), n2=2),
+    "660141": RV(S1, OR2, soort="kantoor", winkel=V("donkerrood"), rb="slaap3", m2=(2.0, 1.3)),
     "675424": RV(("steen_geel", (0.76, 0.71, 0.61)), ("pan_oranje", (0.44, 0.50, 0.62)), ro="roede", maat=(1.9, 1.45), dk="flesgroen", kp=[(-0.9, 1.8, 3.7, "slaap3")], **kw(WIT, "slaap", 1.3)),
     "662324": RV(("steen_geel", (0.76, 0.71, 0.61)), ("pan_oranje", (0.44, 0.50, 0.62)), ro="roede", maat=(1.9, 1.45), dk="flesgroen", kp=[(-0.9, 1.8, 3.7, "slaap3")], **kw(WIT, "slaap", 1.3)),
     "729284": RV(("steen_licht", (0.74, 0.81, 0.77)), ("pan_donker", (0.62, 0.62, 0.66)), koz=CREME, goot=CREME, ro="stolp", luik=R("zwart"), nb=5, maat=(1.05, 1.6), kader=CREME, kp=[(0.28, 1.2, 3.6, "slaap"), (0.5, 1.2, 3.6, "slaap"), (0.72, 1.2, 3.6, "slaap")], schoor=2, **kw(CREME, "slaap", 1.3)),
@@ -163,8 +165,8 @@ LOS = {
     "662292": RV(("steen_geel", (0.80, 0.75, 0.65)), DB, koz=A_, ro="een", maat=(1.9, 1.5), rb="smalr", nt=1, rt="een2", mt=(1.6, 1.2), nb=2, dp=None),
     "674853": RV(("steen_licht", (0.68, 0.59, 0.54)), ("pan_oranje", (0.62, 0.62, 0.68)), ro="een", maat=(2.7, 1.5), rb="slaap", m2=(1.5, 1.3), n2=2, nb=2, dp=0.1, **kw(V("grijs"))),
     "661334": RV(("steen_rood", (0.95, 0.88, 0.80)), DB, ro="slaap3", maat=(2.3, 1.45), dp=None, bx=[0.34, 0.86], rb="slaap3", m2=(2.3, 1.35), n2=2, top_hout=R("bruin")),
-    "661333": RV(("steen_rood", (0.95, 0.88, 0.80)), DB, winkel=WIT, rb="slaap3", m2=(2.2, 1.3), loggia=(0.10, 0.94), kp=[(0.26, 3.2, 6.55, "slaap3")], **kw(WIT, "slaap3", 1.6)),
-    "661326": RV(ST, OR2, koz=Z_, winkel=Z_, wkoz=Z_, straat=0),
+    "661333": RV(("steen_rood", (0.95, 0.88, 0.80)), DB, soort="kapper", winkel=WIT, rb="slaap3", m2=(2.2, 1.3), loggia=(0.10, 0.94), kp=[(0.26, 3.2, 6.55, "slaap3")], **kw(WIT, "slaap3", 1.6)),
+    "661326": RV(ST, OR2, koz=Z_, soort="eetzaak", pui=dict(zon=True), winkel=Z_, wkoz=Z_, straat=0),
     "661328": RV(S1, ("pan_bruin", (0.60, 0.68, 0.46)), mans=2.75, mk=[(-0.9, 1.8, "slaap3")], ro="slaap3", maat=(1.9, 1.4), **kw(WIT, "slaap3", 2.6)),
     "661327": RV(S1, ("pan_bruin", (0.60, 0.68, 0.46)), mans=2.75, mk=[(-0.9, 1.8, "slaap3")], ro="slaap3", maat=(1.9, 1.4), **kw(WIT, "slaap3", 2.6)),
     "661319": RV(ST, MOS, koz=Z_, goot=A_, mans=2.75, mk=[(0.5, 3.2, "slaap3")], ro="een", maat=(1.4, 1.5), luik=R("zwart"), kap=("rabat", R("bruin")), kraam=("slaap", 2.0)),

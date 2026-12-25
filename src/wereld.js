@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { FOTO } from './omgeving.js';
+import { WINKEL } from './winkel.js';
 export const wereldVert =
   KOP +
   `
@@ -29,7 +30,8 @@ export const wereldVert =
       if(vL>63.5&&abs(vL-84.)>.5){
         // wat op een muur ligt een stukje naar je toe halen, maar nooit zo ver dat het door een heg of boom schijnt
         float a=distance(vP,uOog);
-        vec4 q=projectionMatrix*(viewMatrix*vec4(mix(vP,uOog,min(.32,.01+a*.03)/max(a,.4)),1.));
+        // een winkelruit maar een klein beetje, want de stijlen en de deur zitten ervoor
+        vec4 q=projectionMatrix*(viewMatrix*vec4(mix(vP,uOog,(vL>189.5?min(.035,.004+a*.002):min(.32,.01+a*.03))/max(a,.4)),1.));
         gl_Position.z=q.z/q.w*gl_Position.w;
       }
     }
@@ -51,6 +53,9 @@ export const wereldFrag =
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
+    ` +
+  WINKEL +
+  `
     void main(){
       vec3 N=normalize(vN);
       vec3 V=uOog-vP;
@@ -108,6 +113,11 @@ export const wereldFrag =
           alb=mix(alb,alb*vec3(.70,.86,.46),mos*(1.-smoothstep(.45,.85,hol))*.8);
         }
         alb*=perceel.g>0.?mix(vK,perceel,.8):vK;
+      } else if(vL>189.5){
+        // winkelruit: wat erachter zit komt verderop, als bekend is hoeveel licht er is
+        alb=vec3(0.);
+        nm=vec2(0.);
+        glas=1.;
       } else{
         float cel=vL-64.,lg=32.+cel;
         bool rt=abs(cel-20.)<.5,ruit=vL>119.5;
@@ -219,6 +229,13 @@ export const wereldFrag =
         E=EZ*z*(mix(1.,.36,door)*max(nl,0.)+door*.66*max(-nl,0.)*vec3(.98,1.05,.92)+door*.18)+om*ao*(vL>22.5&&vL<23.5?.05+.55*hol*hol:(.10+.55*hol)*(abs(N.y)<.5?1.55:1.));
       } else E=EZ*max(nl,0.)*li_*mix(1.,smoothstep(.0,.6,hol),.8)*(1.-.62*glas)+om*ao*hol;
       vec3 c=alb*E*PI1;
+      if(vL>189.5){
+        // in de tientallen van vU staat waar de linkermuur van de winkel is en hoe breed hij is, zie bouw/winkel.py
+        vec2 cijfers=floor(vU*.1),q=vU-cijfers*10.-1.;
+        vec3 Tn=normalize(cross(vec3(0.,1.,0.),N)+vec3(1e-5));
+        float s=dot(vP.xz,Tn.xz),links=cijfers.y>30.5?0.:floor(s-q.x-cijfers.x*.5),zaad=mod(links*7.31+floor(N.x*9.+N.z*23.),97.);
+        c=winkel(int(vL-189.5),vec2(s-links,vP.y),vec3(-dot(V,Tn),-V.y,max(dot(V,N),.03)),cijfers.y*.5,zaad,min(length(px),length(py))/ds,ds,om*ao*PI1,vM.x<.1);
+      }
       if(schijn>0.){
         vec3 H=normalize(V+uZon);
         float nh=max(dot(Nb,H),0.),nv=max(dot(normalize(N+Nb*1.5),V),0.);

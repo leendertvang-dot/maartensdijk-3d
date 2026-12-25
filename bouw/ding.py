@@ -1,6 +1,7 @@
 """Losse dingen: bomen, struiken, lantaarns, borden, banken, auto's, koeien. Schrijft lijsten van 8 byte per stuk."""
 
 import bloesem
+import winkel
 from tuin import *
 
 NWL = [l for _, l in NW]
@@ -180,6 +181,8 @@ for x, y, h, k in STRUIK:
         int([0, 1, 2, 0, 3, 4, 5, 6][k]) if h < 1.1 else int([0, 1, 2][k % 3]),
         int(r.integers(80, 190)),
     )
+for x, y, h, k in winkel.PLANTEN:  # de kratten voor de winkels
+    zet("struik", x, y, r.uniform(0, 6.28), h, k, int(r.integers(90, 170)))
 # ---- bomen in tuinen, bos en weiland, op hun gemeten plek ----
 PADT = STRtree(PADEN)
 

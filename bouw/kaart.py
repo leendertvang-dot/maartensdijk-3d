@@ -287,6 +287,7 @@ for n, rr in (
     for o in OBJ.get(n, ()):
         cv2.circle(C_, (int((o[0] - HX0) / RH), int((o[1] - HY0) / RH)), rr, 1, -1)
 rast([box(x - 1.6, y - 1.6, x + 1.6, y + 1.6) for x, y in schoolplein.SCHUUR], 1, C_)
+rast(winkel.VAST, 1, C_)
 DEEL1.botsing(C_, HX0, HY0, RH)
 gren = np.zeros((HY, HX), np.uint8)
 # buiten het dorp geldt buiten_grond.bin; alleen een huis op de grens hoort nog bij het dorp
