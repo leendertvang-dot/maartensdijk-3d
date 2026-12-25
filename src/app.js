@@ -1302,11 +1302,15 @@ const K = {
     b.style.setProperty('--p', 1 / this.s);
     this.land?.schaal(this.s);
   },
+  /** zover kun je uitzoomen: het land vult altijd het hele vak */
+  ruimte(v) {
+    const [x0, y0, x1, y1] = this.grens;
+    this.min = Math.max(v.width / (x1 - x0), v.height / (y1 - y0));
+  },
   pas() {
-    const v = $('.kaartvlak').getBoundingClientRect();
-    const [b, h] = this.maat,
-      [x0, y0, x1, y1] = this.grens;
-    this.min = Math.max(v.width / (x1 - x0), v.height / (y1 - y0)); // het land vult altijd het hele vak
+    const v = $('.kaartvlak').getBoundingClientRect(),
+      [b, h] = this.maat;
+    this.ruimte(v);
     this.s = Math.max(v.width / b, v.height / h);
     this.x = v.width / 2 - this.kx * this.s;
     this.y = v.height / 2 - this.ky * this.s;
@@ -1358,8 +1362,8 @@ function ga(p, metMuis) {
 }
 function kiesPunt(a, b, metMuis) {
   const [west, , , noord] = M.I.rand,
-    [x0, y0, x1, y1] = K.grens;
-  if (a < x0 + 15 || a > x1 - 15 || b < y0 + 15 || b > y1 - 15) return;
+    [x, z] = [west + a, b - noord];
+  if (!M.opLand(x, z, 15)) return;
   ga({ x: west + a, y: noord - b, k: -S.kijk / graad }, metMuis);
 }
 kies.onclick = () => kiesPunt(K.kx, K.ky, false);
@@ -1385,6 +1389,15 @@ function openKaart() {
   if (kaart.open) return;
   // het land rond het dorp laadt pas na de start
   if (M.buiten) (K.land ||= new KaartLand($('#blad'), M)).zetNamen();
+  // op de kaart kun je ook naar het noorden
+  if (M.noord && !M.noord.klaar)
+    M.noord.laad().then(() => {
+      if (!M.noord.klaar || !kaart.open) return;
+      K.land?.zetNamen();
+      K.ruimte($('.kaartvlak').getBoundingClientRect());
+      K.zet();
+      K.land?.schaal(K.s);
+    });
   K.wijs(...K.punt(S.x, -S.z));
   $('#plekken').innerHTML = '';
   $('#spelden').innerHTML = '';

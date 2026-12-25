@@ -402,9 +402,14 @@ export class Heli extends Voertuig {
   /** aan de rand van de wereld waait een steeds hardere wind terug naar het dorp */
   rand() {
     const [x0, y0, x1, y1] = this.M.I.rand,
-      R = this.wat.ver,
-      dx = Math.max(x0 - R - this.pos.x, 0) - Math.max(this.pos.x - x1 - R, 0),
+      R = this.wat.ver;
+    let dx = Math.max(x0 - R - this.pos.x, 0) - Math.max(this.pos.x - x1 - R, 0),
       dz = Math.max(-y1 - R - this.pos.z, 0) - Math.max(this.pos.z + y0 - R, 0);
+    if (dx || dz) {
+      // boven land waar je kunt komen waait het niet, ook als dat ver van het dorp ligt
+      const [x, z] = this.M.naarLand(this.pos.x, this.pos.z, 0);
+      if (Math.hypot(x - this.pos.x, z - this.pos.z) < Math.hypot(dx, dz)) [dx, dz] = [x - this.pos.x, z - this.pos.z];
+    }
     this.buiten = dx || dz ? 1 : 0;
     return [klem(dx * 0.08, -16, 16), klem(dz * 0.08, -16, 16)];
   }

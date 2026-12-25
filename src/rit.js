@@ -289,8 +289,7 @@ export class Rit {
         return 'landt';
       }
       // zover weg is niets om op te lopen: hij brengt je naar de dichtstbijzijnde rand
-      const [x0, y0, x1, y1] = this.M.land;
-      v.land(klem(v.x, x0 + 90, x1 - 90), klem(v.z, 90 - y1, -90 - y0));
+      v.land(...this.M.naarLand(v.x, v.z, 90));
       return 'terug';
     }
     if (v.lucht && !this.opHetLand(v.x, v.z)) return 'buiten';
@@ -301,8 +300,7 @@ export class Rit {
     return this.klaar();
   }
   opHetLand(x, z) {
-    const [x0, y0, x1, y1] = this.M.land;
-    return x > x0 + 24 && x < x1 - 14 && -z > y0 + 14 && -z < y1 - 14;
+    return this.M.opLand(x, z, 20);
   }
   /** de dichtstbijzijnde plek waar je kunt lopen; onder een parachute kom je ook midden in het spoor of een sloot neer */
   loopplek(x, z) {
@@ -328,10 +326,9 @@ export class Rit {
     v.U.uBinnen.value = 0;
     for (const k in v.in) v.in[k] = 0;
     if (v.soort === 'parachute') {
-      const [x0, y0, x1, y1] = this.M.land,
-        c = this.vloot.chinook;
+      const c = this.vloot.chinook;
       v.toon(false);
-      S.zet(...this.loopplek(klem(v.x, x0 + 24, x1 - 24), klem(v.z, 24 - y1, -24 - y0)), v.kijk);
+      S.zet(...this.loopplek(...this.M.naarLand(v.x, v.z, 24)), v.kijk);
       c.doel = null;
       if (!c.staat) c.land(S.x, S.z);
       this.opUit?.(v);

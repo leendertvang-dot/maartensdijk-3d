@@ -35,7 +35,7 @@ MIDDEN = (WEST + MAAT // 2, NOORD - MAAT // 2)
 VAK = 512  # zo groot is een stuk dat in een keer wordt getekend
 KANT = 2.0  # zoveel meter aan weerszijden van een kant staat op de kaart
 ZON = np.array([-0.844, -0.3758, 0.3827])  # x oost, y noord, z omhoog, als in licht.c
-FOUT = {"Rykswg": "Rijksweg A27", "Bilthoven 32": ""}  # geen echte straatnamen in het NWB
+FOUT = {"Rykswg": "Rijksweg A27", "Bilthoven 32": "", "Hilversum 33": ""}  # geen echte straatnamen in het NWB
 BREED = {"0,5 - 3 meter": 1.7, "3 - 6 meter": 4.2, "6 - 12 meter": 8.0}
 DAK, PLAT, MUUR, SCHUUR, GEVEL, HEG = range(6)
 STEEN = ((0.185, 0.092, 0.062), (0.15, 0.08, 0.058), (0.21, 0.135, 0.09), (0.135, 0.085, 0.066), (0.50, 0.485, 0.45))
@@ -131,7 +131,7 @@ def bewaar(naam, L):
     print(naam, len(L))
 
 
-def haal_wegen():
+def wegvakken():
     """het wegennet: per stuk [naam, soort, rijrichting, van kruispunt, naar kruispunt, lijn in cm]"""
     from uitbreiden import OX, OY, RD, cm, lees, urllib
 
@@ -147,7 +147,7 @@ def haal_wegen():
                 c = g["coordinates"][0] if g["type"] == "MultiLineString" else g["coordinates"]
                 soort = "snelweg" if p["wegbehsrt"] == "R" else p["bst_code"]
                 nu[p["wvk_id"]] = [p["stt_naam"], soort, p["rijrichtng"], p["jte_id_beg"], p["jte_id_end"], cm(c)]
-    bewaar("net", [nu[k] for k in sorted(nu)])
+    return [nu[k] for k in sorted(nu)]
 
 
 def teken(m, soort, c, fijn, breed=0):
@@ -331,15 +331,15 @@ def huizen(P, foto, heggen, hekken):
     return vakken
 
 
-def grond(kaart, huis, dingen, A, fijn):
-    """waar je niet doorheen kunt, en wat voor grond er ligt"""
+def grond(kaart, huis, dingen, A, fijn, per=8, naam="buiten_grond.bin"):
+    """waar je niet doorheen kunt, en wat voor grond er ligt; per = vakjes per meter in de lijst met bomen A"""
     vast = huis | kaart["water"]
     dingen.teken(vast)
     spoor = np.zeros_like(huis)
     for l in json.load(open(SITE + "/spoor.json"))["sporen"]:
         teken(spoor, "LineString", np.cumsum(np.reshape(l, (-1, 2)), 0).tolist(), fijn, 4.8)
     vast[(spoor > 0) & (kaart["weg"] == 0)] = 1
-    i, j = ((A["x"] / 8 - WEST) * fijn).astype(int), ((NOORD - A["y"] / 8) * fijn).astype(int)
+    i, j = ((A["x"] / per - WEST) * fijn).astype(int), ((NOORD - A["y"] / per) * fijn).astype(int)
     binnen = (i >= 0) & (j >= 0) & (i < MAAT * fijn) & (j < MAAT * fijn)
     vast[j[binnen], i[binnen]] = 1
     soort = np.zeros((MAAT, MAAT), np.uint8)
@@ -348,14 +348,20 @@ def grond(kaart, huis, dingen, A, fijn):
     s = soort.reshape(MAAT, -1, 4)
     s = s[..., 0] | s[..., 1] << 2 | s[..., 2] << 4 | s[..., 3] << 6
     data = np.packbits(vast, axis=1, bitorder="little").tobytes() + s.tobytes()
-    open(SITE + "/buiten_grond.bin", "wb").write(gzip.compress(data, 9, mtime=0))
+    open(f"{SITE}/{naam}", "wb").write(gzip.compress(data, 9, mtime=0))
 
 
-def net(D, weg, fijn):
-    """straatnamen, het verkeer en de strepen: public/data/buiten_wegen.json
+def vak_binnen(P):
+    """ligt elk punt ruim binnen dit vak"""
+    return (abs(P[:, 0] - MIDDEN[0]) < MAAT / 2 - 45) & (abs(P[:, 1] - MIDDEN[1]) < MAAT / 2 - 45)
+
+
+def net(D, weg, fijn, namen, punten, vrij=vak_binnen, sla=()):
+    """straatnamen, het verkeer en de strepen, voor public/data/buiten_wegen.json; namen en punten worden aangevuld
 
     wegen: [naam, soort, halve breedte in dm, begin, eind, [x, y, dx, dy, ...] in dm, richting, woonstraat], zie wegen.py
     soort: 0 weg, 1 fietspad, 2 snelweg, 3 alleen een naam. richting: 0 beide kanten, 1 heen, 2 geen verkeer
+    vrij = waar verkeer mag komen, sla = lijnen die al ergens anders in zitten
     """
     breed = cv2.distanceTransform(weg, cv2.DIST_L2, 5) / fijn
     dorp = box(*RAND)
@@ -364,12 +370,11 @@ def net(D, weg, fijn):
     ]
     dicht = shapely.union_all(spoor + [LineString(np.array(n[5]) / 100) for n in D["net"] if n[1] == "snelweg"])
     huis = STRtree([shapely.Point(np.mean(np.reshape(p[2][0][0], (-1, 3))[:, :2], 0) / 100) for p in D["pand"]])
-    namen, uit, punten = [], [], {}
+    uit = []
     for naam, bst, kant, a, e, c in D["net"]:
         P = np.array(c, float) / 100
         lijn = LineString(P)
-        binnen = (abs(P[:, 0] - MIDDEN[0]) < MAAT / 2 - 45) & (abs(P[:, 1] - MIDDEN[1]) < MAAT / 2 - 45)
-        if dorp.contains(lijn) or not binnen.any():
+        if dorp.contains(lijn) or not vak_binnen(P).any() or json.dumps(c) in sla:
             continue
         soort = {"RB": 0, "HR": 0, "NRB": 0, "FP": 1, "snelweg": 2}.get(bst, 3)
         q = np.array([lijn.interpolate(s).coords[0] for s in np.arange(0, lijn.length + 0.1, 4)])
@@ -383,26 +388,43 @@ def net(D, weg, fijn):
             namen.append(naam)
         # door een rij huizen rijd je rustig en staan er geen strepen
         straat = len(huis.query(lijn, "dwithin", 32)) / max(lijn.length, 60) > 0.035
-        richting = 2 if soort > 1 or not binnen.all() or lijn.intersects(dicht) else 0 if kant != "H" else 1
+        richting = 2 if soort > 1 or not vrij(P).all() or lijn.intersects(dicht) else 0 if kant != "H" else 1
         k = np.round(lijn.simplify(0.12).coords[:] if lijn.length > 1 else P, 1) * 10
         k = k.astype(int)
         d = np.vstack([k[:1], np.diff(k, axis=0)]).ravel().tolist()
         a, e = (punten.setdefault(v, len(punten)) for v in (a, e))
         uit.append([namen.index(naam) + 1 if naam else 0, soort, round(h * 10), a, e, d, richting, int(straat)])
-    t = json.dumps(dict(namen=namen, wegen=uit), separators=(",", ":"), ensure_ascii=False)
-    open(SITE + "/buiten_wegen.json", "w").write(t)
+    return uit
+
+
+def schrijf_net(bestand, namen, uit, **meer):
+    t = json.dumps(dict(namen=namen, wegen=uit, **meer), separators=(",", ":"), ensure_ascii=False)
+    open(f"{SITE}/{bestand}", "w").write(t)
     print("wegen", len(uit), "namen", len(namen), "woonstraten", sum(u[7] for u in uit), len(t) // 1000, "kB")
+
+
+def stukken(V, I, most=65000):
+    """een nummer van een hoekpunt past in twee bytes: een te vol vak wordt in tweeen geknipt, tussen twee vlakken in"""
+    if len(V) <= most:
+        return [(V, I)]
+    I = np.reshape(I, (-1, 3))
+    # hoekpunten van een vlak staan bij elkaar, dus knip waar geen driehoek over de grens heen ligt
+    grens = len(V) // 2
+    while ((I.min(1) < grens) & (I.max(1) >= grens)).any():
+        grens += 1
+    voor = I.max(1) < grens
+    return stukken(V[:grens], I[voor].ravel()) + stukken(V[grens:], (I[~voor] - grens).ravel())
 
 
 def schrijf(naam, vakken, hoog=b""):
     """kop: aantal vakken; per vak x, y, hoekpunten, hoeken. Dan alle hoekpunten, dan de hoogte per 4 m, dan alle hoeken"""
     kop, pv, pi = [], b"", b""
-    for (a, b), (V, I) in sorted(vakken.items()):
-        assert len(V) < 65536
+    delen = [(a, b, *q) for (a, b), (V, I) in sorted(vakken.items()) for q in stukken(V, I)]
+    for a, b, V, I in delen:
         kop += [a, b, len(V), len(I)]
         pv += b"".join(V)
         pi += np.array(I, "<u2").tobytes()
-    data = struct.pack("<I", len(vakken)) + np.array(kop, "<u4").tobytes() + pv + hoog + pi
+    data = struct.pack("<I", len(delen)) + np.array(kop, "<u4").tobytes() + pv + hoog + pi
     open(f"{SITE}/{naam}", "wb").write(gzip.compress(data, 9, mtime=0))
     print(naam, "driehoeken", len(pi) // 6, "punten", len(pv) // 24)
 
@@ -423,7 +445,12 @@ def vlakken(D, fijn):
     return kaart
 
 
-def plattegrond(D, kaart, fijn):
+def bomen():
+    bron = gzip.decompress(open(SITE + "/omg_bomen.bin", "rb").read())
+    return np.frombuffer(bron, dtype=[("x", "<i2"), ("y", "<i2"), ("h", "u1"), ("s", "u1"), ("r", "u1"), ("t", "u1")])
+
+
+def plattegrond(D, kaart, fijn, A, per=8, naam="buiten_kaart.webp"):
     """het land op de grote kaart, twee meter per beeldpunt, in de kleuren van kaart.py"""
     im = np.full((MAAT, MAAT, 3), (214, 230, 192), np.float32)
 
@@ -432,11 +459,9 @@ def plattegrond(D, kaart, fijn):
         a = a.astype(np.float32)[..., None] * dek
         im[:] = im * (1 - a) + np.array(kleur, np.float32) * a
 
-    bron = gzip.decompress(open(SITE + "/omg_bomen.bin", "rb").read())
-    A = np.frombuffer(bron, dtype=[("x", "<i2"), ("y", "<i2"), ("h", "u1"), ("s", "u1"), ("r", "u1"), ("t", "u1")])
     kroon = np.zeros((MAAT, MAAT), np.uint8)
     for q in A:
-        cv2.circle(kroon, (int(q["x"] / 8 - WEST), int(NOORD - q["y"] / 8)), max(1, round(q["r"] / 20)), 1, -1)
+        cv2.circle(kroon, (int(q["x"] / per - WEST), int(NOORD - q["y"] / per)), max(1, round(q["r"] / 20)), 1, -1)
     # veel bomen bij elkaar zijn een bos
     bos = cv2.blur(kroon.astype(np.float32), (41, 41))
     verf(cv2.GaussianBlur((bos > 0.33).astype(np.float32), (0, 0), 3), (140, 178, 122))
@@ -458,7 +483,7 @@ def plattegrond(D, kaart, fijn):
     verf(schuur, (214, 164, 158))
     verf(huis, (178, 74, 66))
     im = cv2.resize(im, (MAAT // 2, MAAT // 2), interpolation=cv2.INTER_AREA)
-    n = SITE + "/buiten_kaart.webp"
+    n = f"{SITE}/{naam}"
     cv2.imwrite(n, im[..., ::-1].round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 80])
     print("kaart", os.path.getsize(n) // 1000, "kB")
 
@@ -474,8 +499,7 @@ def maak():
     foto = lin(foto.astype(np.float32) / 255)
     H = np.zeros((MAAT, MAAT), np.float32)
     # bomen die op een huis, een weg of in een sloot staan, zijn een vergissing van de foto
-    bron = gzip.decompress(open(SITE + "/omg_bomen.bin", "rb").read())
-    A = np.frombuffer(bron, dtype=[("x", "<i2"), ("y", "<i2"), ("h", "u1"), ("s", "u1"), ("r", "u1"), ("t", "u1")])
+    A = bomen()
     G = [
         shapely.union_all([shapely.make_valid(Polygon(np.reshape(f[0], (-1, 3))[:, :2] / 100)) for f in p[2]])
         for p in D["pand"]
@@ -493,8 +517,9 @@ def maak():
     dingen = buitendingen.Dingen(D, kaart["weg"], huis, fijn, WEST, NOORD, RAND, FOUT, kaart["water"])
     dingen.schrijf()
     grond(kaart, huis, dingen, A, fijn)
-    net(D, kaart["weg"], fijn)
-    plattegrond(D, kaart, fijn)
+    namen = []
+    schrijf_net("buiten_wegen.json", namen, net(D, kaart["weg"], fijn, namen, {}))
+    plattegrond(D, kaart, fijn, bomen())
     for q in np.sort(A, order="h"):
         cv2.circle(
             H,
@@ -528,7 +553,7 @@ if __name__ == "__main__":
     if "haal" in sys.argv:
         haal()
     if "haal" in sys.argv or "wegen" in sys.argv:
-        haal_wegen()
+        bewaar("net", wegvakken())
     if "haal" in sys.argv or "paden" in sys.argv:
         haal_paden()
     if "haal" in sys.argv or "dingen" in sys.argv:
@@ -537,6 +562,6 @@ if __name__ == "__main__":
         pass
     elif "kaart" in sys.argv:
         D = json.load(gzip.open(NAAM, "rt"))
-        plattegrond(D, vlakken(D, 2), 2)
+        plattegrond(D, vlakken(D, 2), 2, bomen())
     else:
         maak()

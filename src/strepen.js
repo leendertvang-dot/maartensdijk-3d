@@ -1,6 +1,7 @@
 // Witte strepen op de wegen buiten het dorp: een middenstreep op brede wegen, kantstrepen op smalle polderwegen.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { FOTO, FOTON } from './omgeving.js';
 import { WEG } from './wegennet.js';
 
 const VAK = 512,
@@ -21,16 +22,19 @@ const frag =
   KOP +
   LICHT +
   VLAKTE +
+  FOTO +
+  FOTON +
   `
     in vec3 vP;
     uniform sampler2D tZonB,tVlak;
     out vec4 o;
     void main(){
-      vec2 b=vec2(vP.x+2324.,1770.+vP.z)/4096.;
+      vec2 b=fotob(vP.xz);
+      bool n=noord(vP.xz)>.5;
       // alleen op asfalt, en hier en daar versleten
       float ver=distance(vP,uOog),slijt=texture(tRuis,vP.xz*.9).r*.6+texture(tRuis,vP.xz*.13).g*.4;
-      float k=smoothstep(.24,.40,slijt)*smoothstep(${VER}.,${VER * 0.6}.,ver)*smoothstep(.74,.80,texture(tVlak,b).r);
-      float bz=texture(tZonB,b).r;
+      float k=smoothstep(.24,.40,slijt)*smoothstep(${VER}.,${VER * 0.6}.,ver)*smoothstep(.74,.80,n?textureLod(tFotoN,foton(vP.xz),0.).a:textureLod(tVlak,b,0.).r);
+      float bz=n?1.:textureLod(tZonB,b,0.).r;
       vec3 c=vec3(.50,.50,.48)*(EZ*voerschaduw(vP,0.)*bz*uZon.y+omgeving(vec3(0.,1.,0.))*voerao(vP)*(.62+.38*bz))*PI1;
       o=vec4(horizon(afwerking(nevel(c,vP)),vP),k*.85);
     }
@@ -54,23 +58,28 @@ export function strepen(net, q) {
 export class Strepen {
   constructor(M, net) {
     this.g = new T.Group();
-    const vakken = new Map(),
-      mat = new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        vertexShader: vert,
-        fragmentShader: frag,
-        uniforms: M.U,
-        transparent: true,
-        depthWrite: false,
-        side: T.DoubleSide,
-        // de alfa van de grond eronder blijft staan, die leest beeld.js
-        blending: T.CustomBlending,
-        blendSrc: T.SrcAlphaFactor,
-        blendDst: T.OneMinusSrcAlphaFactor,
-        blendSrcAlpha: T.ZeroFactor,
-        blendDstAlpha: T.OneFactor,
-      });
-    for (const q of net.wegen)
+    this.mat = new T.RawShaderMaterial({
+      glslVersion: T.GLSL3,
+      vertexShader: vert,
+      fragmentShader: frag,
+      uniforms: M.U,
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      // de alfa van de grond eronder blijft staan, die leest beeld.js
+      blending: T.CustomBlending,
+      blendSrc: T.SrcAlphaFactor,
+      blendDst: T.OneMinusSrcAlphaFactor,
+      blendSrcAlpha: T.ZeroFactor,
+      blendDstAlpha: T.OneFactor,
+    });
+    this.erbij(net, net.wegen);
+    M.sc.add(this.g);
+  }
+  /** de strepen van deze wegen */
+  erbij(net, wegen) {
+    const vakken = new Map();
+    for (const q of wegen)
       for (const s of strepen(net, q)) {
         const k = Math.floor(s[0] / VAK) + ',' + Math.floor(s[1] / VAK);
         (vakken.has(k) || vakken.set(k, []), vakken.get(k).push(s));
@@ -91,7 +100,7 @@ export class Strepen {
       }
       const g = new T.BufferGeometry(),
         [i, j] = k.split(',').map(Number),
-        o = new T.Mesh(g, mat);
+        o = new T.Mesh(g, this.mat);
       g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 2));
       g.setIndex(I);
       g.boundingSphere = new T.Sphere(new T.Vector3((i + 0.5) * VAK, 0, (j + 0.5) * VAK), VAK * 0.75);
@@ -99,7 +108,6 @@ export class Strepen {
       o.renderOrder = 6;
       this.g.add(o);
     }
-    M.sc.add(this.g);
   }
   bij(oog) {
     for (const o of this.g.children) {

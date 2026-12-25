@@ -154,16 +154,15 @@ export class Omgeving {
   }
   // Pas ophalen als het dorp er staat: op straat zie je er weinig van.
   async laad(L, G, opt) {
-    const [b, v, bo, a27] = await Promise.all([
+    const [b, v, bo] = await Promise.all([
       L.beeld('omg_binnen.webp', opt.klein),
       L.beeld('omg_ver.webp', opt.klein),
       L.bin('omg_bomen.bin'),
-      L.bin('a27_bomen.bin'),
     ]);
     this.U.tFotoB.value = this.tex(b, opt.an);
     this.U.tFotoV.value = this.tex(v, opt.an);
     this.grond();
-    G.omgeving([bo, 8], [a27, 4]);
+    G.omgeving(bo, 8);
     this.U.uFoto.value = 1;
     this.klaar = true;
   }

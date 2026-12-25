@@ -1,4 +1,5 @@
-// Het land langs de A27 in het noorden: staat er niets op de weg, en komt het pas binnen als je die kant op gaat?
+// Het land in het noorden: staat er niets op de weg, komt het pas binnen als je die kant op gaat, en kun je er met de auto
+// heen rijden?
 //   node test/noord.mjs
 import assert from 'node:assert/strict';
 import fs from 'fs';
@@ -9,7 +10,7 @@ import { Rijdek } from '../src/rijdek.js';
 
 const lees = (n) => fs.readFileSync(path.join(WORTEL, 'public/data', n)),
   dek = new Rijdek(JSON.parse(lees('a27.json')).stroken, [-2284, -2286, 1732, 1730], () => false),
-  bomen = gunzipSync(lees('a27_bomen.bin'));
+  bomen = gunzipSync(lees('noord_bomen.bin'));
 let opweg = 0;
 for (let i = 0; i < bomen.length; i += 8) {
   const x = bomen.readInt16LE(i) / 4,
@@ -17,7 +18,7 @@ for (let i = 0; i < bomen.length; i += 8) {
   assert.ok(-z > 1700 && -z < 5830, 'een boom buiten het vak');
   if (dek.bij(x, z).some((p) => p.d < p.b)) opweg++;
 }
-assert.ok(bomen.length / 8 > 30000 && bomen.length / 8 < 70000);
+assert.ok(bomen.length / 8 > 30000 && bomen.length / 8 < 100000);
 assert.equal(opweg, 0, 'er staan bomen op de weg');
 
 const s = await server(),
@@ -25,12 +26,14 @@ const s = await server(),
   p = await b.newPage({ viewport: { width: 320, height: 180 } }),
   gehaald = [];
 luister(p);
-p.on('request', (r) => /noord\.(webp|bin)/.test(r.url()) && gehaald.push(r.url()));
+p.on('request', (r) => /noord[_a-z]*\.(webp|bin|json)/.test(r.url()) && gehaald.push(r.url()));
 await p.goto(`${s.url}test.html?k=midden&b=320&h=180&x=-20&z=6&alles=1&veld=0`);
 await p.evaluate(() => window.klaar);
 await p.evaluate(() => beeld(-20, 6, 0, 0, 1.68, 2));
 assert.deepEqual(gehaald, [], 'in het dorp hoeft het noorden niet opgehaald te worden');
 const na = await p.evaluate(async () => {
+  const voor = { bomen: M.G.buitenbomen.length, dicht: M.vast(-600, -1800), land: M.land };
+  await haalLeven();
   beeld(-266, -2300, -0.4, -0.3, 120, 2);
   await M.noord.bezig;
   const tel = [];
@@ -43,6 +46,7 @@ const na = await p.evaluate(async () => {
   ])
     tel.push(beeld(x, z, k, h > 20 ? -0.42 : 0, h, 2).tri);
   return {
+    voor,
     aan: M.U.uNoord.value,
     huizen: M.noord.g.children.length,
     zicht: M.noord.g.children.filter((m) => m.visible).length,
@@ -51,21 +55,75 @@ const na = await p.evaluate(async () => {
   };
 });
 console.log(JSON.stringify(na));
-assert.equal(gehaald.length, 2);
+assert.equal(gehaald.length, 6);
+assert.ok(na.voor.dicht && na.voor.land[3] === 1730);
 assert.equal(na.aan, 1);
 assert.ok(na.huizen > 20 && na.zicht > 0 && na.fout === 0);
 assert.ok(Math.max(...na.tel) < 450000, 'te veel driehoeken');
+// van de Tolakkerweg in het dorp met de auto over de weg naar het noorden, en onderweg weet het spel waar je bent
+const rit = await p.evaluate(() => {
+  const W = M.wegennet,
+    begin = W.wegen.find(
+      (w) => W.namen[w.naam - 1] === 'Tolakkerweg' && w.s === 0 && w.lang > 150 && !W.inDorp(w.P[0]),
+    ),
+    [x0, z0] = W.op(begin, begin.lang / 2, 1.5, false),
+    STAP = 3,
+    vrij = (x, z) =>
+      M.bodem(x, z) === 1 &&
+      [
+        [0, 0],
+        [0.9, 0],
+        [-0.9, 0],
+        [0, 0.9],
+        [0, -0.9],
+      ].every(([a, b]) => !M.vast(x + a, z + b, 0)),
+    gezien = new Set(),
+    straten = new Set(),
+    rij = [[Math.round(x0 / STAP), Math.round(z0 / STAP)]];
+  while (rij.length) {
+    const [i, j] = rij.pop(),
+      k = i * 10000 + j;
+    if (gezien.has(k)) continue;
+    gezien.add(k);
+    if (j * STAP < -1730) straten.add(M.naam(i * STAP, j * STAP));
+    for (const [a, b] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ])
+      if (vrij((i + a) * STAP, (j + b) * STAP) && vrij((i + a / 2) * STAP, (j + b / 2) * STAP))
+        rij.push([i + a, j + b]);
+  }
+  const { rand } = M.buiten.vlakten[1];
+  return {
+    straten: [...straten],
+    land: M.land,
+    ruim: [M.opLand(-600, -1730, 20), M.opLand(-600, -1731, 20), M.opLand(-1500, -1900), M.opLand(2000, -1700, 0)],
+    naar: M.naarLand(5000, -7000, 90),
+    rand,
+    plek: M.wegennet.plekken(-600, -2000, 40, 340, false).length,
+    wind: Math.max(...M.wegennet.wegen.map((w) => w.naam)) <= M.wegennet.namen.length,
+  };
+});
+console.log(rit.straten.length, 'straten in het noorden bereikbaar');
+for (const n of ['Tolakkerweg', 'Utrechtseweg', 'Vuursche Dreef', 'Dorpsstraat'])
+  assert.ok(rit.straten.includes(n), `je kunt niet naar de ${n} rijden`);
+assert.deepEqual(rit.land, [-2284, -2286, 2806, 5786]);
+assert.deepEqual(rit.ruim, [true, true, false, false]);
+assert.deepEqual(rit.naar, [2806 - 90, -5786 + 90]);
+assert.ok(rit.plek > 3 && rit.wind, 'er is geen plek voor verkeer');
 // lukt het ophalen niet, dan blijft de grove foto liggen
 const kapot = await p.evaluate(async () => {
   const N = new M.noord.constructor({
     ...M,
     sc: M.sc,
-    L: { beeld: () => Promise.reject(1), bin: () => Promise.reject(1) },
+    L: Object.fromEntries(['beeld', 'bin', 'json'].map((k) => [k, () => Promise.reject(1)])),
   });
   N.tik({ x: 0, y: 2, z: -3000 }, 900);
   await N.bezig;
   N.tik({ x: 0, y: 2, z: -3000 }, 900);
-  return N.g.children.length;
+  return N.g.children.length + N.klaar;
 });
 assert.equal(kapot, 0);
 await b.close();

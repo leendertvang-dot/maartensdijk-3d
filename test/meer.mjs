@@ -379,7 +379,7 @@ console.log('Chinook geland na', (await reken(120, '!R.v')).toFixed(1), 's');
 assert.equal(await soort(), null, 'De Chinook landt niet');
 // de grote kaart toont het land eromheen: uitzoomen, ergens in het bos tikken, en daar sta je
 await p.keyboard.press('m');
-await p.waitForFunction(() => document.querySelector('#kaartland')?.naturalWidth, null, { polling: 100 });
+await p.waitForFunction(() => document.querySelector('.kaartland')?.naturalWidth, null, { polling: 100 });
 const tikplek = await p.evaluate(() => {
   const v = document.querySelector('.kaartvlak'),
     r = v.getBoundingClientRect(),

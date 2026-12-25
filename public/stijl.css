@@ -1697,7 +1697,7 @@ h3 {
   top: 0;
   transform-origin: 0 0;
 }
-#kaartland {
+.kaartland {
   position: absolute;
   pointer-events: none;
 }

@@ -1,5 +1,6 @@
 // Het land rond het dorp op de grote kaart: het plaatje achter de dorpskaart en de straatnamen erop.
 import { WEST, NOORD, MAAT } from './buiten.js';
+import { NOORD as BOVEN } from './omgeving.js';
 
 const LETTER = 6.6, // zo breed is een letter ongeveer, in beeldpunten
   HOOG = 20,
@@ -9,24 +10,34 @@ export class KaartLand {
   /** blad = het element waar de kaart in ligt; daarin is een beeldpunt een meter en ligt 0,0 in de hoek van het dorp */
   constructor(blad, M) {
     this.M = M;
-    const [west, , , noord] = M.I.rand,
-      b = (this.beeld = new Image());
-    b.id = 'kaartland';
-    b.alt = '';
-    b.draggable = false;
-    Object.assign(b.style, { left: WEST - west + 'px', top: noord - NOORD + 'px', width: MAAT + 'px' });
-    b.onerror = () => b.remove(); // zonder plaatje blijft het daar effen groen
-    b.src = M.L.url('buiten_kaart.webp');
+    this.blad = blad;
+    this.plaat('buiten_kaart.webp', WEST, NOORD);
     this.vak = document.createElement('div');
     this.vak.id = 'kaartnamen';
     this.vak.setAttribute('aria-hidden', 'true');
     this.namen = [];
-    blad.prepend(b);
     blad.querySelector('#spelden').before(this.vak);
   }
-  /** de straatnamen erbij, zodra het wegennet er is */
+  /** een plaatje van MAAT meter breed met zijn hoek op west, noord */
+  plaat(bestand, west, noord) {
+    const [x, , , y] = this.M.I.rand,
+      b = new Image();
+    b.className = 'kaartland';
+    b.alt = '';
+    b.draggable = false;
+    Object.assign(b.style, { left: west - x + 'px', top: y - noord + 'px', width: MAAT + 'px' });
+    b.onerror = () => b.remove(); // zonder plaatje blijft het daar effen groen
+    b.src = this.M.L.url(bestand);
+    this.blad.prepend(b);
+    return b;
+  }
+  /** de straatnamen erbij, zodra het wegennet er is, en opnieuw als er land bij komt */
   zetNamen() {
-    if (this.namen.length) return;
+    const n = this.M.wegennet?.wegen.length || 0;
+    if (this.M.noord?.klaar) this.boven ||= this.plaat('noord_kaart.webp', BOVEN[0], BOVEN[1]);
+    if (this.aantal === n) return;
+    this.aantal = n;
+    this.vak.replaceChildren();
     const [west, , , noord] = this.M.I.rand;
     this.namen = this.straten().map((q) => {
       const el = document.createElement('span');
