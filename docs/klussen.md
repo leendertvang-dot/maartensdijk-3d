@@ -30,8 +30,8 @@ een geclaimde taak eruit:
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
   `src/racebaan.js`, `src/racebeeld.js`, `src/racescherm.js`, `src/auto.js`.
-- `Nieuw` **Race over de A27.** Hoort bij Race 1. Kan pas als je zelf over de snelweg kunt rijden, zie De A27 groot.
-- `Nieuw` **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
+- `Aan het werk` (Claude, branch `claude/race-2`, sinds 25-12-2026) **Race over de A27.** Hoort bij Race 1. Kan pas als je zelf over de snelweg kunt rijden, zie De A27 groot.
+- `Aan het werk` (Claude, branch `claude/race-2`, sinds 25-12-2026) **Race 2: racen met alle voertuigen.** Wens van Wim. Ook met de trekker, fiets, helikopter, F-35 en Chinook, elk met
   een eigen parcours. Na Race 1.
 - `Afgerond` **De auto nog echter (hoge prioriteit).** Wens van Wim. Grotere wielen met profiel op de banden, een vouw in de
   flank, splitter, skirts, spoiler, luchtuitlaten, deurgrepen, een lichtbalk achter, kentekenplaten met M-DIJK erop, diepere
@@ -46,8 +46,11 @@ een geclaimde taak eruit:
   `bouw/buiten.py`, `src/buiten.js`, `src/omgeving.js`.
 - `Afgerond` **Rondlopen in het land rond Maartensdijk.** Lopen, fietsen, rijden, landen en springen kan nu in het hele vierkant van
   vier kilometer, met gras, asfalt en de minikaart erbij (Claude). `M.land` zegt tot waar, `M.vast` en `M.bodem` werken overal.
-- `Nieuw` **Leven in het land rond Maartensdijk.** Er zijn nog geen auto's, straatnamen, lantaarns, heggen of strepen op de weg, en
-  de grote kaart toont alleen het dorp.
+- `Afgerond` **Leven in het land rond Maartensdijk.** Buiten het dorp rijden auto's en fietsers op het echte wegennet, je ziet de
+  straatnamen, er liggen strepen op de weg en de smalle landwegen zijn getekend (Claude). Bestanden: `src/wegennet.js`,
+  `src/buitenverkeer.js`, `src/strepen.js`, `bouw/buiten.py`.
+- `Aan het werk` (Claude, branch `claude/grote-kaart`, sinds 25-12-2026) **De grote kaart laat ook het land rond het dorp zien.** De minikaart doet dat al.
+- `Nieuw` **Lantaarns, heggen en verkeersborden in het land rond Maartensdijk.** Daar staan nu alleen huizen en bomen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -131,9 +134,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Overal onder de grens voor driehoeken.** Op stand Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420
   gemeten blikken waren het er meer. Bomen die niet in beeld vallen worden niet meer getekend, het beeld is gelijk (Claude).
   Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
-- `Aan het werk` (Claude, branch `claude/autolak`, sinds 25-12-2026) **Spiegeling op geparkeerde auto's.** Op de motorkap en de
-  ruiten zit een gerafelde lichte rand, alsof er sneeuw op ligt. Maak de weerspiegeling van huizen, bomen en lucht rustig en
-  geloofwaardig. Het geldt ook voor het verkeer. Bestand: `src/dingen.js`.
+- `Afgerond` **Spiegeling op geparkeerde auto's.** Op de motorkap en de ruiten zat een gerafelde lichte rand, alsof er sneeuw op
+  lag. De lak is nu glad en de horizon erin loopt vloeiend door, ook bij het verkeer (Claude). Bestanden: `src/dingen.js`,
+  `test/lak.mjs`.
 - `Afgerond` (Claude, 25-12-2026) **Koeien die op koeien lijken.** Ze hebben een echte vorm met kop, oren, schoft, uier en hoeven, en
   vlekken met een vloeiende rand. Drie grazen, twee staan en een ligt; twee zijn roodbont. In `bouw/koe.py`, `bouw/model.py` en
   `src/dingen.js`.

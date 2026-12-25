@@ -12,7 +12,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   RIJBAAN = 1.45, // auto's: zoveel meter rechts van het midden
   STROOK = 2.35; // fietsers: op de rode strook
 // lengte, breedte en hoogte van de vier auto's uit bouw/model.py
-const MAAT = [
+export const MAAT = [
   [4.3, 1.8, 1.46],
   [4.65, 1.82, 1.45],
   [4.5, 1.86, 1.66],
@@ -31,6 +31,19 @@ const JAS = [
     [0.04, 0.04, 0.045],
     [0.16, 0.13, 0.09],
   ];
+
+/** wie van deze rij staat hier? */
+export function raakt(rij, x, z) {
+  for (const a of rij) {
+    const dx = x - a.x,
+      dz = z - a.z;
+    if (dx * dx + dz * dz > 9) continue;
+    const s = Math.sin(a.kijk),
+      c = Math.cos(a.kijk);
+    if (Math.abs(dx * c - dz * s) < a.maat[1] / 2 && Math.abs(dx * s + dz * c) < a.maat[0] / 2) return a;
+  }
+  return null;
+}
 
 export class Fietser extends Voertuig {
   constructor(M, model, nr, soort, i) {
@@ -356,15 +369,7 @@ export class Verkeer {
   /** staat hier een rijdende auto, fietser of trekker? */
   raak(x, z) {
     if (!this.aan) return null;
-    for (const a of this.stukken) {
-      const dx = x - a.x,
-        dz = z - a.z;
-      if (dx * dx + dz * dz > 9) continue;
-      const s = Math.sin(a.kijk),
-        c = Math.cos(a.kijk);
-      if (Math.abs(dx * c - dz * s) < a.maat[1] / 2 && Math.abs(dx * s + dz * c) < a.maat[0] / 2) return a;
-    }
-    return null;
+    return raakt(this.stukken, x, z);
   }
   /** de trekker, voor het motorgeluid */
   get boer() {

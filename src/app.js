@@ -750,7 +750,7 @@ function werkGeluidBij() {
     { heli: h, f35: j, chinook: n, auto: a, trekker: b } = R?.vloot || {},
     binnen = KB.binnen || (v?.U.uBinnen.value && !F.aan) ? 1 : 0,
     leeft = V?.klaar && V.aan,
-    q = leeft && V.verkeer.dichtbij(c.x, c.z);
+    q = leeft && V.dichtbij(c.x, c.z);
   G.tik({
     boom: M.groenheid(c.x, c.z),
     weg: Math.max(0, c.x + 1120),
