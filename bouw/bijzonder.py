@@ -3,6 +3,7 @@
 from los import *
 import gevel
 import groot
+import kerk
 
 ZAND = (0.98, 0.90, 0.74)
 
@@ -116,95 +117,6 @@ def boer117(p):
             ]
         if g.zmax > 4.2:
             band(g, min(g.zmax, 4.95) - 0.42, 0.30, (1.02, 0.98, 0.88), 0.06)
-
-
-def dorpskerk(p):
-    tz = [FA[i] for i in p.fi if FA[i].pitch < 8 and FA[i].o[:, 2].min() > 17][0]
-    c = np.array(tz.poly.centroid.coords[0])
-    k = BK.key(*p.c)
-    for g in p.G:
-        hoog = g.zmin > 15
-        if g.L < 0.6:
-            continue
-        for z in ([] if hoog else np.arange(1.0, min(g.zmax, 5.2) - 0.3, 1.0)):
-            band(g, z, 0.13)
-        if hoog and g.L > 3:
-            [spits(g, g.L / 2 + q - 0.5, 13.9, 1.0, 2.7, "kapel", (0.35, 0.35, 0.33)) for q in (-0.8, 0.8)]
-            spits(g, g.L / 2 - 0.6, 5.2, 1.2, 3.6, "kerk", (0.5, 0.5, 0.5))
-            q = [(g.L / 2 + 0.72 * math.cos(a), 11.9 + 0.72 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 17)]
-            for (x0, y0), (x1, y1) in zip(q[:-1], q[1:]):
-                BK.quad(
-                    (pt(g, g.L / 2, 11.9, 0.05), pt(g, x0, y0, 0.05), pt(g, x1, y1, 0.05), pt(g, g.L / 2, 11.9, 0.05)),
-                    ((0, 0), (1, 0), (1, 1), (0, 1)),
-                    LI["stuc"],
-                    (1.08, 1.08, 1.05),
-                    n=(*g.n, 0),
-                    k=k,
-                )
-            vlak(g, g.L / 2 - 0.03, g.L / 2 + 0.03, 11.9, 12.45, "rabat", (0.02, 0.02, 0.02), 0.07)
-            vlak(g, g.L / 2 - 0.4, g.L / 2 + 0.03, 11.87, 11.93, "rabat", (0.02, 0.02, 0.02), 0.07)
-            for s in (0, g.L - 0.55):
-                kist(g, s, s + 0.55, 0, 9.0, 0.28, "steen_licht", (0.98, 0.86, 0.70), f="tnew")
-        elif g.zmax > 4 and g.L > 2.4:
-            n = max(1, int(g.L // 2.9))
-            for i in range(n):
-                x = (i + 0.5) * g.L / n
-                h = min(3.5, ztop(g, x - 0.6, x + 0.6) - 1.6)
-                if h > 1.7:
-                    spits(g, x - 0.55, 1.35, 1.1, h, "kerk", (0.6, 0.6, 0.6))
-            for i in range(n + 1):
-                x = np.clip(i * g.L / n, 0.25, g.L - 0.25)
-                h = ztop(g, x - 0.2, x + 0.2) - 0.7
-                kist(g, x - 0.22, x + 0.22, 0, max(1.2, h), 0.45, "steen_oud", p.mt, f="tnew")
-    # deur in de voet van de toren en spits
-    w = [g for g in p.G if g.zmin > 15 and g.L > 3]
-    g = max(w, key=lambda g: g.n @ np.array([-0.9, 0.3]), default=None)
-    if g is not None:
-        spits(g, g.L / 2 - 0.85, 0.1, 1.7, 3.1, "schuurdeur", WIT)
-        p.deur = (pt(g, g.L / 2, 0, 1.0), g.n)
-    R = np.array(tz.poly.minimum_rotated_rectangle.exterior.coords)[:4]
-    R = R if Polygon(R).exterior.is_ccw else R[::-1]
-    z = 18.35
-    top = 33.2
-    P1 = [c + (q - c) * 0.90 for q in R]
-    P2 = [c + (q - c) * 0.70 for q in R]
-    t = (0.92, 0.95, 1.02)
-    for i in range(4):
-        a, b = P1[i], P1[(i + 1) % 4]
-        d, e = P2[i], P2[(i + 1) % 4]
-        l = np.hypot(*(b - a))
-        BK.quad(
-            ((*a, z), (*b, z), (*e, z + 1.2), (*d, z + 1.2)),
-            ((0, 0), (l, 0), (l * 0.81, 1.9), (l * 0.19, 1.9)),
-            LI["pan_donker"],
-            t,
-            k=k,
-        )
-        BK.quad(
-            ((*d, z + 1.2), (*e, z + 1.2), (*c, top), (*c, top)),
-            ((0, 0), (l * 0.6, 0), (l * 0.3, 8), (l * 0.3, 8)),
-            LI["pan_donker"],
-            t,
-            k=k,
-        )
-        BK.quad(
-            ((*b, z - 0.25), (*a, z - 0.25), (*a, z), (*b, z))[::-1],
-            ((0, 0), (l, 0), (l, 0.25), (0, 0.25)),
-            LI["stuc"],
-            (1, 1, 0.98),
-            k=k,
-        )
-    for i in range(4):  # balustrade om de voet van de spits
-        a, b = c + (R[i] - c) * 1.02, c + (R[(i + 1) % 4] - c) * 1.02
-        l = np.hypot(*(b - a))
-        u = (b - a) / l
-        n = np.array([u[1], -u[0]])
-        BK.doos((*a, z + 0.85), u * l, -n * 0.12, 0.12, LI["stuc"], (0.95, 0.95, 0.92), k=k)
-        BK.doos((*a, z - 0.1), u * l, -n * 0.16, 0.22, LI["stuc"], (0.95, 0.95, 0.92), k=k)
-        for s_ in np.arange(0.1, l, 0.42):
-            BK.doos((*(a + u * s_), z), u * 0.1, -n * 0.1, 0.9, LI["stuc"], (0.92, 0.92, 0.9), k=k, faces="nsew")
-    BK.doos((c[0] - 0.03, c[1] - 0.03, top - 0.2), (0.06, 0), (0, 0.06), 1.5, LI["stuc"], (0.9, 0.72, 0.25), k=k)
-    BK.doos((c[0] - 0.35, c[1] - 0.03, top + 0.7), (0.7, 0), (0, 0.06), 0.06, LI["stuc"], (0.9, 0.72, 0.25), k=k)
 
 
 def kerkmodern(p):
@@ -329,7 +241,7 @@ MW = {
     "728037": appartement,
     "682229": boer115,
     "659528": boer117,
-    "660351": dorpskerk,
+    "660351": kerk.dorpskerk,
 }
 MAT = {
     "659459": ("steen_oud", (1.22, 1.02, 0.95)),
@@ -339,7 +251,7 @@ MAT = {
     "728037": ("steen_licht", (0.98, 0.90, 0.84)),
     "682229": ("steen_oud", (1.32, 1.16, 1.06)),
     "659528": ("stuc", (1.02, 1.01, 0.98)),
-    "660351": ("steen_rood", (1.12, 1.10, 1.02)),
+    "660351": kerk.ROOD,
 }
 for p in PN:
     s = str(p.id)[-6:]
@@ -356,10 +268,8 @@ for p in PN:
     if s == "670955":
         p.m, p.mt = "steen_bruin", (1.0, 1.0, 1.0)  # het schuurtje is in deel 1 ook van baksteen
     if s == "660351":
-        p.pan = "pan_donker"
-        p.pt = (0.95, 0.98, 1.06)
-        p.st.goot = ZINK
-        p.toren = ("steen_licht", (0.98, 0.86, 0.70))
+        p.pan, p.pt = "lei", (0.92, 0.94, 0.98)
+        kerk.merk(p)
     if s in ("659459", "659461", "659462"):
         p.pan, p.pt = "pan_oranje", (1.12, 0.98, 0.95) if s != "659462" else (0.72, 0.66, 0.72)
         p.st.goot = (0.30, 0.13, 0.09)  # geen witte lijst door de trapgevel
