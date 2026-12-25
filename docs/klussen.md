@@ -25,7 +25,12 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Claude, branch `claude/missies`, sinds 25-12-2026: eerst missie 1, daarna missie 2) **Boerderijmissies met vrij te spelen trekkers (hoge prioriteit).** Bouw voort op de bestaande balen- en kipperklus. Missie 1: haal zichtbare hooi- of strobalen op, vervoer ze naar de boerderij en los ze daadwerkelijk binnen in een toegankelijke schuur; de balen blijven zichtbaar op hun losplek. Na succesvolle aflevering ontgrendel je een mooie, gedetailleerde bestuurbare CLAAS-trekker. Missie 2: koppel een VGM-kipper aan de CLAAS, rijd naast een werkende maïshakselaar/kneuzer op het land en vang zichtbaar maïshaksel uit de uitwerppijp op; toon de oplopende vulling van de kipper. Vervoer het haksel naar een kuilplaat en kiep het daar daadwerkelijk uit, met zichtbare groei van de maïskuil. Na succesvolle afronding ontgrendel je een exclusieve ultra-trekker als cadeau (exact model nog te bepalen). Voeg duidelijke missiedoelen, voortgang, beloningsschermen en opgeslagen unlocks toe. Test de volledige keten op desktop en mobiel en stem af met de bestaande landbouwtaken.
 
-- `Aan het werk` (Claude, branch `claude/snelheidsregeling`, sinds 25-12-2026) **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto gaat volgens de speler nog te snel te hard. Voeg een optionele slimme snelheidsassistent toe: standaard dorpsmodus met een geleidelijk bereikbare doelsnelheid (bijvoorbeeld 30 km/u), een manoeuvreermodus van circa 5–10 km/u en een vrije rijmodus voor hogere snelheden. Op mobiel een proportioneel gaspedaal met fijne regeling bij lage snelheden; op toetsenbord kort drukken voor kleine snelheidsstappen en vasthouden voor geleidelijke acceleratie. Laat de speler de doelsnelheid duidelijk zien en aanpassen, rem voorspelbaar af bij loslaten en behoud handmatige controle. Test stoppen, parkeren, bochten en smalle straten op echte telefoons en desktop; stem af met de eerdere gas-doseerklus.
+- `Afgerond` **Intuïtieve snelheidsregeling voor auto's (hoge prioriteit, vervolg op gas doseren).** De auto begint nu in de stand
+  Dorp: hij trekt rustig op tot 30 km/u, en laat je los, dan staat hij na een meter of veertien vanzelf stil. Stapvoets (8 km/u) is
+  om te parkeren, Vrij is zoals het was, met turbo. Wisselen met Q en E, of tik op het bord naast de teller; met − en + stel je de doelsnelheid bij. Een korte tik op W of S is een halve meter, daarna staat hij stil (wens van Wim). Op de telefoon zitten rechts een
+  gas- en rempedaal: hoe hoger je duim, hoe harder. In Dorp en Stapvoets houdt hij zelf in voor een scherpe bocht en voor wat er in
+  de weg staat, zelf remmen gaat altijd voor (Claude). Bestanden: `src/tempo.js`, `src/temposcherm.js`, `src/auto.js`, `src/rit.js`,
+  `test/tempo.mjs`. Getest met toetsen en met een nagebootste telefoon en controller, nog niet op een echt toestel.
 
 - `Nieuw` **Gedetailleerde 3D-wereld verbeteren met Street View en Blender op Leenderts computer (hoogste prioriteit).** Open opnieuw Google Maps Street View en maak waar toegestaan referentiescreenshots van straten, gevels, bijzondere gebouwen en straatmeubilair. Gebruik deze als visuele referentie, binnen de toepasselijke gebruiksvoorwaarden; gebruik eigen foto's of open beeldmateriaal wanneer nodig. Werk lokaal op Leenderts computer met Blender aan gedetailleerde geometrie, realistische materialen, geveldetails, begroeiing en straatobjecten. Gebruik HDRI-belichting met passende schaduwen en omgevingslicht, en vertaal dit naar de game-engine waar mogelijk. Exporteer geoptimaliseerde modellen naar de speelwereld, behoud herkenbaarheid en test beeldkwaliteit en prestaties op desktop en mobiel. Stem overlappende bestanden af met de bestaande gebouwenklussen; meld ontbrekende toegang tot de computer, Blender of browser.
 
@@ -88,7 +93,7 @@ een geclaimde taak eruit:
   `bouw/a27.py`, `src/rijdek.js`, `src/rijdekbeeld.js`, `src/snelweg.js`, `test/a27.mjs`.
 - `Aan het werk` (Claude, branch `claude/a27-verkeer`, sinds 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
   snelweg over de hele lengte. Bestanden: `src/snelweg.js`, `test/a27.mjs`; in `src/app.js` alleen de afstand voor het geluid.
-- `Nieuw` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Scherpere grond ten noorden van Hollandsche Rading en
+- `Aan het werk` (Claude, branch `claude/land-noord`, sinds 25-12-2026) **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Scherpere grond ten noorden van Hollandsche Rading en
   huizen van Hilversum in de verte.
 - `Afgerond` **Het land rond Maartensdijk.** Wens van Wim. In een vierkant van vier kilometer staan nu ruim 1500 echte huizen en
   schuren, met wegen, sloten en schaduwen op de grond, en de kleurnaad langs de dorpsrand is weg (Claude). Bestanden:
@@ -135,7 +140,7 @@ een geclaimde taak eruit:
   strepen (Claude). Bestanden: `bouw/buiten.py`, `bouw/omgeving.py`, `bouw/bodem.py`.
 - `Nieuw` **Rechte randen aan erven.** Tussen erf en gras loopt een golvende rand die in het echt recht is. Bestand:
   `bouw/tuin.py`. Stem af met wie aan de tuinen werkt.
-- `Nieuw` **Zonnepanelen op donkere daken.** `bouw/dakfoto.py` slaat huizen met een donker dak over, daardoor ontbreken er veel.
+- `Aan het werk` (Claude, branch `claude/zonnepanelen`, sinds 25-12-2026) **Zonnepanelen op donkere daken.** `bouw/dakfoto.py` slaat huizen met een donker dak over, daardoor ontbreken er veel.
   Het raster zoeken zoals in `bouw/schuurdak.py` is geprobeerd: bij huizen is de helft van de treffers een schaduw of dakrand,
   dus de ruim dertig goede moeten met de hand worden uitgekozen.
 - `Afgerond` **Daken zoals ze echt zijn.** Van elk huis zijn de soort dakpan en de zonnepanelen uitgelezen uit de open luchtfoto.
@@ -171,10 +176,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
   (`bouw/los.py`). `python test/gevels.py` meldt zulke muren voortaan ook (Claude).
-- `Aan het werk` (Claude, branch `claude/tuinen-echt`, sinds 25-12-2026) **Opritten en planten zoals ze er nu bij liggen.** Wens
-  van Wim. De opritten naast de huizen zijn nu geraden en de struiken in de voortuinen geloot. Lees ze af van de open luchtfoto
-  van 2026: waar een oprit ligt, hoe breed en waarvan, waar struiken, borders en gazon liggen, en waar het open is. Bestanden:
-  `bouw/tuin.py`, `bouw/erffoto.py`, `bouw/luchtfoto.py` en `public/data`.
+- `Afgerond` **Opritten en planten zoals ze er nu bij liggen.** Wens van Wim. Opritten, terrassen, gras, borders, heggen en
+  struiken zijn niet meer geraden, maar per kwart meter afgelezen van de luchtfoto van 2026, de infraroodfoto en de hoogtekaart
+  (Claude). Bestanden: `bouw/erffoto.py`, `bouw/tuin.py`, `bouw/wegfoto.py`. De soort plant is niet te zien en blijft een
+  aanname, net als welke auto waar staat. Onder groene bomen en in diepe schaduw is de foto minder zeker.
 - `Afgerond` **Tuinen zoals ze echt liggen.** Gras, tegels en de kleur ervan komen per tuin van de open luchtfoto. Heggen en
   schuttingen staan waar de hoogtekaart ze meet, laag of hoog, en waar niets staat blijft het open (Claude). Bestanden:
   `bouw/tuin.py`, `bouw/wegfoto.py`, `bouw/hoogte.py`.
@@ -199,8 +204,11 @@ een geclaimde taak eruit:
   en productiebranch; verifieer na een wijziging dat de nieuwe versie daadwerkelijk online staat. Meld eventuele ontbrekende
   Netlify-toegang aan de beheerder. Geen handmatige upload per update.
   Uitgezocht op 25-12-2026: de site staat stil op een versie van 24 december, van na #25 en voor #28. De proefversies bij
-  pull requests worden wel gebouwd, dus het bouwen lukt. Nog te doen door wie bij Netlify kan: kijken of het automatisch
-  publiceren op slot staat, of een limiet bereikt is en of de productiebranch `main` is.
+  pull requests worden wel gebouwd, dus het bouwen lukt.
+  In Netlify gekeken (Claude, 25-12-2026): de koppeling en de productiebranch `main` kloppen en er staat niets op slot. De site is
+  gepauzeerd omdat het gratis verbruik op is: 300 credits per maand, en een publicatie kost er 15. Dat zijn er dus hooguit twintig
+  per maand, en wij voegen er meer dan honderd per dag samen. GitHub Pages werkt zichzelf sinds 25 december wel bij, bij elke
+  samenvoeging. Leendert kiest: dat zo houden (dan moet de repo openbaar blijven), of betalen bij Netlify.
 
 - `Afgerond` **Dorpskerk: kerktoren verbeteren.** De toren is opnieuw gebouwd op de maat van de kaart, vijf bij vijf meter, met
   hoogten die zijn nagemeten op een foto: achtkante leien spits, omloop met hek, galmgaten met borden, spitsboognissen, muurankers,
@@ -370,8 +378,8 @@ een geclaimde taak eruit:
 
 ## Gebruik
 
-- `Nieuw` **Online via GitHub.** Het spel ook zonder Netlify online, op GitHub Pages. Uitgezocht: alles staat er al, alleen
-  `public/app.js` ontbreekt omdat GitHub niet zelf bouwt. Voorlopig niet nodig (Wim). Bestanden: `.gitignore`, `README.md`.
+- `Afgerond` **Online via GitHub.** Het spel staat op https://leendertvang-dot.github.io/maartensdijk-3d/. GitHub bouwt en
+  publiceert het zelf bij elke samenvoeging met `main` (Leendert). Bestand: `.github/workflows/pages.yml`.
 - `Afgerond` **Gametrailer.** Met de knop Film op het startscherm speelt een film van een minuut: de laan, helikopter en cockpit, de
   Dorpskerk, de auto, koeien, de F-35, de Chinook, het voetbalveld en het hele dorp. Stoppen kan altijd, en aan het eind kun je hem
   bewaren als video, zonder de titels (Claude, na een eerste versie van ChatGPT in PR #15). Bestand: `src/trailer.js`.

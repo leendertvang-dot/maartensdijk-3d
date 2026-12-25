@@ -99,7 +99,8 @@ export class Rit {
     this.R = new Regie(M);
     this.wegen = null;
     this.pad = null; // spelcontroller
-    this.duim = { op: 0, neer: 0, hand: 0, turbo: 0 }; // knoppen op het scherm
+    this.duim = { op: 0, neer: 0, hand: 0, turbo: 0, gas: 0, rem: 0 }; // knoppen en pedalen op het scherm
+    this.tempo = null; // snelheidsregeling voor de auto; zonder rij je vrij
   }
   /** modellen alvast ophalen, zodat instappen meteen gaat */
   async haal(soort) {
@@ -365,9 +366,11 @@ export class Rit {
       i.z = klem(as('e', 'q') + (p?.rb || 0) - (p?.lb || 0), -1, 1);
       i.h = klem((t.op || 0) - (t.snel || 0) + d.op - d.neer + (p?.rt || 0) - (p?.lt || 0), -1, 1);
     } else {
-      const g = klem((t.v || 0) - (S.joy[1] < 0 ? S.joy[1] * 1.15 : 0) + (p?.rt || 0), 0, 1),
+      // met een duim op een pedaal is de joystick alleen om te sturen
+      const joy = d.gas || d.rem ? 0 : S.joy[1],
+        g = klem((t.v || 0) - (joy < 0 ? joy * 1.15 : 0) + (p?.rt || 0) + (d.gas || 0), 0, 1),
         // een klein stukje naar achter is nog sturen, daarna rem je zo hard als je trekt
-        r = klem((t.a || 0) + Math.max(0, S.joy[1] - 0.2) * 1.4 + (p?.lt || 0), 0, 1);
+        r = klem((t.a || 0) + Math.max(0, joy - 0.2) * 1.4 + (p?.lt || 0) + (d.rem || 0), 0, 1);
       // toetsen zijn aan of uit; een klein beetje inloop maakt sturen rustig
       i.stuur = inloop(i.stuur, x, dt);
       i.gas = this.uit ? 0 : g;
@@ -376,6 +379,8 @@ export class Rit {
       i.turbo = t.snel || d.turbo || p?.a ? 1 : 0;
       // bij het aftellen van een race sta je nog op de rem
       if (this.wachten) Object.assign(i, { gas: 0, turbo: 0, hand: 1 });
+      i.tempo = null;
+      if (v.soort === 'auto' && !this.uit) this.tempo?.stuur(i, v, dt);
     }
     if (p && (p.rx || p.ry)) this.R.draai(-p.rx * dt * 2.4, -p.ry * dt * 1.7);
   }

@@ -6,6 +6,7 @@ import { LAAGSTE } from './parachute.js';
 import { STANDEN } from './camera.js';
 import { EigenFiets } from './eigenfiets.js';
 import { Balenklus, HULP as BALENHULP } from './balenklus.js';
+import { TempoScherm, HULP as TEMPOHULP } from './temposcherm.js';
 import { KaartLand } from './kaartland.js';
 import { Leven } from './leven.js';
 import { Voetbal } from './voetbal.js';
@@ -81,6 +82,7 @@ let M,
   V, // verkeer, vogels en eenden
   VB, // voetbalveld
   BK, // balen halen met de trekker
+  TS, // snelheidsregeling van de auto
   SP, // de spelers in beeld, pas geladen bij de eerste wedstrijd
   W = null, // de wedstrijd die bezig is
   BAL = null, // een wedstrijd via internet: { tel(), baas, spil }, met spil bij wie uitnodigde
@@ -348,6 +350,8 @@ HULP.trekker = tik
 HULP.trekkerPad = [...zonderRace(HULP.autoPad), ['Kruisje rechts', 'balenwagen aankoppelen'], ['LB', 'andere trekker']];
 HULP.balen = BALENHULP[tik ? 'tik' : 'toetsen'];
 HULP.balenPad = BALENHULP.pad;
+HULP.auto = TEMPOHULP[tik ? 'tik' : 'toetsen'];
+HULP.autoPad = TEMPOHULP.pad;
 HULP.chinook = tik
   ? [...HULP.heli.slice(0, -1), ['Parachute', 'eruit springen']]
   : [...HULP.heli.slice(0, -1), ['O', 'eruit springen'], ['K', 'landen en uitstappen']];
@@ -483,6 +487,7 @@ function toonRit() {
   $('#d_hand').hidden = $('#d_toet').hidden = !s || lucht;
   body.classList.toggle('rijdt', !!s);
   BK?.toon();
+  TS?.toon();
   if (!W) rijhulp(BK?.hangt ? 'balen' : s);
 }
 /** de knop om te springen en het doek te openen */
@@ -1196,6 +1201,7 @@ async function raceNaar(n, samen = null) {
   const { v } = R,
     p = lucht ? RC.begin(n, wat, 3, samen) : RC.begin(n, R.wegen, soort === 'trekker' ? 4 : 5, samen);
   R.uit = false;
+  TS.zet(false);
   if (lucht) v.inLucht(p);
   else {
     if (soort === 'auto') v.wat = { ...SPORT, ...RACEAUTO };
@@ -1224,6 +1230,7 @@ function raceOp() {
   S.zuig = 1;
   RZ.eind();
   M.schans = null;
+  TS.zet(true);
   if (R.vloot.auto) Object.assign(R.vloot.auto, { wat: SPORT, hulp: null });
   if (R.vloot.trekker) Object.assign(R.vloot.trekker, { wat: R.vloot.trekker.eigen, hulp: null });
   if (V.klaar) V.verkeer.toon(V.aan);
@@ -1573,7 +1580,7 @@ doek.addEventListener(
 );
 $('#k_geluid').onclick = () => geluid($('#k_geluid').getAttribute('aria-pressed') !== 'true');
 // Met een duim op de joystick levert een tik van de andere hand geen gewone klik op.
-for (const knop of document.querySelectorAll('.balk button, #mini, #d_spring')) {
+for (const knop of document.querySelectorAll('.balk button, #mini, #d_spring, #m_tempo button')) {
   knop.addEventListener('pointerup', (e) => {
     if (e.pointerType !== 'touch' || e.isPrimary) return;
     if (knop.contains(document.elementFromPoint(e.clientX, e.clientY))) knop.click();
@@ -1604,6 +1611,7 @@ addEventListener('keydown', (e) => {
     return uitnodiging(e.code === 'Enter');
   if (!RC.aan && BK?.toets(e.code)) return;
   if (e.code === 'KeyE' && (orgelBegin() || KH?.doe())) return;
+  if (TS?.toets(e.code)) return;
   if (RG.aan) {
     if (e.code === 'KeyI' || e.code === 'Escape') return ringStop();
     // een toets ernaast mag je niet uit het spel halen
@@ -2109,7 +2117,14 @@ const PAD = new Pad({
     !RG.aan &&
     !RC.aan &&
     (R.v?.soort === 'f35' ? ringspel() : R.v?.soort === 'auto' ? racen() : BK?.wagen() || fiets(!S.fiets)),
-  rb: (in_) => in_ && staat === 'lopen' && !W && !RG.aan && !RC.aan && !$('dialog[open]') && BK?.toets('KeyE'),
+  rb: (in_) =>
+    in_ &&
+    staat === 'lopen' &&
+    !W &&
+    !RG.aan &&
+    !RC.aan &&
+    !$('dialog[open]') &&
+    (BK?.toets('KeyE') || TS?.toets('KeyE')),
   lb: (in_) =>
     in_ &&
     staat === 'lopen' &&
@@ -2117,7 +2132,7 @@ const PAD = new Pad({
     !RG.aan &&
     !RC.aan &&
     !$('dialog[open]') &&
-    (BK?.toets('KeyQ') || wisselTrekker()),
+    (BK?.toets('KeyQ') || TS?.toets('KeyQ') || wisselTrekker()),
 });
 document.querySelectorAll('[name=kw]').forEach((r) => {
   r.checked = r.value === kwal;
@@ -2194,8 +2209,11 @@ const TOETSEN = [
     'Auto',
     ['R', 'instappen en uitstappen'],
     ['W S, A D', 'gas en rem, sturen'],
+    ['W of S kort', 'een halve meter vooruit of achteruit'],
+    ['Q E', 'rustiger of vlotter: stapvoets, dorp, vrij'],
+    ['− +', 'doelsnelheid lager of hoger'],
     ['Spatie', 'handrem en driften'],
-    ['Shift', 'turbo'],
+    ['Shift', 'turbo, in de stand Vrij'],
     ['Z', 'race beginnen en stoppen'],
     ['T', 'toeteren, op de fiets bellen'],
   ],
@@ -2525,6 +2543,7 @@ function lus(nu) {
       if (R.v.soort === 'auto') {
         $('#m_turbo').style.setProperty('--turbo', R.v.turbo.toFixed(3));
         $('#m_turbo').classList.toggle('aan', R.v.turboAan);
+        TS.bij();
       }
       if (R.v.lucht) $('#m_hoog').textContent = Math.max(0, Math.round(R.v.pos.y));
       if (R.v.soort === 'parachute') springKnop();
@@ -2619,6 +2638,15 @@ function leef(dt) {
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
     if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
     BK = new Balenklus({ M, R, G, tik, melding, hulp: rijhulp, pad: () => pad });
+    TS = new TempoScherm({
+      M,
+      R,
+      tik,
+      bewaar,
+      melding,
+      mag: () => staat === 'lopen' && R.v?.soort === 'auto' && !R.uit && !RC?.aan && !F?.aan && !$('dialog[open]'),
+      terug: () => doek.focus(),
+    });
     V = new Leven(M);
     V.toon($('#leven').checked);
     VB = new Voetbal(M, {
@@ -2924,6 +2952,7 @@ function leef(dt) {
       V,
       VB,
       BK,
+      TS,
       wedstrijd: () => [W, SP],
       F,
       RL,
