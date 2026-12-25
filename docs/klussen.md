@@ -377,7 +377,7 @@ een geclaimde taak eruit:
   gemaaide gras op een rij achter je vegen. Er raakt niets kwijt. De teller laat zien hoeveel er op rijen ligt, en op de minikaart
   is geel wat nog los ligt (Claude). Bestanden: `src/hark.js`, `src/harkklus.js`, `src/maaiklus.js`, `src/balenklus.js`,
   `bouw/hark.py`, `test/harken.mjs`. Nog niet geprobeerd op een echte telefoon of met een echte controller.
-- `Nieuw` **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
+- `Aan het werk` (Claude, branch `claude/balenpers`, sinds 25-12-2026) **Boerderij 4: balenpers.** Rijdt over de rijen en legt ronde balen neer, die je met de balenwagen ophaalt
   (`src/balen.js` uit `claude/balen`). Na Boerderij 3.
 - `Nieuw` **Boerderij 5: het erf.** Een plek op de kaart waar de machines klaarstaan en waar je kiest welke je aankoppelt, met
   uitleg en een teller voor het werk. Stem af met de taak voor de kipper. Na Boerderij 2.
