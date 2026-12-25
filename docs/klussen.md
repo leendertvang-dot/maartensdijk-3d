@@ -93,7 +93,7 @@ een geclaimde taak eruit:
   `bouw/a27.py`, `src/rijdek.js`, `src/rijdekbeeld.js`, `src/snelweg.js`, `test/a27.mjs`.
 - `Aan het werk` (Claude, branch `claude/a27-verkeer`, sinds 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
   snelweg over de hele lengte. Bestanden: `src/snelweg.js`, `test/a27.mjs`; in `src/app.js` alleen de afstand voor het geluid.
-- `Nieuw` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Scherpere grond ten noorden van Hollandsche Rading en
+- `Aan het werk` (Claude, branch `claude/land-noord`, sinds 25-12-2026) **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Scherpere grond ten noorden van Hollandsche Rading en
   huizen van Hilversum in de verte.
 - `Afgerond` **Het land rond Maartensdijk.** Wens van Wim. In een vierkant van vier kilometer staan nu ruim 1500 echte huizen en
   schuren, met wegen, sloten en schaduwen op de grond, en de kleurnaad langs de dorpsrand is weg (Claude). Bestanden:
