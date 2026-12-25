@@ -114,7 +114,8 @@ def randen(g, mx=6.0):
                     yield a + u * l * j / m, a + u * l * (j + 1) / m, u, n, l / m
 
 
-ROOD = box(-985, 4, -862, 42)
+# alleen bij de kerk is de hele rijbaan rood, gemeten op de luchtfoto
+ROOD = box(-976, 4, -900, 42)
 T2 = []
 for e in T:
     if e[0] == "weg" and e[2] == "asfalt" and e[1].intersects(ROOD):
@@ -172,6 +173,22 @@ KL_ = lambda g, l, lo=0.78, hi=1.25: tuple(
         1.35,
     )
 )
+# echte kleur per stuk straat of stoep, zie wegfoto.py
+WK = np.array(json.load(open(BRON + "/wegkleur.json")))
+WKB = STRtree([Point(x, y) for x, y in WK[:, :2]])
+
+
+def wegkleur(g, l, r):
+    """tint waarmee materiaal l de kleur van de luchtfoto krijgt, of None als dit vlak niet gemeten is"""
+    ix = WKB.query(g.buffer(0.1), predicate="contains")
+    if not len(ix):
+        return None
+    k = WK[ix[np.argmin([shapely.distance(WKB.geometries[i], g.centroid) for i in ix])], 2:]
+    # helderheid mag niet te ver van de rest af liggen, een enkel nat of overbelicht stuk valt anders op
+    k = k * np.clip(k.mean(), 0.095, 0.185) / k.mean()
+    return tuple(np.clip(k / np.array(TM[l]), 0.6, 1.95))
+
+
 SW = straatwerk.Straatwerk(BK, LI)
 if 1:
     nm = 0
@@ -185,6 +202,8 @@ if 1:
             elif s == "groen":
                 t = (0.95, 1, 0.92)
             else:
+                t = wegkleur(g, l, r) if s != "berm" and l not in ("gras", "asfalt_rood") else None
+            if t is None:
                 k_ = kleur(g)
                 q = np.clip((k_.mean() if k_ is not None else 0.52) / 0.52, 0.80, 1.18)
                 t = tuple(np.array(BT_.get(l, (1, 1, 1))) * q)

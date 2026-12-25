@@ -109,7 +109,7 @@ export class Motor {
       uNab: { value: new T.Vector4(1 / 2048, 1 / 1216, 0.06, 0) },
       uZon: { value: zon },
       uOog: { value: new T.Vector3() },
-      uNevel: { value: new T.Vector3(650, 0.6, 25) },
+      uNevel: { value: new T.Vector3(750, 0.5, 25) },
       uTijd: { value: 0 },
       uVer: { value: new T.Vector2(600, 950) },
       tLaag: { value: null },
