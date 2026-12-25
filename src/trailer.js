@@ -350,7 +350,6 @@ export class Trailer {
         else this.mislukt();
       };
       o.start(1000);
-      o.delen = delen;
       this.opname = o;
     } catch (e) {
       // lukt opnemen niet, dan speelt de film gewoon af

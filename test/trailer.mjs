@@ -132,18 +132,24 @@ const soort = await p.evaluate(() => __md.TR.soort);
 if (soort && !mob) {
   await p.click('#b_film');
   await p.waitForFunction(() => __md.TR.aan, null, { polling: 50 });
-  // eerst tekenen, dan pas op het bestand wachten: op een trage computer duurt tekenen lang
-  const bestand = p.waitForEvent('download', { timeout: 60000 });
-  bestand.catch(() => {});
-  await p.evaluate(() => __md.TR.begin(true));
-  // teken door tot er echt beeld in de opname zit; op een trage computer komt dat laat binnen
-  for (let i = 0, vol = false; i < 60 && !vol; i++) {
-    await stap(2, false);
-    await p.waitForTimeout(200);
-    vol = await p.evaluate(() => __md.TR.opname?.delen.reduce((s, d) => s + d.size, 0) > 5000);
+  // op een trage computer komt een beeld pas seconden later bij de opname; is er nog niets binnen, dan meldt het spel dat en
+  // probeert de test een langere film
+  let d = null;
+  p.on('download', (q) => (d = q));
+  for (let n = 12; n <= 96 && !d; n *= 2) {
+    await p.evaluate(() => __md.TR.begin(true));
+    for (let i = 0; i < n; i += 2) {
+      await stap(2, false);
+      await p.waitForTimeout(100);
+    }
+    await p.evaluate(() => __md.TR.einde());
+    for (let i = 0; i < 300 && !d; i++) {
+      if (await p.evaluate(() => /mislukt/.test(document.querySelector('#film .onder').textContent))) break;
+      await p.waitForTimeout(100);
+    }
+    console.log(`opname van ${n} beelden:`, d ? 'gelukt' : 'nog niets binnen');
   }
-  await p.evaluate(() => __md.TR.einde());
-  const d = await bestand.catch(async (e) => {
+  if (!d) {
     // zeg erbij wat deze browser wel en niet kan opnemen
     const kan = await p.evaluate(async () => {
       const uit = { versie: navigator.userAgent, tekst: document.querySelector('#film .onder').textContent };
@@ -181,8 +187,8 @@ if (soort && !mob) {
       }
       return uit;
     });
-    throw new Error('geen video: ' + JSON.stringify(kan), { cause: e });
-  });
+    throw new Error('geen video: ' + JSON.stringify(kan));
+  }
   assert.match(d.suggestedFilename(), /^maartensdijk\.(mp4|webm)$/);
   console.log('opname', soort);
   await p.click('#film .terug');
