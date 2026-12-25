@@ -47,7 +47,8 @@ een geclaimde taak eruit:
   dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
   hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
   `bouw/tabel_groot.py`, `bouw/gevel.py`, `bouw/huis.py`.
-- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
+- `Aan het werk` (Claude Opus 5.6, branch `claude/boerderijen-winkels`, sinds 25-12-2026: eerst de oude boerderijen, dan de
+  winkels) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
   `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en
   verhoudingen. Gebruik echte referenties en bewaak prestaties op telefoons.
 - `Aan het werk` (Claude, branch `claude/blinde-muren`, sinds 25-12-2026) **Hoge muren zonder raam boven.** Smalle muurdelen aan de voorkant hebben boven geen raam, onder meer in de
@@ -148,10 +149,11 @@ een geclaimde taak eruit:
   `src/geluid.js`, `bouw/chinook.py`.
 - `Aan het werk` (Claude, branch `claude/ringenspel`, sinds 25-12-2026) **Ringenspel met de F-35.** Idee van Wim: vlieg door ringen boven het dorp en haal punten, in tien levels.
   Bouwt voort op `src/f35.js`.
-- `Aan het werk` (Claude, branch `claude/parachute`, sinds 25-12-2026) **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit en land met een parachute.
-  Bouwt voort op `src/chinook.js`.
-- `Aan het werk` (Claude, branch `claude/laadklep`, sinds 25-12-2026) **Laadklep van de Chinook.** Laat de klep opengaan als je met de parachute springt. Het model heeft nog geen losse
-  klep. Bestanden: `bouw/chinook.py`, `src/chinook.js`.
+- `Afgerond` **Parachutespringen uit de Chinook.** Idee van Wim: spring er tijdens het vliegen uit met toets O, open de parachute
+  met spatie, stuur en rem vlak voor de grond. De Chinook landt daarna zelf bij je in de buurt (Claude). Bestanden:
+  `src/parachute.js`, `src/valscherm.js`, `src/rit.js`, `src/camera.js`, `src/app.js`, `test/parachute.mjs`.
+- `Afgerond` **Laadklep van de Chinook.** De klep zakt open voordat je springt en is een oprit als hij geparkeerd staat. Daarachter
+  zit een laadruim met klapbanken (Claude). Bestanden: `bouw/chinook.py`, `src/chinook.js`, `src/rit.js`.
 
 ## Leven in het dorp
 

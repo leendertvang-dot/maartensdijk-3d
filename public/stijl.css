@@ -849,7 +849,22 @@ button {
 
 /* fotostand: alles weg behalve een smalle balk */
 .foto
-  :is(#straat, #boven, #mini, #meter, #helm, #rijhulp, #gids, #d_flare, #d_laag, #d_hand, #d_toet, #schop, #kracht) {
+  :is(
+    #straat,
+    #boven,
+    #mini,
+    #meter,
+    #helm,
+    #rijhulp,
+    #gids,
+    #d_flare,
+    #d_laag,
+    #d_spring,
+    #d_hand,
+    #d_toet,
+    #schop,
+    #kracht
+  ) {
   display: none !important;
 }
 .foto :is(#duim, #d_op, #d_neer) {

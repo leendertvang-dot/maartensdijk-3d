@@ -1,4 +1,4 @@
-// Instappen, rijden of vliegen en weer uitstappen. Houdt auto, trekker, helikopter en F-35 bij, ook als ze ergens geparkeerd staan.
+// Instappen, rijden of vliegen en weer uitstappen. Houdt auto, trekker, helikopter, F-35, Chinook en parachute bij, ook als ze ergens geparkeerd staan.
 import { laadModel } from './voertuig.js';
 import { laadWegen } from './weg.js';
 import { Auto } from './auto.js';
@@ -6,6 +6,7 @@ import { Heli } from './heli.js';
 import { Boer } from './boer.js';
 import { F35 } from './f35.js';
 import { Chinook } from './chinook.js';
+import { Springer, LAAGSTE } from './parachute.js';
 import { Regie, BINNEN } from './camera.js';
 import { Klokken } from './klokken.js';
 
@@ -33,6 +34,13 @@ export const CAMERA = {
     achter: 'Achter de Chinook',
     cockpit: 'In de cockpit',
     neus: 'Camera onder de neus',
+    rondom: 'Vrij rondom',
+    grond: 'Vanaf de grond',
+    boven: 'Recht van boven',
+  },
+  parachute: {
+    achter: 'Achter de springer',
+    ogen: 'Door je eigen ogen',
     rondom: 'Vrij rondom',
     grond: 'Vanaf de grond',
     boven: 'Recht van boven',
@@ -81,6 +89,7 @@ export class Rit {
       await M.laadDak();
       let v;
       if (soort === 'trekker') v = new Boer(M, await laadModel(M.L, 'trekker'), await laadModel(M.L, 'leven'));
+      else if (soort === 'parachute') v = new Springer(M, await laadModel(M.L, 'speler'));
       else {
         v = new Soort(M, await laadModel(M.L, model));
         v.k = new Klokken(lucht ? 1024 : 512, lucht ? 320 : 256, this.kaart, M.I.rand);
@@ -145,7 +154,8 @@ export class Rit {
     const v = await this.haal(soort),
       { S } = this,
       d = v.g.visible ? Math.hypot(v.x - S.x, v.z - S.z) : 1e9;
-    if (d > (v.lucht ? 60 : 40) || v.buiten) {
+    // een Chinook die na een sprong nog zonder jou rondvliegt, haalt je op
+    if (d > (v.lucht ? 60 : 40) || v.buiten || (v.lucht && !v.staat)) {
       const p = v.lucht
         ? v.vrijePlek(S.x - Math.sin(S.kijk) * v.voorJe, S.z - Math.cos(S.kijk) * v.voorJe, 220)
         : this.wegplek(S.x, S.z, S.kijk, v);
@@ -154,7 +164,8 @@ export class Rit {
     }
     v.toon(true);
     v.motor = true;
-    v.landt = null;
+    v.landt = v.doel = null;
+    v.klepOpen = false;
     this.uit = false;
     this.v = this.M.eigen = v;
     this.R.begin(v);
@@ -178,10 +189,47 @@ export class Rit {
     }
     this.R.begin(v);
   }
+  /** uit de Chinook springen; geeft waarom het niet kan, of niets als je springt */
+  async spring() {
+    const c = this.v,
+      mag = () =>
+        this.v !== c || c?.soort !== 'chinook'
+          ? 'niet'
+          : c.staat || c.boven < LAAGSTE
+            ? 'laag'
+            : this.binnenDorp(c.x, c.z)
+              ? ''
+              : 'buiten';
+    if (mag()) return mag();
+    const v = await this.haal('parachute');
+    if (mag()) return mag();
+    // eerst gaat de laadklep open; stil() laat weten wanneer
+    c.klepOpen = true;
+    await new Promise((klaar) => (this.opKlep = klaar));
+    // net over de dorpsrand gevlogen geeft niet: de wind blaast je terug
+    if (mag() && mag() !== 'buiten') {
+      c.klepOpen = false;
+      return mag();
+    }
+    // van de laadklep af, met de vaart van de Chinook nog mee
+    const s = Math.sin(c.kijk),
+      n = Math.cos(c.kijk);
+    for (const l of [c.in, c.traag]) for (const k in l) l[k] = 0;
+    // de copiloot blijft rondjes vliegen en landt als jij beneden bent
+    c.landt = null;
+    c.doel = { x: c.x, z: c.z, r: 90, h: c.pos.y };
+    c.U.uBinnen.value = 0;
+    this.uit = false;
+    v.spring(c.x + s * 8.7, c.pos.y + 0.6, c.z + n * 8.7, c.v, c.kijk);
+    this.v = this.M.eigen = v;
+    this.R.begin(v);
+    this.zetBinnen();
+  }
   /** wil uitstappen. Geeft een tekst als dat nog niet meteen kan. */
   stapUit() {
     const { v } = this;
     if (!v) return;
+    if (v.soort === 'parachute') return v.staat ? this.klaar() : 'hangt';
     if (v.lucht && !v.staat) {
       if (v.landt) {
         // tweede keer: meteen op de grond
@@ -209,6 +257,18 @@ export class Rit {
     const [x0, y0, x1, y1] = this.M.I.rand;
     return x > x0 + 24 && x < x1 - 14 && -z > y0 + 14 && -z < y1 - 14;
   }
+  /** de dichtstbijzijnde plek waar je kunt lopen; onder een parachute kom je ook midden in het spoor of een sloot neer */
+  loopplek(x, z) {
+    const { S } = this;
+    for (let r = 0; r < 600; r += r < 40 ? 0.5 : 4)
+      for (let i = 0, n = Math.max(1, Math.min(64, Math.ceil(r * 3))); i < n; i++) {
+        const w = (i / n) * 2 * Math.PI,
+          X = x + Math.cos(w) * r,
+          Z = z + Math.sin(w) * r;
+        if (!S.raak(X, Z) && !S.stoot(X, Z)) return [X, Z];
+      }
+    return [x, z];
+  }
   klaar() {
     const { v, S } = this,
       s = Math.sin(v.kijk),
@@ -220,13 +280,26 @@ export class Rit {
     this.v = null;
     v.U.uBinnen.value = 0;
     for (const k in v.in) v.in[k] = 0;
+    if (v.soort === 'parachute') {
+      const [x0, y0, x1, y1] = this.M.I.rand,
+        c = this.vloot.chinook;
+      v.toon(false);
+      S.zet(...this.loopplek(klem(v.x, x0 + 24, x1 - 24), klem(v.z, 24 - y1, -24 - y0)), v.kijk);
+      c.doel = null;
+      if (!c.staat) c.land(S.x, S.z);
+      this.opUit?.(v);
+      return 'uit';
+    }
     // links ernaast, en er schuin naar kijken
     S.zet(v.x - c * o - s * 0.4, v.z + s * o - c * 0.4, v.kijk - 0.5);
     this.opUit?.(v);
     return 'uit';
   }
   zetBinnen() {
-    if (this.v) this.v.U.uBinnen.value = BINNEN.has(this.R.stand[this.v.soort]) ? 1 : 0;
+    if (!this.v) return;
+    const s = this.R.stand[this.v.soort];
+    this.v.U.uBinnen.value = BINNEN.has(s) ? 1 : 0;
+    this.v.binnenin?.(s === 'ogen');
   }
   camera(n, terug) {
     const s = n === undefined ? this.R.volgende(this.v, terug ? -1 : 1) : this.R.kies(this.v, n);
@@ -266,20 +339,36 @@ export class Rit {
       this.klaar();
       return null;
     }
+    if (v.af) {
+      this.klaar();
+      return null;
+    }
     S.x = v.x;
     S.z = v.z;
     S.kijk = v.kijk;
-    if (v.lucht) v.k.heli(v, this.naam(v.x, v.z));
+    if (v.lucht) v.k?.heli(v, this.naam(v.x, v.z));
     else v.k?.auto(v, this.naam(v.x, v.z));
     return this.R.tik(dt, v);
   }
   /** wat geparkeerd staat: rotor uit laten draaien, schaduw van het dichtstbijzijnde voertuig tekenen */
   stil(dt) {
+    // de laadklep is ver genoeg open om te springen, of je zit er niet meer in
+    if (this.opKlep && !(this.v?.soort === 'chinook' && this.v.klepStand < 0.8)) {
+      this.opKlep();
+      this.opKlep = null;
+    }
     let beste = null;
     for (const v of Object.values(this.vloot)) {
       if (!v.g.visible || v === this.v) continue;
-      if (v.lucht) v.tik(dt);
-      else v.tik(dt);
+      v.tik(dt);
+      if (v.lucht) {
+        // zonder jou geland: motor uit. In de lucht hoort zijn schaduw niet bij de vaste dingen
+        if (v.staat) v.motor = false;
+        if (v.sch.visible !== v.staat) {
+          v.sch.visible = v.staat;
+          this.M.schp = null;
+        }
+      }
       const d = Math.hypot(v.x - this.S.x, v.z - this.S.z);
       if (!beste || d < beste[0]) beste = [d, v];
     }
