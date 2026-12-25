@@ -444,7 +444,7 @@ def maak():
     for p in D["pand"]:
         for f in p[2]:
             teken(huis, "Polygon", [np.reshape(r, (-1, 3)).tolist() for r in f], fijn)
-    dingen = buitendingen.Dingen(D, kaart["weg"], huis, fijn, WEST, NOORD)
+    dingen = buitendingen.Dingen(D, kaart["weg"], huis, fijn, WEST, NOORD, RAND, FOUT, kaart["water"])
     dingen.schrijf()
     grond(kaart, huis, dingen, A, fijn)
     net(D, kaart["weg"], fijn)

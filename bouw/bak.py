@@ -10,6 +10,9 @@ NBY = 20
 
 
 class Bak:
+    RUIT = 200  # vanaf hier: ramen met kleine ruiten, die tekent de shader zelf (basis.py, wereld.js)
+    PLEK = {}  # nummer in lagen.json -> plek in de stapel van motor.js, voor materiaal dat achter de ramen staat
+
     def __init__(s):
         s.Q = {}
         s.P = {}
@@ -156,11 +159,15 @@ class Bak:
             la = L.astype(int) % 1000
             ce = L.astype(int) // 1000
             # 84 = het glas van deel 1 en blijft zo; ramen worden 64 + plek in het rijtje ramen
-            C[:, 3] = np.where(
+            nr = np.where(
                 la >= 35,
                 np.where(la == 84, 84, 85 + (la - 35) * 4 + ce),
                 np.where((la >= 27) & (la < 32), 64 + (la - 27) * 4 + ce, np.where((la >= 32) & (la < 64), la - 5, la)),
-            ).astype(np.uint8)
+            )
+            for a, b in s.PLEK.items():  # materiaal dat er later bij kwam
+                nr[la == a] = b
+            nr = np.where(la >= s.RUIT, 120 + la - s.RUIT, nr)
+            C[:, 3] = nr.astype(np.uint8)
             # gelijke punten samenvoegen
             raw = np.concatenate(
                 [

@@ -368,12 +368,12 @@ def ruim_op(S):
         )
 
     d = json.load(open(SITE + "/buiten_ding.json"))
-    for n, k in (("lamp", 4), ("bord", 4), ("paaltje", 4), ("heg", 6)):
+    for n, k in (("lamp", 4), ("bord", 4), ("paaltje", 4), ("naambord", 4), ("kombord", 4), ("heg", 6)):
         L = np.reshape(d[n], (-1, k))
         weg = np.array([raak(*np.reshape(q[: 4 if n == "heg" else 2] / 10, (-1, 2))) for q in L], bool)
         d[n] = L[~weg].ravel().tolist()
         print(n, "weg", int(weg.sum()), end=" ")
-    json.dump(d, open(SITE + "/buiten_ding.json", "w"), separators=(",", ":"))
+    json.dump(d, open(SITE + "/buiten_ding.json", "w"), separators=(",", ":"), ensure_ascii=False)
     # een hek is een vlak van vier punten: zonder oppervlak wordt het niet getekend, en het bestand blijft verder gelijk
     B = bytearray(gzip.decompress(open(SITE + "/buiten.bin", "rb").read()))
     n = int(np.frombuffer(B, "<u4", 1)[0])

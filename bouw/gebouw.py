@@ -5,6 +5,7 @@ from bak import *
 from scipy.spatial import cKDTree
 import cv2
 
+Bak.PLEK = LAAGPLEK
 TM = {l["naam"]: np.array(l["gem"]) for l in LAG if not l["naam"].startswith("raam")}
 
 
