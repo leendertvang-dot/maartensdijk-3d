@@ -76,6 +76,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                       |
 | `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad |
 | `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen               |
+| `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                |
+| `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                 |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp          |
 | `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                          |
 | `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                       |
@@ -176,6 +178,8 @@ Een huis aanpassen gaat zo:
   beelden in `werk/trein_*.jpg`.
 - `node test/rotonde.mjs` speelt een kwartier verkeer op de Tolakkerweg na. Met `beeld` erachter maakt hij beelden in
   `werk/rotonde_*.jpg`.
+- `node test/land.mjs` maait, harkt en raapt op het weiland van de boerderij. Met `beeld` erachter komen er beelden in
+  `werk/land_*.jpg`.
 - `node test/fiets.mjs` fietst een stukje en kijkt of sturen, trappen en de handen aan het stuur kloppen. Beelden in
   `werk/fiets_*.jpg`.
 - `node test/orgel.mjs` loopt de Dorpskerk in, speelt op het orgel en loopt weer naar buiten. Beelden in `werk/orgel_*.jpg`.

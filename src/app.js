@@ -21,6 +21,8 @@ import { KerkBeeld } from './kerkbeeld.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
 import { Trailer } from './trailer.js';
+import { Land } from './land.js';
+import { Landbeeld } from './landbeeld.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
@@ -68,6 +70,7 @@ let M,
   OS, // het klavier van het orgel
   TR, // de film
   rest = null, // belofte dat de rest van het dorp er staat
+  LB, // het land van de boerderij
   MT, // snelheid meten
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
@@ -1835,7 +1838,14 @@ function lus(nu) {
   }
 }
 /** verkeer en dieren weten waar jij bent, en wat er geparkeerd staat */
+/** het weiland van de boerderij; lukt het beeld niet, dan blijft het gewoon gras */
+function landAan() {
+  const land = new Land();
+  land.halverwege();
+  LB = new Landbeeld(M, land);
+}
 function leef(dt) {
+  LB?.tik();
   if (!V.klaar) return;
   const v = R.v,
     vliegt = v?.lucht && !v.staat,
@@ -2045,6 +2055,7 @@ function leef(dt) {
           V.trein.opFluit = (x, z) => G.fluit(x, z);
           V.eenden.opKwaak = (x, z) => G.kwaak(x, z);
           await VB.laad();
+          landAan();
           await R.haal('auto');
           await R.haal('heli');
           await R.haal('trekker');
@@ -2056,7 +2067,28 @@ function leef(dt) {
       },
       () => melding(t('Een deel van het dorp kon niet laden. Ververs de pagina om het opnieuw te proberen.'), 6000),
     );
-    window.__md = { M, S, meet, R, V, VB, RG, RS, wedstrijd: () => [W, SP], F, RL, MT, G, fiets: () => EF, KB, OS, TR };
+    window.__md = {
+      M,
+      S,
+      meet,
+      R,
+      V,
+      VB,
+      RG,
+      RS,
+      wedstrijd: () => [W, SP],
+      F,
+      RL,
+      MT,
+      G,
+      fiets: () => EF,
+      KB,
+      OS,
+      TR,
+      get LB() {
+        return LB;
+      },
+    };
   } catch (e) {
     console.error(e);
     fout(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'));
