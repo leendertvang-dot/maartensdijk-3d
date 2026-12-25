@@ -203,6 +203,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                         |
 | `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG                     |
 | `wegsoort.py`                        | Ligging en materiaal van elke weg en elk pad buiten het dorp, uit de BGT; voor `buiten.py`    |
+| `erfland.py`                         | Gras, struiken en bestrating in tuinen buiten het dorp, uit luchtfoto en infrarood            |
 | `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`              |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN              |
 | `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`         |

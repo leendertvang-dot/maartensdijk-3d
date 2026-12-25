@@ -7,8 +7,8 @@ import { FIETSPAD, WEG } from './wegennet.js';
 
 const VAK = 512,
   VER = 420,
-  ROOD = 17, // zie bouw/wegsoort.py
-  REGIO = 64;
+  ROOD = 1, // zie bouw/wegsoort.py
+  REGIO = 8;
 const vert =
   KOP +
   `
@@ -53,8 +53,8 @@ export function strepen(net, q, stof = () => 0) {
           if (!net.inDorp([x, z]) && mag(stof(x, z))) uit.push([x, z, dx, dz, lang / 2, breed]);
         }
     };
-  if (q.s === FIETSPAD) leg(0.9, 2.7, 0.05, [0], (k) => k === ROOD);
-  else if (q.s === WEG && q.h > 2.7) leg(5, 0, 0.06, [0.25 - q.h, q.h - 0.25], (k) => k >= REGIO);
+  if (q.s === FIETSPAD) leg(0.9, 2.7, 0.05, [0], (k) => (k & 15) === ROOD);
+  else if (q.s === WEG && q.h > 2.7) leg(5, 0, 0.06, [0.25 - q.h, q.h - 0.25], (k) => (k & REGIO) > 0);
   return uit;
 }
 function gewoon(net, q) {

@@ -4,8 +4,8 @@ python bouw/wegsoort.py haal       haalt alles op naar bronnen/wegsoort.json.gz,
 python bouw/wegsoort.py            maakt public/data/buiten_soort.bin en noord_soort.bin; draai ook buiten.py en noord.py
 
 Vorm en materiaal komen uit de BGT: asfalt, klinkers, tegels, zand of grind. Of een fietspad of klinkers rood zijn staat daar
-niet in; dat komt uit de open luchtfoto (Beeldmateriaal Nederland, CC BY 4.0), zie omgeving.py. In de .bin staat per meter het
-nummer van de textuur uit dorp.json; REGIO telt daarbij op voor een doorgaande weg, die krijgt kantstrepen.
+niet in; dat komt uit de open luchtfoto (Beeldmateriaal Nederland, CC BY 4.0), zie omgeving.py. In de .bin staat per meter
+waar de weg van gemaakt is, of hij doorgaand is (die krijgt kantstrepen), en wat er in een tuin ligt, zie erfland.py.
 """
 
 import gzip
@@ -22,6 +22,11 @@ from uitbreiden import BGT, OX, OY, laag
 
 NAAM = BRON + "/wegsoort.json.gz"
 MAAT, REGIO = 4096, 64
+# zo staan ze in de .bin: de weg in de laagste vier bits, met 8 erbij voor een doorgaande weg, en het terrein erboven
+WEG = ("asfalt", "asfalt_rood", "klinkers_rood", "klinkers_grijs", "tegels", "aarde", "grind", "beton")
+TERREIN = dict(
+    gras=1, struik=2, aarde=3, tegels=4, klinkers_rood=5, klinkers_grijs=6, grind=7, asfalt=8, beton=9, zand=10
+)
 VLAK = dict(buiten=(-2324, 1770, "lente"), noord=(-1250, 5826, "noord"))
 LAAG = {n: i for i, n in enumerate(json.load(open(SITE + "/dorp.json"))["lagen"])}
 FIJN = 4  # beeldpunten per meter op de foto
@@ -130,10 +135,19 @@ def maak(naam):
     v = np.sort(v, 2)[..., 11]
     # naast de weg het dichtstbijzijnde: waar de rand precies ligt, zegt de wegenkaart
     d, (j, i) = ndimage.distance_transform_edt(v == 0, return_indices=True)
-    v = np.where(d < 8, v[j, i], LAAG["asfalt"]).astype(np.uint8)
+    v = np.where(d < 8, v[j, i], LAAG["asfalt"])
+    tabel = np.zeros(128, np.uint8)
+    for k, n in enumerate(WEG):
+        tabel[LAAG[n]], tabel[LAAG[n] + REGIO] = k, k + 8
+    # onder de rand van een weg loopt de tuin door, anders blijft daar een streep foto over
+    m = cv2.imread(BRON + "/erfland.png", 0)
+    m = m[MAAT * list(VLAK).index(naam) :][:MAAT]
+    ver, (j, i) = ndimage.distance_transform_edt(m == 0, return_indices=True)
+    m = np.where((ver < 3) & (d < 1.5), m[j, i], m)
+    v = tabel[v] | m << 4
     f = f"{SITE}/{naam}_soort.bin"
     open(f, "wb").write(gzip.compress(v.tobytes(), 9, mtime=0))
-    print(naam, {n: int((v % REGIO == i).sum()) for n, i in LAAG.items() if (v % REGIO == i).any()}, end=" ")
+    print(naam, {n: int((v % 8 == k).sum()) for k, n in enumerate(WEG)}, end=" ")
     print(os.path.getsize(f) // 1000, "kB")
 
 

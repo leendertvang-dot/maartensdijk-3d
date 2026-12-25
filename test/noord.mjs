@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { gunzipSync } from 'zlib';
 import { browser, luister, server, WORTEL } from './gereedschap.mjs';
+import { TERREINLAAG, WEGLAAG } from '../src/omgeving.js';
 import { Rijdek } from '../src/rijdek.js';
 
 const lees = (n) => fs.readFileSync(path.join(WORTEL, 'public/data', n)),
@@ -141,8 +142,8 @@ const stof = await p.evaluate(() => {
         if (w.s === s && (W.namen[w.naam - 1] || '') === naam)
           for (let i = 5; i < w.lang; i += 10) {
             const [x, z] = W.op(w, i, 0, false),
-              k = M.buiten.stof(x, z);
-            if (k) tel[k] = (tel[k] || 0) + 1;
+              k = M.buiten.stof(x, z) & 15;
+            if (M.opLand(x, z)) tel[k] = (tel[k] || 0) + 1;
           }
       return Object.entries(tel)
         .map(([k, n]) => [+k, n])
@@ -156,13 +157,22 @@ const stof = await p.evaluate(() => {
 });
 console.log('gemaakt van', JSON.stringify(stof));
 const LAAG = json('dorp.json').lagen,
-  naamvan = (k) => LAAG[k % 64];
+  naamvan = (k) => LAAG[WEGLAAG[k & 7]];
 assert.ok(stof.rood.find(([k]) => naamvan(k) === 'asfalt_rood')?.[1] > 40, 'het fietspad is niet rood');
 assert.equal(naamvan(stof.weg[0][0]), 'asfalt');
-assert.ok(stof.weg[0][0] > 64, 'een doorgaande weg hoort kantstrepen te hebben');
+assert.ok(stof.weg[0][0] & 8, 'een doorgaande weg hoort kantstrepen te hebben');
 assert.match(naamvan(stof.klinker[0][0]), /^klinkers/);
-// de nummers die in de shader en in strepen.js staan
-assert.deepEqual([16, 17, 24, 25].map(naamvan), ['asfalt', 'asfalt_rood', 'aarde', 'grind']);
+// de volgorde van WEG en TERREIN in bouw/wegsoort.py
+assert.equal(
+  WEGLAAG.map((k) => LAAG[k]).join(),
+  'asfalt,asfalt_rood,klinkers_rood,klinkers_grijs,tegels,aarde,grind,beton',
+);
+assert.equal(
+  TERREINLAAG.slice(1)
+    .map((k) => LAAG[k])
+    .join(),
+  'weide,haag,aarde,tegels,klinkers_rood,klinkers_grijs,grind,asfalt,beton,aarde',
+);
 // lukt het ophalen niet, dan blijft de grove foto liggen
 const kapot = await p.evaluate(async () => {
   const N = new M.noord.constructor({
