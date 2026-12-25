@@ -22,9 +22,10 @@ een geclaimde taak eruit:
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
   Bestanden: `bouw/kaart.py`, `test/meer.mjs`.
 
-- `Aan het werk` (Claude, branch `claude/bovenleiding`, sinds 25-12-2026) **Iconische spoorbovenleiding van Maartensdijk (hoge prioriteit).** Verbeter de bestaande bovenleiding langs het
-  spoor bij Maartensdijk naar de echte situatie: herkenbare masten, portalen, draagarmen, isolatoren en rijdraden, met
-  kloppende afmetingen en plaatsing op basis van referentiefoto's. Zorg dat het geheel ook vanaf de overweg herkenbaar is.
+- `Afgerond` **Iconische spoorbovenleiding van Maartensdijk.** De stalen masten zijn vervangen door de betonnen spitsbogen over
+  beide sporen, die in het echt een rijksmonument zijn: open en gesloten, met de stalen V, isolatoren, draagkabel en
+  hangers. De 21 bogen langs het dorp staan op hun echte plek, afgelezen van de luchtfoto; verderop loopt de rij gelijkmatig
+  door. De hoogte van de boog is geschat uit de schaduw (Claude). Bestanden: `src/bovenleiding.js`, `bouw/spoor.py`.
 
 - `Afgerond` **Desktop standaard op hoogste beeldkwaliteit (hoge prioriteit).** Wie nog niets koos, begint op de computer
   op Zeer hoog. Houdt de computer dat niet bij, dan gaat hij zelf terug naar Hoog of Normaal. Een eigen keuze en de
@@ -198,7 +199,11 @@ een geclaimde taak eruit:
 - `Afgerond` **Tolakkerweg netjes.** Het dorp loopt nu 158 meter verder naar het westen, met open data van PDOK en 3D BAG: de hele weg
   met rotonde, zebra's, fietspad, bushaltes, het oude raadhuis, twee woongebouwen en ruim zestig huizen en schuren (Claude).
   Bestanden: `bouw/uitbreiden.py`, `bouw/tolweg.py`, `bouw/basis.py`, `bouw/bijzonder.py`, `bouw/tabel_straten.py`.
-- `Aan het werk` (Claude, branch `claude/tolakker-verkeer`, sinds 25-12-2026) **Verkeer op de Tolakkerweg.** De weg is nog leeg. Laat er auto's rijden die de rotonde nemen. Bestand: `src/verkeer.js`.
+- `Afgerond` **Verkeer op de Tolakkerweg.** Zes auto's rijden tussen noord, zuid en de Dorpsweg over de rotonde. Ze geven voorrang
+  en stoppen voor wie oversteekt. Auto's van de Dorpsweg rijden nu door de rotonde op (Claude). Bestanden: `src/rotonde.js`,
+  `src/verkeer.js`.
+- `Nieuw` **Fietsers en de trekker verdwijnen vlak voor de rotonde.** Aan de westkant van de Dorpsweg springen ze naar de andere
+  kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
 - `Aan het werk` (Claude, branch `claude/gebouwen`, sinds 25-12-2026) **Gevels van de Tolakkerweg nakijken.** Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
