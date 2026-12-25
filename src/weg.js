@@ -72,6 +72,20 @@ export class Lijn {
   }
 }
 
+/** afstand houden (het IDM-model): soepel optrekken, op tijd remmen; kop = {gat, v} van wat er voor je is */
+export function volg(a, kop, dt, wens, trek, rem) {
+  let g = 1 - (a.v / wens) ** 4;
+  if (kop) {
+    const nodig = 2.4 + Math.max(0, a.v * 1.15 + (a.v * (a.v - kop.v)) / (2 * Math.sqrt(1.7 * 2.6)));
+    g -= (nodig / Math.max(0.4, kop.gat)) ** 2;
+  }
+  const ax = Math.max(-rem, Math.min(2, g * trek));
+  a.v = Math.max(0, a.v + ax * dt);
+  if (kop && kop.gat < 0.6) a.v = 0;
+  a.rem = ax < -0.7 || a.v < 0.05 ? 1 : 0;
+  a.wacht = a.v < 0.2 ? a.wacht + dt : 0;
+}
+
 /** wegen.json ophalen (een keer) en uitpakken naar meters in de wereld */
 export const laadWegen = (M) =>
   (M.wegen ||= M.L.json('wegen.json').then((w) => ({ wegen: leesWegen(w), snelweg: w.snelweg })));

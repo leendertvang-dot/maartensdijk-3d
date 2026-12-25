@@ -584,7 +584,7 @@ const verkeer = await p.evaluate(() => {
 });
 console.log('verkeer', JSON.stringify(verkeer));
 assert.equal(verkeer.raak, 0, 'Een auto rijdt door je heen');
-assert.ok(verkeer.aantal <= 10, 'Meer dan tien weggebruikers');
+assert.ok(verkeer.aantal <= 16, 'Meer dan zestien weggebruikers');
 
 // ---- een kwartier verkeer met de trekker: iedereen blijft rijden, de kipper blijft achter de trekker ----
 const kwartier = await p.evaluate(() => {

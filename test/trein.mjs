@@ -56,7 +56,7 @@ if (beelden) {
     const T = V.trein,
       W = T.overweg,
       dt = 1 / 30,
-      op = (a) => Math.abs(a.s - W.s) < 4.2 + a.maat[0] / 2,
+      op = (a) => !a.route && Math.abs(a.s - W.s) < 4.2 + a.maat[0] / 2,
       u = { langs: 0, raak: 0, open: 0, gewacht: 0, duur: [], hoogte: +M.ophoging(W.m.x, W.m.z).toFixed(2) };
     let dicht = 0;
     const was = T.stellen.map(() => false),
