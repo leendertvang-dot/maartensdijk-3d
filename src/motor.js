@@ -79,6 +79,7 @@ export class Motor {
     this.voertuigen = new T.Group();
     this.sc.add(this.voertuigen);
     this.vloot = [];
+    this.zon = zon;
     this.leven = []; // verkeer, snelweg, vogels: alles met een eigen bij(), dingen() of raak()
     this.schV = new T.Scene();
     this.scv = new T.OrthographicCamera(-1, 1, 1, -1, 0.5, 900);
@@ -669,7 +670,7 @@ export class Motor {
     if (!v?.g.visible) return;
     const b = v.breedte,
       p = v.midden;
-    U.uVoet.value.set(v.g.position.x, v.g.position.z, Math.max(0, v.g.position.y));
+    U.uVoet.value.set(v.g.position.x, v.g.position.z, Math.max(0, v.g.position.y - (v.h || 0)));
     U.uVoetR.value.set(Math.cos(v.kijk), Math.sin(v.kijk), ...v.voet);
     this.rtV ||= this.schaduwkaart(1024, 1024);
     U.tVoer.value = this.rtV.depthTexture;
@@ -867,19 +868,20 @@ export class Motor {
   dakhoogte(x, z) {
     const d = this.dak;
     if (!d) return 0;
-    if (this.buitenRand(x, z)) return this.buiten?.hoogte(x, z) || 0;
+    if (this.buitenRand(x, z)) return Math.max(this.buiten?.hoogte(x, z) || 0, this.dek?.dijk(x, z) || 0);
     const i = Math.floor(x - this.I.rand[0]),
       j = Math.floor(this.I.rand[3] + z);
     return i < 0 || j < 0 || i >= d.b || j >= d.h ? 0 : d.d[j * d.b + i] * 0.25;
   }
   /** staat hier iets dat kan bewegen: verkeer of je eigen geparkeerde auto en helikopter */
   hinder(x, z, zelf) {
+    const h = zelf?.h || 0;
     for (const q of this.leven) {
-      const r = q.raak?.(x, z, zelf);
+      const r = q.raak?.(x, z, h, zelf);
       if (r) return r;
     }
     for (const v of this.vloot) {
-      if (v === zelf || !v.g.visible || (v.pos && !v.staat)) continue;
+      if (v === zelf || !v.g.visible || (v.pos && !v.staat) || Math.abs((v.h || 0) - h) > 2) continue;
       const dx = x - v.x,
         dz = z - v.z,
         s = Math.sin(v.kijk),
@@ -894,7 +896,9 @@ export class Motor {
     return null;
   }
   /** staat er iets vast op deze plek: muur, stam, auto, water (bots.bin, per kwart meter) */
-  vast(x, z) {
+  vast(x, z, hoog = 0) {
+    const dek = this.dek?.vast(x, z, hoog);
+    if (dek !== undefined) return dek;
     const [x0, y0, w, h, r] = this.I.h,
       i = Math.floor((x - x0) / r),
       j = Math.floor((-z - y0) / r),
@@ -923,16 +927,17 @@ export class Motor {
     }
     return binnen ? -diep * Math.min(1, (d + 0.1) / trap) : 0;
   }
-  /** hoogte van de grond waar je op loopt of rijdt; de overweg in trein.js doet daar iets bij */
-  ophoging(x, z) {
-    return this.diepte(x, z);
+  /** hoogte van de grond waar je op loopt of rijdt, voor wie nu op hoogte h is; de overweg in trein.js doet daar iets bij */
+  ophoging(x, z, h) {
+    return this.dek?.hoogte(x, z, h) ?? this.diepte(x, z);
   }
   /** daken, boomkronen en masten samen */
   hoogte(x, z) {
     return Math.max(this.dakhoogte(x, z), this.G.kroonhoogte(x, z), this.bakens?.hoogte(x, z) || 0);
   }
   /** wat er op de grond ligt, zie grond.bin: 1 straat, 2 berm, 4 weiland, 9 water, 0 onbekend */
-  bodem(x, z) {
+  bodem(x, z, h) {
+    if (this.dek?.op(x, z, h)) return 1;
     if (this.buitenRand(x, z)) {
       const s = this.buiten?.soort(x, z);
       return s === undefined ? 0 : s === WEG || s === HUIS ? 1 : s === WATER ? 9 : 4;

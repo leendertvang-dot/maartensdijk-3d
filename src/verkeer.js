@@ -367,8 +367,8 @@ export class Verkeer {
     return this.aan ? this.stukken.map((a) => [a.nr, a.nu, a.vorig]) : [];
   }
   /** staat hier een rijdende auto, fietser of trekker? */
-  raak(x, z) {
-    if (!this.aan) return null;
+  raak(x, z, h) {
+    if (!this.aan || h > 2) return null;
     return raakt(this.stukken, x, z);
   }
   /** de trekker, voor het motorgeluid */

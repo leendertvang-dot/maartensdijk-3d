@@ -41,7 +41,7 @@ export class Balenwagen {
         ]),
         [0, -4.1],
       ],
-      vast: (x, z) => M.vast(x, z) || !!M.hinder(x, z, this.trekker || this),
+      vast: (x, z) => M.vast(x, z, this.trekker?.h ?? this.h) || !!M.hinder(x, z, this.trekker || this),
     });
     this.kraan = new Kraan(model.kraan);
     this.kiep = this.open = 0; // stand van de vloer (radialen) en het hek (0 tot 1)
@@ -49,6 +49,7 @@ export class Balenwagen {
     this.wilKiep = false;
     this.werkt = 0;
     this.v = 0;
+    this.h = 0; // hoogte van de weg waar hij op staat
     this.p = new T.Vector3();
     this.q = new T.Quaternion();
     this.e = new T.Euler(0, 0, 0, 'YXZ');
@@ -166,6 +167,7 @@ export class Balenwagen {
     const { q } = this.kar,
       weg = -(p.x - q.x) * Math.sin(p.kijk) - (p.z - q.z) * Math.cos(p.kijk);
     Object.assign(q, p);
+    this.h = this.M.ophoging?.(p.x, p.z, this.h) || 0;
     this.gerold = (this.gerold || 0) + weg;
   }
   // ---- kraan ----
@@ -229,8 +231,8 @@ export class Balenwagen {
     const { W, K, G, M, kraan, model } = this,
       { p } = kraan,
       [hx, hz] = this.kar.oog(),
-      y = M.ophoging?.(this.x, this.z) || 0,
-      yh = M.ophoging?.(hx, hz) || 0,
+      y = M.ophoging?.(this.x, this.z, this.h) || 0,
+      yh = M.ophoging?.(hx, hz, this.h) || 0,
       k = knik(model.kraan, p.uit, p.op);
     for (const w of this.wielen) w.m.rotation.x = (w.m.rotation.x + w.k * (this.gerold || 0)) % (2 * Math.PI);
     this.gerold = 0;
@@ -287,8 +289,9 @@ export class Balenwagen {
     return this.zichtbaar ? this.stukken.map((s) => [s.nr, s.nu, s.vorig]) : [];
   }
   /** staat de wagen hier? voor de trekker waar hij aan hangt niet, die draait eromheen */
-  raak(x, z, zelf) {
-    if (!this.zichtbaar || zelf === this || (zelf && zelf === this.trekker)) return null;
+  raak(x, z, h, zelf) {
+    if (!this.zichtbaar || Math.abs((h || 0) - this.h) > 2 || zelf === this || (zelf && zelf === this.trekker))
+      return null;
     if ((x - this.x) ** 2 + (z - this.z) ** 2 > 28) return null;
     const [v, l] = this.in(x, z),
       o = Math.abs(l);

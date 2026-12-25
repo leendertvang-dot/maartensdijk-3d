@@ -105,7 +105,9 @@ export class Bovenleiding {
   /** lijnen = de twee sporen, portalen = [x, y, soort] uit spoor.json */
   constructor(M, lijnen, portalen, overweg) {
     this.g = new T.Group();
-    this.P = this.plekken(lijnen, portalen);
+    // onder een viaduct staat geen boog, en daar hangt de draagkabel laag
+    this.onder = (x, z) => (M.dek?.bij(x, z) || []).filter((p) => p.y > 5);
+    this.P = this.plekken(lijnen, portalen).filter((p) => !this.onder(p.x, p.z).some((q) => q.d < q.b + 7));
     const mat = new T.RawShaderMaterial({
       glslVersion: T.GLSL3,
       uniforms: { ...M.U, uLamp: { value: new T.Vector4() }, uNr: { value: 0 } },
@@ -193,7 +195,13 @@ export class Bovenleiding {
             const t = k / 10;
             l.op(van + t * vak, 0, u);
             const n = kabel
-              ? punt(y(t), u.dx, (-ZAK * 4 * (1 - 2 * t)) / vak, u.dz, 0.012)
+              ? punt(
+                  Math.min(y(t), ...this.onder(u.x, u.z).map((q) => 6.2 + Math.max(0, q.d - q.b) * 0.15)),
+                  u.dx,
+                  (-ZAK * 4 * (1 - 2 * t)) / vak,
+                  u.dz,
+                  0.012,
+                )
               : punt(DRAAD, u.dx, 0, u.dz, 0.012);
             if (k) lap(n);
           }
@@ -201,6 +209,7 @@ export class Bovenleiding {
         if (Math.abs(van - overweg.kruis[b]) > 1000) continue;
         for (let k = 1; k < 9; k++) {
           l.op(van + (k / 9) * vak, 0, u);
+          if (this.onder(u.x, u.z).length) continue;
           punt(DRAAD, 0, 1, 0, 0.005);
           lap(punt(y(k / 9), 0, 1, 0, 0.005));
         }
