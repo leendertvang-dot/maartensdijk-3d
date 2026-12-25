@@ -2,6 +2,7 @@
 
 python bouw/buiten.py haal      open data ophalen (PDOK TOP10NL en 3D BAG) naar bronnen/buiten.json.gz
 python bouw/buiten.py wegen     hetzelfde voor het wegenbestand (NWB) alleen: straatnamen en kruispunten
+python bouw/buiten.py dingen    hetzelfde voor lantaarns, borden en heggen, zie buitendingen.py
 python bouw/buiten.py kaart     alleen het plaatje voor de grote kaart: public/data/buiten_kaart.webp
 python bouw/buiten.py           maakt public/data/buiten.bin, buiten_grond.bin, buiten_vlak.webp, buiten_zon.webp en de kaart
 
@@ -18,6 +19,7 @@ import struct
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+import buitendingen
 import cv2
 import numpy as np
 import shapely
@@ -34,8 +36,10 @@ KANT = 2.0  # zoveel meter aan weerszijden van een kant staat op de kaart
 ZON = np.array([-0.844, -0.3758, 0.3827])  # x oost, y noord, z omhoog, als in licht.c
 FOUT = {"Rykswg": "Rijksweg A27", "Bilthoven 32": ""}  # geen echte straatnamen in het NWB
 BREED = {"0,5 - 3 meter": 1.7, "3 - 6 meter": 4.2, "6 - 12 meter": 8.0}
-DAK, PLAT, MUUR, SCHUUR, GEVEL = range(5)
+DAK, PLAT, MUUR, SCHUUR, GEVEL, HEG = range(6)
 STEEN = ((0.185, 0.092, 0.062), (0.15, 0.08, 0.058), (0.21, 0.135, 0.09), (0.135, 0.085, 0.066), (0.50, 0.485, 0.45))
+STAAL = (0.32, 0.33, 0.33)
+BLAD = (0.056, 0.112, 0.012)  # van een heg, zoals in lagen.json
 HOUT = ((0.050, 0.062, 0.046), (0.075, 0.058, 0.044), (0.040, 0.042, 0.044), (0.16, 0.17, 0.155))
 
 
@@ -86,6 +90,14 @@ def haal():
     print("panden", len(P), "wegen", len(weg), "water", len(water))
 
 
+def bewaar(naam, L):
+    D = json.load(gzip.open(NAAM, "rt"))
+    D[naam] = L
+    t = json.dumps(D, separators=(",", ":"), ensure_ascii=False).encode()
+    open(NAAM, "wb").write(gzip.compress(t, 9, mtime=0))
+    print(naam, len(L))
+
+
 def haal_wegen():
     """het wegennet: per stuk [naam, soort, rijrichting, van kruispunt, naar kruispunt, lijn in cm]"""
     from uitbreiden import OX, OY, RD, cm, lees, urllib
@@ -102,11 +114,7 @@ def haal_wegen():
                 c = g["coordinates"][0] if g["type"] == "MultiLineString" else g["coordinates"]
                 soort = "snelweg" if p["wegbehsrt"] == "R" else p["bst_code"]
                 nu[p["wvk_id"]] = [p["stt_naam"], soort, p["rijrichtng"], p["jte_id_beg"], p["jte_id_end"], cm(c)]
-    D = json.load(gzip.open(NAAM, "rt"))
-    D["net"] = [nu[k] for k in sorted(nu)]
-    t = json.dumps(D, separators=(",", ":"), ensure_ascii=False).encode()
-    open(NAAM, "wb").write(gzip.compress(t, 9, mtime=0))
-    print("wegvakken", len(nu))
+    bewaar("net", [nu[k] for k in sorted(nu)])
 
 
 def teken(m, soort, c, fijn, breed=0):
@@ -149,10 +157,26 @@ def schaduw(H):
     return s
 
 
-def huizen(P, foto):
-    """hoekpunten en driehoeken van alle panden, per vak"""
+def huizen(P, foto, heggen, hekken):
+    """hoekpunten en driehoeken van alle panden, heggen en hekken, per vak"""
     rng = np.random.default_rng(11)
     vakken = {}
+
+    def punt(k, zaad, p, n, soort, kleur, a, b, l, h):
+        K = np.clip(np.sqrt(np.clip(kleur, 0, 1)) * 255, 0, 255).astype(int)
+        k[0].append(
+            struct.pack(
+                "<4h4b4B4H",
+                *(round((p[0] - MIDDEN[0]) * 15.9), round(p[2] * 100), round(-(p[1] - MIDDEN[1]) * 15.9), soort),
+                *(round(v * 127) for v in (n[0], n[2], -n[1])),
+                0,
+                *K,
+                zaad,
+                *(min(65535, max(0, round(v * 100))) for v in (a, b, l, h)),
+            )
+        )
+        return len(k[0]) - 1
+
     for jaar, opp, F in P:
         V = [[np.reshape(r, (-1, 3)) / 100 for r in f] for f in F]
         top = max(r[:, 2].max() for f in V for r in f)
@@ -197,21 +221,6 @@ def huizen(P, foto):
         k = vakken.setdefault((int((c[0] - WEST) // VAK), int((NOORD - c[1]) // VAK)), ([], []))
         zaad = int(rng.integers(256))
 
-        def punt(p, n, soort, kleur, a, b, l, h):
-            K = np.clip(np.sqrt(np.clip(kleur, 0, 1)) * 255, 0, 255).astype(int)
-            k[0].append(
-                struct.pack(
-                    "<4h4b4B4H",
-                    *(round((p[0] - MIDDEN[0]) * 15.9), round(p[2] * 100), round(-(p[1] - MIDDEN[1]) * 15.9), soort),
-                    *(round(v * 127) for v in (n[0], n[2], -n[1])),
-                    0,
-                    *K,
-                    zaad,
-                    *(min(65535, max(0, round(v * 100))) for v in (a, b, l, h)),
-                )
-            )
-            return len(k[0]) - 1
-
         for f, n, kleur, _ in vlak:
             schuin = n[2] < 0.97
             e = np.array([-n[1], n[0], 0]) / max(1e-6, np.hypot(n[0], n[1])) if schuin else np.array([1.0, 0, 0])
@@ -223,7 +232,18 @@ def huizen(P, foto):
             for t in shapely.constrained_delaunay_triangles(pol).geoms if pol.area > 0.05 else ():
                 d = np.array(t.exterior.coords)[:3]
                 i = [
-                    punt(f[0][0] + e * a + g * b, n, DAK if schuin else PLAT, tint, a - laag[0], b - laag[1], 0, 0)
+                    punt(
+                        k,
+                        zaad,
+                        f[0][0] + e * a + g * b,
+                        n,
+                        DAK if schuin else PLAT,
+                        tint,
+                        a - laag[0],
+                        b - laag[1],
+                        0,
+                        0,
+                    )
                     for a, b in d
                 ]
                 x = np.cross(*(np.append(d[j] - d[0], 0) for j in (1, 2)))[2]
@@ -237,20 +257,51 @@ def huizen(P, foto):
                     s = SCHUUR if hout else MUUR if abs(a[2] - b[2]) < 0.3 else GEVEL
                     h = min(a[2], b[2])
                     i = [
-                        punt((*q[:2], z), m, s, steen, u, z, l, h)
+                        punt(k, zaad, (*q[:2], z), m, s, steen, u, z, l, h)
                         for q, z, u in ((a, 0, 0), (b, 0, l), (b, b[2], l), (a, a[2], 0))
                     ]
                     k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
+    for x0, y0, x1, y1, h, dik in heggen:
+        k = vakken.setdefault((int(((x0 + x1) / 2 - WEST) // VAK), int((NOORD - (y0 + y1) / 2) // VAK)), ([], []))
+        zaad = int(rng.integers(256))
+        l = np.hypot(x1 - x0, y1 - y0)
+        u = np.array([x1 - x0, y1 - y0]) / l
+        w = np.array([u[1], -u[0]]) * dik / 2
+        a, b = np.array([x0, y0]), np.array([x1, y1])
+        H = [a + w, b + w, b - w, a - w]
+        for p, q in zip(H, H[1:] + H[:1]):
+            m = np.hypot(*(q - p))
+            n = ((q - p)[1] / m, -(q - p)[0] / m, 0)
+            i = [
+                punt(k, zaad, (*c, z), n, HEG, BLAD, s, z, m, h)
+                for c, s, z in ((p, 0, 0), (q, m, 0), (q, m, h), (p, 0, h))
+            ]
+            k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
+        i = [
+            punt(k, zaad, (*c, h), (0, 0, 1), HEG, BLAD, s, t, l, h)
+            for c, s, t in zip(H, (0, l, l, 0), (0, 0, dik, dik))
+        ]
+        k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
+    for x0, y0, x1, y1, h, soort in hekken:
+        if min(x0, x1) < WEST or max(x0, x1) > WEST + MAAT or max(y0, y1) > NOORD or min(y0, y1) < NOORD - MAAT:
+            continue
+        # een plat vlak met twee kanten, de shader laat weg waar geen paal of draad is
+        k = vakken.setdefault((int(((x0 + x1) / 2 - WEST) // VAK), int((NOORD - (y0 + y1) / 2) // VAK)), ([], []))
+        zaad = int(rng.integers(256))
+        l = np.hypot(x1 - x0, y1 - y0)
+        for kant, a, b in ((0, (x0, y0), (x1, y1)), (1, (x1, y1), (x0, y0))):
+            n = ((b[1] - a[1]) / l, -(b[0] - a[0]) / l, 0)
+            van, tot = (l, 0) if kant else (0, l)
+            hoek = ((a, van, 0), (b, tot, 0), (b, tot, h), (a, van, h))
+            i = [punt(k, zaad, (*c, z), n, soort, STAAL, t, z, l, h) for c, t, z in hoek]
+            k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
     return vakken
 
 
-def grond(kaart, panden, A, fijn):
+def grond(kaart, huis, dingen, A, fijn):
     """waar je niet doorheen kunt, en wat voor grond er ligt"""
-    huis = np.zeros_like(kaart["weg"])
-    for p in panden:
-        for f in p[2]:
-            teken(huis, "Polygon", [np.reshape(r, (-1, 3)).tolist() for r in f], fijn)
     vast = huis | kaart["water"]
+    dingen.teken(vast)
     spoor = np.zeros_like(huis)
     for l in json.load(open(SITE + "/spoor.json"))["sporen"]:
         teken(spoor, "LineString", np.cumsum(np.reshape(l, (-1, 2)), 0).tolist(), fijn, 4.8)
@@ -389,7 +440,13 @@ def maak():
     raakt |= kaart["weg"][np.clip(j, 0, MAAT * fijn - 1), np.clip(i, 0, MAAT * fijn - 1)] > 0
     A = A[~raakt]
     open(SITE + "/omg_bomen.bin", "wb").write(gzip.compress(A.tobytes(), 9, mtime=0))
-    grond(kaart, D["pand"], A, fijn)
+    huis = np.zeros_like(kaart["weg"])
+    for p in D["pand"]:
+        for f in p[2]:
+            teken(huis, "Polygon", [np.reshape(r, (-1, 3)).tolist() for r in f], fijn)
+    dingen = buitendingen.Dingen(D, kaart["weg"], huis, fijn, WEST, NOORD)
+    dingen.schrijf()
+    grond(kaart, huis, dingen, A, fijn)
     net(D, kaart["weg"], fijn)
     plattegrond(D, kaart, fijn)
     for q in np.sort(A, order="h"):
@@ -406,13 +463,14 @@ def maak():
         for f in p[2]:
             r = np.reshape(f[0], (-1, 3)) / 100
             cv2.fillPoly(H, [np.stack([r[:, 0] - WEST, NOORD - r[:, 1]], 1).astype(np.int32)], float(r[:, 2].mean()))
+    dingen.teken(H, True)
     zon = np.minimum(schaduw(H), 0.22 + 0.78 * zb)
     # tegen een muur en onder een kroon valt ook minder licht uit de lucht
     voet = cv2.GaussianBlur((H > 0).astype(np.float32), (0, 0), 1.6)
     zon *= 1 - 0.45 * np.clip(voet * 1.6, 0, 1)
     cv2.imwrite(SITE + "/buiten_zon.webp", (zon * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 74])
 
-    vakken = huizen(D["pand"], foto)
+    vakken = huizen(D["pand"], foto, dingen.heg, dingen.hek)
     # kop: aantal vakken; per vak x, y, hoekpunten, hoeken. Dan alle hoekpunten, dan alle hoeken, dan de hoogte per 4 m
     kop, pv, pi = [], b"", b""
     for (a, b), (V, I) in sorted(vakken.items()):
@@ -435,6 +493,10 @@ if __name__ == "__main__":
         haal()
     if "haal" in sys.argv or "wegen" in sys.argv:
         haal_wegen()
+    if "haal" in sys.argv or "dingen" in sys.argv:
+        bewaar("ding", buitendingen.haal(WEST, NOORD, MAAT, RAND))
+    if {"haal", "wegen", "dingen"} & set(sys.argv):
+        pass
     elif "kaart" in sys.argv:
         D = json.load(gzip.open(NAAM, "rt"))
         plattegrond(D, vlakken(D, 2), 2)
