@@ -6,9 +6,17 @@ import assert from 'node:assert/strict';
 import { browser, luister, server, WORTEL } from './gereedschap.mjs';
 
 const GRENS = 450000;
-// de zwaarste plekken van de meting op 25-12-2026: x, noord, kijkrichting
+// de zwaarste plekken van de metingen op 25-12-2026, ook langs alle wegen tussen de kijkpunten: x, noord, kijkrichting
 const zwaar = [
   [-706.6, 19.1, 180],
+  [-535.3, -755.1, 0],
+  [-20.5, -6, 262],
+  [-910.7, -352.5, 100],
+  [-859.5, -354.8, 105],
+  [-581.3, -788.5, 0],
+  [-449.8, -583, 330],
+  [-12.4, -5.9, 240],
+  [-535.3, -755.1, 330],
   [-521.7, -750.1, 306],
   [-637.5, 19.9, 178],
   [-29.7, -5.9, 272],
@@ -63,7 +71,7 @@ const uitslag = await p.evaluate(async (zwaar) => {
     },
     niets = { begin() {}, zet() {}, eind() {} },
     uit = [];
-  for (const [x, y, g] of zwaar.slice(0, 4))
+  for (const [x, y, g] of zwaar.slice(0, 5))
     for (const [naam, stap, draai, op, oog, h = 0.035, eerst = oog] of [
       ['stil', 0, 0, 0, 1.68],
       ['draaien', 0, 0.13, 0, 1.68],
@@ -82,13 +90,18 @@ const uitslag = await p.evaluate(async (zwaar) => {
       const zuinig = teken(),
         nog = teken(),
         was = [G.rand, G.S];
-      // nu alle bomen; de lijsten van gras, struiken en heggen blijven zoals ze zijn
+      // nu alles; de lijsten van gras en heggen blijven zoals ze zijn, die van struiken en dingen worden weer heel
       G.snij = () => {};
+      const D = M.D;
+      D.snij = () => {};
+      for (const q of D.L) q.g.instanceCount = q.n;
+      for (const l of G.S) for (const q of l) q.b.g.instanceCount = q.b.n;
       G.kiesGras = () => {};
       [G.rand, G.S] = [false, G.S.map((l) => l.map((q) => ({ ...q, b: niets })))];
       G.bij(M.cam.position.x, M.cam.position.z, 0, 0, 0, true, M.hh);
       const vol = teken();
       delete G.snij;
+      delete D.snij;
       delete G.kiesGras;
       [G.rand, G.S] = was;
       uit.push([naam, `${x},${y}`, verschil(zuinig, vol), verschil(zuinig, nog)]);
@@ -100,7 +113,7 @@ for (const [naam, plek, d, ruis] of uitslag) {
   // waar twee blaadjes precies even ver weg staan, beslist de volgorde: dat scheelt hooguit een enkel punt
   assert.ok(d <= 3, `${naam} op ${plek}: ${d} beeldpunten anders dan met alle bomen`);
 }
-console.log(`${uitslag.length} beelden gelijk aan het beeld met alle bomen`);
+console.log(`${uitslag.length} beelden gelijk aan het beeld met alles erin`);
 // de spiegeling op een auto kijkt alle kanten op en heeft dus alle bomen nodig
 const spiegel = await p.evaluate(() => {
   M.laatst[0] = 1e9;
