@@ -2,6 +2,7 @@
 
 import sportpark
 import volkstuin
+import werf
 from bodem import *
 
 GAZON = []
@@ -698,5 +699,6 @@ for (tp, pl), t, c in bgt["scheiding_lijn"]:
                 lijn(COL, a, b, 0.25)
 sportpark.leg(globals())
 volkstuin.leg(globals())
+werf.leg(globals())
 if __name__ == "__main__":
     BK.schrijf(B + "dorp")
