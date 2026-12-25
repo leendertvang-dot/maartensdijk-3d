@@ -47,7 +47,8 @@ een geclaimde taak eruit:
   dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
   hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
   `bouw/tabel_groot.py`, `bouw/gevel.py`, `bouw/huis.py`.
-- `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
+- `Aan het werk` (Claude Opus 5.6, branch `claude/boerderijen-winkels`, sinds 25-12-2026: eerst de oude boerderijen, dan de
+  winkels) **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
   `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en
   verhoudingen. Gebruik echte referenties en bewaak prestaties op telefoons.
 - `Aan het werk` (Claude, branch `claude/blinde-muren`, sinds 25-12-2026) **Hoge muren zonder raam boven.** Smalle muurdelen aan de voorkant hebben boven geen raam, onder meer in de
