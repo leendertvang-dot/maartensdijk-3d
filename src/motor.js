@@ -865,7 +865,7 @@ export class Motor {
   /** staat hier iets dat kan bewegen: verkeer of je eigen geparkeerde auto en helikopter */
   hinder(x, z, zelf) {
     for (const q of this.leven) {
-      const r = q.raak?.(x, z);
+      const r = q.raak?.(x, z, zelf);
       if (r) return r;
     }
     for (const v of this.vloot) {

@@ -372,6 +372,17 @@ button {
   font-size: 15px;
   font-weight: 600;
 }
+/* er ligt een baal binnen bereik van de kraan */
+#meter p#m_kan {
+  background: var(--geel, #ffc93c);
+  color: var(--inkt);
+  min-width: 0;
+}
+#m_kan kbd {
+  font: inherit;
+  font-size: 24px;
+  font-weight: 800;
+}
 /* de helm van de F-35: over het beeld, onder alle knoppen */
 #helm {
   position: fixed;
@@ -414,9 +425,35 @@ button {
   bottom: max(18px, env(safe-area-inset-bottom));
 }
 @media (pointer: coarse) {
-  .straalt #rijhulp {
+  :is(.straalt, .boert) #rijhulp {
     max-width: calc(100vw - 208px);
   }
+}
+/* trekker met balenwagen: laden zit het dichtst bij je duim */
+.boert #duim {
+  grid-template-columns: 68px 68px;
+}
+#d_kar {
+  order: 1;
+}
+.boert #d_toet {
+  order: 2;
+}
+.boert #d_hand {
+  order: 3;
+}
+#d_los {
+  order: 4;
+}
+#d_laad {
+  order: 5;
+}
+.balen #d_toet {
+  display: none;
+}
+#d_laad.kan {
+  background: #ffc93c;
+  color: var(--inkt);
 }
 #duim button[aria-pressed='true'] {
   background: var(--bord);
@@ -1328,6 +1365,12 @@ button {
 #melding.aan {
   opacity: 0.94;
 }
+/* met de teller van de balen erbij is er op een smaller scherm geen plek meer naast */
+@media (pointer: fine) and (max-width: 1300px) {
+  .balen #melding {
+    bottom: 88px;
+  }
+}
 #joy {
   position: fixed;
   width: 112px;
@@ -1446,6 +1489,18 @@ h3 {
 #kaartbeeld {
   position: relative;
   display: block;
+  pointer-events: none;
+}
+/* een baal in het land; de stip blijft even groot bij in- en uitzoomen */
+#spelden i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: #ffc93c;
+  border: 1.5px solid #5b4300;
+  scale: var(--p);
   pointer-events: none;
 }
 #spelden button {
@@ -1882,6 +1937,12 @@ summary {
   .foto #duim {
     right: max(16px, env(safe-area-inset-right));
     bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+/* kleine telefoon liggend: naast de teller passen geen vier knoppen op een rij */
+@media (pointer: coarse) and (max-height: 560px) and (max-width: 740px) {
+  .boert #duim {
+    grid-auto-flow: row;
   }
 }
 @media (prefers-reduced-motion: reduce) {
