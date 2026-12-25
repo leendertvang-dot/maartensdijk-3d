@@ -138,9 +138,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Spiegeling op geparkeerde auto's.** Op de motorkap en de ruiten zat een gerafelde lichte rand, alsof er sneeuw op
   lag. De lak is nu glad en de horizon erin loopt vloeiend door, ook bij het verkeer (Claude). Bestanden: `src/dingen.js`,
   `test/lak.mjs`.
-- `Aan het werk` (Claude, branch `claude/koeien`, sinds 25-12-2026) **Koeien die op koeien lijken.** Van dichtbij is het lijf een ton
-  en hebben de vlekken gerafelde punten. Geef ze een echte vorm, met kop, oren, schoft, uier en hoeven, en vloeiende vlekken.
-  Bestanden: `bouw/model.py`, `bouw/koe.py`, `src/dingen.js`.
+- `Afgerond` (Claude, 25-12-2026) **Koeien die op koeien lijken.** Ze hebben een echte vorm met kop, oren, schoft, uier en hoeven, en
+  vlekken met een vloeiende rand. Drie grazen, twee staan en een ligt; twee zijn roodbont. In `bouw/koe.py`, `bouw/model.py` en
+  `src/dingen.js`.
 - `Aan het werk` (Claude, branch `claude/laan`, sinds 25-12-2026) **Ook tussen de kijkpunten onder de grens voor driehoeken.** Op het
   begin van de Dorpsweg geven sommige kijkrichtingen op stand Normaal nog tot 465.000 driehoeken. De test keek alleen naar vaste
   kijkpunten. Bestanden: `src/groen.js`, `test/driehoeken.mjs`.

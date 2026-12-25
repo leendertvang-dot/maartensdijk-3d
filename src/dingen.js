@@ -32,7 +32,7 @@ const vert =
       vU=a_u;
       vT=i_b.rgb;
       vS=floor(i_b.a*255.+.5);
-      if(vM>9.5){
+      if(vM>9.5&&vM<14.5){
         vec3 m=position*.001;
         vec2 p=vM<10.5?vec2(m.x+2.56,2.-m.y)*200.:vM<11.5?vec2((m.x+2.56)*200.,m.z*200.):vM<12.5?vec2((1.+m.z)*200.,600.+(2.-m.y)*200.):vM<13.5?vec2(400.+(1.+m.z)*200.,600.+(2.-m.y)*200.):vec2(800.,600.)+a_u*224.;
         vU=p;
@@ -85,7 +85,7 @@ const frag =
       }
       float klr=0.;
       // auto: tekening met lak (r), glans (g), licht (b) en kleur (a)
-      if(vM>9.5){
+      if(vM>9.5&&vM<14.5){
         vec2 q=vU;
         if(vM>10.5&&vM<11.5)q.y=400.+abs(q.y);
         vec4 t=texture(tAuto,(vec2(mod(vS,2.)+floor(vS*.25)*2.,mod(floor(vS*.5),2.))*1024.+q)/vec2(4096.,2048.),LB);
@@ -99,6 +99,15 @@ const frag =
         ru=mix(smoothstep(.1,.6,t.g),1.,t.r);
         fg=mix(.046,.082,gs);
         klr=(.05+uRem*1.8)*smoothstep(.8,1.,t.a)*t.b*gs;
+      }
+      // koe: vlek (r), licht (g), roze (b), donker (u) en roodbont (v), zie bouw/koe.py; de rand van een vlek is wat harig
+      if(vM>14.5){
+        float h1=texture(tRuis,vP.xy*vec2(1.9,.6)+vP.zz*.7).r-.5,h2=texture(tRuis,(vP.zy+vP.xx)*4.7).r-.5;
+        float w=vK.r-.5+h1*.05+h2*.02,b=max(fwidth(vK.r)*.8,.012);
+        vec3 wit=vec3(.62,.58,.50)*(1.+h1*.16),kl=mix(vec3(.013,.011,.010),vec3(.115,.040,.019),vU.y)*(1.+h1*.7+h2*.6);
+        a=mix(wit,kl,smoothstep(-b,b,w));
+        a=mix(a,vec3(.50,.31,.25),vK.b);
+        a=mix(a,vec3(.030,.025,.022),smoothstep(.35,.65,vU.x));
       }
       if(vM>7.5&&vM<8.5){
         vec2 q=vU*vec2(2.,1.);
@@ -115,6 +124,7 @@ const frag =
       }
       float zl=dot(N,uZon)>0.?zonlicht(vP,N):0.;
       float ao=(.35+.65*smoothstep(0.,.55,vP.y+max(N.y,0.)*.6));
+      if(vM>14.5)ao*=vK.g;
       vec4 l1,l2;
       plek(vP,l1,l2);
       vec3 E=EZ*max(dot(N,uZon),0.)*zl+omgevingp(N,l1,l2)*ao;
