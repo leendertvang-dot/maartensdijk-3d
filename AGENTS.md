@@ -119,6 +119,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                          |
 | `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                   |
 | `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                              |
+| `soepel.js`                 | Rekenwerk achter de automatische beeldkwaliteit, en wat je computer de vorige keer aankon          |
 | `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                               |
 | `pad.js`                    | Spelcontroller                                                                                     |
 | `taal.js`, `engels.js`      | Vertalen, en de Engelse zinnen                                                                     |
