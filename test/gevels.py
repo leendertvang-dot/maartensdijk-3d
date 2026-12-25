@@ -28,6 +28,17 @@ with contextlib.redirect_stdout(io.StringIO()):
         return echt(g, naam, s0, z0, w, h, *a, **k)
 
     gevel.raam = raam
+    import winkel
+
+    pui = winkel.onthoud
+
+    def onthoud(g, s0, z, b, h):  # een winkelpui telt als twee ramen
+        p = getattr(g, "p", None)
+        if p is not None:
+            RAMEN[p.i] += [("winkel", float(g.n[0]), float(g.n[1]), z, b / 2, h)] * 2
+        return pui(g, s0, z, b, h)
+
+    winkel.onthoud = onthoud
     from huis import *
 
 DICHT = ("deur", "garage", "schuurdeur")

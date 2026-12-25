@@ -1,6 +1,7 @@
 """Losse huizen (Dorpsweg) en bijzondere gebouwen, elk met een eigen beschrijving."""
 
 from tabel_dorpsweg import *
+import winkel
 from straatpunt import S as STRATEN
 
 
@@ -111,21 +112,19 @@ def F_los(h, o):
     )
     deel = min(1.0, L / max(sum(voor), 0.1)) if len(voor) > 1 else 1.0
     if o.get("winkel") and (eerst or voor and L > 3.0):
-        n = max(1, int((L - 1.2) // 3.3))
-        b = (L - 0.5) / n
-        kist(g, 0.15, L - 0.15, 2.72, 3.12, 0.10, "verf", o["winkel"], 0, "tnewb")
-        for i in range(n):
-            raam(
-                g,
-                "winkel" if i % 2 == 0 else "pui3",
-                0.25 + i * b + 0.1,
-                0.28,
-                b - 0.2,
-                2.36,
-                o.get("wkoz", WIT),
-                None,
-                0.02,
-            )
+        n = max(1, int((L - 1.2) // 3.3))  # zoveel ramen op de verdieping
+        winkel.pui(
+            p,
+            g,
+            0.12,
+            L - 0.12,
+            o.get("soort", "kantoor"),
+            o.get("wkoz", WIT),
+            o["winkel"],
+            deur=o.get("dp", 0.5) if eerst else None,
+            z1=min(2.62, h.t - 0.7),
+            **o.get("pui", {}),
+        )
         p.deur = p.deur or (pt(g, L / 2, 0, 1.0), g.n)
     else:
         n = max(1, round(o["nb"] * deel)) if o.get("nb") else max(1, round(L / o.get("bb", 2.55)))
@@ -214,14 +213,20 @@ def loggia(h, o):
     a, b = (f * L for f in o["loggia"])
     n = max(2, round((b - a) / 3.1))
     v = (b - a) / n
+    kamer = winkel.Kamer(g, a, b, o.get("soort", "kantoor"))
+    winkel.onthoud(g, a, 0.05, b - a, 2.55)
     for i in range(n):
         x = a + i * v
-        if i == n // 2:
-            raam(g, "deurglas", x + 0.35, 0.10, 1.0, 2.45, WIT, None, 0.03)
-            raam(g, "deur70", x + 1.65, 0.10, 0.95, 2.45, WIT, None, 0.03)
-            p.deur = p.deur or (pt(g, x + 0.85, 0, 1.0), g.n)
+        if i == n // 2:  # winkeldeur, en de deur naar de woning erboven
+            winkel.deurglas(g, kamer, x + 0.30, 1.0, 2.55, WIT)
+            raam(g, "deur70", x + 1.75, 0.10, 0.95, 2.45, WIT, None, 0.03)
+            p.deur = p.deur or (pt(g, x + 0.80, 0, 1.0), g.n)
         else:
-            raam(g, "winkel" if i else "pui3", x + 0.12, 0.42, v - 0.24, 2.16, WIT, None, 0.03)
+            winkel.glas(g, kamer, x + 0.10, 0.42, v - 0.20, 2.16, 0.03)
+            for q in (x + 0.10, x + v / 2, x + v - 0.10):
+                winkel.stijl_(g, q, 0.40, 2.58, WIT)
+            for z in (0.36, 2.52):
+                winkel.regel(g, x + 0.07, x + v - 0.07, z, WIT)
         raam(g, "pui3", x + 0.10, 3.14, v - 0.20, min(2.3, h.t - 3.4), WIT, None, 0.03)
     for x in (a - 0.16, a + round(n / 2) * v - 0.08, b):
         kist(g, x, x + 0.16, 0.05, min(5.6, h.t - 0.1), 0.62, "verf", WIT, 0, "tnew")
@@ -331,6 +336,53 @@ def terug(p, laag=2.3, hoog=7.0, dh=2.0):
     return uit
 
 
+# het winkelcentrum: per gebouw de winkels aan het plein, van links naar rechts, met hun breedte in meters
+PLEIN = np.array([-566.0, -265.0])
+WINKELS = {
+    "679769": (("kapper", 8), ("boeken", 8), ("drogist", 9), ("supermarkt", 25)),
+    "660305": (("bakker", 9), ("bloemist", 8), ("slager", 9), ("kleding", 10), ("eetzaak", 9)),
+    "680878": (("kantoor", 12),),
+}
+PUI_ = {  # kleur van de stijlen en de band
+    "supermarkt": (V("antraciet"), VF(0.40, 0.41, 0.42)),
+    "bakker": (V("bruin"), V("creme")),
+    "bloemist": (V("flesgroen"), V("flesgroen")),
+    "kapper": (V("zwart"), V("zwart")),
+    "drogist": (V("wit"), VF(0.10, 0.24, 0.30)),
+    "boeken": (V("navy"), V("navy")),
+    "kleding": (V("zwart"), VF(0.30, 0.29, 0.27)),
+    "eetzaak": (V("antraciet"), V("donkerrood")),
+    "slager": (V("wit"), V("donkerrood")),
+    "kantoor": (V("helblauw"), VF(0.50, 0.51, 0.52)),
+}
+
+
+def winkelrij(p, g):
+    """de puien aan het plein, gescheiden door muurdammen"""
+    rij_ = WINKELS[str(p.id)[-6:]]
+    maat = g.L / sum(b for _, b in rij_)
+    s = 0.0
+    for i, (soort, b) in enumerate(rij_):
+        koz, band = PUI_[soort]
+        deur = {"supermarkt": 0.22, "kantoor": 0.5}.get(soort, (0.18, 0.82, 0.5)[(i + p.i) % 3])
+        winkel.pui(p, g, s + 0.22, s + b * maat - 0.22, soort, koz, band, deur, z1=2.60, hoog=0.42, buiten=1)
+        s += b * maat
+
+
+def achterkant(p, g, t):
+    """de kant van de bevoorrading: stalen deuren, een rolluik en een rooster"""
+    n = max(1, round(g.L / 6.5))
+    b = g.L / n
+    for i in range(n):
+        m = (i + 0.5) * b
+        if g.L > 9 and i % 3 == 1 and t > 3.2:
+            raam(g, "garage_wit", m - 1.5, 0.05, 3.0, 2.75, V("grijs"), None, 0.02)
+        elif b > 1.6:
+            raam(g, "deur_wit", m - 0.5, 0.05, 1.0, 2.2, V("grijs"), None, 0.02)
+            if b > 4:
+                kist(g, m + 1.0, m + 1.9, 2.0, 2.45, 0.05, "damwand", (1.0, 1.0, 1.0), 0, "tnewb")
+
+
 def maertens(p):
     bl = VF(0.030, 0.070, 0.46)
     r = p.rr
@@ -343,21 +395,22 @@ def maertens(p):
         b = (g.L - 0.4) / n
         nv = max(1, int((t + 0.35) // 3.0))
         lang = g.L > 8
-        for i in range(n if not basis else 0):
-            x = 0.2 + i * b
-            raam(
-                g,
-                "winkel" if (i + p.i) % 3 else "pui3",
-                x + 0.18,
-                0.22,
-                b - 0.36,
-                2.42,
-                V(("zwart", "navy", "wit", "antraciet")[(i * 7 + p.i) % 4]),
-                None,
-                0.03,
-            )
+        m = g.a + g.u * g.L / 2
+        plein = not basis and g.L > 5 and g.n @ (PLEIN - m) > 0.55 * np.hypot(*(PLEIN - m))
+        if plein and g.L > 10:
+            winkelrij(p, g)
+        elif not basis and t > 8 and g.L > 5:
+            for i in range(n):  # aan de zijkant de entree van de woningen, met ramen ernaast
+                x = 0.2 + (i + 0.5) * b
+                if i == n // 2 and g.L > 9:
+                    raam(g, "pui3", x - 1.3, 0.06, 2.6, 2.45, bl, None, 0.02)
+                    kist(g, x - 1.7, x + 1.7, 2.66, 2.80, 1.3, "verf", V("antraciet"), 0, "tnewb")
+                else:
+                    raam(g, "vak6", x - 1.2, 0.95, 2.4, 1.35, bl)
+        elif not basis:
+            achterkant(p, g, t)
+        lang = lang and plein  # de luifel zit alleen aan het plein
         if lang and not basis:
-            kist(g, 0.1, g.L - 0.1, 2.78, 3.16, 0.12, "verf", V("antraciet"), 0, "tnewb")
             BK.quad(
                 (pt(g, 0, 3.30, 1.75), pt(g, g.L, 3.30, 1.75), pt(g, g.L, 3.52, 0.05), pt(g, 0, 3.52, 0.05)),
                 ((0, 0), (g.L, 0), (g.L, 1.8), (0, 1.8)),

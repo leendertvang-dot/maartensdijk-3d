@@ -50,6 +50,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `beeld.js`                  | Nabewerking: contactschaduw, opschalen over de tijd, gloed, eindkleur                    |
 | `glsl.js`                   | Gedeelde shadercode voor licht, schaduw en nevel                                         |
 | `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                          |
+| `winkel.js`                 | Wat je door een winkelruit ziet, per beeldpunt berekend: schappen, toonbank en etalage   |
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                |
 | `buiten.js`                 | Huizen rond het dorp, en de kaarten met wegen, sloten en schaduwen voor `omgeving.js`    |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                 |
@@ -113,6 +114,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `groot.py`, `tabel_groot.py`         | Hallen, stallen, scholen, woongebouwen en rijen; de tabel zegt welk pand wat is       |
 | `boerderij.py`                       | De vier grote rieten boerderijen: een tabel met elk raam, anker en luik op maat       |
 | `riet.py`                            | Rieten daken als dikke, ronde kap, met een gesneden rand en vorsten op de nok         |
+| `winkel.py`                          | Winkelpuien met zonwering en stoep, en welke kamer er achter het glas zit             |
 | `huis.py`                            | Schrijft muren, daken, goten, dakkapellen en schoorstenen weg                         |
 | `hoogte.py`                          | Echte plek en hoogte van bomen uit de open hoogtekaart (AHN)                          |
 | `schoorsteen.py`                     | Waar de schoorstenen echt staan, uit dezelfde hoogtekaart                             |
@@ -208,6 +210,8 @@ Een huis aanpassen gaat zo:
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
 - `node test/boerderij.mjs` meet de rieten daken na: hoogte, dikte van het net, en geen muur die erdoorheen steekt. Met `beeld`
   erachter maakt hij beelden in `werk/boerderij_*.jpg`.
+- `node test/winkel.mjs` kijkt of elke winkelruit bij een kamer hoort en of de winkel achter het glas meeschuift als je erlangs
+  loopt. Met `beeld` erachter maakt hij beelden in `werk/winkel_*.jpg`.
 - `node test/toren.mjs` meet de toren van de Dorpskerk na en kijkt of de wijzers de goede tijd aanwijzen. Met `beeld` erachter
   maakt hij beelden in `werk/toren_*.jpg`.
 - `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
