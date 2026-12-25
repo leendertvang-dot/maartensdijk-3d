@@ -34,6 +34,14 @@ if (!MOB)
       `Parcours ${n + 1} is te moeilijk: ${alleen.uitslag.tijd} en ${derde}`,
     );
   }
+// een gewone speler met toetsen, die laat kijkt en het gas inhoudt, komt met rijhulp netjes rond
+if (!MOB)
+  for (let n = 0; n < DORP; n++) {
+    const u = rijd(n, { gewoon: true });
+    console.log(`gewone speler, parcours ${n + 1}: plaats ${u.uitslag?.plaats}, ${u.stoot} keer ergens tegenaan`);
+    assert.ok(u.uitslag, `Een gewone speler komt niet rond op parcours ${n + 1}`);
+    assert.ok(u.terug <= 3 && u.stoot < 90, `Een gewone speler vliegt overal uit de bocht: ${u.stoot} en ${u.terug}`);
+  }
 if (BEELD === '0') {
   console.log('goed');
   process.exit();

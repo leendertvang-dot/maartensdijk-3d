@@ -297,27 +297,32 @@ const daar = await A.p.evaluate(() => {
   return { x: __md.S.x, z: __md.S.z };
 });
 // klik pas als B de sprong gezien heeft, anders ga je naar de oude plek
-for (let i = 0; i < 40; i++) {
+for (const eind = Date.now() + 90000; ;) {
   await samen(600);
   const g = await ziet(B, 0);
   if (g && Math.hypot(g.x - daar.x, g.z - daar.z) < 5) break;
+  assert.ok(Date.now() < eind, 'B ziet niet dat de ander verplaatst is');
 }
 await B.p.evaluate(() => document.querySelector('#k_samen').click());
 await samen(1300);
 assert.equal(await B.p.locator('#sm_wie li').count(), 2);
 await B.foto('lijst');
 await B.p.locator('#sm_wie button:visible').click();
-await samen(1200);
-const d = await B.p.evaluate(() => {
-  const g = __md.SM.gasten.G.get(0);
-  return Math.hypot(g.x - __md.S.x, g.z - __md.S.z);
-});
+let d;
+for (const eind = Date.now() + 30000; ;) {
+  await samen(600);
+  d = await B.p.evaluate(() => {
+    const g = __md.SM.gasten.G.get(0);
+    return Math.hypot(g.x - __md.S.x, g.z - __md.S.z);
+  });
+  if (d < 8 || Date.now() > eind) break;
+}
 assert.ok(d < 8, 'Ga erheen brengt je er niet: ' + d);
 
 // ---- rare berichten doen niets ----
 await B.p.evaluate(() => {
   const c = __md.SM.lijn.lijnen.get(0);
-  for (const d of [5, 'x', { ik: 'x' }, { ik: [1, 2] }, { ik: Array(13).fill(null) }, { s: 3 }, { wie: 'x' }])
+  for (const d of [5, 'x', { ik: 'x' }, { ik: [1, 2] }, { ik: Array(14).fill(null) }, { s: 3 }, { wie: 'x' }])
     c.send(d);
 });
 await samen(500);

@@ -6,6 +6,7 @@ import { Auto, SPORT, omtrek } from '../src/auto.js';
 import { WAT as TREKKER } from '../src/boer.js';
 import { Race, RACEAUTO, RACETREKKER } from '../src/race.js';
 import { BANEN } from '../src/racebaan.js';
+import { inloop } from '../src/rit.js';
 import { Rijdek } from '../src/rijdek.js';
 import { Speler } from '../src/speler.js';
 
@@ -135,10 +136,29 @@ export function stuur(a, race, kunde = 0.9, turbo = false) {
   a.in.rem = a.v > wil + 2 ? 1 : 0;
   a.in.turbo = turbo && B.op(jij.s + 60).v > a.v + 6 && Math.abs(e) < 0.06 ? 1 : 0;
 }
+/**
+ * een gewone speler met toetsen: stuurt vol of niet, ziet alles een kwart tel te laat en houdt het gas bijna altijd in.
+ * remt hij, dan pas als hij al veel te hard op de bocht af gaat
+ */
+export function mens(a, race, dt) {
+  const { B, jij } = race,
+    ver = jij.s + 5 + a.v * 0.45,
+    v = B.op(ver),
+    doel = B.op(ver, klem(0, v.links, v.rechts));
+  a.zag ||= [];
+  a.zag.push([hoek(Math.atan2(-(doel.x - a.x), -(doel.z - a.z)) - a.kijk), a.v > B.op(jij.s + a.v * 0.5).v * 1.4 + 2]);
+  if (a.zag.length > 0.25 / dt) a.zag.shift();
+  const [e, hard] = a.zag[0],
+    toets = a.los || Math.abs(e) < 0.05 ? 0 : -Math.sign(e);
+  a.in.stuur = inloop(a.in.stuur, toets, dt);
+  a.in.rem = hard ? 1 : 0;
+  a.in.gas = hard ? 0 : 1;
+}
 /** een hele race; geeft de uitslag en wat er onderweg gebeurde */
-export function rijd(n, { kunde, turbo, tegen, dt = 1 / 30 } = {}) {
+export function rijd(n, { kunde, turbo, tegen, gewoon, hulp = true, dt = 1 / 30 } = {}) {
   const soort = BANEN[n].soort || 'auto',
     rijdt = BANEN[n].a27 && verkeer(),
+    los = gewoon === 'los',
     log = { stoot: 0, duw: 0, terug: 0, sprong: 0, uitslag: null, door: 0, inIets: 0, inVerkeer: 0, beelden: 0 },
     race = new Race(
       {
@@ -161,10 +181,13 @@ export function rijd(n, { kunde, turbo, tegen, dt = 1 / 30 } = {}) {
     p = race.begin(n, wegen, tegen ?? (soort === 'trekker' ? 4 : 5));
   a.neerzetten(p.x, p.z, p.kijk, p.y);
   a.turbo = 0.5;
+  a.los = los;
+  a.hulp = hulp && gewoon ? (v) => race.hulp(v) : null;
   a.opStoot = () => log.stoot++;
   a.opNeer = (t) => (log.sprong = Math.max(log.sprong, t));
   for (let t = 0; t < 400 && race.aan; t += dt) {
-    if (race.fase === 'race') stuur(a, race, kunde, turbo);
+    if (race.fase === 'race') gewoon ? mens(a, race, dt) : stuur(a, race, kunde, turbo);
+    if (race.jij.naast || Math.abs(race.jij.o) > 5) log.naast = (log.naast || 0) + dt;
     if (rijdt) {
       const L = rijdt(dt),
         hier = L.filter((q) => Math.abs(q.x - a.x) + Math.abs(q.z - a.z) < 24);
@@ -183,7 +206,9 @@ export function rijd(n, { kunde, turbo, tegen, dt = 1 / 30 } = {}) {
     if (soort === 'fiets') {
       if (race.fase === 'race') a.stapje(dt);
       a.zuig = race.jij.zuig ? 1.14 : 1;
-    } else a.stap(dt);
+    } else {
+      a.stap(dt);
+    }
     race.tik(dt, { x: a.x, z: a.z, kijk: a.kijk, v: a.v, gas: a.in.gas, hoog: a.hop });
     log.top = Math.max(log.top || 0, a.v);
     for (const q of race.L) {

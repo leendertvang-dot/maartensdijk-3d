@@ -24,7 +24,7 @@ export function eigenStand(tijd, { M, S, R, weg, toet }) {
       z: S.z,
       kijk,
       vaart,
-      extra: [S.trapt ? 1 : 0, 0, 0, toet && S.fiets ? 1 : 0],
+      extra: [S.trapt ? 1 : 0, 0, 0, 0, toet && S.fiets ? 1 : 0],
     });
   }
   const { soort } = v;
@@ -35,7 +35,7 @@ export function eigenStand(tijd, { M, S, R, weg, toet }) {
       z: v.z,
       kijk: v.kijk,
       vaart: v.v,
-      extra: [v.stuur, v.in.rem > 0 ? 1 : 0, v.in.hand ? 1 : 0, toet ? 1 : 0],
+      extra: [v.stuur, v.in.rem > 0 ? 1 : 0, v.in.hand ? 1 : 0, v.vorm === 'groot' ? 1 : 0, toet ? 1 : 0],
     });
   const plek = { x: v.pos.x, y: v.pos.y, z: v.pos.z, kijk: v.kijk, neig: v.neig, rol: v.rol };
   if (soort === 'parachute')
@@ -68,7 +68,7 @@ class Gast extends Medespeler {
     if (!q) return;
     this.stand(q.s, dt, q.sprong);
     this.vaart = Math.abs(q.s[8]);
-    this.toeter = q.s[12] > 0.5 && !LUCHT[this.soort];
+    this.toeter = q.s[13] > 0.5;
   }
   /** het bordje, en ver weg minder detail */
   bij(cam, b, h, ver) {

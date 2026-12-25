@@ -5,6 +5,9 @@ import zlib from 'zlib';
 import * as T from 'three';
 import { Motor } from '../src/motor.js';
 
+// het scherm in een cabine is een doek; hier tekent niemand erop
+globalThis.document ??= { createElement: () => ({ getContext: () => null }) };
+
 const DATA = path.resolve(import.meta.dirname, '../public/data'),
   bin = (n) => {
     const b = fs.readFileSync(path.join(DATA, n));

@@ -15,12 +15,12 @@ import { Ringen, LEVELS } from './ringen.js';
 import { RingBeeld } from './ringbeeld.js';
 import { RingScherm } from './ringscherm.js';
 import { Race, RACEAUTO, RACETREKKER } from './race.js';
+import { VORMEN } from './boer.js';
 import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
 import { RaceScherm, plaatsNaam, tijd as raceTijd } from './racescherm.js';
 import { SPORT } from './auto.js';
-import { WAT as TREKKER } from './boer.js';
 import { laadWegen } from './weg.js';
 import { Foto } from './foto.js';
 import { Pad } from './pad.js';
@@ -336,8 +336,13 @@ const HULP = {
 const alleenAuto = ['turbo', 'race'],
   zonderRace = (L) => L.filter(([, w]) => !alleenAuto.includes(w));
 HULP.trekker = tik
-  ? [...zonderRace(HULP.auto), ['Wagen', 'balenwagen aankoppelen']]
-  : [...zonderRace(HULP.auto).slice(0, -1), ['B', 'balenwagen aankoppelen'], ['X', 'uitstappen']];
+  ? [...zonderRace(HULP.auto), ['Wagen', 'balenwagen aankoppelen'], ['Pijltjes', 'andere trekker']]
+  : [
+      ...zonderRace(HULP.auto).slice(0, -1),
+      ['B', 'balenwagen aankoppelen'],
+      ['Y', 'andere trekker'],
+      ['X', 'uitstappen'],
+    ];
 HULP.trekkerPad = [...zonderRace(HULP.autoPad), ['Kruisje rechts', 'balenwagen aankoppelen']];
 HULP.balen = BALENHULP[tik ? 'tik' : 'toetsen'];
 HULP.balenPad = BALENHULP.pad;
@@ -465,6 +470,7 @@ function toonRit() {
   $('#k_race').hidden = $('#d_turbo').hidden = $('#m_turbovak').hidden = s !== 'auto';
   // de F-35 heeft zijn eigen meters, in de helm
   $('#meter').hidden = !s || s === 'f35';
+  $('#d_vorm').hidden = s !== 'trekker' || !!RC?.aan;
   $('#d_flare').hidden = $('#d_laag').hidden = s !== 'f35';
   body.classList.toggle('straalt', s === 'f35');
   $('#m_hoogvak').hidden = !lucht;
@@ -584,6 +590,29 @@ const komt = (soort) =>
     f35: t('De F-35 komt eraan'),
     chinook: t('De Chinook komt eraan'),
   })[soort];
+/** overstappen op de andere trekker, op dezelfde plek; je keuze blijft bewaard */
+async function wisselTrekker() {
+  const { v } = R;
+  if (v?.soort !== 'trekker' || R.wacht || RC?.aan) return;
+  if (BK.hangt) return melding(t('Koppel eerst de wagen af.'), 2600);
+  if (Math.abs(v.v) > 0.8) return melding(t('Zet de trekker eerst stil.'), 2000);
+  const vorm = v.vorm === 'groot' ? 'klein' : 'groot';
+  R.wacht = true;
+  try {
+    if (!(await R.wissel(vorm))) return melding(t('Hier is te weinig ruimte. Rijd een stukje verder.'), 2600);
+    bewaar.zet('trekker', vorm);
+    R.R.begin(v);
+    waas();
+    M.belVers = true;
+    melding(t(vorm === 'groot' ? 'De grote trekker' : 'De oude trekker'), 1800);
+  } catch (e) {
+    console.error(e);
+    melding(t('Het laden is mislukt. Controleer je internetverbinding en probeer het opnieuw.'), 4500);
+  } finally {
+    R.wacht = false;
+  }
+}
+$('#d_vorm').onclick = wisselTrekker;
 async function stapIn(soort) {
   if (S.fiets) fiets(false);
   R.wacht = true;
@@ -1141,9 +1170,10 @@ async function raceNaar(n, samen = null) {
   if (lucht) v.inLucht(p);
   else {
     if (soort === 'auto') v.wat = { ...SPORT, ...RACEAUTO };
-    if (soort === 'trekker') v.wat = { ...TREKKER, ...RACETREKKER };
+    if (soort === 'trekker') v.wat = { ...v.eigen, ...RACETREKKER };
     if (v) {
       v.turbo = 0.5;
+      v.hulp = $('#ck_hulp input').checked ? (a) => RC.hulp(a) : null;
       v.neerzetten(p.x, p.z, p.kijk, p.y);
     } else S.zet(p.x, p.z, p.kijk, p.y);
     R.wachten = S.wachten = true;
@@ -1165,8 +1195,8 @@ function raceOp() {
   S.zuig = 1;
   RZ.eind();
   M.schans = null;
-  if (R.vloot.auto) R.vloot.auto.wat = SPORT;
-  if (R.vloot.trekker) R.vloot.trekker.wat = TREKKER;
+  if (R.vloot.auto) Object.assign(R.vloot.auto, { wat: SPORT, hulp: null });
+  if (R.vloot.trekker) Object.assign(R.vloot.trekker, { wat: R.vloot.trekker.eigen, hulp: null });
   if (V.klaar) V.verkeer.toon(V.aan);
 }
 function raceStop() {
@@ -1175,6 +1205,8 @@ function raceStop() {
   RC.stop();
   raceOp();
 }
+$('#ck_hulp input').checked = bewaar.lees('rijhulp', true);
+$('#ck_hulp input').onchange = (e) => bewaar.zet('rijhulp', e.target.checked);
 /** een beeld van de race, nadat je voertuig bewogen is */
 function raceBij(dt) {
   VL?.tik(dt);
@@ -1558,6 +1590,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyF') fiets(!S.fiets);
   else if (e.code === 'KeyR') rijd('auto');
   else if (e.code === 'KeyX') rijd('trekker');
+  else if (e.code === 'KeyY') wisselTrekker();
   else if (e.code === 'KeyH') rijd('heli');
   else if (e.code === 'KeyJ') rijd('f35');
   else if (e.code === 'KeyK') rijd('chinook');
@@ -2469,9 +2502,7 @@ function leef(dt) {
     k = v ? v.kijk : S.kijk,
     vaart = v && !v.lucht ? v.v : 0,
     maat = (q) =>
-      ({ auto: [4.5, 2, 1.3], trekker: [4.3, 2.2, 2.7], f35: [15.6, 10.7, 4.4], chinook: [15.5, 3.8, 5.7] })[
-        q.soort
-      ] || [9, 3, 3],
+      q.maten || { auto: [4.5, 2, 1.3], f35: [15.6, 10.7, 4.4], chinook: [15.5, 3.8, 5.7] }[q.soort] || [9, 3, 3],
     stil = M.vloot
       .filter((q) => q !== v && q.g.visible && q.staat !== false)
       .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }))
@@ -2539,6 +2570,7 @@ function leef(dt) {
       jo.firstElementChild.style.translate = `${dx * 33}px ${dy * 33}px`;
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
+    if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
     BK = new Balenklus({ M, R, G, tik, melding, hulp: rijhulp, pad: () => pad });
     V = new Leven(M);
     V.toon($('#leven').checked);
