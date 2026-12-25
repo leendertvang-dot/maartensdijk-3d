@@ -110,7 +110,7 @@ def zone(i, x, y):
     return x * FR[i, 0] + y * FR[i, 1] > FR[i, 2]
 
 
-OPENBAAR = ("eigen", "flat", "groot", "winkel", "kerk")
+OPENBAAR = ("eigen", "flat", "groot", "winkel", "kerk", "zaal", "woon")
 GS = {}
 for i, (g, p) in enumerate(KAV):
     if p is None:
