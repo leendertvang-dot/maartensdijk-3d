@@ -1,4 +1,5 @@
 // Alles is gemaakt met WebAudio: wind, vogels, voetstappen, fiets, auto, helikopter, kerkklok, treinen en het verkeer op de A27.
+import { Andermotoren } from './andermotor.js';
 import { Motorklank } from './motorklank.js';
 
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -154,6 +155,7 @@ export class Geluid {
     if (o.chinook) this.tikHeli(o.chinook, 'N', 0.61);
     if (o.f35) this.tikJet(o.f35);
     if (o.auto) this.tikAuto(o.auto);
+    if (this.anders || o.anderen?.length) (this.anders ||= new Andermotoren(this)).tik(o.anderen);
     this.tikTrekker(o.trekker);
     this.tikKraan(o.kraan);
     this.tikVerkeer(o.verkeer);
@@ -673,6 +675,19 @@ export class Geluid {
     const G = this.plek(x, z, 1, 0.5 / (1 + d / 14));
     for (const w of [0, 0.32]) for (const f of [392, 494]) this.toon(f, 0.3, w ? 0.42 : 0.2, 'sawtooth', G, w);
     setTimeout(() => G.disconnect(), 1500);
+  }
+  /** de fietsbel van een ander */
+  belVer(x, z) {
+    if (!this.c || !this.aan) return;
+    const { d } = this.hoor(x, z),
+      G = this.plek(x, z, 1.1, 1 / (1 + d / 8));
+    for (const w of [0, 0.13])
+      for (const [f, g] of [
+        [2350, 0.05],
+        [3920, 0.03],
+      ])
+        this.toon(f, g, 0.5, 'sine', G, w);
+    setTimeout(() => G.disconnect(), 1200);
   }
   // ---- wat voorbijrijdt ----
   tikVerkeer(o) {
