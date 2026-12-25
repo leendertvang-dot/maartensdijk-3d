@@ -50,6 +50,9 @@ een geclaimde taak eruit:
 - `Nieuw` **Algehele gebouwenkwaliteit verbeteren (hoogste prioriteit).** Open: winkels, oude boerderijen en de huizen die
   `python test/gevels.py` nog meldt. Maak het hele dorp herkenbaarder: gevels, ramen, deuren, materialen, kleuren en
   verhoudingen. Gebruik echte referenties en bewaak prestaties op telefoons.
+- `Aan het werk` (Claude, branch `claude/blinde-muren`, sinds 25-12-2026) **Hoge muren zonder raam boven.** Smalle muurdelen aan de voorkant hebben boven geen raam, onder meer in de
+  Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Tuinlaan. Los stuk van de taak hierboven. Bestanden: `bouw/los.py`,
+  `test/gevels.py`.
 - `Afgerond` **Tuinen zoals ze echt liggen.** Gras, tegels en de kleur ervan komen per tuin van de open luchtfoto. Heggen en
   schuttingen staan waar de hoogtekaart ze meet, laag of hoog, en waar niets staat blijft het open (Claude). Bestanden:
   `bouw/tuin.py`, `bouw/wegfoto.py`, `bouw/hoogte.py`.
@@ -208,6 +211,8 @@ een geclaimde taak eruit:
   kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
+- `Aan het werk` (Claude, branch `claude/schoorstenen`, sinds 25-12-2026) **Schoorstenen waar ze echt staan.** Ze worden nu geloot.
+  Lees plek en hoogte per huis van de open hoogtekaart (AHN). Bestanden: `bouw/hoogte.py`, `bouw/huis.py`.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
 - `Afgerond` **Geparkeerde auto's en strepen netter.** Gewone Nederlandse autokleuren, donkere naden in plaats van lichte, en de
   witte strepen op de Dorpsweg lopen door bij de kerk. Gras achter je rug of op straat wordt niet meer getekend: 11% minder
