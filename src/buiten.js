@@ -62,6 +62,11 @@ const frag =
       float ao=1.,glas=0.,vlek=texture(tRuis,vP.xz*.09+vP.y*.13).r;
       if(vS<.5)a*=mix(vec3(1.),stof(vU*vec2(.5,.5),10.),.8)*(.82+.36*vlek);
       else if(vS<1.5)a*=.84+.32*vlek;
+      else if(vS>4.5){
+        // een heg: blad uit het dorp, onderin donker
+        a*=mix(vec3(1.),stof(vU*.625,23.),.9)*(.8+.4*vlek);
+        ao=N.y>.5?1.:mix(.45,1.,smoothstep(-.1,1.,vP.y));
+      }
       else{
         ao=mix(.55,1.,smoothstep(-.2,2.6,vP.y))*mix(1.,.72,smoothstep(.5,.0,vM.y-vU.y));
         a*=.86+.28*vlek;

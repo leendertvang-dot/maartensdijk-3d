@@ -226,6 +226,33 @@ assert.equal(buiten.aan, 1, 'De wegen en sloten buiten het dorp ontbreken');
 assert.ok(buiten.schuur > 3, 'Je vliegt dwars door een schuur buiten het dorp: ' + JSON.stringify(buiten));
 assert.deepEqual([buiten.dorp, buiten.ver], [0, 0]);
 assert.ok(buiten.dichtbij < buiten.alles / 2, 'Verre huizen worden altijd getekend: ' + JSON.stringify(buiten));
+// lantaarns, borden en heggen staan er echt: je ziet ze en je loopt er niet doorheen
+const langs = await p.evaluate(async () => {
+  const { M } = __md,
+    d = await M.L.json('buiten_ding.json'),
+    vast = (l, n, plek) => {
+      let q = 0;
+      for (let i = 0; i < l.length; i += n) {
+        const [x, z] = plek(l.slice(i, i + n));
+        // de plek is op een decimeter afgerond
+        q += [-0.1, 0.1].some((a) => [-0.1, 0.1].some((b) => M.vast(x + a, z + b)));
+      }
+      return q / (l.length / n);
+    };
+  return {
+    lampen: d.lamp.length / 4,
+    lamp: vast(d.lamp, 4, ([x, y]) => [x / 10, -y / 10]),
+    heg: vast(d.heg, 6, ([a, b, x, y]) => [(a + x) / 20, -(b + y) / 20]),
+    getekend: M.D.L.reduce((n, q) => n + q.l.filter((i) => M.buitenRand(i[0], i[1])).length, 0),
+    blad: [...M.G.hg.values()].flat().filter((h) => M.buitenRand(h[0], h[1])).length,
+  };
+});
+console.log('langs de weg buiten het dorp', JSON.stringify(langs));
+assert.ok(
+  langs.lampen > 300 && langs.getekend >= langs.lampen && langs.blad > 500,
+  'Buiten het dorp ontbreken lantaarns of heggen',
+);
+assert.ok(langs.lamp > 0.98 && langs.heg > 0.98, 'Je loopt dwars door een lantaarn of heg: ' + JSON.stringify(langs));
 // en je kunt erin: lopend de grens over, met de auto weg en landen in een wei
 const erin = await p.evaluate(async () => {
   const { M, R, S } = __md,

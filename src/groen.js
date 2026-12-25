@@ -759,37 +759,31 @@ export class Groen {
       H = new Int16Array(ding, ho, hn * 8);
     this.hg = new Map();
     for (let i = 0; i < hn; i++) {
-      const q = H.subarray(i * 8, i * 8 + 8),
-        x0 = q[0] * 0.05,
-        y0 = q[1] * 0.05,
-        x1 = q[2] * 0.05,
-        y1 = q[3] * 0.05,
-        L = Math.hypot(x1 - x0, y1 - y0),
-        m = Math.max(1, Math.ceil(L / 12));
-      for (let j = 0; j < m; j++) {
-        const a = j / m,
-          b = (j + 1) / m,
-          s = [
-            x0 + (x1 - x0) * a,
-            -(y0 + (y1 - y0) * a),
-            x0 + (x1 - x0) * b,
-            -(y0 + (y1 - y0) * b),
-            q[4] * 0.01,
-            q[5] * 0.01,
-            (q[6] >> 8) / 50,
-            (q[6] & 255) / 50,
-            q[7] / 50,
-          ],
-          k = (Math.floor((s[0] + s[2]) / 40) + 500) * 1000 + Math.floor((s[1] + s[3]) / 40) + 500;
-        let r = this.hg.get(k);
-        r || this.hg.set(k, (r = []));
-        r.push(s);
-      }
+      const q = H.subarray(i * 8, i * 8 + 8);
+      this.heg(...[...q.subarray(0, 4)].map((v) => v * 0.05), q[4] * 0.01, q[5] * 0.01, [
+        (q[6] >> 8) / 50,
+        (q[6] & 255) / 50,
+        q[7] / 50,
+      ]);
     }
     this.maakRand();
     this.maakGras();
     this.diep = RUW(diepBlad[0], diepBlad[1], { tBlad: U.tBlad, uDruk: { value: 1 } }, { side: T.DoubleSide });
     this.diepH = RUW(diepBlad[0], diepBlad[1], { tBlad: U.tBlad, uDruk: { value: 0 } });
+  }
+  /** losse blaadjes op een heg van x0,y0 naar x1,y1 in meters, in vakken van 20 m */
+  heg(x0, y0, x1, y1, hoog, dik, tint) {
+    const L = Math.hypot(x1 - x0, y1 - y0),
+      m = Math.max(1, Math.ceil(L / 12));
+    for (let j = 0; j < m; j++) {
+      const a = j / m,
+        b = (j + 1) / m,
+        s = [x0 + (x1 - x0) * a, -(y0 + (y1 - y0) * a), x0 + (x1 - x0) * b, -(y0 + (y1 - y0) * b), hoog, dik, ...tint],
+        k = (Math.floor((s[0] + s[2]) / 40) + 500) * 1000 + Math.floor((s[1] + s[3]) / 40) + 500;
+      let r = this.hg.get(k);
+      r || this.hg.set(k, (r = []));
+      r.push(s);
+    }
   }
   // bomen in vakken van 40 m, zodat alleen de buurt wordt bekeken
   plant(b) {
