@@ -74,7 +74,7 @@ const na = await p.evaluate(async () => {
   };
 });
 console.log(JSON.stringify(na));
-assert.equal(gehaald.length, 6);
+assert.equal(gehaald.length, 7);
 assert.ok(na.voor.dicht && na.voor.land[3] === 1730);
 assert.equal(na.aan, 1);
 assert.ok(na.huizen > 20 && na.zicht > 0 && na.fout === 0);
@@ -86,7 +86,7 @@ const rit = await p.evaluate(() => {
       (w) => W.namen[w.naam - 1] === 'Tolakkerweg' && w.s === 0 && w.lang > 150 && !W.inDorp(w.P[0]),
     ),
     [x0, z0] = W.op(begin, begin.lang / 2, 1.5, false),
-    STAP = 3,
+    STAP = 1.5,
     vrij = (x, z) =>
       M.bodem(x, z) === 1 &&
       [
@@ -101,7 +101,7 @@ const rit = await p.evaluate(() => {
     rij = [[Math.round(x0 / STAP), Math.round(z0 / STAP)]];
   while (rij.length) {
     const [i, j] = rij.pop(),
-      k = i * 10000 + j;
+      k = i * 100000 + j;
     if (gezien.has(k)) continue;
     gezien.add(k);
     if (j * STAP < -1730) straten.add(M.naam(i * STAP, j * STAP));
@@ -132,6 +132,37 @@ assert.deepEqual(rit.land, [-2284, -2286, 2806, 5786]);
 assert.deepEqual(rit.ruim, [true, true, false, false]);
 assert.deepEqual(rit.naar, [2806 - 90, -5786 + 90]);
 assert.ok(rit.plek > 3 && rit.wind, 'er is geen plek voor verkeer');
+// elke weg heeft zijn eigen materiaal: rode fietspaden met streepjes, klinkers in Lage Vuursche, zand in het bos
+const stof = await p.evaluate(() => {
+  const W = M.wegennet,
+    bij = (naam, s) => {
+      const tel = {};
+      for (const w of W.wegen)
+        if (w.s === s && (W.namen[w.naam - 1] || '') === naam)
+          for (let i = 5; i < w.lang; i += 10) {
+            const [x, z] = W.op(w, i, 0, false),
+              k = M.buiten.stof(x, z);
+            if (k) tel[k] = (tel[k] || 0) + 1;
+          }
+      return Object.entries(tel)
+        .map(([k, n]) => [+k, n])
+        .sort((a, b) => b[1] - a[1]);
+    };
+  return {
+    rood: bij('Koningin Wilhelminaweg', 1),
+    weg: bij('Koningin Wilhelminaweg', 0),
+    klinker: bij('Dorpsstraat', 0),
+  };
+});
+console.log('gemaakt van', JSON.stringify(stof));
+const LAAG = json('dorp.json').lagen,
+  naamvan = (k) => LAAG[k % 64];
+assert.ok(stof.rood.find(([k]) => naamvan(k) === 'asfalt_rood')?.[1] > 40, 'het fietspad is niet rood');
+assert.equal(naamvan(stof.weg[0][0]), 'asfalt');
+assert.ok(stof.weg[0][0] > 64, 'een doorgaande weg hoort kantstrepen te hebben');
+assert.match(naamvan(stof.klinker[0][0]), /^klinkers/);
+// de nummers die in de shader en in strepen.js staan
+assert.deepEqual([16, 17, 24, 25].map(naamvan), ['asfalt', 'asfalt_rood', 'aarde', 'grind']);
 // lukt het ophalen niet, dan blijft de grove foto liggen
 const kapot = await p.evaluate(async () => {
   const N = new M.noord.constructor({

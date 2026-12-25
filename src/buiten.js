@@ -200,8 +200,8 @@ export function dichtbij(g, oog, ver) {
 /** Een vierkant stuk land van MAAT meter: waar je tegenaan loopt, wat er ligt en hoe hoog de huizen zijn. Zonder beeld. */
 export class Vlakte {
   /** west en noord zijn de hoek; rand = tot waar je kunt komen: west, zuid, oost, noord */
-  constructor(west, noord, rand, grond, hoog) {
-    Object.assign(this, { west, noord, rand, hoog, tegels: new Map() });
+  constructor(west, noord, rand, grond, hoog, stof) {
+    Object.assign(this, { west, noord, rand, hoog, stof, tegels: new Map() });
     this.muur = new Uint8Array(grond, 0, (MAAT * MAAT) / 2);
     this.soorten = new Uint8Array(grond, (MAAT * MAAT) / 2);
   }
@@ -266,6 +266,16 @@ export class Vlakte {
   }
 }
 
+/** waar de wegen van gemaakt zijn, als textuur voor omgeving.js; zonder dat bestand blijft alles asfalt */
+export function stoftex(U, naam, stof, klein) {
+  if (!stof) return;
+  const n = klein ? MAAT / 2 : MAAT;
+  if (klein) stof = Uint8Array.from({ length: n * n }, (_, i) => stof[Math.floor(i / n) * 2 * MAAT + (i % n) * 2]);
+  const t = new T.DataTexture(stof, n, n, T.RedFormat);
+  t.needsUpdate = true;
+  U[naam].value = t;
+}
+
 export class Buiten {
   constructor(sc, U) {
     this.U = U;
@@ -275,9 +285,13 @@ export class Buiten {
     sc.add(this.g);
   }
   async laad(L, klein, scherp) {
-    const [buf, grond, ...kaarten] = await Promise.all([
+    const [buf, grond, stof, ...kaarten] = await Promise.all([
       L.bin('buiten.bin'),
       L.bin('buiten_grond.bin'),
+      L.bin('buiten_soort.bin').then(
+        (b) => new Uint8Array(b),
+        () => null,
+      ),
       L.beeld('buiten_vlak.webp', klein),
       L.beeld('buiten_zon.webp', klein),
     ]);
@@ -296,7 +310,9 @@ export class Buiten {
     });
     const rij = (MAAT / GROF) ** 2;
     const hoog = new Uint8Array(buf, panden(buf, this.U, this.g, WEST, NOORD, rij), rij);
-    this.vlakten.push(new Vlakte(WEST, NOORD, LAND, grond, hoog));
+    this.vlakten.push(new Vlakte(WEST, NOORD, LAND, grond, hoog, stof));
+    stoftex(this.U, 'tStof', stof, klein);
+    this.U.uStof.value = stof ? 1 : 0;
     this.U.uBuiten.value = 1;
     return this;
   }
@@ -338,6 +354,11 @@ export class Buiten {
   soort(x, z) {
     // net over de rand weet het land zelf ook nog wat er ligt
     return (this.op(x, z) || this.vlakten[0]).soort(x, z);
+  }
+  /** het nummer uit bouw/wegsoort.py op deze plek: een textuur, plus REGIO op een doorgaande weg */
+  stof(x, z) {
+    const v = this.op(x, z);
+    return v?.stof?.[Math.floor(v.noord + z) * MAAT + Math.floor(x - v.west)] || 0;
   }
   hoogte(x, z) {
     return this.op(x, z)?.hoogte(x, z) || 0;

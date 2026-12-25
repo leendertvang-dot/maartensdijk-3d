@@ -115,15 +115,19 @@ def land(lente, zomer, paden=None):
     o += (kleur(zomer) - o) * bos[..., None]
     # onverharde paden en greppels uit TOP10NL: op een meter per punt zijn die op de foto te vaag
     import buiten
+    import wegsoort
 
     if paden is None:
         with gzip.open(buiten.NAAM, "rt") as f:
             paden = json.load(f)["pad"]
+    al = cv2.dilate(wegsoort.teken(buiten.WEST, buiten.NOORD, 2), np.ones((21, 21), np.uint8))
     for soort, tint, dek in ((2, None, 0.55), (0, (0.150, 0.125, 0.086), 0.72), (1, (0.225, 0.208, 0.172), 0.85)):
         m = np.zeros((BIN[2] * 2,) * 2, np.uint8)
         for q in paden:
             if q[2] == soort:
                 buiten.teken(m, q[0], q[1], 2, 1.0)
+        if soort < 2:
+            m[al > 0] = 0  # daar komt het pad zelf al, zie wegsoort.py
         m = cv2.resize(m.astype(np.float32), (BIN[2],) * 2, interpolation=cv2.INTER_AREA)[..., None] * dek
         # wat op de foto licht of donker is, blijft dat ook op het pad
         licht = 0.6 + 0.4 * np.clip(o.mean(2, keepdims=True) / 0.09, 0.3, 1.8)

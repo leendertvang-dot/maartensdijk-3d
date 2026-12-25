@@ -29,6 +29,26 @@ export const FOTON = `
     return uNoord*smoothstep(1700.,1730.,-xz.y)*smoothstep(0.,.02,min(min(n.x,1.-n.x),n.y));
   }
 `;
+/** waar de weg van gemaakt is, zie bouw/wegsoort.py: het nummer van de textuur, per meter */
+export const STOF = `
+  uniform sampler2D tStof,tStofN;
+  uniform float uStof;
+  // de vier vakjes om je heen stemmen naar hoe dichtbij ze zijn: zo wordt een schuine rand geen trap
+  float stof(vec2 b,bool n){
+    ivec2 maat=textureSize(tStof,0);
+    vec2 q=b*float(maat.x)-.5,f=fract(q);
+    ivec2 p=ivec2(floor(q));
+    vec4 s,g=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
+    for(int i=0;i<4;i++){
+      ivec2 j=clamp(p+ivec2(i&1,i>>1),ivec2(0),maat-1);
+      s[i]=mod(floor((n?texelFetch(tStofN,j,0).r:texelFetch(tStof,j,0).r)*255.+.5),64.);
+    }
+    vec4 w=vec4(0.);
+    for(int i=0;i<4;i++)w[i]=dot(g,vec4(equal(s,vec4(s[i]))));
+    float m=max(max(w.x,w.y),max(w.z,w.w));
+    return w.x==m?s.x:w.y==m?s.y:w.z==m?s.z:s.w;
+  }
+`;
 const vert =
   KOP +
   `
@@ -46,6 +66,7 @@ const frag =
   VLAKTE +
   FOTO +
   FOTON +
+  STOF +
   `
     in vec3 vP;
     uniform sampler2DArray tLaag;
@@ -90,7 +111,19 @@ const frag =
         // natte, donkere kant langs het water en een slijtrand langs het asfalt
         a*=1.-.45*k*smoothstep(.47,.30,vl);
         vec3 as=texture(tLaag,vec3(x*vec2(.4,-.4),16.),LB).rgb/max(textureLod(tLaag,vec3(x,16.),12.).rgb,vec3(.004));
-        a=mix(a,vec3(1.03,1.,.96)*mix(clamp(dot(kaal,vec3(.3,.6,.1)),.06,.2),.115,.6)*mix(vec3(1.),as,smoothstep(120.,15.,ds))*(.88+.24*n3),weg);
+        float licht=mix(clamp(dot(kaal,vec3(.3,.6,.1)),.06,.2),.115,.6);
+        vec3 wg=vec3(1.03,1.,.96)*licht*mix(vec3(1.),as,smoothstep(120.,15.,ds))*(.88+.24*n3);
+        if(uStof>.5&&weg>0.){
+          bool nn=kn>.5;
+          float s=stof(nn?foton(x):b,nn);
+          // gewoon asfalt blijft zoals het was; de rest krijgt de stenen, tegels of het zand van het dorp
+          if(s!=16.){
+            vec3 t=texture(tLaag,vec3(x*vec2(.45,-.45),s),LB).rgb;
+            t*=s==24.?vec3(2.1,2.3,2.3):s==25.?vec3(1.,.96,.88):s==17.?vec3(1.15):vec3(.8);
+            wg=t*mix(1.,licht/.115,.55)*(.92+.16*n3);
+          }
+        }
+        a=mix(a,wg,weg);
         groen*=1.-weg;
       }
       a*=.86+.28*(n1*.6+n2*.4);
@@ -135,6 +168,9 @@ export class Omgeving {
     U.tZonB = { value: leeg };
     U.uBuiten = { value: 0 };
     U.tFotoN = { value: leeg };
+    U.tStof = { value: leeg };
+    U.tStofN = { value: leeg };
+    U.uStof = { value: 0 };
     U.uNoord = { value: 0 };
     this.klaar = false;
   }

@@ -1,11 +1,14 @@
-// Witte strepen op de wegen buiten het dorp: een middenstreep op brede wegen, kantstrepen op smalle polderwegen.
+// Witte strepen op de wegen buiten het dorp: een middenstreep op brede wegen, kantstrepen op smalle polderwegen en op
+// doorgaande wegen, en korte streepjes op rode fietspaden.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { FOTO, FOTON } from './omgeving.js';
-import { WEG } from './wegennet.js';
+import { FIETSPAD, WEG } from './wegennet.js';
 
 const VAK = 512,
-  VER = 420;
+  VER = 420,
+  ROOD = 17, // zie bouw/wegsoort.py
+  REGIO = 64;
 const vert =
   KOP +
   `
@@ -40,8 +43,21 @@ const frag =
     }
   `;
 
-/** de strepen van een weg als [x, z, dx, dz, halve lengte, halve breedte] */
-export function strepen(net, q) {
+/** de strepen van een weg als [x, z, dx, dz, halve lengte, halve breedte]; stof(x, z) = waar de weg van gemaakt is */
+export function strepen(net, q, stof = () => 0) {
+  const uit = gewoon(net, q),
+    leg = (lang, gat, breed, zij, mag) => {
+      for (let s = net.hap(q, q.a); s + lang < q.lang - net.hap(q, q.e); s += lang + gat)
+        for (const o of zij) {
+          const [x, z, dx, dz] = net.op(q, s + lang / 2, o, false);
+          if (!net.inDorp([x, z]) && mag(stof(x, z))) uit.push([x, z, dx, dz, lang / 2, breed]);
+        }
+    };
+  if (q.s === FIETSPAD) leg(0.9, 2.7, 0.05, [0], (k) => k === ROOD);
+  else if (q.s === WEG && q.h > 2.7) leg(5, 0, 0.06, [0.25 - q.h, q.h - 0.25], (k) => k >= REGIO);
+  return uit;
+}
+function gewoon(net, q) {
   if (q.s !== WEG || q.straat || q.h < 1.6) return [];
   const uit = [],
     [lang, gat, breed] = q.h > 2.7 ? [3, 9, 0.06] : [1, 3, 0.05],
@@ -58,6 +74,7 @@ export function strepen(net, q) {
 export class Strepen {
   constructor(M, net) {
     this.g = new T.Group();
+    this.stof = (x, z) => M.buiten?.stof(x, z) || 0;
     this.mat = new T.RawShaderMaterial({
       glslVersion: T.GLSL3,
       vertexShader: vert,
@@ -80,7 +97,7 @@ export class Strepen {
   erbij(net, wegen) {
     const vakken = new Map();
     for (const q of wegen)
-      for (const s of strepen(net, q)) {
+      for (const s of strepen(net, q, this.stof)) {
         const k = Math.floor(s[0] / VAK) + ',' + Math.floor(s[1] / VAK);
         (vakken.has(k) || vakken.set(k, []), vakken.get(k).push(s));
       }
