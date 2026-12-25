@@ -407,7 +407,6 @@ export const EN = {
   Wagen: 'Trailer',
   Kraan: 'Crane',
   'Schuine vloer': 'Tilted bed',
-  'Kruisje rechts': 'D-pad right',
   'van 8 balen': 'of 8 bales',
   laden: 'load',
   'Baal laden': 'Load a bale',
