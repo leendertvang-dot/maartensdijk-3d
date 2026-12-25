@@ -88,7 +88,7 @@ export function volg(a, kop, dt, wens, trek, rem) {
 
 /** wegen.json ophalen (een keer) en uitpakken naar meters in de wereld */
 export const laadWegen = (M) => (M.wegen ||= M.L.json('wegen.json').then((w) => ({ wegen: leesWegen(w) })));
-const leesWegen = (w) =>
+export const leesWegen = (w) =>
   w.wegen.map(([naam, s, h, a, e, d]) => {
     const P = [[d[0] / 10, -d[1] / 10]];
     for (let i = 2; i < d.length; i += 2) P.push([P[P.length - 1][0] + d[i] / 10, P[P.length - 1][1] - d[i + 1] / 10]);

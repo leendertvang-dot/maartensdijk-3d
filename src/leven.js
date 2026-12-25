@@ -3,6 +3,9 @@
 import { laadModel } from './voertuig.js';
 import { laadWegen } from './weg.js';
 import { Verkeer } from './verkeer.js';
+import { Wegennet } from './wegennet.js';
+import { BuitenVerkeer } from './buitenverkeer.js';
+import { Strepen } from './strepen.js';
 import { Snelweg } from './snelweg.js';
 import { Rijdek } from './rijdek.js';
 import { RijdekBeeld } from './rijdekbeeld.js';
@@ -18,7 +21,7 @@ export class Leven {
   }
   async laad(klein) {
     const { M } = this,
-      [{ wegen }, a27, spoor, model, trekker, klank, stap] = await Promise.all([
+      [{ wegen }, a27, spoor, model, trekker, klank, stap, net] = await Promise.all([
         laadWegen(M),
         M.L.json('a27.json'),
         M.L.json('spoor.json'),
@@ -26,6 +29,8 @@ export class Leven {
         laadModel(M.L, 'trekker'),
         M.L.json('klank.json'),
         M.L.bin('stap.bin'),
+        // lukt dit niet, dan is het alleen stil op de wegen rond het dorp
+        M.L.json('buiten_wegen.json').catch(() => null),
         M.laadDak(),
       ]);
     this.stap = new Uint8Array(stap);
@@ -48,6 +53,12 @@ export class Leven {
       model.eenden.map(([x, y, dx, dy, ruim]) => [x, -y, -0.58, dx, -dy, ruim]),
     );
     M.leven.push(this.verkeer, this.snelweg, this.trein, this.weg);
+    if (net) {
+      M.wegennet = new Wegennet(net, M.I.rand);
+      this.buiten = new BuitenVerkeer(M, M.wegennet, model, klein ? [4, 1] : [8, 3], this.verkeer);
+      this.strepen = new Strepen(M, M.wegennet);
+      M.leven.push(this.buiten, this.strepen);
+    }
     this.klaar = true;
     this.toon(this.aan);
     return this;
@@ -56,14 +67,25 @@ export class Leven {
     this.aan = a;
     if (!this.klaar) return;
     this.verkeer.toon(a);
+    this.buiten?.toon(a);
     this.snelweg.toon(a);
     this.trein.toon(a);
     this.vogels.o.visible = this.eenden.g.visible = a;
   }
+  /** dichtstbijzijnde auto, voor het geluid */
+  dichtbij(x, z) {
+    const a = this.verkeer.dichtbij(x, z);
+    let b = a;
+    for (const q of this.buiten?.stukken || []) {
+      const d = Math.hypot(q.x - x, q.z - z);
+      if (q.auto && (!b || d < b.d)) b = { d, a: q };
+    }
+    return b;
+  }
   /** stilgezet beeld: niets schuift nog, dus ook geen bewegingsonscherpte */
   zet() {
     if (!this.klaar) return;
-    for (const a of this.verkeer.stukken) a.vorig.copy(a.nu);
+    for (const a of [...this.verkeer.stukken, ...(this.buiten?.stukken || [])]) a.vorig.copy(a.nu);
     this.trein.zet();
   }
   /** waar sta je op: 0 zacht, 1 asfalt, 2 klinkers en tegels, 3 grind, 4 zand, 5 water */
@@ -80,6 +102,7 @@ export class Leven {
     const laag = jij && jij.h > 2 ? null : jij;
     this.trein.tik(dt, laag, stil, this.verkeer);
     this.verkeer.tik(dt, laag, stil, this.trein.overweg);
+    this.buiten?.tik(dt, laag, stil);
     this.snelweg.tik(dt, jij);
     this.vogels.tik(dt, bang);
     this.eenden.tik(dt, jij);
