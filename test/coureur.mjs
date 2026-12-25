@@ -55,6 +55,7 @@ export function verkeer() {
       const o = a.q - u.b;
       a.x = u.x - u.dz * o;
       a.z = u.z + u.dx * o;
+      a.r = Math.atan2(-u.dz, u.dx);
     }
     return A;
   };

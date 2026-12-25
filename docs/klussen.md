@@ -85,6 +85,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Geen schokjes in de eerste ronde.** Hoort bij Race 4. Het spel zette elk stuk dorp pas op de videokaart als je het
   voor het eerst zag, dus midden in een bocht. Dat gebeurt nu tijdens het aftellen (Claude). Bestanden: `src/voorladen.js`,
   `test/race.mjs`. Geteld op een computer zonder videokaart, nog niet gevoeld op een echt toestel.
+- `Afgerond` **Niet stilvallen op de A27.** Tikte je in de race iemand aan die bijna even hard reed, dan telde dat als een muur en
+  zakte je van 124 naar 44 km/u. Nu telt alleen het verschil in vaart en rijd je door (Claude). Bestanden: `src/auto.js`,
+  `test/soepelrace.mjs`, `test/race2.mjs`.
 - `Afgerond` **Race over de A27.** Hoort bij Race 1. Vanaf de oprit bij Maartensdijk zeven kilometer over de snelweg naar
   Hilversum, tussen het gewone verkeer door (Claude). Bestanden: `src/racebaan.js`, `src/race.js`.
 - `Afgerond` **Race 2: racen met alle voertuigen.** Wens van Wim. Je kiest eerst een voertuig: auto, trekker, fiets, helikopter,
@@ -131,7 +134,8 @@ een geclaimde taak eruit:
   nu tot de rand van Hilversum en in Lage Vuursche, met straatnamen, verkeer, strepen en kaart. Het land komt pas binnen als je
   die kant op gaat of de grote kaart opent. Bestanden: `bouw/noord.py`, `src/noord.js`, `src/buiten.js`, `src/wegennet.js`,
   `src/kaartland.js`, `test/noord.mjs`.
-- `Nieuw` **Wegwijzers in het land rond Maartensdijk.** De plekken staan in de BGT (laag `bord`, soort `wegwijzer`), de tekst niet.
+- `Aan het werk` (Claude, branch `claude/wegwijzers`, sinds 25-12-2026) **Wegwijzers in het land rond Maartensdijk.** De plekken
+  staan in de BGT (laag `bord`, soort `wegwijzer`), de tekst niet.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -182,7 +186,7 @@ een geclaimde taak eruit:
   eigen gevel, op maat van oude en nieuwe foto's: elk raam met zijn ruitjes, luiken, muurankers, strekken en staldeuren. Een
   ervan, met het hoogste voorhuis van het dorp, stond er als kale stal. Ook negen kleinere rieten huizen gingen mee (Claude).
   Bestanden: `bouw/riet.py`, `bouw/boerderij.py`, `src/wereld.js`, `test/boerderij.mjs`. De achterkanten zijn een aanname.
-- `Nieuw` **De voorgevel van de witte boerderij in het eerste stuk van de Dorpsweg.** In het echt zit de voordeur links en staan er
+- `Aan het werk` (Claude, branch `claude/witte-gevel`, sinds 25-12-2026) **De voorgevel van de witte boerderij in het eerste stuk van de Dorpsweg.** In het echt zit de voordeur links en staan er
   vijf ramen van 3x4 ruiten, met drie zwarte blokken boven elk raam en zwarte blokken op de hoeken. Nu zit de deur in het midden,
   tussen zes ramen. Dit stuk komt uit de eerste scene (`bouw/d1.py`) en staat in de maatlat, dus alleen als het er minstens zo
   goed uitziet.
@@ -309,7 +313,7 @@ een geclaimde taak eruit:
 - `Nieuw` **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
   balenwagen (`src/kar.js`, `src/boer.js`). Open: de kipper van de trekker op de Dorpsweg er ook achter kunnen hangen, en
   kiezen welke van de twee je wilt.
-- `Nieuw` **Even water na een verre sprong.** De rest van het dorp laadt pas na de start (`laadRest` in `src/motor.js`). Wie in de
+- `Aan het werk` (Claude, branch `claude/eerst-hier`, sinds 25-12-2026) **Even water na een verre sprong.** De rest van het dorp laadt pas na de start (`laadRest` in `src/motor.js`). Wie in de
   eerste tellen via de kaart ver weg springt, ziet daar water met losse struiken tot dat stuk er is. Laad het stuk waar je heen
   gaat eerst, en laat de waas van `spring` in `src/app.js` staan tot het er is. Hetzelfde zie je in `npm run beeld` bij de tweede
   plek; met `ALLES=1` niet.
