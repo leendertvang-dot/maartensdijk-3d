@@ -311,7 +311,7 @@ een geclaimde taak eruit:
 - `Nieuw` **Kipper achter je eigen trekker.** Aankoppelen, meesturen, botsen en ermee achteruit rijden is er al, voor de
   balenwagen (`src/kar.js`, `src/boer.js`). Open: de kipper van de trekker op de Dorpsweg er ook achter kunnen hangen, en
   kiezen welke van de twee je wilt.
-- `Nieuw` **Even water na een verre sprong.** De rest van het dorp laadt pas na de start (`laadRest` in `src/motor.js`). Wie in de
+- `Aan het werk` (Claude, branch `claude/eerst-hier`, sinds 25-12-2026) **Even water na een verre sprong.** De rest van het dorp laadt pas na de start (`laadRest` in `src/motor.js`). Wie in de
   eerste tellen via de kaart ver weg springt, ziet daar water met losse struiken tot dat stuk er is. Laad het stuk waar je heen
   gaat eerst, en laat de waas van `spring` in `src/app.js` staan tot het er is. Hetzelfde zie je in `npm run beeld` bij de tweede
   plek; met `ALLES=1` niet.
