@@ -55,6 +55,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                            |
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                      |
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                   |
+| `samenspel.js`              | Samen spelen via internet: jouw plek de lijn op, de anderen in beeld                     |
+| `samen.js`                  | Kamercodes, berichten nakijken en vloeiend volgen; weet niets van internet of beeld      |
+| `verbinding.js`             | De lijn tussen de spelers (WebRTC via PeerJS): kamer maken, meedoen, doorgeven           |
+| `gasten.js`                 | De andere spelers in beeld, met naambordje en schaduw                                    |
+| `samenscherm.js`            | Het venster van samen spelen                                                             |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat          |
 | `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                       |
 | `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen              |
@@ -199,6 +204,8 @@ Een huis aanpassen gaat zo:
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
+- `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.
+  `MOB=1` geeft de tweede een telefoon, `BEELD=0` slaat de beelden over. Beelden in `werk/samen_*.png`.
 - `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
   Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
 - `test/beeld.mjs` meldt per plek het aantal driehoeken en tekenopdrachten. Zet die getallen in je pull request als je aan
@@ -279,7 +286,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
 - De belichting past zich aan de plek aan. Vergelijk helderheid daarom nooit met een enkel beeld direct na een sprong:
   `test/beeld.mjs` wacht daar zelf op.
 - Alles wat beweegt heeft een nummer dat in de alfa van de kleurbuffer staat (`1 - nummer / 255`), zodat `beeld.js` weet
-  hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8, 27 tot 31 en 35 tot 38 de voetballers, 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
+  hoe het schoof. Nummers: 1 auto, 2 helikopter, 3 tot 7 verkeer, 8, 27 tot 31 en 35 tot 38 de voetballers (buiten een wedstrijd zijn 8 en 27 tot 31 de andere spelers bij samen spelen), 9 tot 12 fietsers, 13 tot 18 rijstroken van de A27, 19
   voor wat snel verandert, zoals een bewegende schaduw, 20 en 21 de treinen, 22 en 23 de trekker en
   zijn kipper, 24 je eigen trekker, 25 de F-35, 26 de voetbal,
   32 de Chinook, 33 het publiek bij het voetbal, 34 je eigen fiets, 39 tot 44 het verkeer op de Tolakkerweg, 45 de parachute. Er is niets meer vrij: verhoog dan `DINGEN` in `beeld.js`. Doorzichtige lagen mogen de alfa niet

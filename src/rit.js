@@ -65,6 +65,21 @@ export const CAMERA = {
   },
 };
 
+/** een nieuw toestel met zijn model; ook voor de voertuigen van wie met je meespeelt, met een eigen bewegingsnummer */
+export async function maakToestel(M, soort, nr) {
+  const model = (naam) => laadModel(M.L, naam);
+  if (soort === 'parachute') return new Springer(M, await model('speler'), nr);
+  const [Soort, naam] = {
+    heli: [Heli, 'helikopter'],
+    f35: [F35, 'f35'],
+    chinook: [Chinook, 'chinook'],
+    auto: [Auto, 'sportwagen'],
+  }[soort] || [Boer, 'trekker'];
+  const v = new Soort(M, await model(naam), ...(soort === 'trekker' ? [await model('leven')] : []));
+  if (nr) v.U.uNr.value = v.nr = nr;
+  return v;
+}
+
 export class Rit {
   constructor({ M, S, kaart, naam }) {
     Object.assign(this, { M, S, kaart, naam });
@@ -80,18 +95,11 @@ export class Rit {
     const q = (this.bezig ||= {});
     return (q[soort] ||= (async () => {
       const { M } = this,
-        lucht = soort === 'heli' || soort === 'f35' || soort === 'chinook',
-        [Soort, model] =
-          { heli: [Heli, 'helikopter'], f35: [F35, 'f35'], chinook: [Chinook, 'chinook'], auto: [Auto, 'sportwagen'] }[
-            soort
-          ] || [];
+        lucht = soort === 'heli' || soort === 'f35' || soort === 'chinook';
       this.wegen ||= (await laadWegen(M)).wegen;
       await M.laadDak();
-      let v;
-      if (soort === 'trekker') v = new Boer(M, await laadModel(M.L, 'trekker'), await laadModel(M.L, 'leven'));
-      else if (soort === 'parachute') v = new Springer(M, await laadModel(M.L, 'speler'));
-      else {
-        v = new Soort(M, await laadModel(M.L, model));
+      const v = await maakToestel(M, soort);
+      if (lucht || soort === 'auto') {
         v.k = new Klokken(lucht ? 1024 : 512, lucht ? 320 : 256, this.kaart, M.I.rand);
         v.U.tScherm.value = v.k.t;
       }

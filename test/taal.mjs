@@ -46,6 +46,8 @@ for (const f of fs.readdirSync(path.join(WORTEL, 'src'))) {
     const a = s.indexOf(naam);
     if (a >= 0) for (const z of tekst(s.slice(a, s.indexOf(eind, a)))) bij(z, f);
   };
+  if (f === 'samenscherm.js') lijst('REDEN = {', '\n  };');
+  if (f === 'samen.js') for (const [, z] of s.matchAll(/^ {2}\['([^']+)', '#/gm)) bij(z, f);
   if (f === 'app.js') {
     lijst('const HULP = {', '\n};');
     lijst('HULP.chinook = tik', '];\n');

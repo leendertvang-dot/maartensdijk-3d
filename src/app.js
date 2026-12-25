@@ -24,6 +24,9 @@ import { Kerk } from './kerk.js';
 import { KerkBeeld } from './kerkbeeld.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
+import { Samenspel } from './samenspel.js';
+import { SamenScherm } from './samenscherm.js';
+import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
@@ -73,6 +76,8 @@ let M,
   rest = null, // belofte dat de rest van het dorp er staat
   OS, // het klavier van het orgel
   MT, // snelheid meten
+  SM, // samen spelen via internet
+  SV, // en het venster daarvan
   pad = null; // standen van de spelcontroller, als die er is
 bijTaal(() => {
   $('#hulp').innerHTML = t(
@@ -454,7 +459,6 @@ async function springUit() {
 }
 async function rijd(soort) {
   if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
-  if (staat !== 'lopen' || R.wacht) return;
   ringStop();
   if (R.v) {
     const zelfde = R.v.soort === soort,
@@ -769,6 +773,26 @@ function openVenster(d) {
 }
 function openMenu() {
   if (!$('dialog[open]')) openVenster($('#menu'));
+}
+// ---- samen spelen ----
+function samen() {
+  if (SV && !$('dialog[open]') && !W && !F.aan) SV.toon();
+}
+/** erheen, een paar meter ervoor zodat je niet in elkaar staat */
+const naarSpeler = ({ x, z }) => {
+  if (!W && !kerkEerst()) spring({ x: x + 2.5, y: -z, k: 90 });
+};
+/** wie vanaf het startscherm meedoet, begint bij degene die de kamer maakte */
+function volgMaker() {
+  const s = SM.gasten.G.get(0)?.volger.rij.at(-1);
+  if (!s || !SM.volg) return;
+  SM.volg = false;
+  // eerst is het gewone begin aan de beurt, dat duurt even
+  if (s[0]) setTimeout(() => naarSpeler({ x: s[2], z: s[4] }), 260);
+}
+/** in een kamer heeft je eigen auto jouw kleur, want zo zien de anderen hem */
+function autoKleur() {
+  R.vloot.auto?.U.uLak.value.set(...KLEUREN[SM.aan ? SM.id : 0][2]);
 }
 // ---- de Dorpskerk en het orgel ----
 const KB = new Kerk();
@@ -1108,6 +1132,8 @@ $('#k_heli').onclick = () => rijd('heli');
 $('#k_f35').onclick = () => rijd('f35');
 $('#k_chinook').onclick = () => rijd('chinook');
 $('#k_ringen').onclick = ringspel;
+$('#k_samen').onclick = samen;
+$('#b_samen').onclick = () => SV?.toon();
 $('#d_spring').onclick = () => {
   parachute();
   doek.focus();
@@ -1209,7 +1235,8 @@ addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyI') return ringspel();
   if (e.code === 'KeyV') return wedstrijd();
-  if (e.code === 'KeyM') openKaart();
+  if (e.code === 'KeyU') samen();
+  else if (e.code === 'KeyM') openKaart();
   else if (e.code === 'KeyF') fiets(!S.fiets);
   else if (e.code === 'KeyR') rijd('auto');
   else if (e.code === 'KeyX') rijd('trekker');
@@ -1708,6 +1735,7 @@ const TOETSEN = [
     ['Wiel', 'dichterbij en verder weg'],
     ['P', 'foto maken'],
     ['M', 'kaart'],
+    ['U', 'samen spelen'],
     ['G', 'geluid aan of uit'],
     ['Esc', 'muis terug'],
   ],
@@ -1764,6 +1792,23 @@ function mini() {
   mk.fillRect(0, 0, 336, 336);
   mk.imageSmoothingQuality = 'high';
   mk.drawImage(kb, 168 - x * s, 168 - y * s, b * s, h * s);
+  if (SM?.aan)
+    for (const p of SM.spelers.slice(1)) {
+      if (p.x === undefined || p.soort === 'weg') continue;
+      // wie buiten het kaartje is, staat op de rand
+      let dx = (p.x - S.x) * s,
+        dy = (p.z - S.z) * s;
+      const r = Math.max(1, Math.hypot(dx, dy) / 150);
+      dx /= r;
+      dy /= r;
+      mk.beginPath();
+      mk.arc(168 + dx, 168 + dy, 11, 0, 7);
+      mk.fillStyle = p.kleur;
+      mk.strokeStyle = '#fff';
+      mk.lineWidth = 4;
+      mk.fill();
+      mk.stroke();
+    }
   mk.save();
   mk.translate(168, 168);
   mk.rotate(-S.kijk);
@@ -1896,6 +1941,7 @@ function lus(nu) {
   if (!W && !KB.binnen) voetbal(dt);
   const p = W ? speelWedstrijd(dt) : R.v && R.tik(dt);
   ringBij(dt);
+  SM?.tik(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
   else if (OS.open) {
@@ -1949,7 +1995,8 @@ function leef(dt) {
       ] || [9, 3, 3],
     stil = M.vloot
       .filter((q) => q !== v && q.g.visible && q.staat !== false)
-      .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }));
+      .map((q) => ({ x: q.x, z: q.z, maat: maat(q) }))
+      .concat(SM?.aan ? SM.gasten.hindernissen() : []);
   V.tik(
     dt,
     vliegt
@@ -2080,6 +2127,42 @@ function leef(dt) {
           );
       },
     });
+    // de test zoekt met window.__samen op een eigen server
+    SM = new Samenspel(
+      M,
+      $('#bordjes'),
+      () => ({ M, S, R, weg: !!W || KB.binnen || staat !== 'lopen' }),
+      {
+        erbij(id) {
+          melding(t('{0} doet mee', t(KLEUREN[id][0])), 2600);
+          volgMaker();
+        },
+        eraf: (id) => melding(t('{0} is weg', t(KLEUREN[id][0])), 2600),
+        eind(reden) {
+          SV.eind(reden);
+          if (!SV.d.open) melding($('#sm_fout').textContent, 5000);
+        },
+        anders() {
+          SV.bij();
+          autoKleur();
+        },
+      },
+      window.__samen,
+    );
+    SV = new SamenScherm({
+      spel: SM,
+      open: openVenster,
+      afst: (p) => afst({ x: p.x, y: -p.z }),
+      naar: naarSpeler,
+      binnen() {
+        autoKleur();
+        if (staat !== 'begin') return;
+        SM.volg = SM.id > 0;
+        if (SM.volg) SV.d.close();
+        begin(plek, false);
+        volgMaker();
+      },
+    });
     TR = new Trailer(
       $('#film'),
       { M, R, V, route: P.route },
@@ -2142,6 +2225,8 @@ function leef(dt) {
     b.onclick = (e) => begin(plek, e.detail > 0);
     $('#anders').hidden = false;
     setTimeout(() => $('#waas').classList.add('weg'), 120);
+    const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);
+    if (kamer) SV.toon(kamer);
     rest = M.laadRest().then(
       async () => {
         // de rest vast ophalen zodra het dorp er staat, dan is instappen direct
@@ -2182,6 +2267,7 @@ function leef(dt) {
       OS,
       RG,
       RS,
+      SM,
       get LB() {
         return LB;
       },

@@ -20,9 +20,9 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   meng = (a, b, t) => a + (b - a) * t;
 
 export class Springer extends Voertuig {
-  /** model = de pop uit speler.bin */
-  constructor(M, model) {
-    super(M, model, 45);
+  /** model = de pop uit speler.bin, nr voor de bewegingsvector */
+  constructor(M, model, nr = 45) {
+    super(M, model, nr);
     this.soort = 'parachute';
     this.lucht = true;
     this.spiegelt = false;

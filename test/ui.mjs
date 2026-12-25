@@ -67,6 +67,7 @@ else {
     '#b_voetbal',
     '#b_rond',
     '#b_film',
+    '#b_samen',
     '#plekstart',
   ]) {
     await druk('Tab');
@@ -76,7 +77,7 @@ else {
   await focus('#kies');
   await druk('Escape');
   await focus('#plekstart');
-  for (let i = 0; i < 10; i++) await druk('Shift+Tab');
+  for (let i = 0; i < 11; i++) await druk('Shift+Tab');
   await focus('#loop');
   await druk('Enter');
   assert.equal(await p.evaluate(() => !!document.pointerLockElement), false);
@@ -216,6 +217,8 @@ if (mob) {
   await druk('m');
   await stap(1);
   assert.equal(await p.evaluate(() => __md.S.snelheid), 0);
+  await druk('Tab');
+  await focus('#k_samen');
   await druk('Tab');
   await focus('#k_kaart');
   await druk('Enter');

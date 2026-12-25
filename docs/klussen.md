@@ -17,10 +17,13 @@ een geclaimde taak eruit:
 
 ## Eerst
 
-- `Aan het werk` (Claude, branch `claude/samen-spelen`, sinds 25-12-2026) **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. De een maakt een kamer, de ander komt erin
-  met een code of link. Je ziet elkaar lopen, fietsen, rijden en vliegen. Alleen met mensen die de code kregen: geen lijst van
-  kamers, geen echte namen, geen chat. Zonder verbinding speel je gewoon alleen verder. Er is nog geen server, dus dit
-  verandert de architectuur: pas `docs/sdd.md` mee aan.
+- `Afgerond` **Samen spelen via internet 1: elkaar zien (hoge prioriteit).** Wens van Wim. Knop Samen, toets U: maak een kamer en
+  geef de code of de link door. Tot zes spelers zien elkaar lopen, fietsen, rijden, vliegen en springen, elk in een eigen kleur
+  met een bordje erboven, en op het kaartje. Verkeer en dieren zijn bij ieder anders, en je kunt door elkaar heen (Claude).
+  Bestanden: `src/samenspel.js`, `src/samen.js`, `src/verbinding.js`, `src/gasten.js`, `src/samenscherm.js`. Getest met twee
+  browsers op een computer, nog niet tussen twee huizen.
+- `Nieuw` **Samen spelen proberen tussen twee huizen.** Een op wifi en een op mobiel internet. Sommige netwerken laten geen
+  rechtstreekse verbinding toe. Gebeurt dat vaak, dan is een eigen doorgeefserver nodig, en die kost geld.
 - `Nieuw` **Samen spelen via internet 2: samen iets doen.** Wens van Wim. Tegen elkaar racen, en daarna voetballen en het
   ringenspel. Na Samen spelen 1 en Race 1.
 - `Nieuw` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim: een snelle arcaderace, met turbo, driften, springen over
