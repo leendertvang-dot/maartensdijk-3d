@@ -35,7 +35,7 @@ import { KerkBeeld } from './kerkbeeld.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
-import { FASE } from './samenrace.js';
+import { FASE, RINGEN } from './samenrace.js';
 import { SamenScherm } from './samenscherm.js';
 import { geheugen, klaar, kleiner, terug } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
@@ -959,7 +959,13 @@ function ringspel() {
   ringStop();
   RS.kiezen();
 }
-async function ringBegin(n) {
+/** samen: ook de anderen in de kamer uitnodigen */
+async function ringBegin(n, samen = false) {
+  if (!samen) return ringNaar(n);
+  SM.race.roep(SM.id, RINGEN + n, performance.now());
+  await samenNaar(RINGEN + n);
+}
+async function ringNaar(n, samen = null) {
   RL.stop();
   if (R.v?.soort !== 'f35') {
     if (R.v) R.klaar();
@@ -968,8 +974,10 @@ async function ringBegin(n) {
     S.zet(p.x, -p.y, 0);
     if (!(await stapIn('f35'))) return;
   }
+  // de anderen kunnen het intussen hebben afgezegd
+  if (samen && !SM.race.bezig) return;
   R.uit = false;
-  R.v.inLucht(RG.begin(n, (x, z) => M.hoogte(x, z)));
+  R.v.inLucht(RG.begin(n, (x, z) => M.hoogte(x, z), samen));
   R.R.begin(R.v);
   S.stop();
   waas();
@@ -979,15 +987,22 @@ async function ringBegin(n) {
 }
 function ringStop() {
   if (!RG?.aan) return;
+  if (RG.samen) SM.race.stop();
   RG.stop();
   RS.eind();
 }
 /** een beeld van het ringenspel, nadat het toestel bewogen is */
 function ringBij(dt) {
+  RS.bij();
   if (!RG.aan) return;
   const { v } = R;
   if (v?.soort !== 'f35' || v.landt) return ringStop();
   RG.tik(dt, v.midden);
+  if (RG.aan && RG.samen) {
+    // tot de start vliegt iedereen even hard, naast elkaar
+    if (RG.fase === 'aftellen') v.volg(RG.startplek);
+    SM.race.ver(RG.punten);
+  }
   if (RG.aan) RS.toon(RG);
 }
 // ---- race ----
@@ -1004,15 +1019,17 @@ function racen() {
 async function raceBegin(n, samen = false) {
   if (!samen) return raceNaar(n);
   SM.race.roep(SM.id, n, performance.now());
-  await raceSamen(n);
+  await samenNaar(n);
 }
-/** naar de start van een race via internet; lukt dat niet, dan hoeven de anderen niet te wachten */
-async function raceSamen(n) {
-  const { race } = SM;
-  await raceNaar(n, {
+/** naar de start van een race of ringenspel via internet; lukt dat niet, dan hoeven de anderen niet te wachten */
+async function samenNaar(n) {
+  const { race } = SM,
+    ring = n >= RINGEN;
+  await (ring ? ringNaar : raceNaar)(ring ? n - RINGEN : n, {
     plek: (SM.id + n) % 6,
     tel: () => race.tel(performance.now()),
     opkomst: () => race.opkomst,
+    plaats: () => `${race.uitslag.findIndex((a) => a.ik) + 1}/${race.uitslag.length}`,
     anderen: () =>
       race.anderen
         .filter((a) => a.fase >= FASE.klaar)
@@ -1021,12 +1038,19 @@ async function raceSamen(n) {
           return { s: a.ver, klaar: a.tijd, x: g?.x ?? 1e6, z: g?.z ?? 1e6 };
         }),
   });
-  if (RC.aan && RC.samen) race.staat();
+  if (ring ? RG.aan && RG.samen : RC.aan && RC.samen) race.staat();
   else race.stop();
 }
 /** wie er meedeed, op volgorde, voor de uitslag */
 const raceRijen = () => {
-  const L = SM.race.uitslag.map(({ id, tijd, ik }) => ({ naam: KLEUREN[id][0], kleur: KLEUREN[id][1], tijd, ik }));
+  const L = SM.race.uitslag.map(({ id, fase, tijd, ver, ik }) => ({
+    naam: KLEUREN[id][0],
+    kleur: KLEUREN[id][1],
+    klaar: fase === FASE.binnen,
+    tijd,
+    punten: ver,
+    ik,
+  }));
   // is de kamer dicht, dan blijft staan wat je het laatst wist
   return (raceRijen.laatst = L.length ? L : raceRijen.laatst || []);
 };
@@ -1037,11 +1061,16 @@ function uitnodigingPlek() {
   if (el.parentNode !== waar) waar.append(el);
 }
 function nodigUit(id, n) {
-  const mag = id !== null && !!RACES[n];
+  const wat = n >= RINGEN ? LEVELS[n - RINGEN] : RACES[n],
+    mag = id !== null && !!wat;
   $('#uitnodiging').hidden = !mag;
   uitnodigingPlek();
   if (!mag) return;
-  $('#un_tekst').textContent = t('{0} wil racen: {1}', t(KLEUREN[id][0]), t(RACES[n].naam));
+  $('#un_tekst').textContent = t(
+    n >= RINGEN ? '{0} wil ringen vliegen: {1}' : '{0} wil racen: {1}',
+    t(KLEUREN[id][0]),
+    t(wat.naam),
+  );
   G.raceTel(2);
 }
 function uitnodiging(ja) {
@@ -1056,7 +1085,7 @@ function uitnodiging(ja) {
   ringStop();
   raceStop();
   const n = SM.race.ja(SM.id, performance.now());
-  if (n !== null) raceSamen(n);
+  if (n !== null) samenNaar(n);
 }
 async function raceNaar(n, samen = null) {
   const wat = RACES[n],
@@ -2436,12 +2465,17 @@ function leef(dt) {
         },
         klaar(uitslag) {
           RS.eind();
+          if (uitslag.samen) {
+            SM.race.binnen(uitslag.duur, uitslag.punten);
+            uitslag.wie = raceRijen;
+          }
           RS.uitslag(uitslag);
         },
       },
       new RingBeeld(M),
     );
-    RS = new RingScherm({ levels: LEVELS, bewaar, open: openVenster, kies: ringBegin, stop: ringStop });
+    const inKamer = () => SM?.aan && SM.spelers.length > 1;
+    RS = new RingScherm({ levels: LEVELS, bewaar, open: openVenster, kies: ringBegin, stop: ringStop, kamer: inKamer });
     const seinen = {
       tel(n) {
         roep(n || t('Start!'), 800);
@@ -2501,7 +2535,7 @@ function leef(dt) {
       open: openVenster,
       kies: raceBegin,
       stop: raceStop,
-      kamer: () => SM?.aan && SM.spelers.length > 1,
+      kamer: inKamer,
     });
     $('#un_ja').onclick = () => uitnodiging(true);
     $('#un_nee').onclick = () => uitnodiging(false);
@@ -2555,12 +2589,13 @@ function leef(dt) {
           nodig: nodigUit,
           af(reden) {
             raceStop();
+            ringStop();
             melding(
               reden === 'niemand'
-                ? t('Niemand doet mee. Je kunt wel alleen racen.')
+                ? t('Niemand doet mee. Je kunt het wel alleen spelen.')
                 : reden === 'telaat'
-                  ? t('Het laden duurde te lang. De race is al begonnen.')
-                  : t('De race gaat niet door.'),
+                  ? t('Het laden duurde te lang. Ze zijn al begonnen.')
+                  : t('Het gaat niet door.'),
               4500,
             );
           },

@@ -41,91 +41,92 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 
 **De site (`src/`)**
 
-| Bestand                     | Doet                                                                                               |
-| --------------------------- | -------------------------------------------------------------------------------------------------- |
-| `app.js`                    | Startscherm, kaart, menu, toetsen, straatnamen, link naar een plek                                 |
-| `speler.js`                 | Lopen, fietsen, botsen, toetsen, muis en aanraken                                                  |
-| `eigenfiets.js`             | Je eigen fiets: stuur, trappende benen, armen aan het stuur en de camera erachter                  |
-| `motor.js`                  | Laadt alles, kiest detail per afstand, schaduw, belichting, kwaliteitsstanden (`STAND`)            |
-| `beeld.js`                  | Nabewerking: contactschaduw, opschalen over de tijd, gloed, eindkleur                              |
-| `glsl.js`                   | Gedeelde shadercode voor licht, schaduw en nevel                                                   |
-| `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                                    |
-| `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                          |
-| `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js` |
-| `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                          |
-| `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                           |
-| `torenklok.js`              | De wijzers op de Dorpskerk, op de echte tijd                                                       |
-| `groen.js`                  | Bomen, struiken, heggen, gras                                                                      |
-| `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                            |
-| `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                                |
-| `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                             |
-| `samenspel.js`              | Samen spelen via internet: jouw plek de lijn op, de anderen in beeld                               |
-| `samen.js`                  | Kamercodes, berichten nakijken en vloeiend volgen; weet niets van internet of beeld                |
-| `verbinding.js`             | De lijn tussen de spelers (WebRTC via PeerJS): kamer maken, meedoen, doorgeven                     |
-| `gasten.js`                 | De andere spelers in beeld, met naambordje en schaduw                                              |
-| `medespeler.js`             | Iemand anders te voet of in een voertuig in beeld, voor samen spelen en de race                    |
-| `samenscherm.js`            | Het venster van samen spelen                                                                       |
-| `samenrace.js`              | Tegen elkaar racen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld   |
-| `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                    |
-| `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                                 |
-| `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen                        |
-| `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                                         |
-| `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                                    |
-| `ringen.js`                 | Ringenspel met de F-35: de tien levels, de punten en de tijd; weet niets van beeld                 |
-| `ringbeeld.js`              | De ringen in beeld                                                                                 |
-| `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                          |
-| `race.js`                   | De race: tegenstanders, ronden, plaats, tijd en schansen; weet niets van beeld                     |
-| `luchtrace.js`              | Race door ringen met de helikopter, Chinook en F-35: parcoursen, tegenstanders en straftijd        |
-| `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                   |
-| `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                       |
-| `racescherm.js`             | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                              |
-| `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar                   |
-| `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                                  |
-| `valscherm.js`              | Het doek en de lijnen van de parachute, in code gemaakt                                            |
-| `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: doelen, bal, dribbelen, schieten, uit              |
-| `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen                |
-| `spelers.js`                | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling                 |
-| `kerk.js`                   | De Dorpskerk van binnen: waar je loopt, waar je tegenaan stoot, en de deur                         |
-| `kerkbeeld.js`              | Muren, gewelf, banken en orgel in beeld, met eigen licht (`Motor.zaal`)                            |
-| `orgel.js`                  | Toetsen, registers en wijsjes van het orgel; weet niets van beeld of geluid                        |
-| `orgelscherm.js`            | Het klavier in beeld, met registers, voorspelen en meespelen                                       |
-| `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                               |
-| `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                              |
-| `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                 |
-| `wegennet.js`               | Straatnamen, kruispunten en routes buiten het dorp, zonder beeld                                   |
-| `buitenverkeer.js`          | Auto's en fietsers buiten het dorp, altijd bij jou in de buurt                                     |
-| `strepen.js`                | Witte strepen op de wegen buiten het dorp                                                          |
-| `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad           |
-| `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is                 |
-| `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen                         |
-| `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                          |
-| `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                           |
-| `maaier.js`, `snippers.js`  | De schijvenmaaier achter je trekker: opzij draaien, zakken, maaien; en het gras dat wegvliegt      |
-| `maaiklus.js`               | Maaien op het scherm: knop, uitleg, teller en kaart; `balenklus.js` verdeelt de toetsen            |
-| `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen               |
-| `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen                      |
-| `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                 |
-| `kraan.js`                  | Het rekenwerk van de kraan: hoe staan giek en arm, en hoe komt hij daar                            |
-| `baalbeeld.js`              | Hoe de balen eruitzien, met hun schaduw                                                            |
-| `balenklus.js`              | Balen halen op het scherm: knoppen, toetsen, teller, uitleg en stippen op de kaart                 |
-| `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp                    |
-| `snelweg.js`                | Verkeer op de A27, dat remt voor wie er rijdt, en het geluidsscherm                                |
-| `rijdek.js`                 | De A27 met afslagen: hoogte, vangrails en waar je rijdt; vraag altijd met je hoogte erbij          |
-| `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                           |
-| `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                                 |
-| `bovenleiding.js`           | De betonnen spitsbogen over het spoor, met draagkabel, rijdraad en hangers                         |
-| `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                                 |
-| `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is                 |
-| `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                                  |
-| `motorklank.js`             | Het geluid van je eigen auto: motor, starten, schakelen, turbo en banden                           |
-| `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                          |
-| `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                   |
-| `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                              |
-| `soepel.js`                 | Rekenwerk achter de automatische beeldkwaliteit, en wat je computer de vorige keer aankon          |
-| `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                               |
-| `pad.js`                    | Spelcontroller                                                                                     |
-| `taal.js`, `engels.js`      | Vertalen, en de Engelse zinnen                                                                     |
-| `laad.js`                   | Laden en uitpakken in workers                                                                      |
+| Bestand                     | Doet                                                                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `app.js`                    | Startscherm, kaart, menu, toetsen, straatnamen, link naar een plek                                                 |
+| `speler.js`                 | Lopen, fietsen, botsen, toetsen, muis en aanraken                                                                  |
+| `eigenfiets.js`             | Je eigen fiets: stuur, trappende benen, armen aan het stuur en de camera erachter                                  |
+| `motor.js`                  | Laadt alles, kiest detail per afstand, schaduw, belichting, kwaliteitsstanden (`STAND`)                            |
+| `beeld.js`                  | Nabewerking: contactschaduw, opschalen over de tijd, gloed, eindkleur                                              |
+| `glsl.js`                   | Gedeelde shadercode voor licht, schaduw en nevel                                                                   |
+| `wereld.js`                 | Materiaal van gebouwen en straten, ramen met een kamer erachter                                                    |
+| `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                                          |
+| `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js`                 |
+| `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                                          |
+| `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                                           |
+| `torenklok.js`              | De wijzers op de Dorpskerk, op de echte tijd                                                                       |
+| `groen.js`                  | Bomen, struiken, heggen, gras                                                                                      |
+| `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                                            |
+| `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                                                |
+| `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                                             |
+| `samenspel.js`              | Samen spelen via internet: jouw plek de lijn op, de anderen in beeld                                               |
+| `samen.js`                  | Kamercodes, berichten nakijken en vloeiend volgen; weet niets van internet of beeld                                |
+| `verbinding.js`             | De lijn tussen de spelers (WebRTC via PeerJS): kamer maken, meedoen, doorgeven                                     |
+| `gasten.js`                 | De andere spelers in beeld, met naambordje en schaduw                                                              |
+| `medespeler.js`             | Iemand anders te voet of in een voertuig in beeld, voor samen spelen en de race                                    |
+| `samenscherm.js`            | Het venster van samen spelen                                                                                       |
+| `samenrace.js`              | Tegen elkaar racen of ringen vliegen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld |
+| `samenlijst.js`             | De spelers in de uitslag van een race of ringenspel via internet                                                   |
+| `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                    |
+| `stappen.js`                | Beweging in kleine stappen rekenen, ook als de beelden traag komen                                                 |
+| `f35.js`                    | De F-35: hangen, vliegen op de vleugels, landen, straalpijp, klep en wielen                                        |
+| `flares.js`                 | Flares, rook, opgejaagd stof en vleugelstrepen van de F-35                                                         |
+| `helm.js`                   | De groene meters in de helm van de F-35-vlieger                                                                    |
+| `ringen.js`                 | Ringenspel met de F-35: de tien levels, de punten en de tijd; weet niets van beeld                                 |
+| `ringbeeld.js`              | De ringen in beeld                                                                                                 |
+| `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                                          |
+| `race.js`                   | De race: tegenstanders, ronden, plaats, tijd en schansen; weet niets van beeld                                     |
+| `luchtrace.js`              | Race door ringen met de helikopter, Chinook en F-35: parcoursen, tegenstanders en straftijd                        |
+| `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                                   |
+| `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                                       |
+| `racescherm.js`             | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                                              |
+| `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar                                   |
+| `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                                                  |
+| `valscherm.js`              | Het doek en de lijnen van de parachute, in code gemaakt                                                            |
+| `voetbal.js`                | Het voetbalveld op het plein van de Kingschool: doelen, bal, dribbelen, schieten, uit                              |
+| `wedstrijd.js`              | Regels, tegenstanders en keepers van een wedstrijd; weet niets van beeld of knoppen                                |
+| `spelers.js`                | De voetballers en het publiek in beeld, de camera langs de zijlijn en de herhaling                                 |
+| `kerk.js`                   | De Dorpskerk van binnen: waar je loopt, waar je tegenaan stoot, en de deur                                         |
+| `kerkbeeld.js`              | Muren, gewelf, banken en orgel in beeld, met eigen licht (`Motor.zaal`)                                            |
+| `orgel.js`                  | Toetsen, registers en wijsjes van het orgel; weet niets van beeld of geluid                                        |
+| `orgelscherm.js`            | Het klavier in beeld, met registers, voorspelen en meespelen                                                       |
+| `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                                               |
+| `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                                              |
+| `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                                 |
+| `wegennet.js`               | Straatnamen, kruispunten en routes buiten het dorp, zonder beeld                                                   |
+| `buitenverkeer.js`          | Auto's en fietsers buiten het dorp, altijd bij jou in de buurt                                                     |
+| `strepen.js`                | Witte strepen op de wegen buiten het dorp                                                                          |
+| `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad                           |
+| `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is                                 |
+| `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen                                         |
+| `land.js`                   | Weiland van de boerderij: hoog, gemaaid of op rijen; weet niets van beeld                                          |
+| `landbeeld.js`              | De grond en de rijen hooi van dat weiland; de sprieten tekent `groen.js`                                           |
+| `maaier.js`, `snippers.js`  | De schijvenmaaier achter je trekker: opzij draaien, zakken, maaien; en het gras dat wegvliegt                      |
+| `maaiklus.js`               | Maaien op het scherm: knop, uitleg, teller en kaart; `balenklus.js` verdeelt de toetsen                            |
+| `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
+| `balen.js`                  | Balen in het land en op het erf: laden, vervoeren, kiepen, rollen en wegduwen                                      |
+| `balenwagen.js`             | De balenwagen: kiepvloer, hek, steunpoten en waar de kraan bij kan                                                 |
+| `kraan.js`                  | Het rekenwerk van de kraan: hoe staan giek en arm, en hoe komt hij daar                                            |
+| `baalbeeld.js`              | Hoe de balen eruitzien, met hun schaduw                                                                            |
+| `balenklus.js`              | Balen halen op het scherm: knoppen, toetsen, teller, uitleg en stippen op de kaart                                 |
+| `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp                                    |
+| `snelweg.js`                | Verkeer op de A27, dat remt voor wie er rijdt, en het geluidsscherm                                                |
+| `rijdek.js`                 | De A27 met afslagen: hoogte, vangrails en waar je rijdt; vraag altijd met je hoogte erbij                          |
+| `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                                           |
+| `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                                                 |
+| `bovenleiding.js`           | De betonnen spitsbogen over het spoor, met draagkabel, rijdraad en hangers                                         |
+| `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                                                 |
+| `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is                                 |
+| `geluid.js`                 | Alle geluid, gemaakt met WebAudio                                                                                  |
+| `motorklank.js`             | Het geluid van je eigen auto: motor, starten, schakelen, turbo en banden                                           |
+| `rondleiding.js`            | Acht plekken met tekst en bron, te voet of als rondvlucht                                                          |
+| `trailer.js`                | De film op het startscherm: scènes, camera, auto op de laan en opnemen als video                                   |
+| `foto.js`, `meting.js`      | Fotostand en de knop Meet de snelheid                                                                              |
+| `soepel.js`                 | Rekenwerk achter de automatische beeldkwaliteit, en wat je computer de vorige keer aankon                          |
+| `liggend.js`                | Op de telefoon liggend spelen: volledig scherm en de draaiaanwijzing                                               |
+| `pad.js`                    | Spelcontroller                                                                                                     |
+| `taal.js`, `engels.js`      | Vertalen, en de Engelse zinnen                                                                                     |
+| `laad.js`                   | Laden en uitpakken in workers                                                                                      |
 
 **De wereld (`bouw/`)**, in volgorde van gebruik
 
@@ -253,6 +254,7 @@ Een huis aanpassen gaat zo:
   `MOB=1` geeft de tweede een telefoon, `BEELD=0` slaat de beelden over. Beelden in `werk/samen_*.png`.
 - `node test/samenrace.mjs` laat twee bezoekers tegen elkaar racen, op trekkers of met `MOB=1` in de helikopter. Eerst rekent
   hij het uitnodigen en starten na met een slechte lijn. De bezoekers zelf staan in `test/bezoekers.mjs`.
+- `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
   `MOB=1` als telefoon. Beelden in `werk/race_*.png`.

@@ -937,10 +937,10 @@ button {
 :is(#ringuit, #raceuit) [hidden] {
   display: none;
 }
-#racestand [hidden] {
+:is(#racestand, #ringstand) [hidden] {
   display: none;
 }
-#ck_plaats {
+:is(#ck_plaats, #rg_plaats) {
   background: var(--bord);
   color: var(--wit);
 }
@@ -2055,7 +2055,7 @@ summary {
     display: none;
   }
 }
-#ck_samen {
+.metkamer {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -2063,22 +2063,22 @@ summary {
   margin-top: 6px;
   font-weight: 650;
 }
-#ck_samen[hidden] {
+.metkamer[hidden] {
   display: none;
 }
-#ck_samen input {
+.metkamer input {
   width: 21px;
   height: 21px;
   accent-color: var(--bord);
 }
-#cu_samen {
+.kameruitslag {
   display: grid;
   gap: 5px;
   margin-top: 12px;
   padding: 0;
   list-style: none;
 }
-#cu_samen li {
+.kameruitslag li {
   display: flex;
   justify-content: space-between;
   padding: 9px 13px 6px;
