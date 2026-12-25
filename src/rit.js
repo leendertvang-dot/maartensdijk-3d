@@ -119,7 +119,9 @@ export class Rit {
     }));
   }
   /** dichtstbijzijnde plek op de rechterweghelft waar dit voertuig past; de trekker mag ook in het weiland staan */
-  wegplek(x, z, kijk, a = this.vloot.auto) {
+  wegplek(x, z, kijk, a = this.vloot.auto, h) {
+    const op = this.M.dek?.wegplek(x, z, h, kijk);
+    if (op) return op;
     const K = [],
       // hij moet er ook weg kunnen rijden; met een kar erachter kom je een doodlopend stukje niet zomaar weer uit
       ver = a.aan ? [3.5, 7, 10.5] : [3.5],
@@ -184,9 +186,9 @@ export class Rit {
     if (d > (v.lucht ? 60 : 40) || v.buiten || (v.lucht && !v.staat)) {
       const p = v.lucht
         ? v.vrijePlek(S.x - Math.sin(S.kijk) * v.voorJe, S.z - Math.cos(S.kijk) * v.voorJe, 220)
-        : this.wegplek(S.x, S.z, S.kijk, v);
+        : this.wegplek(S.x, S.z, S.kijk, v, S.h);
       if (!p) return null;
-      v.neerzetten(p[0], p[1], p[2] ?? S.kijk + (v.lucht ? 0.5 : 0));
+      v.neerzetten(p[0], p[1], p[2] ?? S.kijk + (v.lucht ? 0.5 : 0), p[3]);
     }
     v.toon(true);
     v.motor = true;
@@ -317,7 +319,7 @@ export class Rit {
       return 'uit';
     }
     // links ernaast, en er schuin naar kijken
-    S.zet(v.x - c * o - s * 0.4, v.z + s * o - c * 0.4, v.kijk - 0.5);
+    S.zet(v.x - c * o - s * 0.4, v.z + s * o - c * 0.4, v.kijk - 0.5, v.h);
     this.opUit?.(v);
     return 'uit';
   }
@@ -375,6 +377,7 @@ export class Rit {
     S.x = v.x;
     S.z = v.z;
     S.kijk = v.kijk;
+    S.h = v.lucht ? 0 : v.h;
     if (v.lucht) v.k?.heli(v, this.naam(v.x, v.z));
     else v.k?.auto(v, this.naam(v.x, v.z));
     return this.R.tik(dt, v);

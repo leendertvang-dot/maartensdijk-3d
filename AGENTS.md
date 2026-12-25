@@ -53,9 +53,6 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                          |
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js` |
 | `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                          |
-| `wegennet.js`               | Straatnamen, kruispunten en routes buiten het dorp, zonder beeld                                   |
-| `buitenverkeer.js`          | Auto's en fietsers buiten het dorp, altijd bij jou in de buurt                                     |
-| `strepen.js`                | Witte strepen op de wegen buiten het dorp                                                          |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                           |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                      |
 | `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                            |
@@ -91,6 +88,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                               |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                              |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                 |
+| `wegennet.js`               | Straatnamen, kruispunten en routes buiten het dorp, zonder beeld                                   |
+| `buitenverkeer.js`          | Auto's en fietsers buiten het dorp, altijd bij jou in de buurt                                     |
+| `strepen.js`                | Witte strepen op de wegen buiten het dorp                                                          |
 | `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad           |
 | `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is                 |
 | `boer.js`                   | De trekker waar je zelf mee rijdt; rijdt zoals de auto, met eigen getallen                         |
@@ -103,7 +103,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `baalbeeld.js`              | Hoe de balen eruitzien, met hun schaduw                                                            |
 | `balenklus.js`              | Balen halen op het scherm: knoppen, toetsen, teller, uitleg en stippen op de kaart                 |
 | `trekker.js`                | Trekker met kipper: scharnieren om de trekhaak, wielen, bestuurder en zwaailamp                    |
-| `snelweg.js`                | Rijstroken, geluidsscherm en verkeer van de A27                                                    |
+| `snelweg.js`                | Verkeer op de A27, dat remt voor wie er rijdt, en het geluidsscherm                                |
+| `rijdek.js`                 | De A27 met afslagen: hoogte, vangrails en waar je rijdt; vraag altijd met je hoogte erbij          |
+| `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                           |
 | `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                                 |
 | `bovenleiding.js`           | De betonnen spitsbogen over het spoor, met draagkabel, rijdraad en hangers                         |
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                                 |
@@ -157,6 +159,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                            |
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                 |
 | `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG             |
+| `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen, hoogte en bos, uit NWB, TOP10NL en AHN |
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL          |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)     |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                |

@@ -427,6 +427,7 @@ export const EN = {
   'Naar achteren slepen': 'Drag backwards',
   'Stijg eerst op tot {0} meter boven de grond, dan kun je springen.':
     'Climb to {0} metres above the ground first, then you can jump.',
+  'Hier houdt de A27 op. Je rijdt nu terug.': 'The A27 ends here. You are now heading back.',
   'Hier houdt het land op. Vlieg eerst terug, dan kun je springen.':
     'The land ends here. Fly back first, then you can jump.',
   'Springen kan uit een vliegende Chinook. Stap in met K.': 'You can jump from a flying Chinook. Get in with K.',

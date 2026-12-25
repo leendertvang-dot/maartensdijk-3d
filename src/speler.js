@@ -17,6 +17,7 @@ export class Speler {
     this.vz = 0;
     this.fiets = false;
     this.koers = 0; // waar de fiets heen wijst; je blik mag daar los van zijn
+    this.h = 0; // hoogte van de weg waar je op staat
     this.vaart = 0; // snelheid van de fiets, achteruit is negatief
     this.trapt = false;
     this.t = {};
@@ -33,7 +34,7 @@ export class Speler {
   }
   vast(x, z) {
     if (this.zaal) return this.zaal(x, z); // binnen in een gebouw gelden andere muren
-    return this.muur(x, z);
+    return this.muur(x, z, this.h);
   }
   raak(x, z, s = 0.27) {
     for (let k = 0; k < 8; k++) {
@@ -67,7 +68,8 @@ export class Speler {
       }
     return [x, z];
   }
-  zet(x, z, kijk) {
+  zet(x, z, kijk, h = 0) {
+    this.h = h;
     [this.x, this.z] = this.vrij(x, z);
     if (kijk !== undefined) this.kijk = kijk;
     this.koers = this.kijk;
