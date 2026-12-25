@@ -158,6 +158,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hoogte.py`                          | Echte plek en hoogte van bomen uit de open hoogtekaart (AHN)                                  |
 | `schoorsteen.py`                     | Waar de schoorstenen echt staan, uit dezelfde hoogtekaart                                     |
 | `wegfoto.py`                         | Echte kleur van straten en stoepen uit de open luchtfoto                                      |
+| `erffoto.py`                         | Wat er op elk erf ligt: opritten, gras, borders en planten, uit luchtfoto, infrarood en AHN   |
 | `luchtfoto.py`, `boomfoto.py`        | De open luchtfoto ophalen, en daaruit welke bomen altijd groen zijn                           |
 | `bloesem.py`                         | Welke bomen bloeien of rood blad hebben, met de hand van de luchtfoto                         |
 | `werf.py`                            | Het opslagterrein langs het spoor, het zand ernaast en een pad van betonplaten                |
@@ -227,6 +228,7 @@ ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python 
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
 Voor schuren en loodsen doet `python bouw/schuurdak.py` dat, en `python bouw/omgeving.py land` maakt de kleur van de weilanden.
+De tuinen en opritten leest `python bouw/erffoto.py`; zet bij een nieuwe foto dan ook het jaar bovenin dat bestand goed.
 
 Gebruik `snel` zolang gebouwen op hun plek blijven. Reken het licht opnieuw uit als gebouwen, bomen of hoge heggen
 erbij komen of verdwijnen.

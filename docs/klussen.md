@@ -175,10 +175,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Hoge muren zonder raam boven.** Bij 38 huizen was een hoog stuk van de voorkant boven helemaal dicht, onder meer
   in de Prinsessenbuurt, de Dr. J.J.F. Steijlingweg en de Planetenlaan. Daar zit nu een raam in de stijl van het huis
   (`bouw/los.py`). `python test/gevels.py` meldt zulke muren voortaan ook (Claude).
-- `Aan het werk` (Claude, branch `claude/tuinen-echt`, sinds 25-12-2026) **Opritten en planten zoals ze er nu bij liggen.** Wens
-  van Wim. De opritten naast de huizen zijn nu geraden en de struiken in de voortuinen geloot. Lees ze af van de open luchtfoto
-  van 2026: waar een oprit ligt, hoe breed en waarvan, waar struiken, borders en gazon liggen, en waar het open is. Bestanden:
-  `bouw/tuin.py`, `bouw/erffoto.py`, `bouw/luchtfoto.py` en `public/data`.
+- `Afgerond` **Opritten en planten zoals ze er nu bij liggen.** Wens van Wim. Opritten, terrassen, gras, borders, heggen en
+  struiken zijn niet meer geraden, maar per kwart meter afgelezen van de luchtfoto van 2026, de infraroodfoto en de hoogtekaart
+  (Claude). Bestanden: `bouw/erffoto.py`, `bouw/tuin.py`, `bouw/wegfoto.py`. De soort plant is niet te zien en blijft een
+  aanname, net als welke auto waar staat. Onder groene bomen en in diepe schaduw is de foto minder zeker.
 - `Afgerond` **Tuinen zoals ze echt liggen.** Gras, tegels en de kleur ervan komen per tuin van de open luchtfoto. Heggen en
   schuttingen staan waar de hoogtekaart ze meet, laag of hoog, en waar niets staat blijft het open (Claude). Bestanden:
   `bouw/tuin.py`, `bouw/wegfoto.py`, `bouw/hoogte.py`.
