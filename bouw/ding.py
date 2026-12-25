@@ -188,6 +188,8 @@ for x, y, h, straal in ECHT["los"]:
     x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
     if hs(COL, x, y) or schoolplein.RAND.buffer(3).contains(Point(x, y)):
         continue
+    if h < 3.1 and volkstuin.OMTREK.contains(Point(x, y)):  # kasjes en bonenstaken, die maakt volkstuin.py
+        continue
     t = int(r.integers(60, 195))
     if h < 3.1:
         zet("struik", x, y, r.uniform(0, 6.28), h, int(r.choice([0, 1, 2])), t)
@@ -374,6 +376,20 @@ for s, g, l, t, z in T:
                         ns_ += 1
                 s_ += r.uniform(5.6, 12)
 print("auto in vakken", np_, "langs de weg", ns_, "totaal", len(OBJ["auto"]))
+# een auto die om een boom of paal heen zou staan, is er niet
+STAM = np.array([o[:2] for n in ("boom", "lamp", "bord", "naambord", "paaltje") for o in OBJ.get(n, ())])
+STT = cKDTree(STAM)
+
+
+def past_auto(o):
+    d = STAM[STT.query_ball_point(o[:2], 2.6)] - o[:2]
+    c, s = math.cos(o[2]), math.sin(o[2])
+    return not ((np.abs(d @ (c, s)) < 2.25) & (np.abs(d @ (-s, c)) < 1.05)).any()
+
+
+na_ = len(OBJ["auto"])
+OBJ["auto"] = [o for o in OBJ["auto"] if past_auto(o)]
+print("auto's om een boom of paal", na_ - len(OBJ["auto"]))
 for x, y, ro, *_ in OBJ["auto"]:
     d_ = np.array([math.cos(ro), math.sin(ro)])
     lijn(COL, np.array([x, y]) - d_ * 1.4, np.array([x, y]) + d_ * 1.4, 1.5)

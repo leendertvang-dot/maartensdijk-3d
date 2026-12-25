@@ -219,6 +219,12 @@ een geclaimde taak eruit:
   `src/verkeer.js`.
 - `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Fietsers en de trekker verdwijnen vlak voor de rotonde.** Aan de westkant van de Dorpsweg springen ze naar de andere
   kant van het dorp. Laat ze ook doorrijden. Bestanden: `src/rotonde.js`, `src/verkeer.js`.
+- `Aan het werk` (Claude, branch `claude/bosgrond`, sinds 25-12-2026) **Bosgrond onder de bomen en parkeren achter het
+  winkelcentrum.** In het bos in het oosten liggen klinkers, omdat bruin blad op de luchtfoto daarop lijkt. En achter het
+  winkelcentrum hoort een grindveld met auto's. Bestanden: `bouw/tuin.py`, `bouw/grond.py`, `bouw/ding.py`.
+- `Aan het werk` (Claude, branch `claude/snelweg`, sinds 25-12-2026) **De A27 zoals hij is.** Er staan bomen op de rijbaan,
+  omdat de hoogtekaart lichtmasten en een portaal voor bomen aanziet. Die weg, en lichtmasten, vangrails en het portaal met
+  matrixborden erbij. Bestanden: `bouw/bodem.py`, `bouw/ding.py`, `bouw/wegen.py`, `src/snelweg.js`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
@@ -227,6 +233,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Oude boerderijen en bomen op het tuinpad.** Zeven grote oude huizen en boerderijen hadden een moderne flatgevel en
   hebben nu een eigen gevel, met de soort en het dak van de luchtfoto. Bomen staan niet meer op een looppad (Claude). Ramen en
   luiken zijn een aanname. Bestanden: `bouw/tabel_dorpsweg.py`, `bouw/tabel_groot.py`, `bouw/tuin.py`, `bouw/ding.py`.
+- `Afgerond` **Sportpark, volkstuinen en begraafplaats.** Waar kale vlakken lagen, liggen nu tennis op gravel, padel, korfbal en
+  voetbal met lijnen, doelen, hekken en lichtmasten, de moestuinen met kasjes, en de begraafplaats zonder namen. Alles op maat
+  van de luchtfoto (Claude). Bestanden: `bouw/sportpark.py`, `bouw/volkstuin.py`, `bouw/stelsel.py`. Wat er in de bedden groeit
+  is verzonnen.
 - `Nieuw` **Loop door je eigen straat** en maak een issue met wat niet klopt. Zie [meedoen.md](meedoen.md).
 - `Afgerond` **Geparkeerde auto's en strepen netter.** Gewone Nederlandse autokleuren, donkere naden in plaats van lichte, en de
   witte strepen op de Dorpsweg lopen door bij de kerk. Gras achter je rug of op straat wordt niet meer getekend: 11% minder
