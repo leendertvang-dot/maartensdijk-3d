@@ -165,6 +165,7 @@ export class Rit {
     v.toon(true);
     v.motor = true;
     v.landt = v.doel = null;
+    v.klepOpen = false;
     this.uit = false;
     this.v = this.M.eigen = v;
     this.R.begin(v);
@@ -202,7 +203,15 @@ export class Rit {
     if (mag()) return mag();
     const v = await this.haal('parachute');
     if (mag()) return mag();
-    // achter de laadklep, met de vaart van de Chinook nog mee
+    // eerst gaat de laadklep open; stil() laat weten wanneer
+    c.klepOpen = true;
+    await new Promise((klaar) => (this.opKlep = klaar));
+    // net over de dorpsrand gevlogen geeft niet: de wind blaast je terug
+    if (mag() && mag() !== 'buiten') {
+      c.klepOpen = false;
+      return mag();
+    }
+    // van de laadklep af, met de vaart van de Chinook nog mee
     const s = Math.sin(c.kijk),
       n = Math.cos(c.kijk);
     for (const l of [c.in, c.traag]) for (const k in l) l[k] = 0;
@@ -211,7 +220,7 @@ export class Rit {
     c.doel = { x: c.x, z: c.z, r: 90, h: c.pos.y };
     c.U.uBinnen.value = 0;
     this.uit = false;
-    v.spring(c.x + s * 10, c.pos.y + 0.6, c.z + n * 10, c.v, c.kijk);
+    v.spring(c.x + s * 8.7, c.pos.y + 0.6, c.z + n * 8.7, c.v, c.kijk);
     this.v = this.M.eigen = v;
     this.R.begin(v);
     this.zetBinnen();
@@ -343,6 +352,11 @@ export class Rit {
   }
   /** wat geparkeerd staat: rotor uit laten draaien, schaduw van het dichtstbijzijnde voertuig tekenen */
   stil(dt) {
+    // de laadklep is ver genoeg open om te springen, of je zit er niet meer in
+    if (this.opKlep && !(this.v?.soort === 'chinook' && this.v.klepStand < 0.8)) {
+      this.opKlep();
+      this.opKlep = null;
+    }
     let beste = null;
     for (const v of Object.values(this.vloot)) {
       if (!v.g.visible || v === this.v) continue;

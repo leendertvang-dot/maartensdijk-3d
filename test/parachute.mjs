@@ -76,6 +76,19 @@ const stap = (n, blind = true) => p.evaluate(([n, b]) => __stap(n, b), [n, blind
   },
   toets = (k, aan) => p.evaluate(([k, a]) => (__md.S.t[k] = a), [k, aan ? 1 : 0]),
   spring = () => (mob ? p.tap('#d_spring') : p.keyboard.press('o')),
+  /** eerst zakt de laadklep van de Chinook, dan pas ben je eruit */
+  klepOpen = async () => {
+    const t = await p.evaluate(() => {
+      const { v } = __md.R;
+      let t = 0;
+      for (; t < 3 && v.klepStand < 0.79; t += 1 / 60) __stap(1, true);
+      return t;
+    });
+    assert.ok(t > 0.8 && t < 2, `De laadklep deed er ${t.toFixed(2)} tellen over`);
+  },
+  eruit = async () => {
+    for (let i = 0; i < 10 && (await lees()).soort !== 'parachute'; i++) await stap(1);
+  },
   melding = () => p.textContent('#melding'),
   /** de Chinook op een plek in de lucht hangen */
   hang = (x, y, hoog, kijk = 0, vaart = 0) =>
@@ -139,9 +152,14 @@ assert.equal((await lees()).soort, 'chinook');
 await hang(-420, -160, 380, 1.2, 40);
 await stap(10);
 await beeld('chinook', true);
-if (!mob) await toets('op', 1);
-await stap(3);
 await spring();
+assert.equal((await lees()).soort, 'chinook', 'Je springt voor de laadklep open is');
+await spring(); // nog eens drukken doet niets
+assert.doesNotMatch(await melding(), /Stap in met K/);
+await klepOpen();
+if (!mob) await toets('op', 1);
+await beeld('klep');
+await eruit();
 await stap(3);
 let q = await lees();
 assert.deepEqual([q.soort, q.fase], ['parachute', 'val'], 'Springen lukt niet');
@@ -238,6 +256,8 @@ const c = await p.evaluate(() => {
 });
 assert.deepEqual(c, { staat: false, landt: true, motor: true }, 'De Chinook hoort zelf te gaan landen');
 console.log('Chinook geland na', (await tot('R.vloot.chinook.staat && !R.vloot.chinook.motor', 200)).toFixed(0), 's');
+await stap(240);
+assert.equal(await p.evaluate(() => __md.R.vloot.chinook.klepStand), 1, 'Geparkeerd hoort de laadklep open te staan');
 
 // ---- niets doen: hij gaat vanzelf open. En weer instappen lukt ook als de Chinook nog vliegt ----
 const nogeens = async (x, y, hoog, kijk, vaart) => {
@@ -246,11 +266,14 @@ const nogeens = async (x, y, hoog, kijk, vaart) => {
     else await p.keyboard.press('k');
     await p.waitForFunction(() => __md.R.v?.soort === 'chinook', null, { timeout: 60000, polling: 100 });
     assert.ok(await p.evaluate(() => __md.R.v.staat), 'Instappen hoort op de grond');
+    await stap(150); // de laadklep gaat eerst dicht
+    assert.equal(await p.evaluate(() => __md.R.v.klepStand), 0, 'De laadklep gaat niet dicht');
   }
   await hang(x, y, hoog, kijk, vaart);
   await stap(2);
   await spring();
-  await stap(2);
+  await klepOpen();
+  await eruit();
   assert.equal((await lees()).soort, 'parachute');
 };
 await nogeens(wx, wy, 440, 0, 0);
