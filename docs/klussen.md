@@ -245,9 +245,9 @@ een geclaimde taak eruit:
 - `Afgerond` **De werf langs het spoor.** Hopen zand, grond en puin, betonnen vakken, afvalbakken en stapels, gemeten op de
   luchtfoto. Het land ernaast is weer gras met een zandplek, en het boerenpad in het zuidoosten ligt van betonplaten
   (Claude). Bestanden: `bouw/werf.py`, `bouw/bodem.py`, `bouw/tuin.py`.
-- `Aan het werk` (Claude, branch `claude/platte-daken`, sinds 25-12-2026) **Echte kleur op platte daken.** Platte daken zijn
-  te licht en bijna allemaal gelijk. Per dak meten uit de luchtfoto, met luchtkanalen op de school. Bestanden:
-  `bouw/dakfoto.py`, `bouw/platdak.py`, `bouw/huis.py`, `bouw/bronnen/daken.json`.
+- `Afgerond` **Echte kleur op platte daken.** Elk plat dak heeft de kleur van de luchtfoto, en op de grote school liggen
+  luchtkanalen, luchtkasten en lichtstroken (Claude). Bestanden: `bouw/dakfoto.py`, `bouw/platdak.py`, `bouw/huis.py`,
+  `bouw/bronnen/daken.json`.
 - `Afgerond` **Zuidpunt van de werf.** De smalle strook langs het spoor heeft betonplaten, keerwanden, snoeihout, bakken en
   stapels steen, op de plek van de luchtfoto (Claude). Bestanden: `bouw/werf.py`, `bouw/ding.py`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
