@@ -47,6 +47,8 @@ const STOF = {
   kap: [[0.02, 0.015, 0.006], 0.05, 0, 0, 0, 0],
   // straatvoetbalveld: grijs asfalt met lijnen
   vloer: [[0.03, 0.12, 0.2], 0.7, 0, 0, 0, 16],
+  // planken van de balenwagen
+  hout: [[0.165, 0.118, 0.076], 0.85, 0, 0, 0, 17],
 };
 const SOORTEN = Object.values(STOF),
   N = SOORTEN.length;
@@ -217,7 +219,11 @@ const frag =
         kier=0.;
       } else if(soort==8)a*=.75+.5*fract(length(vL.yz)*90.);
       else if(soort==14)a*=.45+1.1*texture(tRuis,vL.xz*1.9+vL.y).g*(.6+.8*texture(tRuis,vL.xz*7.3).b);
-      else if(soort==12||soort==13){
+      else if(soort==17){
+        // verweerde planken met de nerf in de lengte, hier en daar grijs uitgeslagen
+        a*=(.50+.62*texture(tRuis,vec2(vL.x*2.6,vL.z*.09)).g)*(.68+.64*texture(tRuis,vec2(vL.x*11.,vL.z*.27)).r);
+        a=mix(a,vec3(dot(a,vec3(.36,.5,.14)))*vec3(1.12,1.04,.92),.35+.6*smoothstep(.35,.7,texture(tRuis,vL.xz*.31).b));
+      } else if(soort==12||soort==13){
         // stof van een jas of broek
         a=(soort==12?uLak:uLak2)*(.78+.44*texture(tRuis,vL.xy*3.1+vL.z*1.7).g);
       }

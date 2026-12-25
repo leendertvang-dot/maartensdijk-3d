@@ -146,7 +146,7 @@ def bed(M):
     for i in range(n):
         y = -Y1 + 0.07 + i * b
         h = los.uniform(-0.004, 0.003)
-        blok(M, D, (x0 + 0.01, y + 0.006, z - 0.035), (x1 - 0.01, y + b - 0.006, z + h), "bruin")
+        blok(M, D, (x0 + 0.01, y + 0.006, z - 0.035), (x1 - 0.01, y + b - 0.006, z + h), "hout")
     # richels, zodat de balen onderweg niet rollen; laag genoeg om er bij het kiepen overheen te gaan
     for x in RIJEN:
         for s in (-0.30, 0.30):
@@ -448,11 +448,11 @@ def textuur():
 # een weiland: eerste baal (x, noord), richting van de sloten in graden (0 = noord, 90 = oost), aantal banen, balen per baan,
 # meters tussen twee balen en tussen twee banen, groep. "land" hoort bij de groene schuur, de rest ligt er los van
 VELD = [
-    ((-22, -76), 198.2, 3, 6, 15, 10, "land"),
+    ((-23, -76), 198.2, 3, 6, 15, 9, "land"),
     ((-92, 66), 16.1, 2, 3, 15, 11, "land"),
     ((-137, 326), 198.0, 2, 4, 17, 12, "ver"),
     ((-300, 330), 198.0, 2, 4, 17, 11, "ver"),
-    ((-806, 150), 199.0, 2, 4, 16, 11, "ver"),
+    ((-803, 150), 199.0, 2, 4, 16, 11, "ver"),
     ((78, -215), 198.5, 2, 4, 17, 11, "ver"),
     ((436, -205), 198.5, 2, 4, 17, 12, "ver"),
 ]
@@ -496,7 +496,7 @@ def plekken():
         for i in range(banen):
             for j in range(n):
                 # de pers laat ze niet precies op een lijn vallen
-                p = np.array([x, y]) + w * i * baan + u * (j * stap + (i % 2) * stap * 0.4) + los.normal(0, 0.9, 2)
+                p = np.array([x, y]) + w * i * baan + u * (j * stap + (i % 2) * stap * 0.25) + los.normal(0, 0.7, 2)
                 if ruim(*p) < 2.5 or grond(*p) != 4:
                     weg += 1
                     print(

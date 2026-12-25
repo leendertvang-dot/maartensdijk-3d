@@ -293,6 +293,10 @@ export class Balenwagen {
       o = Math.abs(l);
     return (v > -2.4 && v < 3.75 && o < 1.22) || (v > 3 && v < 4.95 && o < 0.3) ? this : null;
   }
+  /** hoe ver de vloer omhoog staat, 0 tot 1 */
+  get gekiept() {
+    return this.kiep / SCHUIN;
+  }
   get rustig() {
     return this.kraan.rust && !this.wilKiep && this.kiep === 0;
   }

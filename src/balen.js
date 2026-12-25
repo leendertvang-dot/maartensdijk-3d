@@ -10,6 +10,7 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
   STAP = 1 / 120,
   STROEF = { vloer: 0.1, grond: 0.19, zij: 0.7 }, // rollen over de planken, over het land, en opzij schuiven
   HOOG = 1.35, // zoveel tilt de kraan een baal op voordat hij opzij draait
+  UITROL = 0.9, // wie zo langzaam rijdt, staat zo stil: dan wacht de kraan even
   NR = { ligt: 0, rolt: 19, vloer: 19, kar: 39, klauw: 41 }; // nummer voor de bewegingsvector
 
 /**
@@ -168,26 +169,35 @@ export class Balen {
     if (!w?.trekker) return this.op.zeg?.('geenkar');
     if (this.laadt) {
       this.laadt = false;
+      if (!this.bezig) w.kraan.vouw();
       return this.op.zeg?.('stopt');
     }
     if (w.wilKiep || w.kiep) return this.op.zeg?.('kiept');
     if (this.vol) return this.op.zeg?.('vol');
-    if (Math.abs(w.trekker.v) > 0.5) return this.op.zeg?.('stilstaan');
+    if (Math.abs(w.trekker.v) > UITROL) return this.op.zeg?.('stilstaan');
     if (!this.pakbaar().length) return this.op.zeg?.('ver');
     this.laadt = true;
-    if (!this.bezig) this.pak();
+  }
+  /** de volgende baal, zodra de wagen stilstaat */
+  verder() {
+    const { wagen: w } = this;
+    if (!this.laadt || this.bezig) return;
+    if (Math.abs(w.v) < 0.12) this.pak();
+    else if (Math.abs(w.v) > UITROL) {
+      this.laadt = false;
+      w.kraan.vouw();
+      this.op.zeg?.('stilstaan');
+    }
   }
   pak() {
     const { wagen: w } = this,
       { kraan: k, model: m } = w,
       vak = this.vakken.indexOf(null),
-      b = this.laadt && vak >= 0 && Math.abs(w.v) < 0.12 ? this.pakbaar()[0] : null;
-    this.bezig = null;
+      b = vak >= 0 ? this.pakbaar()[0] : null;
     if (!b) {
-      const was = this.laadt;
       this.laadt = false;
       k.vouw();
-      if (was) this.op.zeg?.(this.vol ? 'vol' : 'op', this.aantal);
+      this.op.zeg?.(this.vol ? 'vol' : 'op', this.aantal);
       return;
     }
     const hart = m.kraan.hart,
@@ -220,7 +230,10 @@ export class Balen {
       this.op.zeg?.('geladen', this.aantal);
     });
     k.stap({ open: 1 }, 0.1);
-    k.stap({ op: daar.op + 0.6 }, 0.3, () => this.pak());
+    k.stap({ op: daar.op + 0.6 }, 0.3, () => {
+      this.bezig = null;
+      if (!this.laadt) k.vouw();
+    });
   }
   /** een baal van zijn plek halen: wat eronder lag is weer vrij */
   los(b) {
@@ -289,6 +302,7 @@ export class Balen {
       w.rem = t?.in.rem > 0;
       w.zwaar = this.aantal / this.vakken.length;
       if (this.reikt && Math.hypot(w.x - this.van[0], w.z - this.van[1]) > 0.12) this.breekAf();
+      this.verder();
       // zonder draaiende trekker geen hydrauliek: dan blijft alles staan zoals het staat
       if (!t || t.motor || !w.kraan.bezig) w.tik(t && !t.motor ? 0 : dt);
       this.kiept(dt);
@@ -318,7 +332,7 @@ export class Balen {
     }
     if ((this.wacht = (this.wacht || 0) - dt) <= 0) {
       this.wacht = 0.15;
-      this.bereik = w.trekker && !this.vol && Math.abs(w.v) < 1.5 ? this.pakbaar().length : 0;
+      this.bereik = w.trekker && !this.vol && Math.abs(w.v) < 4 ? this.pakbaar().length : 0;
     }
     this.vers = true;
   }

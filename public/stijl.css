@@ -982,6 +982,12 @@ button {
 #melding.aan {
   opacity: 0.94;
 }
+/* met de teller van de balen erbij is er op een smaller scherm geen plek meer naast */
+@media (pointer: fine) and (max-width: 1300px) {
+  .balen #melding {
+    bottom: 88px;
+  }
+}
 #joy {
   position: fixed;
   width: 112px;
