@@ -225,9 +225,6 @@ een geclaimde taak eruit:
 - `Afgerond` **Bosgrond onder de bomen en parkeren achter het winkelcentrum.** Onder aaneengesloten bomen ligt nu aarde met
   struiken in plaats van klinkers, bijna drie hectare. Achter het winkelcentrum ligt een grindveld met auto's (Claude). Bestanden:
   `bouw/tuin.py`, `bouw/grond.py`, `bouw/ding.py`.
-- `Aan het werk` (Claude, branch `claude/erven`, sinds 25-12-2026) **Bedrijfserven en zonnepanelen op platte daken.** Grote
-  erven liggen vol klinkers waar in het echt grind of beton ligt. Op platte daken ontbreken de rijen zonnepanelen.
-  Bestanden: `bouw/tuin.py`, `bouw/dakfoto.py`, `bouw/huis.py`, `bouw/bronnen/daken.json`.
 - `Afgerond` **Naaldbomen waar ze echt staan.** Gemeten op de luchtfoto van het vroege voorjaar: 538 in plaats van ongeveer
   1900 geraden. Daardoor kijk je weer onder de bomen door en hangen er geen takken meer op de paden (Claude). Bestanden:
   `bouw/boomfoto.py`, `bouw/luchtfoto.py`, `bouw/ding.py`, `bouw/dakfoto.py`.
@@ -235,14 +232,17 @@ een geclaimde taak eruit:
   de zwembaden die het echt zijn, op platte daken liggen zonnepanelen en lichtkoepels, en brede erven zijn grind of beton
   (Claude). Bestanden: `bouw/anders.py`, `bouw/platdak.py`, `bouw/dakfoto.py`, `bouw/tuin.py`, `bouw/huis.py`,
   `bouw/gebouw.py`, `bouw/grond.py`, `bouw/bodem.py`.
-- `Nieuw` **Rotondetest valt soms om.** `test/rotonde.mjs` zet een stilstaande auto op de rotonde, ook als daar net een auto
+- `Aan het werk` (Claude, branch `claude/fietsers-door`, sinds 25-12-2026) **Rotondetest valt soms om.** `test/rotonde.mjs` zet een stilstaande auto op de rotonde, ook als daar net een auto
   rijdt. Die zit er dan in vast en de test keurt af. Kies eerst een moment waarop de plek vrij is.
-- `Aan het werk` (Claude, branch `claude/bloesem`, sinds 25-12-2026) **Bloesembomen waar ze echt staan.** Op de luchtfoto
-  staan de witte en roze bomen in bloei, in het spel staan ze op toeval. Bestanden: `bouw/ding.py`, `bouw/bloesem.py`,
-  `src/groen.js`.
-- `Aan het werk` (Claude, branch `claude/steenkleur`, sinds 25-12-2026) **Geen blauwe of groene stenen.** Op sommige opritten
-  ligt blauwgroene bestrating, doordat de luchtfoto daar schaduw of een trampoline meet. Bestanden: `bouw/bodem.py`,
-  `bouw/tuin.py`.
+- `Afgerond` **Geen blauwe of groene stenen.** Bestrating kan alleen nog grijs, bruin of rood zijn, en bomen met rood blad
+  zijn van bovenaf niet meer paars (Claude). Bestanden: `bouw/bodem.py`, `bouw/tuin.py`, `src/groen.js`.
+- `Afgerond` **Bloesembomen waar ze echt staan.** Wit, magnolia, roze en donkerrood blad, met de hand afgelezen van de
+  luchtfoto; de geraden bloesem is weg (Claude). Bestanden: `bouw/bloesem.py`, `bouw/ding.py`, `src/groen.js`.
+- `Afgerond` **De werf langs het spoor.** Hopen zand, grond en puin, betonnen vakken, afvalbakken en stapels, gemeten op de
+  luchtfoto. Het land ernaast is weer gras met een zandplek, en het boerenpad in het zuidoosten ligt van betonplaten
+  (Claude). Bestanden: `bouw/werf.py`, `bouw/bodem.py`, `bouw/tuin.py`.
+- `Nieuw` **Zuidpunt van de werf.** De smalle strook langs het spoor, ten zuiden van de groene loods, ligt vol stapels
+  steen en hout. Die staan er nog niet. Bestand: `bouw/werf.py`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
