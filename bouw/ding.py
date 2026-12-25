@@ -184,7 +184,10 @@ def naast_pad(x, y, ruim):
 
 
 nt = 0
+RIJBAAN = unie(SNEL).buffer(12).buffer(-10)
 for x, y, h, straal in ECHT["los"]:
+    if RIJBAAN.contains(Point(x, y)):  # lichtmasten en het portaal, die maakt snelweg.py
+        continue
     x, y = naast_pad(x, y, 0.7 if h < 3.1 else 0.55)
     if hs(COL, x, y) or schoolplein.RAND.buffer(3).contains(Point(x, y)):
         continue
@@ -376,6 +379,17 @@ for s, g, l, t, z in T:
                         ns_ += 1
                 s_ += r.uniform(5.6, 12)
 print("auto in vakken", np_, "langs de weg", ns_, "totaal", len(OBJ["auto"]))
+# het grindveld achter het winkelcentrum, met de vakken van de luchtfoto: (dwars, langs) vanaf het midden
+AF = np.array([0.322, 0.947]) / np.hypot(0.322, 0.947)
+ra = np.random.default_rng(8)
+for u, plek_ in (
+    (-6.7, (32, 36.5, 20.3, 17.6, 13.8, 11.2, 5, -19.3, -23, -28.2, -31.2)),
+    (4.7, (20.6, 14.5, 11, 8, 0)),
+):
+    for v in plek_:
+        p = np.array([-609.0, -252.0]) + AF * v + np.array([AF[1], -AF[0]]) * u
+        ro = math.atan2(-AF[0], AF[1]) + (math.pi if ra.random() < 0.3 else 0)
+        zet("auto", *p, ro + ra.normal(0, 0.03), AUTO_MAAT, int(ra.choice(8, p=AUTO_SOORT)), int(ra.integers(0, 12)))
 # een auto die om een boom of paal heen zou staan, is er niet
 STAM = np.array([o[:2] for n in ("boom", "lamp", "bord", "naambord", "paaltje") for o in OBJ.get(n, ())])
 STT = cKDTree(STAM)

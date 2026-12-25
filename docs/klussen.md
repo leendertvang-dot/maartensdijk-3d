@@ -221,9 +221,15 @@ een geclaimde taak eruit:
   trekker neemt de rotonde. Terug komen ze ook zo. Ook hielden auto's elkaar soms voorgoed tegen vlak voor de rotonde, omdat
   de rijstroken daar te dicht bij elkaar lagen; dat is verholpen (Claude). Bestanden: `src/fietspad.js`, `src/rotonde.js`,
   `src/verkeer.js`, `src/weg.js`.
-- `Aan het werk` (Claude, branch `claude/bosgrond`, sinds 25-12-2026) **Bosgrond onder de bomen en parkeren achter het
-  winkelcentrum.** In het bos in het oosten liggen klinkers, omdat bruin blad op de luchtfoto daarop lijkt. En achter het
-  winkelcentrum hoort een grindveld met auto's. Bestanden: `bouw/tuin.py`, `bouw/grond.py`, `bouw/ding.py`.
+- `Afgerond` **De A27 zoals hij is.** Geen bomen meer op de rijbaan. Wel dubbele lichtmasten, vangrails, het portaal met
+  matrixborden en het lage groene scherm, op de gemeten plek en hoogte (Claude). Bestanden: `bouw/snelweg.py`,
+  `bouw/bodem.py`, `bouw/ding.py`, `bouw/wegen.py`, `src/snelweg.js`.
+- `Afgerond` **Bosgrond onder de bomen en parkeren achter het winkelcentrum.** Onder aaneengesloten bomen ligt nu aarde met
+  struiken in plaats van klinkers, bijna drie hectare. Achter het winkelcentrum ligt een grindveld met auto's (Claude). Bestanden:
+  `bouw/tuin.py`, `bouw/grond.py`, `bouw/ding.py`.
+- `Aan het werk` (Claude, branch `claude/erven`, sinds 25-12-2026) **Bedrijfserven en zonnepanelen op platte daken.** Grote
+  erven liggen vol klinkers waar in het echt grind of beton ligt. Op platte daken ontbreken de rijen zonnepanelen.
+  Bestanden: `bouw/tuin.py`, `bouw/dakfoto.py`, `bouw/huis.py`, `bouw/bronnen/daken.json`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
