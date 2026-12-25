@@ -1,0 +1,291 @@
+"""Het land rond het dorp: huizen en schuren met hun echte vorm, en scherpe wegen, sloten en schaduwen op de luchtfoto.
+
+python bouw/buiten.py haal      open data ophalen (PDOK TOP10NL en 3D BAG) naar bronnen/buiten.json.gz
+python bouw/buiten.py           maakt public/data/buiten.bin, buiten_vlak.webp en buiten_zon.webp
+
+Het vak is dat van omg_binnen.webp, met een meter per beeldpunt. Draai dit dus opnieuw na omgeving.py of spoor.py.
+buiten_vlak: grijs is gewoon land, lichter is weg en donkerder is water. Er staat in hoe ver de kant is, geen harde rand:
+zo blijft hij ook van dichtbij scherp. buiten_zon: hoeveel zon er op de grond komt.
+Er gaat niets over bewoners mee, ook geen huisnummers.
+"""
+
+import gzip
+import json
+import struct
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import cv2
+import numpy as np
+import shapely
+from omgeving import BIN, RAND, lin
+from paden import *
+from shapely.geometry import Polygon, box
+from shapely.strtree import STRtree
+
+NAAM = BRON + "/buiten.json.gz"
+WEST, NOORD, MAAT = int(BIN[0]), int(BIN[1]), BIN[2]
+MIDDEN = (WEST + MAAT // 2, NOORD - MAAT // 2)
+VAK = 512  # zo groot is een stuk dat in een keer wordt getekend
+KANT = 2.0  # zoveel meter aan weerszijden van een kant staat op de kaart
+ZON = np.array([-0.844, -0.3758, 0.3827])  # x oost, y noord, z omhoog, als in licht.c
+BREED = {"0,5 - 3 meter": 1.7, "3 - 6 meter": 4.2, "6 - 12 meter": 8.0}
+DAK, PLAT, MUUR, SCHUUR = range(4)
+STEEN = ((0.185, 0.092, 0.062), (0.15, 0.08, 0.058), (0.21, 0.135, 0.09), (0.135, 0.085, 0.066), (0.50, 0.485, 0.45))
+HOUT = ((0.050, 0.062, 0.046), (0.075, 0.058, 0.044), (0.040, 0.042, 0.044), (0.16, 0.17, 0.155))
+
+
+def haal():
+    from uitbreiden import OX, OY, RD, TOP, cm, daken, lees, urllib
+
+    def top(a):
+        laag, x, y = a
+        q = urllib.parse.urlencode(
+            {"f": "json", "limit": 1000, "crs": RD, "bbox-crs": RD, "bbox": f"{x},{y},{x + 1024},{y + 1024}"}
+        )
+        return [
+            (laag, f["properties"], f["geometry"]["type"], cm(f["geometry"]["coordinates"]))
+            for f in lees(TOP + laag + "/items?" + q)
+        ]
+
+    X, Y = range(WEST + OX, WEST + OX + MAAT, 1024), range(NOORD - MAAT + OY, NOORD + OY, 1024)
+    with ThreadPoolExecutor(6) as T:
+        R = T.map(top, [(l, x, y) for l in ("wegdeel_vlak", "waterdeel_vlak", "waterdeel_lijn") for x in X for y in Y])
+        H = T.map(
+            lambda a: daken((*a, a[0] + VAK, a[1] + VAK), set()),
+            [(x, y) for x in range(X[0], X[0] + MAAT, VAK) for y in range(Y[0], Y[0] + MAAT, VAK)],
+        )
+        weg, water, gezien = [], [], set()
+        for laag, p, soort, c in (f for r in R for f in r):
+            k = json.dumps(c)
+            if k in gezien or p.get("status") not in (None, "bestaand", "in gebruik"):
+                continue
+            gezien.add(k)
+            if laag == "wegdeel_vlak":
+                # de snelweg heeft een eigen model, en over een viaduct gaat hier niets
+                if "autosnelweg" not in str(p["typeweg"]) and p["verhardingstype"] == "verhard":
+                    weg.append([soort, c])
+            elif "greppel" not in str(p["typewater"]):
+                water.append([soort, c, BREED.get(p.get("breedteklasse"), 1.7)])
+        panden = {}
+        for nr, jaar, _, _, opp, F in (p for h in H for p in h):
+            panden[nr] = [jaar, opp, F]
+    x0, y0, x1, y1 = (v * 100 for v in RAND)
+    P = []
+    for jaar, opp, F in panden.values():
+        c = np.concatenate([np.reshape(r, (-1, 3)) for f in F for r in f]).mean(0)
+        if not (x0 < c[0] < x1 and y0 < c[1] < y1):
+            P.append([jaar, opp, F])
+    P.sort(key=lambda p: (p[2][0][0][0], p[2][0][0][1]))
+    t = json.dumps(dict(pand=P, weg=weg, water=water), separators=(",", ":")).encode()
+    open(NAAM, "wb").write(gzip.compress(t, 9, mtime=0))
+    print("panden", len(P), "wegen", len(weg), "water", len(water))
+
+
+def teken(m, soort, c, fijn, breed=0):
+    """een vlak of lijn in cm op een kaart met fijn beeldpunten per meter"""
+    om = lambda r: np.round(((np.array(r, float)[:, :2] / 100 - (WEST, NOORD)) * (fijn, -fijn) - 0.5) * 16).astype(
+        np.int32
+    )
+    if soort == "LineString":
+        cv2.polylines(m, [om(c)], False, 1, max(1, round(breed * fijn)), cv2.LINE_8, 4)
+    elif soort == "MultiLineString":
+        for l in c:
+            teken(m, "LineString", l, fijn, breed)
+    else:
+        for p in [c] if soort == "Polygon" else c:
+            cv2.fillPoly(m, [om(r) for r in p], 1, cv2.LINE_8, 4)
+
+
+def dakkleur(q):
+    """de foto is bijgekleurd voor gras, dus van een dak telt alleen hoe licht hij is en of hij rood is"""
+    l = float(np.clip(q @ (0.3, 0.6, 0.1), 0.05, 0.3)) * 0.68
+    rood = np.clip((q[0] / max(q[1], 1e-3) - 1.08) * 4, 0, 1)
+    return l * ((1 - rood) * np.array([1.04, 0.99, 0.95]) + rood * np.array([1.75, 0.72, 0.42]))
+
+
+def rand(m, fijn):
+    """0 = ver ernaast, 0.5 = precies op de kant, 1 = ruim erin"""
+    d = cv2.distanceTransform(m, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - m, cv2.DIST_L2, 5)
+    d = np.clip(0.5 + d / fijn / KANT / 2, 0, 1)
+    return cv2.resize(d, (MAAT, MAAT), interpolation=cv2.INTER_AREA)
+
+
+def schaduw(H):
+    """zon op de grond: loop vanaf elke plek naar de zon toe en kijk of er iets hoogs in de weg staat"""
+    s, klim = np.ones(H.shape, np.float32), ZON[2] / np.hypot(*ZON[:2])
+    r = ZON[:2] / np.hypot(*ZON[:2])
+    for d in np.arange(0.7, H.max() / klim, 0.8):
+        M = np.float32([[1, 0, -r[0] * d], [0, 1, r[1] * d]])
+        # verder van de schaduwgever wordt de rand zachter
+        s = np.minimum(s, np.clip((d * klim - cv2.warpAffine(H, M, H.shape[::-1])) / (0.2 + d * 0.02) + 0.5, 0, 1))
+    return s
+
+
+def huizen(P, foto):
+    """hoekpunten en driehoeken van alle panden, per vak"""
+    rng = np.random.default_rng(11)
+    vakken = {}
+    for jaar, opp, F in P:
+        V = [[np.reshape(r, (-1, 3)) / 100 for r in f] for f in F]
+        top = max(r[:, 2].max() for f in V for r in f)
+        if top < 1.6:
+            continue
+        c = np.concatenate([r for f in V for r in f]).mean(0)
+        if abs(c[0] - MIDDEN[0]) > MAAT / 2 - 20 or abs(c[1] - MIDDEN[1]) > MAAT / 2 - 20:
+            continue
+        schuur = opp > 260 or opp < 45 or top < 3.6
+        steen = (
+            HOUT[rng.integers(len(HOUT))]
+            if schuur and rng.random() < 0.7
+            else STEEN[rng.choice(5, p=(0.3, 0.25, 0.2, 0.15, 0.1))]
+        )
+        steen = np.array(steen) * rng.uniform(0.85, 1.12)
+        # welke randen horen bij twee dakvlakken, op dezelfde hoogte? Daar staat geen muur
+        deel = {}
+        for f in V:
+            for r in f:
+                for a, b in zip(r, np.roll(r, -1, 0)):
+                    k = tuple(np.round(np.concatenate([a, b]) * 20).astype(int))
+                    deel[k] = deel.get(k, 0) + 1
+        vlak = []
+        for f in V:
+            n = np.zeros(3)
+            for a, b in zip(f[0], np.roll(f[0], -1, 0)):
+                n += np.cross(a, b)
+            if np.linalg.norm(n) < 0.05:
+                continue
+            n /= np.linalg.norm(n)
+            if n[2] < 0.05:
+                continue
+            u = ((f[0][:, 0] - WEST).astype(int), (NOORD - f[0][:, 1]).astype(int))
+            i0, i1, j0, j1 = u[0].min(), u[0].max() + 1, u[1].min(), u[1].max() + 1
+            if i0 < 0 or j0 < 0 or i1 > MAAT or j1 > MAAT:
+                continue
+            m = np.zeros((j1 - j0, i1 - i0), np.uint8)
+            cv2.fillPoly(m, [np.stack([u[0] - i0, u[1] - j0], 1).astype(np.int32)], 1)
+            q = foto[j0:j1, i0:i1][m > 0]
+            vlak.append((f, n, np.median(q, 0) if len(q) else np.array([0.12, 0.1, 0.09]), len(q)))
+        if not vlak:
+            continue
+        # op de foto ligt een kant van het dak in de schaduw; het hele dak krijgt de kleur van de zonkant
+        licht = dakkleur(max(vlak, key=lambda q: q[2].sum() * (1 if q[3] > 8 else 0.5))[2])
+        k = vakken.setdefault((int((c[0] - WEST) // VAK), int((NOORD - c[1]) // VAK)), ([], []))
+        zaad = int(rng.integers(256))
+
+        def punt(p, n, soort, kleur, a, b, l, h):
+            K = np.clip(np.sqrt(np.clip(kleur, 0, 1)) * 255, 0, 255).astype(int)
+            k[0].append(
+                struct.pack(
+                    "<4h4b4B4H",
+                    *(round((p[0] - MIDDEN[0]) * 15.9), round(p[2] * 100), round(-(p[1] - MIDDEN[1]) * 15.9), soort),
+                    *(round(v * 127) for v in (n[0], n[2], -n[1])),
+                    0,
+                    *K,
+                    zaad,
+                    *(min(65535, max(0, round(v * 100))) for v in (a, b, l, h)),
+                )
+            )
+            return len(k[0]) - 1
+
+        for f, n, kleur, _ in vlak:
+            schuin = n[2] < 0.97
+            e = np.array([-n[1], n[0], 0]) / max(1e-6, np.hypot(n[0], n[1])) if schuin else np.array([1.0, 0, 0])
+            g = np.cross(n, e)
+            p2 = [np.stack([(r - f[0][0]) @ e, (r - f[0][0]) @ g], 1) for r in f]
+            laag = [min(q[:, i].min() for q in p2) for i in (0, 1)]
+            pol = shapely.make_valid(Polygon(p2[0], p2[1:]))
+            tint = licht if schuin else dakkleur(kleur) * 0.8
+            for t in shapely.constrained_delaunay_triangles(pol).geoms if pol.area > 0.05 else ():
+                d = np.array(t.exterior.coords)[:3]
+                i = [
+                    punt(f[0][0] + e * a + g * b, n, DAK if schuin else PLAT, tint, a - laag[0], b - laag[1], 0, 0)
+                    for a, b in d
+                ]
+                x = np.cross(*(np.append(d[j] - d[0], 0) for j in (1, 2)))[2]
+                k[1].extend(i if x > 0 else i[::-1])
+            for r in f:
+                for a, b in zip(r, np.roll(r, -1, 0)):
+                    l = np.hypot(*(b - a)[:2])
+                    if l < 0.15 or tuple(np.round(np.concatenate([b, a]) * 20).astype(int)) in deel:
+                        continue
+                    m = np.array([(b - a)[1], -(b - a)[0], 0]) / l
+                    s = SCHUUR if schuur else MUUR
+                    h = min(a[2], b[2])
+                    i = [
+                        punt((*q[:2], z), m, s, steen, u, z, l, h)
+                        for q, z, u in ((a, 0, 0), (b, 0, l), (b, b[2], l), (a, a[2], 0))
+                    ]
+                    k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
+    return vakken
+
+
+def maak():
+    D = json.load(gzip.open(NAAM, "rt"))
+    fijn = 2
+    kaart = {}
+    for n in ("weg", "water"):
+        m = np.zeros((MAAT * fijn, MAAT * fijn), np.uint8)
+        for q in D[n]:
+            teken(m, q[0], q[1], fijn, q[2] if len(q) > 2 else 0)
+        kaart[n] = m
+    kaart["water"][kaart["weg"] > 0] = 0  # een sloot gaat onder de weg door
+    w = 0.5 + 0.5 * (rand(kaart["weg"], fijn) - rand(kaart["water"], fijn))
+    cv2.imwrite(SITE + "/buiten_vlak.webp", (w * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82])
+
+    foto = cv2.imread(SITE + "/omg_binnen.webp")[..., ::-1]
+    foto = lin(foto.astype(np.float32) / 255)
+    H = np.zeros((MAAT, MAAT), np.float32)
+    # bomen die op een huis, een weg of in een sloot staan, zijn een vergissing van de foto
+    bron = gzip.decompress(open(SITE + "/omg_bomen.bin", "rb").read())
+    A = np.frombuffer(bron, dtype=[("x", "<i2"), ("y", "<i2"), ("h", "u1"), ("s", "u1"), ("r", "u1"), ("t", "u1")])
+    G = [
+        shapely.union_all([shapely.make_valid(Polygon(np.reshape(f[0], (-1, 3))[:, :2] / 100)) for f in p[2]])
+        for p in D["pand"]
+    ]
+    raakt = np.zeros(len(A), bool)
+    raakt[STRtree(G).query(shapely.points(A["x"] / 8, A["y"] / 8), "dwithin", 0.8)[0]] = True
+    i, j = ((A["x"] / 8 - WEST) * fijn).astype(int), ((NOORD - A["y"] / 8) * fijn).astype(int)
+    raakt |= kaart["weg"][np.clip(j, 0, MAAT * fijn - 1), np.clip(i, 0, MAAT * fijn - 1)] > 0
+    A = A[~raakt]
+    open(SITE + "/omg_bomen.bin", "wb").write(gzip.compress(A.tobytes(), 9, mtime=0))
+    for q in np.sort(A, order="h"):
+        cv2.circle(
+            H,
+            (int(q["x"] / 8 - WEST), int(NOORD - q["y"] / 8)),
+            max(1, round(q["r"] / 20 * 0.85)),
+            float(q["h"] / 10 * 0.9),
+            -1,
+        )
+    zb = schaduw(H)
+    H[:] = 0
+    for p in D["pand"]:
+        for f in p[2]:
+            r = np.reshape(f[0], (-1, 3)) / 100
+            cv2.fillPoly(H, [np.stack([r[:, 0] - WEST, NOORD - r[:, 1]], 1).astype(np.int32)], float(r[:, 2].mean()))
+    zon = np.minimum(schaduw(H), 0.22 + 0.78 * zb)
+    # tegen een muur en onder een kroon valt ook minder licht uit de lucht
+    voet = cv2.GaussianBlur((H > 0).astype(np.float32), (0, 0), 1.6)
+    zon *= 1 - 0.45 * np.clip(voet * 1.6, 0, 1)
+    cv2.imwrite(SITE + "/buiten_zon.webp", (zon * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 74])
+
+    vakken = huizen(D["pand"], foto)
+    # kop: aantal vakken; per vak x, y, hoekpunten, hoeken. Dan alle hoekpunten, dan alle hoeken, dan de hoogte per 4 m
+    kop, pv, pi = [], b"", b""
+    for (a, b), (V, I) in sorted(vakken.items()):
+        assert len(V) < 65536
+        kop += [a, b, len(V), len(I)]
+        pv += b"".join(V)
+        pi += np.array(I, "<u2").tobytes()
+    grof = H.reshape(MAAT // 4, 4, MAAT // 4, 4).max((1, 3))
+    hoog = np.ceil(grof.clip(0, 60) * 4).astype(np.uint8)
+    data = struct.pack("<I", len(vakken)) + np.array(kop, "<u4").tobytes() + pv + hoog.tobytes() + pi
+    data = gzip.compress(data, 9, mtime=0)
+    open(SITE + "/buiten.bin", "wb").write(data)
+    print("huizen", len(D["pand"]), "driehoeken", len(pi) // 6, "punten", len(pv) // 24, "bomen weg", int(raakt.sum()))
+    for n in ("buiten.bin", "buiten_vlak.webp", "buiten_zon.webp", "omg_bomen.bin"):
+        print(n, os.path.getsize(f"{SITE}/{n}") // 1000, "kB")
+
+
+if __name__ == "__main__":
+    haal() if "haal" in sys.argv else maak()
