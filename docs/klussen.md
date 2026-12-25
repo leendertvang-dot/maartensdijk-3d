@@ -74,10 +74,17 @@ een geclaimde taak eruit:
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
   `src/racebaan.js`, `src/racebeeld.js`, `src/racescherm.js`, `src/auto.js`.
-- `Aan het werk` (Claude, branch `claude/soepel-racen`, sinds 25-12-2026) **Race 4: soepel racen als een arcadespel (hoge
-  prioriteit).** Wens van Wim. Het rijden in de race hapert: sturen, remmen, botsen en de camera lopen niet vloeiend in elkaar
-  over. Maak het sturen rond, driften makkelijk vast te houden, langs een muur glijden in plaats van stilvallen, een camera die
-  rustig meebeweegt en meer gevoel van vaart. Buiten de race verandert er niets.
+- `Afgerond` **Race 4: soepel racen als een arcadespel (hoge prioriteit).** Wens van Wim. Met rijhulp volgt de raceauto de weg en
+  ga je met het stuur vloeiend naar links of rechts. Driften met een tik op de rem of de handrem, langs een muur glijden in plaats
+  van stilvallen, een rustige camera, en bij hoge vaart trekt het beeld aan de randen uit. De tegenstanders zijn sneller
+  (Claude). Zonder rijhulp schokt het nog als je iets raakt. Bestanden: `src/raceauto.js`, `src/auto.js`, `src/race.js`,
+  `src/camera.js`, `src/beeld.js`, `test/soepelrace.mjs`. Nog niet door mensen gespeeld.
+- `Afgerond` **Rook en bandensporen bij het driften.** Hoort bij Race 4. Glijdt de auto, dan komt er rook van de achterbanden en
+  blijven er even zwarte sporen op de weg. In de berm stuift er stof op. Ook buiten de race. Hou je een drift in de race vast, dan krijg je na afloop een zetje (Claude). Bestanden:
+  `src/bandenrook.js`, `src/flares.js`, `test/race.mjs`.
+- `Afgerond` **Geen schokjes in de eerste ronde.** Hoort bij Race 4. Het spel zette elk stuk dorp pas op de videokaart als je het
+  voor het eerst zag, dus midden in een bocht. Dat gebeurt nu tijdens het aftellen (Claude). Bestanden: `src/voorladen.js`,
+  `test/race.mjs`. Geteld op een computer zonder videokaart, nog niet gevoeld op een echt toestel.
 - `Afgerond` **Race over de A27.** Hoort bij Race 1. Vanaf de oprit bij Maartensdijk zeven kilometer over de snelweg naar
   Hilversum, tussen het gewone verkeer door (Claude). Bestanden: `src/racebaan.js`, `src/race.js`.
 - `Afgerond` **Race 2: racen met alle voertuigen.** Wens van Wim. Je kiest eerst een voertuig: auto, trekker, fiets, helikopter,

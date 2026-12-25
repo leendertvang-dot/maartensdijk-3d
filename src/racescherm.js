@@ -22,7 +22,7 @@ const SOORTEN = [
   ['f35', 'F-35'],
 ];
 const UITLEG = {
-  auto: 'Jij begint achteraan. Driften met de handrem en springen over een schans vullen je turbo. Alle straten zijn afgezet, maar op de A27 rijdt gewoon verkeer.',
+  auto: 'Jij begint achteraan. Stuur mee in de bocht, dan ga je harder. Driften en springen over een schans vullen je turbo: tik op de rem of de handrem terwijl je stuurt, en blijf sturen. Alle straten zijn afgezet, maar op de A27 rijdt gewoon verkeer.',
   trekker: 'Jij begint achteraan. Deze trekkers zijn opgevoerd. Rem op tijd, want ze zijn zwaar.',
   fiets: 'Jij begint achteraan. Trap hard door met Shift. Vlak achter een ander heb je minder wind en ga je sneller.',
   lucht: 'Vlieg door elke ring. Mis je er een, dan komt er 3 seconden bij je tijd. Na het aftellen vlieg je zelf.',
