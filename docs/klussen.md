@@ -222,6 +222,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/bosgrond`, sinds 25-12-2026) **Bosgrond onder de bomen en parkeren achter het
   winkelcentrum.** In het bos in het oosten liggen klinkers, omdat bruin blad op de luchtfoto daarop lijkt. En achter het
   winkelcentrum hoort een grindveld met auto's. Bestanden: `bouw/tuin.py`, `bouw/grond.py`, `bouw/ding.py`.
+- `Aan het werk` (Claude, branch `claude/snelweg`, sinds 25-12-2026) **De A27 zoals hij is.** Er staan bomen op de rijbaan,
+  omdat de hoogtekaart lichtmasten en een portaal voor bomen aanziet. Die weg, en lichtmasten, vangrails en het portaal met
+  matrixborden erbij. Bestanden: `bouw/bodem.py`, `bouw/ding.py`, `bouw/wegen.py`, `src/snelweg.js`.
 - `Nieuw` **Gevels van de Tolakkerweg nakijken.** Hiervoor zijn eigen foto's vanaf de straat nodig. Steen, kozijnen en deuren zijn een aanname, want er is alleen van boven gekeken.
   Loop erlangs en verbeter `bouw/tabel_straten.py` en `bouw/bijzonder.py`.
 - `Afgerond` **Schoorstenen waar ze echt staan.** Bij ruim 1.700 panden is van de open hoogtekaart gelezen of er een schoorsteen
