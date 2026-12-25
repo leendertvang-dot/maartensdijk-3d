@@ -88,6 +88,7 @@ export const wereldFrag =
           alb*=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35);
         } else if(N.y>.9&&li>15)alb*=.78+.44*(g1*.55+g2*.45);
         else alb*=.88+.24*g2;
+        if(door>0.)alb=echtgroen(alb);
         // weilanden krijgen per perceel de kleur van de luchtfoto, zodat ze doorlopen in het land buiten het dorp
         vec3 perceel=li==22&&uFoto>.5&&N.y>.9?texture(tFotoB,fotob(vP.xz)).rgb*vec3(8.2,5.5,30.):vec3(0.);
         if(li<7&&N.y<.5){

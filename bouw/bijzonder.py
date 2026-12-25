@@ -135,7 +135,7 @@ def kerkmodern(p):
                     raam(g, "kerk", x - 0.36, 0.9, 0.72, h, (0.55, 0.55, 0.55))
         elif g.L > 3:
             if g.n @ p.front > 0.7 and p.deur is None:
-                raam(g, "winkel", g.L / 2 - 1.3, 0.06, 2.6, 2.35, DON, None, 0.03)
+                raam(g, "pui3", g.L / 2 - 1.3, 0.06, 2.6, 2.35, DON, None, 0.03)
                 kist(g, g.L / 2 - 2, g.L / 2 + 2, 2.55, 2.72, 1.9, "stuc", (0.85, 0.85, 0.82), f="tnewb")
                 p.deur = (pt(g, g.L / 2, 0, 1.2), g.n)
             else:
@@ -214,7 +214,7 @@ def appartement(p):
             for f in range(nv):
                 z = 3.05 * f
                 if f == 0 and voor and p.deur is None and i == n // 2:
-                    raam(g, "winkel", m - 1.1, 0.06, 2.2, 2.5, kz, None, 0.03)
+                    raam(g, "pui3", m - 1.1, 0.06, 2.2, 2.5, kz, None, 0.03)
                     kist(g, m - 1.7, m + 1.7, 2.68, 2.84, 1.6, "verf", kz, f="tnewb")
                     p.deur = (pt(g, m, 0, 1.2), g.n)
                     continue

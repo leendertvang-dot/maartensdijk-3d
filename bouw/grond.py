@@ -1,3 +1,4 @@
+import anders
 from basis import *
 import kerkmaat
 
@@ -122,6 +123,8 @@ for (f, pl), t, c in bgt["onbegroeidterreindeel"]:
             None,
         ),
     )
+    if g.contains(Point(-609, -252)):  # het parkeerterrein achter het winkelcentrum is lichte grind
+        l, ti = "grind", (0.92, 0.88, 0.80)
     T.append(("plein", g, l, ti, 0.02))
 for (f, h), t, c in bgt["overbruggingsdeel"]:
     DEK.append((h, geo(t, c)))
@@ -176,6 +179,7 @@ for i, yr, dt, g, a, V in D["pand"]:
     p.h = max(f[0][:, 2].max() for f in p.F)
     p.goot = min(f[0][:, 2].min() for f in p.F)
     PN.append(p)
+anders.slopen(PN, T)
 print("panden", len(PN))
 
 

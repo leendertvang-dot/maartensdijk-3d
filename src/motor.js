@@ -110,7 +110,7 @@ export class Motor {
       uNab: { value: new T.Vector4(1 / 2048, 1 / 1216, 0.06, 0) },
       uZon: { value: zon },
       uOog: { value: new T.Vector3() },
-      uNevel: { value: new T.Vector3(650, 0.6, 25) },
+      uNevel: { value: new T.Vector3(750, 0.5, 25) },
       uTijd: { value: 0 },
       uVer: { value: new T.Vector2(600, 950) },
       tLaag: { value: null },
@@ -189,6 +189,7 @@ export class Motor {
         lz: L.beeld('licht_z.webp'),
         rd: L.beeld('rand.webp'),
         au: L.beeld('auto.webp', this.klein),
+        au2: L.beeld('auto2.webp', this.klein),
         ruis: L.beeld('ruis.webp'),
         bord: L.beeld('bord.webp'),
         naam: L.beeld('namen.webp'),
@@ -379,20 +380,23 @@ export class Motor {
     }
     this.grond = new Uint8Array(await p.gr);
     {
-      const b = await p.au,
-        n = b.width >> 1,
-        d = pixels(b, 0),
-        A = new Uint8Array(n * n * 4);
-      for (let y = 0; y < n; y++)
-        for (let x = 0; x < n; x++) {
-          const i = (y * n + x) * 4,
-            j = y * 2 * n + x;
-          A[i] = d[j];
-          A[i + 1] = d[j + n];
-          A[i + 2] = d[j + 2 * n * n];
-          A[i + 3] = d[j + 2 * n * n + n];
-        }
-      const t = new T.DataTexture(A, n, n, T.RGBAFormat);
+      // twee beelden van vier auto's naast elkaar; in elk beeld staan de vier kanalen onder en naast elkaar
+      const B = [await p.au, await p.au2],
+        n = B[0].width >> 1,
+        A = new Uint8Array(2 * n * n * 4);
+      for (const [k, b] of B.entries()) {
+        const d = pixels(b, 0);
+        for (let y = 0; y < n; y++)
+          for (let x = 0; x < n; x++) {
+            const i = (y * 2 * n + k * n + x) * 4,
+              j = y * 2 * n + x;
+            A[i] = d[j];
+            A[i + 1] = d[j + n];
+            A[i + 2] = d[j + 2 * n * n];
+            A[i + 3] = d[j + 2 * n * n + n];
+          }
+      }
+      const t = new T.DataTexture(A, 2 * n, n, T.RGBAFormat);
       t.generateMipmaps = true;
       t.minFilter = T.LinearMipmapLinearFilter;
       t.magFilter = T.LinearFilter;
@@ -415,6 +419,13 @@ export class Motor {
       plj = await p.plj,
       moj = await p.moj;
     this.G = new Groen(this.sc, U, await p.pl, plj, ding, I.dingen);
+    this.G.soortGrond = (x, z) => {
+      // buiten de kaart telt de rand, net als in de shader
+      const [x0, y0] = this.I.rand,
+        i = Math.max(0, Math.min(this.KW - 1, Math.floor((x - x0) * 2))),
+        j = Math.max(0, Math.min(this.KH - 1, Math.floor((-z - y0) * 2)));
+      return this.grond[j * this.KW + i];
+    };
     this.D = new Dingen(this.sc, U, await p.mo, moj, this.G.lees, I.dingen);
     const lu = lucht(this.sc, U);
     this.gloed = lu.gloed;
