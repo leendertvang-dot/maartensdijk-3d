@@ -56,6 +56,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `den.js`                    | De grove den in de bossen buiten het dorp, in code gemaakt; weet niets van beeld                                   |
 | `struiken.js`               | De struiken in tuinen en bossen buiten het dorp, per vak berekend uit de kaart; weet niets van beeld               |
 | `bosbodem.js`               | Varens, stammen, stronken en takken in het bos buiten het dorp, per vak berekend zoals de struiken                 |
+| `weidevee.js`               | Koeien en schapen in de weilanden buiten het dorp: waar de kuddes staan, het kuieren en het beeld                  |
 | `kaart.js`                  | De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan                                                   |
 | `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                                          |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                                           |
@@ -135,6 +136,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `brandweervorm.js`          | De hal, de brandweerwagen, het oefenhuis, de pakken en de straalpijp als vormen                                    |
 | `brandweerbeeld.js`         | De kazerne in beeld: vuur, zwaailichten, water, stoom en een natte vloer (`Motor.zaal`)                            |
 | `brandweerbezoek.js`        | In en uit lopen, de knop en het geluid van de kazerne                                                              |
+| `maartenskerk.js`           | De Sint-Maartenskerk: waar je loopt, kaarsjes, lampion en de klok als slinger; weet niets van beeld of geluid      |
+| `maartenvorm.js`            | De vijfhoek met kap, banken, altaar, kaarsenbak, klok en lampionnen als vormen                                     |
+| `maartenbeeld.js`           | De kerk in beeld: zon door gekleurd glas, lichtbundels, kaarslicht en avond (`Motor.zaal`)                         |
+| `maartenbezoek.js`          | In en uit lopen, de knop en het geluid van de kerk                                                                 |
+| `maartendeur.js`            | De verzonnen eiken deur in de gevel                                                                                |
 | `grapjes.js`                | Het rekenwerk van een paar geheime grapjes; zoek je ze liever zelf, lees dit bestand dan niet                      |
 | `grapbeeld.js`              | Wat daarvan in beeld komt                                                                                          |
 | `grapbezoek.js`             | Knoopt die grapjes aan knop, geluid en beeld                                                                       |
@@ -158,6 +164,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hark.js`, `harkklus.js`    | De dubbele cirkelhark, op dezelfde manier: veegt gemaaid gras op een rij                                           |
 | `pers.js`, `persklus.js`    | De balenpers, op dezelfde manier: raapt de rij op en laat er ronde balen uit rollen, die balen.js overneemt        |
 | `kipper.js`, `kipklus.js`   | De kipper, op dezelfde manier: bak omhoog, klep open en een hoop gras op de grond                                  |
+| `gelekipper.js`             | De hoge gele kipper op twee assen, voor boerderijmissie 2; staat nog niet in het dorp                              |
+| `hakselaar.js`              | De maïshakselaar met alles wat eraan beweegt, voor boerderijmissie 2; staat nog niet in het dorp                   |
 | `erf.js`, `erfklus.js`      | Het erf: de vaste plek van elke machine, kiezen welke erachter komt, en de tellers                                 |
 | `erfvloer.js`               | De betonplaten van het erf; er groeien daar geen gras en struiken                                                  |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
@@ -247,6 +255,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                           |
 | `trekker.py`                         | De trekker en de kipper                                                                       |
 | `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                   |
+| `gelekipper.py`                      | De hoge gele kipper op twee assen                                                             |
+| `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                 |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                          |
 | `maaier.py`                          | De schijvenmaaier                                                                             |
 | `hark.py`                            | De dubbele cirkelhark                                                                         |
@@ -279,7 +289,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/hakselaar.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
@@ -316,6 +326,8 @@ Een huis aanpassen gaat zo:
 - `node test/erf.mjs` kiest op het erf elke machine, ook staand op een telefoon, en rijdt ermee weg. Met `beeld` erachter
   komen er plaatjes in `werk/`.
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
+- `node test/oogstmachines.mjs` zet de maïshakselaar en de gele kipper in het land en kijkt of alles de goede kant op beweegt.
+  Met `beeld` erachter komen er plaatjes in `werk/oogst_*.jpg`.
 - `node test/persen.mjs` perst een rij tot balen, en kijkt of er niets blijft liggen en de balen goed terechtkomen. Met `beeld`
   erachter komen er beelden in `werk/persen_*.jpg`.
 - `node test/land.mjs` maait, harkt en raapt op het weiland van de boerderij. Met `beeld` erachter komen er beelden in
@@ -334,6 +346,8 @@ Een huis aanpassen gaat zo:
   dat groen op de meter overal raak is. Met `beeld` erachter komen er beelden in `werk/sporthal_*.jpg`.
 - `node test/brandweer.mjs` loopt de brandweerkazerne in, luidt het alarm, blust het oefenhuis en loopt weer naar buiten. Met
   `beeld` erachter komen er beelden in `werk/brandweer_*.jpg`.
+- `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met
+  `beeld` erachter komen er beelden in `werk/maarten_*.jpg`.
 - `node test/grapjes.mjs` loopt de geheime grapjes na. Met `beeld` erachter komen er beelden in `werk/grap_*.jpg`: kijk er niet naar als
   je ze zelf wilt vinden.
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
@@ -351,6 +365,7 @@ Een huis aanpassen gaat zo:
 - `node test/seizoen.mjs` kiest elk seizoen, telt de driehoeken in de winter en kijkt of de zomer daarna precies terugkomt.
 - `node test/regen.mjs` laat het regenen en weer droog worden, en kijkt of het droge beeld precies terugkomt.
 - `node test/scherp.mjs` kijkt of het beeld scherp blijft als je stilstaat.
+- `node test/rijlicht.mjs` rijdt een stuk van de race en telt of het beeld op Normaal onder de driehoekengrens blijft.
 - `node test/drukte.mjs` laat verkeer over de Dorpsweg rijden en telt of het beeld op Normaal onder de grens blijft.
 - `node test/mensen.mjs` laat in vijf straten mensen lopen: blijven ze op de stoep, wachten ze voor auto's en gaan ze voor je
   opzij? Met `beeld` erachter komen er plaatjes in `werk/`.

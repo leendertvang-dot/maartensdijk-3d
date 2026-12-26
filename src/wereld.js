@@ -353,6 +353,9 @@ export const MATEN = {
   schors: [0, 0.1],
   lei: [0, 0.55],
 };
+/** zo ver zie je huizen en bomen in de lak, in meters */
+export const LAKVER = 260;
+
 export class Wereld {
   constructor(sc, U, info) {
     this.sc = sc;
@@ -393,6 +396,19 @@ export class Wereld {
       o.visible = d < ver;
       o.geometry.setDrawRange(0, d < fijn ? u.ni : d < grof ? u.ng : d < verst ? u.nl : u.nver);
     }
+  }
+  /** even minder driehoeken: deel(blok, afstand) = hoeveel er hooguit getekend worden. Geeft een functie die alles terugzet */
+  even(p, deel) {
+    const was = this.blokken.map((o) => o.geometry.drawRange.count);
+    for (const o of this.blokken) {
+      const u = o.userData;
+      o.geometry.setDrawRange(0, Math.min(o.geometry.drawRange.count, deel(u, u.bol.distanceToPoint(p))));
+    }
+    return () => this.blokken.forEach((o, i) => o.geometry.setDrawRange(0, was[i]));
+  }
+  /** voor een spiegeling van 128 beeldpunten: dichtbij de grote vlakken, verder daken en hele muren, en ver weg niets */
+  spiegel(p) {
+    return this.even(p, (u, d) => (d < 40 ? u.nl : d < LAKVER ? u.nver : 0));
   }
   voegToe(b, ng) {
     const g = new T.BufferGeometry();

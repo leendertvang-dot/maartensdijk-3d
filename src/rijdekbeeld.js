@@ -45,7 +45,7 @@ const frag =
     in float vS;
     flat in float vK;
     uniform sampler2D tBord;
-    uniform sampler2DArray tLaag;
+    uniform sampler2DArray tLaag,tLaagN;
     out vec4 o;
     float lijn(float q,float m,float b){
       float f=fwidth(vQ.x)*.7+.004;
@@ -55,6 +55,25 @@ const frag =
     float stuk(float per,float aan){
       float d=fract(vQ.y/per),f=fwidth(vQ.y)/per,h=aan/per;
       return mix(smoothstep(h+f,h-f,abs(d-.5)*2.),h,smoothstep(.2,.6,f));
+    }
+    float gok(vec2 p){
+      return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
+    }
+    // donkere naad van een paar centimeter breed; verder weg vager in plaats van breder
+    float naad(float d,float b){
+      float f=fwidth(d)+.004;
+      return smoothstep(b+f,b,abs(d))*min(1.,b*2.5/f);
+    }
+    // een rijstrook wordt in een keer gelegd: elk stuk heeft zijn eigen tint, en hier en daar is er een vak vervangen
+    float gelegd(float strook,float y,float in_){
+      float L=190.+160.*gok(vec2(strook,3.)),k=y/L,n=floor(k),t=.93+.14*gok(vec2(strook,n));
+      t*=1.-.3*naad((k-n)*L-.1,.012);
+      float c=floor(y/46.),h=gok(vec2(c,strook+9.));
+      if(h>.84){
+        float half_=2.5+5.*gok(vec2(c,strook+17.)),d=max(abs(y-(c+.5)*46.)-half_,abs(in_)-1.62),f=fwidth(y)+.01;
+        t*=mix(1.,h>.93?.84:1.10,smoothstep(f,-f,d))*(1.-.35*naad(d,.012));
+      }
+      return t;
     }
     void main(){
       vec3 N=normalize(vN),V=normalize(uOog-vP);
@@ -67,13 +86,24 @@ const frag =
       gras=echtgroen(gras);
       if(vK<3.5){
         // open asfalt, iets lichter in de rijsporen
-        a=vec3(.071,.075,.078)*(.88+.24*mix(r.g,.5,smoothstep(8.,45.,af)))*(.93+.14*r2.g);
+        vec2 u=vP.xz*vec2(.62,-.62);
+        // alleen de korrel: van de vlekken in het plaatje zou je zien dat het zich herhaalt
+        float korrel=dot(texture(tLaag,vec3(u,16.),LB).rgb,vec3(.33))/max(dot(textureLod(tLaag,vec3(u,16.),5.).rgb,vec3(.33)),.004),
+          dicht=smoothstep(60.,6.,af);
+        a=vec3(.071,.075,.078)*mix(1.,clamp(1.7*korrel-.7,.3,2.4),smoothstep(140.,12.,af))*(.93+.14*r2.g);
+        vec2 nm=texture(tLaagN,vec3(u,16.),LB).rg*2.-1.;
+        if(vK<.5||N.y>.6)N=normalize(N+vec3(nm.x,0.,-nm.y)*.55*dicht);
         glans=1.;
         float w;
         if(vK<.5){
           float spoor=0.;
           for(int i=0;i<3;i++)spoor+=smoothstep(.5,.1,abs(abs(q-2.75-3.5*float(i))-.85));
           a*=1.-.16*spoor;
+          float strook=clamp(floor((q-1.)/3.5),-1.,3.),in_=q-2.75-3.5*strook;
+          a*=gelegd(strook,vQ.y,in_);
+          // olie en rubber midden op de rijstrook, stof op de vluchtstrook, naden naast de strepen
+          a*=strook<2.5&&strook>-.5?1.-.09*smoothstep(.6,.0,abs(in_))*r2.r*1.6:1.05;
+          a*=1.-.3*max(max(naad(q-4.65,.007),naad(q-8.15,.007)),naad(q-11.76,.007));
           w=max(max(lijn(q,.90,.10),lijn(q,11.6,.10)),max(lijn(q,4.5,.075),lijn(q,8.,.075))*stuk(12.,3.));
           // naast de vluchtstrook: berm
           float berm=smoothstep(14.8,15.1,q)*step(16.,b);
@@ -86,7 +116,8 @@ const frag =
         } else if(vK<2.5)w=max(max(lijn(q,.45,.08),lijn(q,b-.45,.08)),max(lijn(q,b*.5-.14,.06),lijn(q,b*.5+.14,.06)*stuk(6.,4.)));
         else if(vK>3.1)w=0.;
         else w=max(lijn(q,.4,.08),lijn(q,b-.4,.08))*stuk(1.5,.9);
-        a=mix(a,vec3(.62,.62,.60),w*.9);
+        // op de toppen van de steentjes slijt de verf het eerst
+        a=mix(a,vec3(.62,.62,.60)*(.86+.14*korrel),w*mix(.9,.9*smoothstep(.35,1.,korrel+.45*r.r),dicht));
       } else if(vK<4.5)a=gras;
       else if(vK<5.5)a=vec3(.30,.29,.27)*(.80+.40*texture(tRuis,vec2(vQ.y*.07,vP.y*.13)).r);
       else if(vK<6.5)a=vec3(.30,.32,.33);

@@ -558,6 +558,32 @@ export class Geluid {
       this.tikje(520 + 900 * vol + Math.random() * 260, 0.11, 0.07, 3.5, this.uit, w);
     }
   }
+  /** wat je in de Sint-Maartenskerk hoort: een slag van de klok boven je (k = hoe hard), het touw, een lucifer, de lampion of je adem */
+  maartenskerk(wat, k = 1) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'slag') {
+      const uit = this.galm();
+      // een kleinere klok dan die van de Dorpskerk, met dezelfde boventonen
+      for (const [r, g, s] of [
+        [0.5, 0.3, 5],
+        [1, 0.42, 3.6],
+        [1.189, 0.4, 2.8],
+        [1.5, 0.18, 1.9],
+        [2, 0.6, 1.5],
+        [2.52, 0.18, 0.9],
+        [3.01, 0.22, 0.7],
+        [4.16, 0.14, 0.4],
+      ])
+        this.toon(587 * r, g * 0.42 * (0.25 + 0.75 * k), s, 'sine', uit);
+    } else if (wat === 'touw') {
+      this.tikje(420, 0.16, 0.22, 1.2);
+      this.toon(150, 0.03, 0.25, 'triangle', this.uit, 0.05, 120);
+    } else if (wat === 'kaars') {
+      this.tikje(4200, 0.16, 0.12, 0.8);
+      this.tikje(2300, 0.12, 0.35, 0.5, this.uit, 0.09);
+    } else if (wat === 'uit') this.tikje(700, 0.22, 0.5, 0.4);
+    else this.tikje(2600, 0.1, 0.09, 0.9);
+  }
   /** wat je in de brandweerkazerne hoort: het alarm, je spullen, de twee tonen van de sirene, water, vuur en sissen */
   brandweer(wat) {
     if (!this.c || !this.aan) return;
