@@ -39,7 +39,7 @@ const LICHTIN = `
     if(uZonK.x>-.01)return 0.;
     float t=-(p.x+.1)/uZonK.x,w=.006+t*.006;
     vec2 q=p.zy+uZonK.zy*t;
-    return min(1.,${GATEN.map((g) => `inraam(q,vec4(${g.map(f)}),w)`).join('+')});
+    return (1.-.95*uNat)*min(1.,${GATEN.map((g) => `inraam(q,vec4(${g.map(f)}),w)`).join('+')});
   }
   float vak(vec2 p,vec4 v,float w){
     vec2 q=abs(p-vec2(v.x+v.y,v.z+v.w)*.5)-vec2(v.y-v.x,v.w-v.z)*.5;
