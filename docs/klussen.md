@@ -565,7 +565,9 @@ een geclaimde taak eruit:
   door toeval.** De auto staat dan nog niet stil als de test stopt, terwijl er niemand wordt aangereden. Bestanden:
   `test/meer.mjs`.
 - `Afgerond` (Claude) **De test van de sprong valt niet meer om op een drukke computer.** Het spel wacht hooguit negen seconden
-  op een stuk dorp. In de test mag dat nu langer duren, zodat alleen de volgorde telt. Bestand: `test/sprong.mjs`.
+  op een stuk dorp. In de test mag dat nu langer duren, zodat alleen de volgorde telt. En elke test wacht nu tot twee minuten op
+  een knop, want zonder videokaart staat de pagina bij de start zo'n twintig seconden stil. Bestanden: `test/sprong.mjs`,
+  `test/gereedschap.mjs`.
 - `Afgerond` **Tolakkerweg netjes.** Het dorp loopt nu 158 meter verder naar het westen, met open data van PDOK en 3D BAG: de hele weg
   met rotonde, zebra's, fietspad, bushaltes, het oude raadhuis, twee woongebouwen en ruim zestig huizen en schuren (Claude).
   Bestanden: `bouw/uitbreiden.py`, `bouw/tolweg.py`, `bouw/basis.py`, `bouw/bijzonder.py`, `bouw/tabel_straten.py`.
