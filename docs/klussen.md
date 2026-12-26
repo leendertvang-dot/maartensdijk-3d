@@ -509,6 +509,12 @@ een geclaimde taak eruit:
 
 ## Kloppend maken
 
+- `Aan het werk` (Claude, branch `claude/bomen-water`, sinds 26-12-2026) **Bomen buiten het dorp staan in het water.** Ongeveer
+  1.400 bomen staan in een sloot of vijver, 415 daarvan er middenin. Zet ze op de kant of haal ze weg. Bestanden:
+  `bouw/buiten.py`, `bouw/omgeving.py`, `test/noord.mjs`, en de kaarten die daaruit komen.
+- `Aan het werk` (Claude, branch `claude/verkeertest`, sinds 26-12-2026) **De test van het verkeer buiten het dorp valt soms om
+  door toeval.** De auto staat dan nog niet stil als de test stopt, terwijl er niemand wordt aangereden. Bestanden:
+  `test/meer.mjs`.
 - `Afgerond` **Tolakkerweg netjes.** Het dorp loopt nu 158 meter verder naar het westen, met open data van PDOK en 3D BAG: de hele weg
   met rotonde, zebra's, fietspad, bushaltes, het oude raadhuis, twee woongebouwen en ruim zestig huizen en schuren (Claude).
   Bestanden: `bouw/uitbreiden.py`, `bouw/tolweg.py`, `bouw/basis.py`, `bouw/bijzonder.py`, `bouw/tabel_straten.py`.
