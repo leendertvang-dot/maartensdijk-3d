@@ -260,6 +260,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Klinkers en plantvakken midden in de polder.** Een smal erf ver van een gebouw is nu een grindpad. Randen in
   tuinen en van paden zijn glad in plaats van een zaagtand van hele meters (`src/omgeving.js`), en onder dichte bomen wennen
   je ogen aan het donker (`src/motor.js`). Controle in `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/voegen`, sinds 26-12-2026) **Blauwe voegen in witte muren.** Buiten het dorp ligt de tekening
+  van rode baksteen ook op witte en grijze muren, en dan worden de voegen blauwgroen. Bestand: `src/buiten.js`.
 - `Afgerond` (Claude, 26-12-2026) **Race: een tegenstander rijdt door de camera.** Komt een andere auto tussen de camera en jouw auto, dan
   vervaagt hij, met zijn schaduw. Vanaf je stoel zie je iedereen gewoon. In `src/racebeeld.js`, `src/dingen.js` en `test/race.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Race: sneller bijsturen bij drukte.** Staat er te veel in beeld, dan wordt het nu binnen een halve
@@ -448,9 +450,11 @@ een geclaimde taak eruit:
   `src/buiten.js`, `test/seizoen.mjs`.
 - `Afgerond` **Riet langs de sloten.** (Claude). Stengels met afhangend blad en pluimen, dicht op elkaar langs de waterkant. In de
   herfst en winter wordt het strogeel en blijft het staan. Bestanden: `src/groen.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/grasboven`, sinds 26-12-2026) **Gras van bovenaf.** Vanuit de trekker, de camera achter de
-  auto en de helikopter lijkt het gras op donkere takjes, en verderop zie je steeds hetzelfde stukje grond terug. Bestanden:
-  `src/groen.js`, `src/omgeving.js`, `test/noord.mjs`.
+- `Afgerond` **Gras van bovenaf.** (Claude). Vanuit de trekker, de camera achter de auto en de helikopter zie je nu gewoon gras en
+  geen donkere takjes, en de grond verderop herhaalt zich niet meer. Bestanden: `src/groen.js`, `src/omgeving.js`,
+  `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/sneeuwwei`, sinds 26-12-2026) **Sneeuw op de wei zonder grijze plekken.** Om je heen is de
+  wei in de winter grijzer dan verderop, met witte gaten erin. Bestanden: `src/groen.js`, `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.

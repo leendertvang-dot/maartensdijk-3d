@@ -414,6 +414,32 @@ assert.ok(
   kring.every((v) => v > 0.86 && v < 1.08),
   'Je ziet een kring in het gras: ' + kring,
 );
+// van bovenaf is het gras om je heen even licht als dat verderop, zonder donkere takjes
+const boven = await p.evaluate(() => {
+  const gl = M.R.getContext();
+  return [4, 7, 12].map((h) => {
+    M.B.leeg = true;
+    for (let i = 0; i < 24; i++) M.teken(-1300, h, 1100, (-40 * Math.PI) / 180, -0.42, 0, { fov: 55 });
+    const b = M.b,
+      A = new Uint8Array(b * M.h * 4),
+      rij = (van, tot) => {
+        const L = [];
+        for (let y = Math.floor(M.h * van); y < M.h * tot; y++)
+          for (let x = Math.floor(b * 0.2); x < b * 0.8; x++) L.push(A[(y * b + x) * 4 + 1]);
+        const m = L.reduce((a, c) => a + c) / L.length;
+        return [m, Math.sqrt(L.reduce((a, c) => a + (c - m) ** 2, 0) / L.length) / m];
+      };
+    gl.readPixels(0, 0, b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+    const [om, ruw] = rij(0.02, 0.3),
+      [ver] = rij(0.68, 0.76);
+    return [+(om / ver).toFixed(3), +ruw.toFixed(3)];
+  });
+});
+console.log('gras van boven: licht tegen verderop, en hoe onrustig', JSON.stringify(boven));
+assert.ok(
+  boven.every(([licht, ruw]) => licht > 0.86 && licht < 1.15 && ruw < 0.12),
+  'Het gras klopt niet van bovenaf: ' + JSON.stringify(boven),
+);
 // het riet langs een sloot: in de winter staat het er nog, strogeel en zo dicht dat je er amper doorheen kijkt
 const riet = await p.evaluate(() => {
   const gl = M.R.getContext(),

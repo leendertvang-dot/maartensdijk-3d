@@ -499,7 +499,16 @@ const grasVert =
       float d=distance(b,uOog.xz),f=(1.-smoothstep(L*.34,L*.49,d))*dicht;
       float br=w0*mix(.6,1.,f)*uVeld.y,h=h0*f;
       float a=i_g.z+position.z*2.0944;
-      vec2 ri=vec2(cos(a),sin(a)),nu=vec2(-ri.y,ri.x);
+      // vanuit de lucht is een spriet kleiner dan een beeldpunt
+      h*=1.-smoothstep(6.,13.,uOog.y);
+      vec2 ri=vec2(cos(a),sin(a));
+      // van bovenaf kijk je tegen de zijkant van een kaartje en zie je een streep: draai het naar je toe en leg het achterover
+      vec2 kijk=b-uOog.xz;
+      float hoogte=max(uOog.y-.3,0.),steil=smoothstep(1.9,3.6,hoogte)*smoothstep(.10,.50,hoogte/length(vec3(kijk,hoogte)));
+      kijk/=max(length(kijk),.01);
+      vec2 dwars=vec2(-kijk.y,kijk.x)*(ri.x*-kijk.y+ri.y*kijk.x<0.?-1.:1.);
+      ri=normalize(mix(ri,dwars,steil*(.35+.35*r2)));
+      vec2 nu=vec2(-ri.y,ri.x);
       if(hoog>.5&&position.z>1.5)h=0.;
       {
         vec2 e=ri*br*.46;
@@ -514,6 +523,7 @@ const grasVert =
       vec3 p=vec3(ho.x,y0+position.y*h,ho.y);
       float he=i_g.w*6.283;
       p.xz+=vec2(cos(he),sin(he))*position.y*h*mix(mix(.02,.20,r3*r3),1.3,plat);
+      p.xz+=kijk*position.y*h*steil*1.5;
       float w=sin(uTijd*1.5+b.x*.6+b.y*.4)*.5+sin(uTijd*2.7+b.x*1.7)*.25;
       p.xz+=vec2(.8,.5)*w*position.y*position.y*h*.07;
       if(uWas.z>0.){
@@ -566,7 +576,7 @@ const grasVert =
         float te=max(dot(normalize(o0-uOog),uZon),0.);
         float bz=n?1.:textureLod(tZonB,fotob(b),0.).r;
         vec3 z=EZ*bz*voerschaduw(o0,0.);
-        vB=vec4(f*(z*mix(uZon.y,.235,gr)+vA_*mix(.92,.60,gr)*(.62+.38*bz))+f*vec3(2.5,2.3,1.)*z*(.03+te*te*.20)*.7*gr,smoothstep(KRING*.12,KRING*.42,d));
+        vB=vec4(f*(z*mix(uZon.y,.235,gr)+vA_*mix(.92,.60,gr)*(.62+.38*bz))+f*vec3(2.5,2.3,1.)*z*(.03+te*te*.20)*.7*gr,max(smoothstep(KRING*.12,KRING*.42,d),max(steil*.65,smoothstep(2.,6.,hoogte))));
       }
       vH=min(1.,position.y*mix(1.55,1.,hoog));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
@@ -654,8 +664,8 @@ const grasFrag =
       c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
       c+=(vZ*.006+vA_*.024)*vh;
       // een pol steekt uit de sneeuw: onderin is hij zo wit als de grond, naar boven zie je de bevroren sprieten
-      c=mix(c,SNEEUW*(vZ*uZon.y+vA_*.92),rt?0.:uJaar.z*mix(1.,.40,smoothstep(.15,.95,vH)));
-      c=mix(c,vB.rgb*(.75+.4*vh),vB.w);
+      c=mix(c,SNEEUW*(vZ*uZon.y+vA_*.92),rt?0.:uJaar.z*mix(1.,mix(.40,.92,smoothstep(1.9,3.4,uOog.y)),smoothstep(.15,.95,vH)));
+      c=mix(c,vB.rgb*mix(.75+.4*vh,1.14+.1*(vh-.5),smoothstep(2.2,5.,uOog.y)),vB.w);
       o=vec4(klaar(c*PI1,vP),1.);
     }
   `;

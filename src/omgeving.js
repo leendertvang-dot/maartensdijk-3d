@@ -149,7 +149,9 @@ const frag =
       }
       float groen=smoothstep(.0,.25,(a.g-max(a.r,a.b))/a.g);
       if(dicht>0.){
-        vec3 g=texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/vec3(.100,.150,.025),s=texture(tLaag,vec3(x*vec2(.4,-.4),24.),LB).rgb/vec3(.099,.075,.048);
+        // alleen de sprieten en korrels: van de vlekken in het plaatje zou je zien dat het zich herhaalt
+        vec3 g=texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/mix(vec3(.100,.150,.025),textureLod(tLaag,vec3(x*vec2(.5,-.5),22.),4.).rgb,.85),
+          s=texture(tLaag,vec3(x*vec2(.4,-.4),24.),LB).rgb/mix(vec3(.099,.075,.048),textureLod(tLaag,vec3(x*vec2(.4,-.4),24.),4.).rgb,.85);
         a*=mix(vec3(1.),mix(s,g,groen),dicht);
       }
       // zelfde groen als in het dorp, anders zie je de dorpsrand als een naad
@@ -189,7 +191,8 @@ const frag =
         rijbaan=weg;
       }
       a*=.86+.28*(n1*.6+n2*.4);
-      a*=mix(1.,.80+.40*n3,smoothstep(700.,60.,ds)*.6);
+      // twee keer dezelfde ruis, gedraaid en op een andere maat: dan zie je geen ruitjes
+      a*=mix(1.,.80+.20*(n3+texture(tRuis,mat2(.77,.64,-.64,.77)*x*.173).b),smoothstep(700.,60.,ds)*.6);
       vec3 up=vec3(0.,1.,0.);
       // bos op de foto is van boven gezien donker, van opzij vang je de verlichte kronen
       float l=dot(a,vec3(.3,.6,.1)),bos=smoothstep(.085,.045,l)*groen*smoothstep(500.,1500.,ds);
