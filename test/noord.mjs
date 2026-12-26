@@ -338,6 +338,50 @@ const groen = await p.evaluate(() => {
 });
 console.log('struiken', JSON.stringify(groen));
 assert.ok(groen.aantal > 1000 && groen.fout === 0 && groen.anders === 0 && groen.ver === null);
+// waar het gras met sprieten ophoudt, mag je geen kring om je heen zien: vlak voor de rand is het even licht als erachter
+const kring = await p.evaluate(() => {
+  const doek = document.getElementById('doek'),
+    { width: b, height: h } = doek,
+    plat = Object.assign(document.createElement('canvas'), { width: b, height: h }).getContext('2d', {
+      willReadFrequently: true,
+    }),
+    fov = [M.cam.fov, M.eigenFov];
+  M.cam.fov = 60;
+  M.eigenFov = true;
+  M.cam.updateProjectionMatrix();
+  const toon = (aan) => {
+    M.G.gras = aan;
+    for (const o of M.G.gr) o.visible = aan;
+  };
+  // hoe licht het is op zoveel meter, met en zonder gras
+  const licht = (x, z, kijk) => {
+    beeld(x, z, kijk, 0, 1.7, 3);
+    plat.drawImage(doek, 0, 0);
+    return [16, 25].map((ver) => {
+      const rij = Math.round(h / 2 + ((1.7 / ver) * h) / 2 / Math.tan(Math.PI / 6));
+      return plat.getImageData(b / 8, rij - 1, b * 0.75, 3).data.reduce((s, v, i) => s + (i % 4 < 3 ? v : 0), 0);
+    });
+  };
+  const uit = [
+    [-1500, -600, -90],
+    [900, -860, -270],
+    [-1300, 1100, -270],
+  ].map(([x, z, g]) => {
+    const met = licht(x, z, (g * Math.PI) / 180);
+    toon(false);
+    const zonder = licht(x, z, (g * Math.PI) / 180);
+    toon(true);
+    return +(met[0] / zonder[0] / (met[1] / zonder[1])).toFixed(3);
+  });
+  [M.cam.fov, M.eigenFov] = fov;
+  M.cam.updateProjectionMatrix();
+  return uit;
+});
+console.log('gras bij de rand tegen de grond erachter', kring.join());
+assert.ok(
+  kring.every((v) => v > 0.86 && v < 1.08),
+  'Je ziet een kring in het gras: ' + kring,
+);
 // lukt het ophalen niet, dan blijft de grove foto liggen
 const kapot = await p.evaluate(async () => {
   const N = new M.noord.constructor({
