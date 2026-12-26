@@ -203,7 +203,7 @@ const frag =
       float te=max(dot(K,uZon),0.);
       vec3 c=a*(EZ*zon*mix(uZon.y,.235,groen)+omgeving(up)*mix(.92,.60,groen)*voerao(vP)*(.62+.38*bz));
       c+=a*vec3(2.5,2.3,1.)*EZ*zon*(.03+te*te*.20)*.7*groen;
-      c*=PI1;
+      c=(c+a*kunstlicht(vP,up))*PI1;
       // open water spiegelt de lucht
       float wat=max(smoothstep(.7,.3,w.a)*(1.-k),sloot);
       if(wat>0.){
@@ -212,7 +212,7 @@ const frag =
         float f=.022+.978*pow(1.-max(V.y,0.),5.);
         vec3 h=lin(lucht(normalize(R),2.));
         h*=.45+.55*bz;
-        h+=bz*vec3(1.,.72,.42)*pow(max(dot(normalize(vec3(R.x,max(R.y,.36),R.z)),uZon),0.),900.)*(.5+n3)*9.;
+        h+=bz*(EZ.x/9.3)*vec3(1.,.72,.42)*pow(max(dot(normalize(vec3(R.x,max(R.y,.36),R.z)),uZon),0.),900.)*(.5+n3)*9.;
         c=mix(c,mix(vec3(.010,.014,.012),h,clamp(f*1.05,0.,1.)),wat);
       }
       // een natte weg glimt, en in de plassen staat de lucht

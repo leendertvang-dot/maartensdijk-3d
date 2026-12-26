@@ -1,5 +1,6 @@
 // Rendert het dorp: laadt alles, houdt detailniveaus, schaduw en beeldkwaliteit bij.
 import * as T from 'three';
+import { Zon } from './zon.js';
 import { SEIZOENEN } from './seizoen.js';
 import { struiken, VAK } from './struiken.js';
 import { InBeeld } from './inbeeld.js';
@@ -63,7 +64,7 @@ const licht = (d) => (0.105 * Math.pow(d, 0.88)) / Math.pow(1.055 - d, 1.378),
     }
     return (a + b) / 2;
   };
-const zon = new T.Vector3(-0.844, 0.3827, 0.3758).normalize();
+
 export class Motor {
   constructor(doek, basis, opt = {}) {
     this.R = new T.WebGLRenderer({
@@ -87,7 +88,8 @@ export class Motor {
     this.voertuigen = new T.Group();
     this.sc.add(this.voertuigen);
     this.vloot = [];
-    this.zon = zon;
+    this.dag = new Zon();
+    this.zon = this.dag.U.uZon.value;
     this.blik = new InBeeld();
     this.leven = []; // verkeer, snelweg, vogels: alles met een eigen bij(), dingen() of raak()
     this.schV = new T.Scene();
@@ -119,7 +121,7 @@ export class Motor {
       uNabij: { value: new T.Matrix4() },
       uKaart: { value: new T.Vector4() },
       uNab: { value: new T.Vector4(1 / 2048, 1 / 1216, 0.06, 0) },
-      uZon: { value: zon },
+      ...this.dag.U,
       uOog: { value: new T.Vector3() },
       uNevel: { value: new T.Vector3(750, 0.5, 25) },
       uTijd: { value: 0 },
@@ -671,7 +673,9 @@ export class Motor {
       weg = this.schp ? Math.hypot(cx - this.schp[0], cz - this.schp[1]) : Infinity,
       meteen = weg > B * 0.4;
     if (meteen || !this.schN) {
-      if (weg < B * 0.13) return;
+      // Ook als je stilstaat verschuift de schaduw. Hergebruik het beeld tot de zon ruim een kwart graad is gedraaid.
+      if (weg < B * 0.13 && (!this.dag.U.uZonkleur.value.x || this.schZon?.distanceToSquared(this.zon) < 0.000025))
+        return;
       this.schN = this.volgendeSchaduw(cx, cz);
     }
     const N = this.schN;
@@ -683,6 +687,7 @@ export class Motor {
     this.U.tNabij.value = this.rtS.depthTexture;
     this.U.uNabij.value.copy(N.kijk);
     this.schp = N.plek;
+    this.schZon = N.zon;
     this.schN = null;
   }
   /** wat er in de volgende schaduwkaart komt, verdeeld in delen van ongeveer evenveel driehoeken */
@@ -697,7 +702,7 @@ export class Motor {
     scm.near = 1;
     scm.far = 300;
     // op pixels vastzetten zodat randen niet kruipen
-    scm.position.set(cx, 0, cz).addScaledVector(zon, 150);
+    scm.position.set(cx, 0, cz).addScaledVector(this.zon, 150);
     scm.up.set(0, 1, 0);
     scm.lookAt(cx, 0, cz);
     scm.updateMatrixWorld();
@@ -718,7 +723,7 @@ export class Motor {
       // eerst huizen en al het andere, dan per beeld een deel van de bomen; daar zitten verreweg de meeste driehoeken in
       vast = this.sch.children.filter((m) => !sl.includes(m) && (!m.userData.bol || F.intersectsBox(m.userData.bol))),
       delen = [vast, ...[0, 1, 2, 3].map((d) => sl.filter((m) => m.userData.deel === d))];
-    return { plek: [cx, cz], kijk, F, deel: 0, delen: delen.map((d) => new Set(d)) };
+    return { plek: [cx, cz], zon: this.zon.clone(), kijk, F, deel: 0, delen: delen.map((d) => new Set(d)) };
   }
   schaduwDeel(N, meteen) {
     const { R, scm, sch } = this,
@@ -801,7 +806,7 @@ export class Motor {
     U.tVoer.value = this.rtV.depthTexture;
     scv.left = scv.bottom = -b;
     scv.right = scv.top = b;
-    scv.position.copy(p).addScaledVector(zon, Math.max(9, b * 1.4));
+    scv.position.copy(p).addScaledVector(this.zon, Math.max(9, b * 1.4));
     scv.lookAt(p);
     scv.updateMatrixWorld();
     scv.updateProjectionMatrix();
@@ -832,7 +837,16 @@ export class Motor {
     const was = this.jaar;
     this.jaar = naam;
     this.U.uJaar.value.set(...S);
-    if (this.G?.rt && (was || naam !== 'zomer')) this.G.tekenPlaatjes(this.R);
+    if (this.G?.rt && (was || naam !== 'zomer')) {
+      // De verre bomen krijgen bij het tekenen al de actuele lichtkleur. Bewaar hun basisbeeld altijd bij daglicht.
+      const uur = this.dag.uur;
+      this.dag.zet(16);
+      try {
+        this.G.tekenPlaatjes(this.R);
+      } finally {
+        this.dag.zet(uur);
+      }
+    }
     this.laatst[0] = 1e9;
     this.belVers = true;
   }
@@ -863,7 +877,7 @@ export class Motor {
   }
   teken(x, y, z, kijk, hoogte, dt, o = {}) {
     if (this.zaal) return this.tekenZaal(x, y, z, kijk, hoogte, dt, o);
-    const { cam, U } = this;
+    const { cam, U, zon } = this;
     this.tijd += dt;
     U.uTijd.value = this.tijd;
     this.kijk = kijk;
@@ -884,6 +898,7 @@ export class Motor {
     for (const q of this.leven) q.bij(cam.position, this.s.kr);
     this.buiten?.bij(cam.position, this.verBlok);
     this.noord?.tik(cam.position, this.verBlok);
+    this.dag.lampen(cam.position, this.D.lampen, this.eigen);
     this.tekenVoertuig();
     const l = this.laatst,
       vh = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect);
@@ -911,7 +926,7 @@ export class Motor {
       0,
       -Math.sin(kijk) * Math.cos(hoogte) * zon.x + Math.sin(hoogte) * zon.y - Math.cos(kijk) * Math.cos(hoogte) * zon.z,
     );
-    U.uGloed.value = zs * this.zonzicht(x, y, z, dt) * (1 - U.uRegen.value);
+    U.uGloed.value = zs * this.zonzicht(x, y, z, dt) * (1 - U.uRegen.value) * Math.min(1, U.uZonkleur.value.x / 3);
     cam.updateProjectionMatrix();
     U.uStraal.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert();
     U.uRuis.value = this.B.n % 64;
@@ -956,6 +971,7 @@ export class Motor {
     this.U.uBel.value.set(this.bel, 1 + (1 - this.bel) * (this.bel < 1 ? 1 : 0.6));
   }
   zonzicht(x, y, z, dt) {
+    const { zon } = this;
     const [x0, y0] = this.I.rand,
       S = this.U.tS.value.image,
       B = this.U.tB.value.image,

@@ -20,8 +20,7 @@
     <main id="begin">
       <h1 class="kom"><span>Maartensdijk</span><small>gem. De Bilt</small></h1>
       <p class="uitleg">
-        Loop, fiets of rijd door het dorp, of stap in de helikopter en bekijk het van boven. Alle straten en huizen
-        staan op hun echte plek.
+        Begin te voet. Loop 100 meter voor je eerste €40 of leen een trekker voor een klus. Koop je voertuigen via Meer.
       </p>
       <div class="keuze">
         <button id="loop" class="wijzer groot" disabled><span id="looptekst">Het dorp laden</span></button>
@@ -657,13 +656,21 @@
       <label class="schuif"
         >Draaisnelheid<input type="range" id="gevoel" min=".4" max="2.2" step=".1" value="1"
       /></label>
+      <fieldset id="tijdstip">
+        <legend><b>Tijd van de dag</b> · <time>16:00</time></legend>
+        <label><input type="radio" name="tijdstip" value="auto" checked /><span>Automatisch</span></label>
+        <label><input type="radio" name="tijdstip" value="ochtend" /><span>Ochtend</span></label>
+        <label><input type="radio" name="tijdstip" value="middag" /><span>Middag</span></label>
+        <label><input type="radio" name="tijdstip" value="avond" /><span>Avond</span></label>
+        <label><input type="radio" name="tijdstip" value="nacht" /><span>Nacht</span></label>
+      </fieldset>
       <label class="vink"
         ><input type="checkbox" id="bob" checked /><span>Beeld beweegt mee met je stappen</span></label
       >
       <label class="vink"><input type="checkbox" id="leven" checked /><span>Verkeer, vogels en eenden</span></label>
       <div class="rij">
         <button id="treinknop" class="kaal">Zelf de trein rijden</button>
-        <button id="shopknop" class="kaal">Voertuigshop</button>
+        <button id="shopknop" class="kaal" aria-haspopup="dialog" aria-keyshortcuts="Shift+G">Voertuigshop</button>
         <button id="deel" class="kaal">Kopieer link naar deze plek</button>
         <button id="meetknop" class="kaal">Meet de snelheid</button>
       </div>
@@ -693,12 +700,24 @@
         </button>
       </header>
       <p id="shopgeld" role="status"></p>
-      <p id="shoptip"></p>
-      <p>
-        Races en het ringenspel leveren ook geld op. Daar is het voertuig altijd te leen. Wat je koopt, blijft op dit
-        apparaat bewaard.
-      </p>
-      <div id="shoplijst" role="list"></div>
+      <p id="shopbericht" role="status"></p>
+      <div id="shopinhoud">
+        <div id="shoplijst" role="group" aria-label="Voertuigen"></div>
+        <h3>Missies</h3>
+        <p id="shoptip"></p>
+        <ul id="shopmissies"></ul>
+        <p>
+          Ook met racen, door ringen vliegen en de trein rijden verdien je geld. Voor die spellen leen je het voertuig.
+          Je voortgang blijft in deze browser bewaard.
+        </p>
+      </div>
+      <div id="shopvraag" hidden>
+        <p id="kooptekst"></p>
+        <div class="rij">
+          <button class="kaal" id="shopnee">Annuleren</button>
+          <button class="kaal" id="shopja" aria-describedby="kooptekst">Kopen</button>
+        </div>
+      </div>
     </dialog>
     <dialog id="meet" aria-label="Snelheid meten">
       <header>

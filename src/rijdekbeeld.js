@@ -144,7 +144,7 @@ const frag =
       float ao=vK<4.5?1.:.55+.45*smoothstep(-1.,1.,N.y);
       vec3 E=EZ*max(dot(N,uZon),0.)*zl*voerschaduw(vP,0.)+omgeving(N)*ao*(.35+.65*zl)*voerao(vec3(vP.x,min(vP.y,0.),vP.z));
       if(vK>7.5)E=max(E,vec3(1.6)); // borden weerkaatsen het licht van de koplampen
-      vec3 c=a*E*PI1+EZ*pow(max(normalize(V+uZon).y,0.),24.)*.035*glans*zl;
+      vec3 c=a*(E+kunstlicht(vP,N))*PI1+EZ*pow(max(normalize(V+uZon).y,0.),24.)*.035*glans*zl;
       if(uRegen>0.&&vK<4.5&&N.y>.6){
         // door open asfalt loopt het water weg: geen plassen, wel een donkere weg die ver vooruit glimt
         c*=1.-uRegen*(.24+.18*glans);

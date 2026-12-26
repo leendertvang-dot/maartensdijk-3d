@@ -5,7 +5,13 @@ straten, huizen en tuinen staan op hun echte plek. De site bestaat alleen uit lo
 
 ## Wat kan er
 
-- Lopen (W A S D), fietsen (F), rijden (R) en vliegen met een helikopter (H).
+- Begin te voet (W A S D). Loop 100 meter voor je eerste €40. Daarmee kun je de fiets kopen (F).
+- Open **Meer → Voertuigshop** (Shift + G) voor je saldo, missies, prijzen en aankopen. Het spel bewaart je
+  voortgang in deze browser.
+- Leen gratis een trekker om te maaien, harken, persen, gras te kiepen of balen af te leveren. Je kunt deze klussen
+  herhalen en zo sparen voor een auto (R), een eigen trekker of een helikopter (H).
+- Via **Meer → Tijd van de dag** kies je ochtend, middag, avond of nacht. Op Automatisch duurt een etmaal
+  zestien minuten, waarvan twaalf minuten tussen zonsopkomst en zonsondergang. De klok begint om 16.00 uur.
 - Zeven camerastanden per voertuig (C of 1 tot 7), van de cockpit tot langs de weg.
 - Een rondleiding langs acht plekken met bron, te voet of als rondvlucht op automaat.
 - Verkeer op de Dorpsweg en de A27, vogels, eenden en geluid dat bij de plek hoort.

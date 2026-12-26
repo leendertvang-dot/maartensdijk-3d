@@ -346,7 +346,7 @@ const plaatFrag =
       if(t.a<mix(.22,.08,uJaar.w)+.42*ign(gl_FragCoord.xy))discard;
       if(vF<.999&&ign(gl_FragCoord.xy+17.)<=1.-vF)discard;
       vec3 c=t.rgb/max(t.a,.3);
-      c=c*c*4.*vT*vS;
+      c=c*c*4.*vT*vS*uStrooi;
       o=vec4(klaar(c,vP),1.);
     }
   `;

@@ -19,8 +19,13 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Codex voor Wim, branch `codex/developer-dashboard`, sinds 26-12-2026) **Ontwikkelomgeving voor voertuigen en het dorp.** Bekijk en test bestaande voertuigen, machines en vliegtuigen in 3D en verken het dorp via een aparte ingang onder /dev/.
 
-- `Aan het werk` (Codex, branch `codex/spelprogressie`, sinds 26-12-2026) **Spelprogressie: lopend beginnen, geld verdienen en voertuigen kopen.** Een nieuwe speler begint te voet zonder eigen voertuig. Verdien spelgeld met missies (bijvoorbeeld balen afleveren en landbouwklussen); toon beloning, saldo en voortgang. Maak een toegankelijke voertuigshop met prijzen, aankoopbevestiging en een overzicht van eigen voertuigen. Gekochte voertuigen blijven beschikbaar; voorkom dubbele missiebeloningen en bewaar saldo, bezit en voortgang. Zorg dat de eerste missies ook zonder eigen voertuig haalbaar zijn, bijvoorbeeld met een leenvoertuig. Stem af met bestaande landbouwmissies en beloningen; test mobiel en desktop.
-- `Aan het werk` (Codex, branch `codex/dag-nacht`, sinds 26-12-2026) **Dynamische dag-nachtcyclus met zon.** Voeg ochtend, middag, avond en nacht toe met een bewegende zon, geleidelijke overgangen, passende hemelkleuren, licht, schaduwen, zonsopkomst en zonsondergang. Zorg voor bruikbare nachtverlichting (straat- en voertuiglampen) en goede prestaties op mobiel en desktop.
+- `Afgerond` (Codex, 26-12-2026) **Spelprogressie: lopend beginnen, geld verdienen en voertuigen kopen.** Loop 100 meter voor
+  de fiets, leen een trekker of verdien geld met races, het ringenspel en de trein. De winkel toont prijzen, missievoortgang,
+  saldo en bezit en vraagt bevestiging voor een aankoop. Het spel bewaart ook een deels voltooide wandeling of balenmissie.
+  Gebouwd in `src/progressie.js`, `src/winkel.js` en `src/app.js`. Getest met `test/progressie.mjs` en `test/winkel.mjs`.
+- `Afgerond` (Codex, 26-12-2026) **Dynamische dag-nachtcyclus met zon.** In zestien minuten van dag naar nacht en terug,
+  of kies een vast tijdstip bij Instellingen. De hemel, schaduwen dichtbij, straatlantaarns en koplampen volgen de zon.
+  Gebouwd in `src/daglicht.js`, `src/zon.js`, `src/dagkeuze.js`, `src/motor.js` en de materialen. Getest in `test/daglicht.mjs`.
 - `Afgerond` **Vier seizoenen: lente, zomer, herfst en winter.** Kies bij Instellingen. Bloesem en fris groen in de lente,
   gekleurd en vallend blad in de herfst, kale takken en sneeuw op daken, gras en straat in de winter. De zomer is het beeld dat er
   al was (Claude). Bestanden: `src/seizoen.js`, `src/neerslag.js`, `src/groen.js`, `src/wereld.js`, `src/omgeving.js`,

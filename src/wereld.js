@@ -279,7 +279,7 @@ export const wereldFrag =
         float z=li_*smoothstep(.12,.75,hol);
         E=EZ*z*(mix(1.,.36,door)*max(nl,0.)+door*.66*max(-nl,0.)*vec3(.98,1.05,.92)+door*.18)+om*ao*(vL>22.5&&vL<23.5?.05+.55*hol*hol:(.10+.55*hol)*(abs(N.y)<.5?1.55:1.));
       } else E=EZ*max(nl,0.)*li_*mix(1.,smoothstep(.0,.6,hol),.8)*(1.-.62*glas)+om*ao*hol;
-      vec3 c=alb*E*PI1;
+      vec3 c=alb*(E+kunstlicht(vP,N))*PI1;
       if(schijn>0.){
         vec3 H=normalize(V+uZon);
         float nh=max(dot(Nb,H),0.),nv=max(dot(normalize(N+Nb*1.5),V),0.);
@@ -328,7 +328,7 @@ export const wereldFrag =
         }
         hem*=mix(.55,1.,min(l2.x,1.));
         c=mix(c,hem,fr*glas);
-        c+=vec3(1.,.72,.42)*min(pow(max(dot(R,uZon),0.),900.)*li_*14.,9.)*glas;
+        c+=(EZ.x/9.3)*vec3(1.,.72,.42)*min(pow(max(dot(R,uZon),0.),900.)*li_*14.,9.)*glas;
       }
       vec3 k=afwerking(nevel(c,vP));
       k=horizon(k,vP);

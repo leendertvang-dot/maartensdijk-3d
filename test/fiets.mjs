@@ -36,6 +36,7 @@ await p.addInitScript(
       M.teken = teken;
     };
     try {
+      localStorage.setItem('md_progressie', JSON.stringify({ voertuigen: ['fiets'] }));
       localStorage.setItem('md_kw', JSON.stringify(kw));
       localStorage.setItem('md_geluid', 'false');
     } catch {}

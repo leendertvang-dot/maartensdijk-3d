@@ -40,7 +40,7 @@ export const LICHT = `
   }
   vec3 omgeving(vec3 n){
     vec3 q=n*n;
-    return grauw(q.x*(n.x>0.?vec3(1.18,1.35,1.50):vec3(2.30,2.30,2.20))+q.y*(n.y>0.?vec3(1.92,2.17,2.70):vec3(1.12,1.12,.72))+q.z*(n.z>0.?vec3(1.68,1.81,1.80):vec3(1.15,1.32,1.50)));
+    return uStrooi*grauw(q.x*(n.x>0.?vec3(1.18,1.35,1.50):vec3(2.30,2.30,2.20))+q.y*(n.y>0.?vec3(1.92,2.17,2.70):vec3(1.12,1.12,.72))+q.z*(n.z>0.?vec3(1.68,1.81,1.80):vec3(1.15,1.32,1.50)));
   }
   // strooilicht op een plek: aandeel per richting (O N W Z, op, neer) ten opzichte van open veld, met kleur
   void plek(vec3 p,out vec4 a,out vec4 b){
@@ -57,29 +57,37 @@ export const LICHT = `
   }
   vec3 omgevingp(vec3 n,vec4 a,vec4 b){
     vec3 q=n*n;
-    return grauw((q.x*(n.x>0.?vec3(1.18,1.35,1.50)*a.x:vec3(2.30,2.30,2.20)*a.z)+q.y*(n.y>0.?vec3(1.92,2.17,2.70)*b.x:vec3(1.12,1.12,.72)*b.y)+q.z*(n.z>0.?vec3(1.68,1.81,1.80)*a.w:vec3(1.15,1.32,1.50)*a.y))*vec3(mix(1.,b.z,.65),1.,mix(1.,b.w,.65)));
+    return uStrooi*grauw((q.x*(n.x>0.?vec3(1.18,1.35,1.50)*a.x:vec3(2.30,2.30,2.20)*a.z)+q.y*(n.y>0.?vec3(1.92,2.17,2.70)*b.x:vec3(1.12,1.12,.72)*b.y)+q.z*(n.z>0.?vec3(1.68,1.81,1.80)*a.w:vec3(1.15,1.32,1.50)*a.y))*vec3(mix(1.,b.z,.65),1.,mix(1.,b.w,.65)));
   }
   float gebouwschaduw(vec3 p,vec3 n){
     vec3 q=p+n*.5;
     vec2 u=kuv(q.xz);
-    return buiten(u)?1.:smoothstep(-.35,.25,q.y-textureLod(tS,u,0.).r*25.5);
+    return buiten(u)?1.:mix(.86,smoothstep(-.35,.25,q.y-textureLod(tS,u,0.).r*25.5),uDaglicht.w);
   }
   // zon in de kronen: op vijf hoogten vooraf uitgerekend, 1 = vrij
   float zonkroon(vec3 p){
     float h=(p.y-4.5)/3.5;
     if(buiten(kuv(p.xz)))return 1.;
     float t=textureLod(tZV,vec3(kuv(p.xz),(clamp(h,0.,4.)+.5)*.2),0.).r;
-    return mix(t,1.,max(clamp((p.y-18.5)/3.5,0.,1.),uJaar.w*.7));
+    return mix(mix(.71,t,uDaglicht.w),1.,max(clamp((p.y-18.5)/3.5,0.,1.),uJaar.w*.7));
   }
   float boomschaduw(vec3 p){
     vec2 g=p.xz-uZon.xz/uZon.y*max(p.y,0.);
     vec2 u=kuv(g);
-    return buiten(u)?1.:mix(textureLod(tB,u,0.).r,1.,uJaar.w*.7);
+    return buiten(u)?1.:mix(mix(.83,textureLod(tB,u,0.).r,uDaglicht.w),1.,uJaar.w*.7);
   }
   vec3 lucht(vec3 d,float lod){
     float el=asin(clamp(d.y,-1.,1.));
     vec2 u=vec2(.5-atan(-d.z,d.x)*.1591549,(.5-el*PI1)*1.861818);
-    return wolken(textureLod(tHemel,u,lod).rgb,d);
+    u.x=fract(u.x+uSchijf.w);
+    vec3 hemel=wolken(textureLod(tHemel,u,lod).rgb,d);
+    if(uDaglicht.x>=1.&&uDaglicht.y<=0.)return hemel;
+    float horizonlijn=1.-smoothstep(.0,.56,d.y);
+    vec3 donker=mix(vec3(.015,.031,.087),vec3(.132,.182,.266),horizonlijn);
+    vec3 basis=mix(donker*(.72+.35*hemel),hemel,uDaglicht.x);
+    float gloed=pow(max(0.,dot(d,uSchijf.xyz)),3.);
+    vec3 schemer=mix(vec3(.36,.28,.49),vec3(1.,.51,.21),.34+.66*gloed);
+    return mix(basis,schemer,uDaglicht.y*horizonlijn*(.57+.40*gloed)*(1.-uRegen));
   }
   // uBel: belichting (x) en dezelfde stap voor de lucht, die al in beeldkleur staat (y)
   vec3 hem(vec3 c){
@@ -102,7 +110,7 @@ export const LICHT = `
     float d=distance(p,uOog);
     float f=(1.-exp(-max(d-uNevel.z,0.)/uNevel.x))*uNevel.y*(12./max(uOog.y,12.));
     if(uRegen>0.)f=mix(f,.62*(1.-exp(-d/520.))*mix(1.,.3,smoothstep(15.,110.,uOog.y)),uRegen);
-    return mix(c,mix(vec3(.97,.875,.77),vec3(.62,.66,.70),uRegen),f);
+    return mix(c,uStrooi*mix(vec3(.97,.875,.77),vec3(.62,.66,.70),uRegen),f);
   }
   vec3 horizon(vec3 k,vec3 p){
     vec3 v=p-uOog;
@@ -135,6 +143,32 @@ export const LICHT = `
   // hemellicht dat onder het voertuig wegvalt: uVoet = plek (x, z), hoogte boven de grond; uVoetR = richting en halve maten
   uniform vec3 uVoet;
   uniform vec4 uVoetR;
+  // De zes lantaarns bij de camera en de bundel voor de speler gebruiken de bestaande materialen.
+  uniform vec4 uLantaarns[6];
+  uniform vec2 uKoplamp;
+  vec3 kunstlicht(vec3 p,vec3 n){
+    if(uDaglicht.z<=0.||distance(p,uOog)>70.)return vec3(0.);
+    vec3 c=vec3(0.);
+    for(int i=0;i<6;i++){
+      vec4 l=uLantaarns[i];
+      if(l.w<=0.)break;
+      vec3 d=l.xyz-p;
+      float r=dot(d.xz,d.xz);
+      float bundel=1.-smoothstep(0.,l.y*l.y*3.1,r);
+      float inval=max(0.,dot(n,d))*inversesqrt(max(.01,dot(d,d)));
+      c+=vec3(4.4,2.4,.91)*bundel*inval*l.w*smoothstep(-.1,1.,d.y);
+    }
+    if(uKoplamp.x>.5){
+      vec2 d=p.xz-uVoet.xy;
+      float voor=-dot(d,uVoetR.yx),zij=abs(dot(d,vec2(uVoetR.x,-uVoetR.y)));
+      float v=smoothstep(1.3,3.8,voor)*(1.-smoothstep(14.,42.,voor));
+      float rand=1.28+max(0.,voor)*.29;
+      float bundel=1.-smoothstep(rand*.45,rand,zij);
+      float h=1.-smoothstep(.3,1.9,abs(p.y-uKoplamp.y));
+      c+=vec3(4.1,3.86,3.25)*v*bundel*h*max(.0,n.y+.8*dot(n.xz,uVoetR.yx));
+    }
+    return c*uDaglicht.z;
+  }
   float voerao(vec3 p){
     if(uVlieg.w<.5||p.y>uVoet.z+.6)return 1.;
     vec2 d=p.xz-uVoet.xy,q=abs(vec2(d.x*uVoetR.x-d.y*uVoetR.y,d.x*uVoetR.y+d.y*uVoetR.x))-uVoetR.zw;

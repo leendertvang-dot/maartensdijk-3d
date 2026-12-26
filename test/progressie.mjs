@@ -14,7 +14,7 @@ const opslag = () => {
   const bewaar = opslag(),
     p = new Progressie({ bewaar });
   assert.equal(p.geld, 0);
-  for (const s in VOERTUIGEN) assert.ok(p.leenbaar(s), 'voor de eerste missie is alles te leen');
+  for (const s in VOERTUIGEN) assert.equal(p.mag(s), s === 'trekker', 'Alleen de trekker is vrij te lenen');
   assert.equal(p.balen(7), null);
   assert.deepEqual(p.balen(8), { missie: true, geld: MISSIE.geld });
   assert.equal(p.balen(8), null, 'dezelfde balen tellen een keer');
@@ -69,6 +69,38 @@ const opslag = () => {
   assert.equal(p.trein(0, 3), 3 * STER);
   assert.equal(p.geld, 4 * STER + EERSTE + 2 * RACE[0] + 2 * EERSTE + RACE[2] + RACE[3] + SAMEN + 5 * STER);
 }
+{
+  const bewaar = opslag();
+  let p = new Progressie({ bewaar });
+  for (const n of [Infinity, NaN, -10, 40, 59]) p.loop(n);
+  p.balen(3);
+  assert.equal(p.geld, 0);
+  p = new Progressie({ bewaar });
+  assert.equal(p.stand.lopen, 99);
+  assert.equal(p.stand.balen, 3);
+  p.loop(1.1);
+  p.loop(150);
+  assert.equal(p.geld, 40);
+  assert.equal(p.koop('fiets'), true);
+  assert.equal(p.koop('constructor'), false);
+  assert.equal(p.geld, 0);
+  p.balen(5);
+  p.balen(5);
+  p.erf({ balen: 8 });
+  assert.equal(p.geld, 250);
+  const klussen = { maaier: 1000, hark: 1000, pers: 4, kipper: 1 };
+  p.erf(klussen);
+  p = new Progressie({ bewaar });
+  p.erf(klussen);
+  assert.equal(p.geld, 250 + 150 + 180 + 200 + 120);
+  p.erf({ maaier: 3000 });
+  assert.equal(p.geld, 250 + 150 + 180 + 200 + 120 + 300);
+  bewaar.zet('progressie', { geld: '123', voertuigen: { fiets: 1 }, stand: { maaier: -1 } });
+  p = new Progressie({ bewaar });
+  assert.equal(p.geld, 0);
+  assert.equal(p.eigen('fiets'), false);
+  assert.equal(p.stand.maaier, 0);
+}
 console.log('rekenen goed');
 
 // ---- in het spel, als iemand die met de oude versie vastliep ----
@@ -79,6 +111,8 @@ const s = await server(),
 p.on('pageerror', (e) => fouten.push(e.message));
 luister(p);
 await p.addInitScript(() => {
+  // Net als in ui.mjs de spelloop zelf doorstappen. Ook op een trage beeldkaart kunnen we zo de uitbetaling volgen.
+  window.requestAnimationFrame = (f) => ((window.volgende = f), 1);
   try {
     localStorage.setItem('md_kw', '"laag"');
     localStorage.setItem(
@@ -89,7 +123,7 @@ await p.addInitScript(() => {
 });
 await p.goto(s.url);
 await p.waitForFunction(() => window.__md?.PR, null, { timeout: 90000, polling: 100 });
-await p.click('#loop');
+await p.press('#loop', 'Enter');
 assert.equal(await p.evaluate(() => __md.PR.geld), 250, 'de opgeslagen voortgang wordt niet gelezen');
 // de helikopter is dicht en opent de shop, met de trekker te leen
 await p.evaluate(() => document.querySelector('#k_heli').click());
@@ -109,7 +143,15 @@ if (process.argv.includes('beeld'))
 await p.click('#shop .dicht');
 // drie balen thuis
 await p.waitForFunction(() => __md.BK?.B?.gebracht !== undefined, null, { timeout: 120000, polling: 200 });
-await p.evaluate(() => (__md.BK.B.gebracht += 3));
+await p.evaluate(() => {
+  const { BK, M } = __md,
+    teken = M.teken;
+  BK.B.gebracht += 3;
+  M.teken = () => {};
+  volgende(performance.now());
+  volgende(performance.now() + 100);
+  M.teken = teken;
+});
 await p.waitForFunction(() => __md.PR.geld === 325, null, { timeout: 30000, polling: 100 });
 await p.waitForFunction(
   () => /Je verdient €75. Saldo: €325/.test(document.querySelector('#melding').textContent),

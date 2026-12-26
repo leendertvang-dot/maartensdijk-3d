@@ -95,6 +95,13 @@ const ziet = (q, id) =>
     const g = __md.SM.gasten.G.get(id);
     return g && { soort: g.soort, x: g.x, y: g.v?.g.position.y, z: g.z, beeld: !!g.v?.g.visible, vaart: g.vaart };
   }, id);
+// A laat alle eigen voertuigen zien. B kijkt als nieuwe speler mee.
+await A.p.addInitScript(() =>
+  localStorage.setItem(
+    'md_progressie',
+    JSON.stringify({ voertuigen: ['auto', 'trekker', 'heli', 'f35', 'chinook', 'fiets'] }),
+  ),
+);
 await Promise.all([A.open(), B.open()]);
 
 // ---- een kamer maken ----

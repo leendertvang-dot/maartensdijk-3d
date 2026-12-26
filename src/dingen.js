@@ -1,5 +1,6 @@
 // Auto's, lantaarns, borden, banken, koeien; lucht, water en zonnegloed
 import * as T from 'three';
+import { lantaarn } from './zon.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { JAAR } from './seizoen.js';
 import { autovlek } from './autovlek.js';
@@ -141,7 +142,9 @@ const frag =
       vec4 l1,l2;
       plek(vP,l1,l2);
       vec3 E=EZ*max(dot(N,uZon),0.)*zl+omgevingp(N,l1,l2)*ao;
-      vec3 c=a*E*PI1+vec3(1.,.05,.03)*klr;
+      vec3 c=a*(E+kunstlicht(vP,N))*PI1+vec3(1.,.05,.03)*klr;
+      if(vM>3.5&&vM<4.5)c+=vec3(5.,3.2,1.55)*uDaglicht.z;
+      if(uNr>.5&&vM>7.5&&vM<9.5)c+=(vM<8.5?vec3(3.2,2.9,2.4):vec3(1.25,.04,.01))*uDaglicht.z;
       vec3 H=normalize(V+uZon);
       c+=EZ*zl*pow(max(dot(N,H),0.),mix(18.,320.,ru))*mix(.02,.70,ru)*max(dot(N,uZon),0.);
       if(gl>0.){
@@ -160,7 +163,7 @@ const frag =
         h=mix(h,vec3(.105,.095,.085)*(.35+.65*l2.x),smoothstep(.0,-.05,R.y));
         h*=mix(.5,1.,ao)*mix(.5,1.,min(l2.x,1.));
         c=mix(c,h,f);
-        c+=vec3(1.,.72,.42)*min(pow(max(dot(R,uZon),0.),1200.)*zl*ru*12.,8.);
+        c+=(EZ.x/9.3)*vec3(1.,.72,.42)*min(pow(max(dot(R,uZon),0.),1200.)*zl*ru*12.,8.);
       }
       vec3 k=afwerking(nevel(c,vP));
       o=vec4(horizon(k,vP),1.-uNr/255.);
@@ -384,6 +387,7 @@ export class Dingen {
       eerst(R, s, cam);
       this.snij(cam);
     };
+    this.lampen = [];
     this.L = [];
     for (const n in VER)
       if (dmeta[n])
@@ -398,6 +402,7 @@ export class Dingen {
   }
   /** een lijst dingen van een soort neerzetten: [x, z, draaiing, schaal, uitvoering, kleur] */
   erbij(n, it) {
+    if (n === 'lamp') for (const i of it) this.lampen.push(lantaarn(i));
     const { geo } = this;
     const soort = new Map();
     for (const i of it) {
@@ -603,8 +608,15 @@ export function lucht(sc, U) {
           vec3 d=normalize(p.xyz/p.w-uOog);
           // vlak boven de horizon over in de kleur waar de verste grond in oplost: geen streep vanuit de lucht
           vec3 c=hem(mix(lucht(normalize(vec3(d.x,max(d.y,0.)+.03,d.z)),4.),lucht(d,0.),smoothstep(.018,.075,d.y)));
-          float s=max(dot(d,uZon),0.);
-          c+=vec3(1.,.90,.70)*(pow(s,1400.)*2.+pow(s,90.)*.22)*(1.-uRegen);
+          float s=max(dot(d,uSchijf.xyz),0.);
+          float vrij=smoothstep(-.07,.012,uSchijf.y)*(1.-uRegen);
+          c+=mix(vec3(1.,.90,.70),vec3(1.,.48,.13),uDaglicht.y)*(pow(s,1400.)*2.+pow(s,90.)*.22)*vrij;
+          if(uDaglicht.z>0.&&d.y>0.){
+            float maan=max(dot(d,-uSchijf.xyz),0.);
+            vec2 veld=d.xz/(1.+d.y)*270.;
+            float ster=step(.994,rand(floor(veld)))*(1.-smoothstep(.0,.24,length(fract(veld)-.5)));
+            c+=vec3(.76,.84,1.)*(smoothstep(.99972,.99985,maan)+pow(maan,230.)*.17+.56*ster)*uDaglicht.z*smoothstep(0.,.14,d.y)*(1.-uRegen);
+          }
           o=vec4(c+(rand(gl_FragCoord.xy)-.5)*.008,1.);
         }
       `,
@@ -755,7 +767,7 @@ export function water(sc, U, buf) {
             }
           }
           c=mix(c,lh,clamp(f*1.05,0.,1.));
-          c+=vec3(1.,.72,.42)*pow(max(dot(R,uZon),0.),600.)*zl*(1.-kr)*6.;
+          c+=(EZ.x/9.3)*vec3(1.,.72,.42)*pow(max(dot(R,uZon),0.),600.)*zl*(1.-kr)*6.;
           vec3 k=afwerking(nevel(c,vP));
           o=vec4(horizon(k,vP),1.);
         }
