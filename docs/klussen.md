@@ -255,6 +255,10 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/putdeksel`, sinds 26-12-2026) **Putdeksels en straatkolken heel.** Ring en deksel liggen op
   dezelfde hoogte en schijnen door elkaar heen. Trek ze uit elkaar en geef het deksel een patroon. Bestanden: `src/wereld.js`,
   `test/scherp.mjs`.
+- `Aan het werk` (Claude, branch `claude/dakkapellen`, sinds 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen zijn een
+  kaal wit vlak, omdat hun onderkant in de open data scheef ligt. Geef ze ramen. Bestanden: `bouw/huis.py`, `public/data`.
+- `Aan het werk` (Claude, branch `claude/race-zicht`, sinds 26-12-2026) **Race: een tegenstander rijdt door de camera.** Hij vult dan
+  het halve beeld. Laat hem vervagen als hij tussen de camera en jouw auto komt. Bestanden: `src/racebeeld.js`, `src/dingen.js`.
 - `Afgerond` **Grote gebouwen kloppen.** Een stuk of tien stallen, loodsen en een rij woningen stonden als school of flat in het
   dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
   hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
@@ -403,7 +407,8 @@ een geclaimde taak eruit:
   struiken. Dat stuk laadt nu eerst, en de waas blijft staan tot het er is, hooguit negen tellen (Claude). In `npm run beeld`
   zie je het nog wel bij de tweede plek; gebruik daar `ALLES=1`. Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`.
 - `Aan het werk` (Codex, branch `codex/terrein`, sinds 26-12-2026) **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
-- `Nieuw` **Je speelt je vast na de eerste missie (hoge prioriteit).** Hoort bij Spelprogressie. Wie 8 balen aflevert krijgt
+- `Aan het werk` (Claude, branch `claude/geld`, sinds 26-12-2026, met akkoord van Wim) **Je speelt je vast na de eerste missie
+  (hoge prioriteit).** Hoort bij Spelprogressie. Wie 8 balen aflevert krijgt
   €250 en mag daarna niets meer lenen. De trekker kost €350 en geen andere missie levert geld op, dus trekker, helikopter,
   F-35 en Chinook zijn dan voorgoed dicht. Laat elke volgende baal geld opleveren, of laat de trekker te leen. Overleg met wie
   Spelprogressie heeft. Bestanden: `src/progressie.js`, `test/progressie.mjs`.
