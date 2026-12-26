@@ -33,13 +33,14 @@ async function proef(naam, x, noord, buiten = false) {
       localStorage.setItem('md_geluid', 'false');
     } catch {}
   });
-  // de delen komen een voor een binnen
+  // De delen komen een voor een binnen, ook de extra kaarten van het buitengebied.
+  // 100 ms per bestand houdt deze proef onder de noodgrens van negen seconden in spring().
   let beurt = Promise.resolve(),
     traag = false;
   await c.route(/\/data\/(d\d+_\d+|buiten[^/]*|omg_[^/]*)\.\w+$/, (r) => {
     if (!traag) return r.continue();
     volg.push(r.request().url().split('/').pop());
-    beurt = beurt.then(() => new Promise((k) => setTimeout(k, 350)));
+    beurt = beurt.then(() => new Promise((k) => setTimeout(k, 100)));
     return beurt.then(() => r.continue());
   });
   await p.goto(s.url);
