@@ -123,6 +123,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `sporthalvorm.js`           | Spanten, baskets, doelen, wandrekken en gymspullen als vormen                                                      |
 | `sporthalbeeld.js`          | De hal in beeld: lampen, lijnen op de vloer, ballen en het scorebord (`Motor.zaal`)                                |
 | `sporthalbezoek.js`         | In en uit lopen, de knop, de meter en het geluid van de hal                                                        |
+| `brandweer.js`              | De brandweerkazerne: waar je loopt, het alarm, elke druppel water en het vuur; weet niets van beeld of geluid      |
+| `brandweervorm.js`          | De hal, de brandweerwagen, het oefenhuis, de pakken en de straalpijp als vormen                                    |
+| `brandweerbeeld.js`         | De kazerne in beeld: vuur, zwaailichten, water, stoom en een natte vloer (`Motor.zaal`)                            |
+| `brandweerbezoek.js`        | In en uit lopen, de knop en het geluid van de kazerne                                                              |
 | `grapjes.js`                | Het rekenwerk van een paar geheime grapjes; zoek je ze liever zelf, lees dit bestand dan niet                      |
 | `grapbeeld.js`              | Wat daarvan in beeld komt                                                                                          |
 | `grapbezoek.js`             | Knoopt die grapjes aan knop, geluid en beeld                                                                       |
@@ -319,6 +323,8 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/klas_*.jpg`.
 - `node test/sporthal.mjs` loopt de sporthal in, gooit een ronde lang ballen in de basket en loopt weer naar buiten. Rekent ook na
   dat groen op de meter overal raak is. Met `beeld` erachter komen er beelden in `werk/sporthal_*.jpg`.
+- `node test/brandweer.mjs` loopt de brandweerkazerne in, luidt het alarm, blust het oefenhuis en loopt weer naar buiten. Met
+  `beeld` erachter komen er beelden in `werk/brandweer_*.jpg`.
 - `node test/grapjes.mjs` loopt de geheime grapjes na. Met `beeld` erachter komen er beelden in `werk/grap_*.jpg`: kijk er niet naar als
   je ze zelf wilt vinden.
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
