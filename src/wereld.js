@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { KOP, LICHT, VLAKTE, BETON } from './glsl.js';
 import { FOTO } from './omgeving.js';
 import { JAAR } from './seizoen.js';
 import { NAT } from './regen.js';
@@ -43,6 +43,7 @@ export const wereldFrag =
   JAAR +
   NAT +
   FOTO +
+  BETON +
   `
     in vec3 vP,vN,vK;
     in vec2 vU;
@@ -92,6 +93,11 @@ export const wereldFrag =
           alb*=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35);
         } else if(N.y>.9&&li>15)alb*=.78+.44*(g1*.55+g2*.45);
         else alb*=.88+.24*g2;
+        if(li==10&&abs(vP.x+1120.)<70.&&abs(vP.z+22.)<45.&&vP.y<4.7){
+          // het viaduct van de A27 over de Dorpsweg: de onderkant en de landhoofden
+          if(N.y<-.9)alb*=liggers(vU);
+          else if(abs(N.y)<.1)alb*=betonmuur(vU.x,vP.y,4.65);
+        }
         vec3 los=alb;
         if(door>0.)alb=echtgroen(alb);
         // weilanden krijgen per perceel de kleur van de luchtfoto, zodat ze doorlopen in het land buiten het dorp

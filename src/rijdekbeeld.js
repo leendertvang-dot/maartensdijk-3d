@@ -1,6 +1,7 @@
 // Tekent de A27 met zijn afslagen: wegdek, bermen en dijken, viaducten, vangrails, lichtmasten en borden, in stukken.
 import * as T from 'three';
-import { KOP, LICHT } from './glsl.js';
+import { KOP, LICHT, BETON as BETONVLAK } from './glsl.js';
+import { JAAR } from './seizoen.js';
 import { BAAN, RIT, WEG, RING, NATUUR, ONDER, KRUIS } from './rijdek.js';
 
 const VAK = 512,
@@ -39,6 +40,8 @@ const vert =
 const frag =
   KOP +
   LICHT +
+  JAAR +
+  BETONVLAK +
   `
     in vec3 vP,vN;
     in vec4 vQ;
@@ -77,13 +80,13 @@ const frag =
     }
     void main(){
       vec3 N=normalize(vN),V=normalize(uOog-vP);
-      float af=distance(vP,uOog),q=vQ.x,b=vQ.z,glans=0.,zl=vS;
+      float af=distance(vP,uOog),q=vQ.x,b=vQ.z,glans=0.,zl=vS,spoor=0.;
       if(vK>4.5&&dot(N,V)<0.)N=-N;
       vec4 r=texture(tRuis,vP.xz*1.9),r2=texture(tRuis,vP.xz*.021);
       vec3 gras=vec3(.068,.084,.034)*(.55+.9*texture(tRuis,vP.xz*.057).r)*(.7+.6*r2.r),a;
       // van dichtbij de sprieten van het dorp
       gras*=mix(vec3(1.),texture(tLaag,vec3(vP.xz*vec2(.5,-.5),22.),LB).rgb/vec3(.100,.150,.025),smoothstep(260.,20.,af));
-      gras=echtgroen(gras);
+      gras=jaargras(echtgroen(gras),r2.r);
       if(vK<3.5){
         // open asfalt, iets lichter in de rijsporen
         vec2 u=vP.xz*vec2(.62,-.62);
@@ -96,7 +99,6 @@ const frag =
         glans=1.;
         float w;
         if(vK<.5){
-          float spoor=0.;
           for(int i=0;i<3;i++)spoor+=smoothstep(.5,.1,abs(abs(q-2.75-3.5*float(i))-.85));
           a*=1.-.16*spoor;
           float strook=clamp(floor((q-1.)/3.5),-1.,3.),in_=q-2.75-3.5*strook;
@@ -110,7 +112,8 @@ const frag =
           a=mix(a,gras,berm);
           glans-=berm;
         } else if(vK<1.5){
-          a*=1.-.16*smoothstep(.5,.1,abs(abs(q-b*.5)-.85));
+          spoor=smoothstep(.5,.1,abs(abs(q-b*.5)-.85));
+          a*=1.-.16*spoor;
           // langs de rijbaan blokken, daarna een gewone kantstreep
           w=max(lijn(q,b-.45,.10),vQ.w>.5?lijn(q,.45,.14)*stuk(6.,3.):lijn(q,.45,.10));
         } else if(vK<2.5)w=max(max(lijn(q,.45,.08),lijn(q,b-.45,.08)),max(lijn(q,b*.5-.14,.06),lijn(q,b*.5+.14,.06)*stuk(6.,4.)));
@@ -119,12 +122,24 @@ const frag =
         // op de toppen van de steentjes slijt de verf het eerst
         a=mix(a,vec3(.62,.62,.60)*(.86+.14*korrel),w*mix(.9,.9*smoothstep(.35,1.,korrel+.45*r.r),dicht));
       } else if(vK<4.5)a=gras;
-      else if(vK<5.5)a=vec3(.30,.29,.27)*(.80+.40*texture(tRuis,vec2(vQ.y*.07,vP.y*.13)).r);
+      else if(vK<5.5){
+        a=vec3(.30,.29,.27);
+        a*=vQ.w>1.5?betonmuur(vQ.x,vQ.y,vQ.z):vQ.w>.5?liggers(vQ.xy):.80+.40*texture(tRuis,vec2(vQ.y*.07,vP.y*.13)).r;
+      }
       else if(vK<6.5)a=vec3(.30,.32,.33);
       else if(vK<7.5)a=vec3(.13,.085,.05)*(.75+.5*texture(tRuis,vec2(vQ.y*.9,vP.y*.1)).g);
       else{
         a=texture(tBord,vQ.xy).rgb;
         a*=a;
+      }
+      if(uJaar.y+uJaar.z>0.&&vK<7.5){
+        // op de rijstroken wordt gestrooid en gereden: sneeuw ligt vooral op de vluchtstrook
+        float weg=vK<3.5?clamp(glans,0.,1.):0.,rij=vK<.5?smoothstep(12.6,11.4,q)*smoothstep(.3,1.1,q):.6;
+        if(vK<4.5&&N.y>.4)a=bladval(a,vP.xz,af,mix(.16,.05*(1.-.8*rij),weg));
+        // onder een viaduct valt niets
+        float s=sneeuwdek(vP,N,mix(1.,.38*(1.-.7*rij)*(1.-.8*spoor),weg))*smoothstep(.2,.7,vS);
+        a=mix(a,SNEEUW,s);
+        glans*=1.-s;
       }
       float ao=vK<4.5?1.:.55+.45*smoothstep(-1.,1.,N.y);
       vec3 E=EZ*max(dot(N,uZon),0.)*zl*voerschaduw(vP,0.)+omgeving(N)*ao*(.35+.65*zl)*voerao(vec3(vP.x,min(vP.y,0.),vP.z));
@@ -377,7 +392,12 @@ export class RijdekBeeld {
       ],
       [0, -1, 0],
       BETON,
-      null,
+      [
+        [-ab - 0.5, q.L[i], 0, 1],
+        [ab + 0.5, q.L[i], 0, 1],
+        [bb + 0.5, q.L[j], 0, 1],
+        [-bb - 0.5, q.L[j], 0, 1],
+      ],
       0.3,
     );
     // landhoofd aan elke kant en een rij pijlers in het midden
@@ -396,7 +416,12 @@ export class RijdekBeeld {
           [naast(k, -b, -0.1), naast(k, b, -0.1), naast(k, b, y + D - 0.1), naast(k, -b, y + D - 0.1)],
           [r[2] - l[2], 0, l[0] - r[0]],
           BETON,
-          null,
+          [
+            [-b, -0.1, y, 2],
+            [b, -0.1, y, 2],
+            [b, y + D - 0.1, y, 2],
+            [-b, y + D - 0.1, y, 2],
+          ],
           0.4,
         );
       }
