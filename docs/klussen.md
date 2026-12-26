@@ -353,8 +353,6 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Aan het werk` (Codex voor Wim, branch `codex/plekcontrole`, sinds 26-12-2026) **Verbeterpunten en bronvergelijking.** Markeer een plek in het dorp, bekijk gebouwgegevens en zoek luchtfoto’s en vrije referentiefoto’s via /dev/plekken/.
-
 - `Aan het werk` (Claude, branch `claude/bosbodem`, sinds 26-12-2026) **Een echte bosbodem in het land.** Onder de bomen is het nu
   kaal. Zet er varens, bosbessen, dode takken en omgevallen stammen, alleen dichtbij getekend zodat het licht blijft. Waar
   precies is verzonnen. Bestanden: nieuw `src/bosbodem.js`, `src/wereld.js`, `test/noord.mjs`.
