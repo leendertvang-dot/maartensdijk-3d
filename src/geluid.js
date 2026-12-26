@@ -550,6 +550,21 @@ export class Geluid {
       this.tikje(520 + 900 * vol + Math.random() * 260, 0.11, 0.07, 3.5, this.uit, w);
     }
   }
+  /** wat je in de sporthal hoort: vloer, wand, bord, ring, net, worp of toeter; k = hoe hard, 0 tot 1 */
+  sporthal(wat, k) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'vloer') {
+      this.toon(98, 0.34 * k, 0.16, 'sine');
+      this.tikje(520, 0.3 * k, 0.07, 0.8);
+    } else if (wat === 'wand') this.tikje(240, 0.45 * k, 0.12, 0.8);
+    else if (wat === 'bord') {
+      this.toon(185, 0.2 * k, 0.2, 'sine');
+      this.tikje(900, 0.3 * k, 0.06, 1);
+    } else if (wat === 'ring') for (const f of [410, 1130, 1870]) this.toon(f, 0.07 * k, 0.4, 'sine');
+    else if (wat === 'net') this.tikje(3100, 0.22, 0.22, 0.6);
+    else if (wat === 'worp') this.tikje(1400, 0.07, 0.12, 0.6);
+    else for (const f of [233, 294, 349]) this.toon(f, 0.07, 1.1, 'sawtooth');
+  }
   /** wat je in het klaslokaal hoort: bel, goed, fout, rapport, bol, vis of begin */
   klas(wat) {
     if (!this.c || !this.aan) return;

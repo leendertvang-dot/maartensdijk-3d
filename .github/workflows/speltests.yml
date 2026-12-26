@@ -29,7 +29,7 @@ jobs:
         include:
           - naam: Lopen, kaart, telefoon en treinen
             bestand: lopen
-            tests: node test/taal.mjs && node test/klas.mjs && node test/trein.mjs && node test/ui.mjs && MOB=1 node test/ui.mjs
+            tests: node test/taal.mjs && node test/klas.mjs && node test/sporthal.mjs && node test/trein.mjs && node test/ui.mjs && MOB=1 node test/ui.mjs
           - naam: Film, weiland en beeld
             bestand: beeld
             tests: node test/trailer.mjs && node test/land.mjs && node test/driehoeken.mjs && node test/lak.mjs

@@ -1284,6 +1284,7 @@ button {
 #k_koffie,
 #k_schuur,
 #k_klas,
+#k_sporthal,
 #k_orgel {
   position: fixed;
   left: 50%;
@@ -1300,6 +1301,7 @@ button {
 #k_koffie kbd,
 #k_schuur kbd,
 #k_klas kbd,
+#k_sporthal kbd,
 #k_orgel kbd {
   font: inherit;
   opacity: 0.75;
@@ -1415,7 +1417,7 @@ button {
   font-weight: 650;
 }
 @media (pointer: coarse) {
-  :is(#k_orgel, #k_koffie, #k_schuur, #k_klas, .klavier) kbd {
+  :is(#k_orgel, #k_koffie, #k_schuur, #k_klas, #k_sporthal, .klavier) kbd {
     display: none;
   }
 }
@@ -1433,16 +1435,43 @@ button {
 /* boven de tekst */
 #k_koffie,
 #k_schuur,
-#k_klas {
+#k_klas,
+#k_sporthal {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px);
+}
+/* hoe hard je gooit: groen in het midden is raak */
+#worpmeter {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 164px);
+  translate: -50%;
+  width: min(320px, 60vw);
+  height: 20px;
+  border: 3px solid var(--wit);
+  border-radius: 8px;
+  background: linear-gradient(90deg, #c8371f 0 22%, #f0b323 36% 38%, #2fa34a 42% 58%, #f0b323 62% 64%, #c8371f 78%);
+  box-shadow: 0 6px 18px #0c1f2e66;
+}
+#worpmeter i {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--wit);
+  box-shadow: 0 0 0 2px #0c1f2e;
 }
 /* op de telefoon staat de tekst boven, en mag de knop niet over de antwoorden op het bord liggen */
 @media (pointer: coarse) {
-  #k_klas {
+  :is(#k_klas, #k_sporthal) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
   }
+  #worpmeter {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 76px);
+  }
 }
-:is(#orgel, #k_orgel, #k_koffie, #k_schuur, #k_klas)[hidden] {
+:is(#orgel, #k_orgel, #k_koffie, #k_schuur, #k_klas, #k_sporthal, #worpmeter)[hidden] {
   display: none;
 }
 /* de film vanaf het startscherm */

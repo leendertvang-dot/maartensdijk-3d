@@ -175,6 +175,19 @@ export const EN = {
   Groen: 'Green',
   Paars: 'Purple',
   Oranje: 'Orange',
+  // de sporthal
+  Mik: 'Aim',
+  'Gooi!': 'Throw!',
+  Tijd: 'Time',
+  Punten: 'Points',
+  Record: 'Best',
+  'De sporthal. Kijk naar een basket, druk op Mik en gooi als de streep in het groen staat.':
+    'The sports hall. Look at a basket, press Aim and throw when the marker is in the green.',
+  'Drie punten!': 'Three points!',
+  'Raak! Twee punten.': 'In! Two points.',
+  'Loop door de glazen deuren de sporthal in.': 'Walk through the glass doors into the sports hall.',
+  'Tijd! {0} punten, een nieuw record!': 'Time! {0} points, a new record!',
+  'Tijd! {0} punten. Nog een keer?': 'Time! {0} points. One more go?',
   // het klaslokaal
   'Begin met de les': 'Start the lesson',
   'Kies {0}': 'Choose {0}',

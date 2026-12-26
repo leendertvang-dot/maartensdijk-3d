@@ -40,6 +40,7 @@ import { Erfvloer } from './erfvloer.js';
 import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
+import { Sporthalbezoek } from './sporthalbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
@@ -1051,6 +1052,7 @@ function huizenAan() {
   erbij(Koffiehuis, $('#k_koffie'));
   erbij(Schuurbezoek, $('#k_schuur'));
   erbij(Klasbezoek, $('#k_klas'));
+  erbij(Sporthalbezoek, $('#k_sporthal'));
 }
 function huisUit() {
   if (!huis()) return;
@@ -3009,6 +3011,9 @@ function leef(dt) {
       },
       get SB() {
         return HZ[1];
+      },
+      get SH() {
+        return HZ.find((h) => h instanceof Sporthalbezoek);
       },
       get KL() {
         return HZ.find((h) => h instanceof Klasbezoek);

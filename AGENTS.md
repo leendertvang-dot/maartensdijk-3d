@@ -116,6 +116,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `klasbeeld.js`              | Het lokaal in beeld, met eigen licht (`Motor.zaal`)                                                                |
 | `klasdeur.js`               | De verzonnen deur aan het plein, met luifel en tegelpad                                                            |
 | `klasbezoek.js`             | In en uit lopen, de knop en het geluid van het lokaal                                                              |
+| `sporthal.js`               | De sporthal van De Vierstee: waar je loopt, de bal, de meter en de punten; weet niets van beeld of geluid          |
+| `sporthalvorm.js`           | Spanten, baskets, doelen, wandrekken en gymspullen als vormen                                                      |
+| `sporthalbeeld.js`          | De hal in beeld: lampen, lijnen op de vloer, ballen en het scorebord (`Motor.zaal`)                                |
+| `sporthalbezoek.js`         | In en uit lopen, de knop, de meter en het geluid van de hal                                                        |
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                                               |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                                              |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                                 |
@@ -306,6 +310,8 @@ Een huis aanpassen gaat zo:
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
 - `node test/klas.mjs` loopt het klaslokaal in, maakt de rekenles, luidt de bel, voert de vissen en loopt weer naar buiten. Met
   `beeld` erachter komen er beelden in `werk/klas_*.jpg`.
+- `node test/sporthal.mjs` loopt de sporthal in, gooit een ronde lang ballen in de basket en loopt weer naar buiten. Rekent ook na
+  dat groen op de meter overal raak is. Met `beeld` erachter komen er beelden in `werk/sporthal_*.jpg`.
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
