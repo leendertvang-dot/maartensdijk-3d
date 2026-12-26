@@ -580,9 +580,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Bomen buiten het dorp staan niet meer in het water.** (Claude). Bomen in een sloot of vlak bij de oever staan nu op
   de kant, en 236 bomen midden in het water zijn weg. Bestanden: `bouw/buiten.py`, `test/noord.mjs`, `buiten_grond.bin`,
   `buiten_kaart.webp`, `buiten_zon.webp` en `omg_bomen.bin`.
-- `Aan het werk` (Claude, branch `claude/verkeertest`, sinds 26-12-2026) **De test van het verkeer buiten het dorp valt soms om
-  door toeval.** De auto staat dan nog niet stil als de test stopt, terwijl er niemand wordt aangereden. Bestanden:
-  `test/meer.mjs`.
+- `Afgerond` **De test van het verkeer buiten het dorp viel soms om door toeval.** (Claude). Hij wacht nu tot de auto bij je
+  stilstaat, ook als die onderweg eerst voor ander verkeer moest wachten. Bestanden: `test/meer.mjs`.
 - `Afgerond` (Claude) **De test van de sprong valt niet meer om op een drukke computer.** Het spel wacht hooguit negen seconden
   op een stuk dorp. In de test mag dat nu langer duren, zodat alleen de volgorde telt. En elke test wacht nu tot twee minuten op
   een knop, want zonder videokaart staat de pagina bij de start zo'n twintig seconden stil. Bestanden: `test/sprong.mjs`,
