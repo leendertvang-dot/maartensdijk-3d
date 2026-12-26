@@ -12,6 +12,40 @@ export const EN = {
   'Saldo: €{0}': 'Balance: €{0}',
   'Fiets kopen in de shop': 'Buy the bicycle in the shop',
   'Missie voltooid: balen afgeleverd. Je krijgt €250.': 'Mission complete: bales delivered. You receive €250.',
+  // zelf de trein rijden
+  Fluit: 'Horn',
+  Uitstappen: 'Get off',
+  Trein: 'Train',
+  'Rijd zelf de trein': 'Drive the train',
+  'Zelf de trein rijden': 'Drive the train',
+  'Rijd de trein naar station Hollandsche Rading. Kom op tijd aan, en stop zo precies mogelijk bij het blauwe bord met de 4. Een trein heeft een lange remweg!':
+    'Drive the train to Hollandsche Rading station. Arrive on time, and stop as close as you can to the blue sign with the 4. A train takes a long way to stop!',
+  'Verder rijden': 'Keep driving',
+  'Langs het dorp': 'Past the village',
+  'Vanuit Hilversum': 'From Hilversum',
+  'Land eerst, dan kun je in de trein stappen.': 'Land first, then you can board the train.',
+  'Zet eerst Verkeer, vogels en eenden aan.': 'Turn on Traffic, birds and ducks first.',
+  'Schuif links omhoog voor gas en omlaag om te remmen. Stop bij het blauwe bord met de 4.':
+    'Slide up on the left for power and down to brake. Stop at the blue sign with the 4.',
+  'W is gas, S is remmen. Begin op tijd met remmen, en stop bij het blauwe bord met de 4.':
+    'W is power, S is brake. Start braking in time, and stop at the blue sign with the 4.',
+  'Van buiten': 'From outside',
+  'In de cabine': 'In the cab',
+  'Nog niet bij het perron. Rijd nog {0} meter door.': 'Not at the platform yet. Drive another {0} metres.',
+  'Hier houdt het spoor op. Druk op Uitstappen.': 'The track ends here. Press Get off.',
+  '{0} km/u': '{0} km/h',
+  'Rem! {0} m': 'Brake! {0} m',
+  '{0} km': '{0} km',
+  'Voorbij het perron! Rijd verder, of stap uit en probeer het nog eens.':
+    'Past the platform! Keep driving, or get off and try again.',
+  Aangekomen: 'Arrived',
+  'Goed gereden!': 'Well driven!',
+  'Perfect gestopt!': 'Perfect stop!',
+  'Je stond {0} meter voor het bord.': 'You stopped {0} metres before the sign.',
+  'Je stond {0} meter voorbij het bord.': 'You stopped {0} metres past the sign.',
+  'Binnen 4 meter is een ster waard.': 'Within 4 metres earns a star.',
+  'Je was op tijd.': 'You were on time.',
+  'Je was {0} seconden te laat.': 'You were {0} seconds late.',
   // startscherm
   'Loop, fiets of rijd door het dorp, of stap in de helikopter en bekijk het van boven. Alle straten en huizen staan op hun echte plek.':
     'Walk, cycle or drive through the village, or take the helicopter and see it from above. Every street and house is where it really stands.',

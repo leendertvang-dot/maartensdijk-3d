@@ -6,12 +6,13 @@ import { Lijn } from './weg.js';
 import { Vorm, VAST_F } from './vorm.js';
 import { Bovenleiding } from './bovenleiding.js';
 import { Schaduwen } from './verkeer.js';
+import { Perron } from './perron.js';
 
-const klem = (v, a, b) => Math.max(a, Math.min(b, v)),
-  SPOOR = 0.33, // bovenkant van de rails, gelijk aan bouw/bodem.py
+const klem = (v, a, b) => Math.max(a, Math.min(b, v));
+export const SPOOR = 0.33, // bovenkant van de rails, gelijk aan bouw/bodem.py
   BAK = 25, // lengte van een bak
-  STEL = 8.6, // draaistel, meters uit het midden
-  TOP = 36, // 130 km/u
+  TOP = 36; // 130 km/u
+const STEL = 8.6, // draaistel, meters uit het midden
   AAN = 24 * TOP, // zo ver voor de overweg gaan de lampen aan
   NR = 20; // nummers voor de bewegingsvector: 20 en 21
 const LAGE = 6.6, // vlakke stuk van de overweg, meters uit het midden
@@ -302,6 +303,10 @@ export class Trein {
     this.maakBakken();
     this.leiding = new Bovenleiding(M, this.lijn, portalen, this.overweg);
     this.g.add(this.leiding.g);
+    const P = (this.perron = new Perron(M, this.lijn)),
+      grond = M.ophoging;
+    M.ophoging = (x, z, h) => grond(x, z, h) + P.hoogte(x, z);
+    this.g.add(P.g);
     this.maakVer();
     this.schaduw = new Schaduwen(M, 12, 0.215);
     this.g.add(this.schaduw.o);
@@ -497,7 +502,8 @@ export class Trein {
         if (gat > 200 && nodig < 0.4) t.rem = false;
       } else {
         t.rem = false;
-        t.v = Math.min(TOP, t.v + 0.9 * dt);
+        // zit jij erin, dan bepaalt machinist.js hoe hard hij gaat
+        t.v = t.rijd ? t.rijd(dt) : Math.min(TOP, t.v + 0.9 * dt);
       }
       t.fluit = (t.fluit || 0) - dt;
       t.s += t.v * dt;
@@ -553,6 +559,7 @@ export class Trein {
       t.bak.forEach((k, i) => {
         if (!k.zicht) return;
         dicht.push(k);
+        if (!i && t.binnen) return; // je zit erin: dan tekent cabine.js hem
         if (!blik.ziet(k.x, 2, k.z, BAK / 2 + 2)) return;
         const kop = i === 0 || i === t.n - 1 ? 0 : 1,
           q = this.sets[kop],
@@ -567,6 +574,7 @@ export class Trein {
     });
     this.schaduw.zet(dicht, oog);
     this.leiding.bij(oog, f);
+    this.perron.bij(oog);
     const { m, g } = this.overweg;
     g.visible = blik.ziet(m.x, 2, m.z, 40);
   }
@@ -585,7 +593,7 @@ export class Trein {
           c = Math.cos(k.kijk);
         if (Math.abs(dx * c - dz * s) < 1.5 && Math.abs(dx * s + dz * c) < BAK / 2) return t;
       }
-    return this.overweg.raak(x, z) || this.leiding.raak(x, z);
+    return this.overweg.raak(x, z) || this.leiding.raak(x, z) || this.perron.raak(x, z);
   }
   /** het dichtstbijzijnde stuk trein, voor het geluid */
   dichtbij(x, z) {
@@ -594,7 +602,7 @@ export class Trein {
       for (const k of t.bak) {
         if (!k.zicht) continue;
         const d = Math.hypot(k.x - x, k.z - z);
-        if (!b || d < b.d) b = { d, x: k.x, z: k.z, v: t.v };
+        if (!b || d < b.d) b = { d, x: k.x, z: k.z, v: t.v, zit: !!t.rijd, gas: t.gas || 0 };
       }
     return b;
   }

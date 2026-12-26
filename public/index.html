@@ -372,6 +372,14 @@
         <button id="ck_stop">Stoppen</button>
       </section>
       <p id="roep" aria-live="assertive" hidden></p>
+      <section id="treinstand" aria-label="Trein" hidden>
+        <b id="tr_snel"></b>
+        <b id="tr_ver"></b>
+        <span id="tr_tijd"></span>
+        <button id="tr_fluit" aria-keyshortcuts="T">Fluit</button>
+        <button id="tr_camera" aria-keyshortcuts="C">Camera</button>
+        <button id="tr_stop" aria-keyshortcuts="Q">Uitstappen</button>
+      </section>
       <section id="uitnodiging" aria-label="Uitnodiging" hidden>
         <p id="un_tekst" role="alert"></p>
         <button id="un_ja">Meedoen <kbd>Enter</kbd></button>
@@ -429,6 +437,7 @@
       <div id="worpmeter" aria-hidden="true" hidden><i></i></div>
       <button id="k_grap" aria-keyshortcuts="E" hidden><span>Aai de koe</span> <kbd>E</kbd></button>
       <button id="k_toren" aria-keyshortcuts="E" hidden><span>De toren op</span> <kbd>E</kbd></button>
+      <button id="k_trein" aria-keyshortcuts="E" hidden><span>Rijd zelf de trein</span> <kbd>E</kbd></button>
       <button id="k_orgel" aria-keyshortcuts="E" hidden><span>Speel orgel</span> <kbd>E</kbd></button>
       <section id="orgel" aria-label="Orgel" hidden>
         <div class="rij">
@@ -552,6 +561,31 @@
       </p>
     </dialog>
 
+    <dialog id="treinkies" class="ringen" aria-labelledby="tk_kop">
+      <header>
+        <h2 id="tk_kop">Zelf de trein rijden</h2>
+        <button class="dicht" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <p>
+        Rijd de trein naar station Hollandsche Rading. Kom op tijd aan, en stop zo precies mogelijk bij het blauwe bord
+        met de 4. Een trein heeft een lange remweg!
+      </p>
+      <ol id="tk_lijst"></ol>
+    </dialog>
+    <dialog id="treinuit" class="ringen" aria-labelledby="tn_kop">
+      <h2 id="tn_kop"></h2>
+      <p id="tn_ster" class="ster" role="img"></p>
+      <p id="tn_uitleg"></p>
+      <div class="rij">
+        <button id="tn_ander"></button>
+        <button id="tn_weer">Nog een keer</button>
+        <button id="tn_verder" class="kaal">Verder rijden</button>
+        <button id="tn_uit" class="kaal">Uitstappen</button>
+      </div>
+    </dialog>
+
     <dialog id="racekies" class="ringen" aria-labelledby="ck_kop">
       <header>
         <h2 id="ck_kop">Race</h2>
@@ -624,6 +658,7 @@
       >
       <label class="vink"><input type="checkbox" id="leven" checked /><span>Verkeer, vogels en eenden</span></label>
       <div class="rij">
+        <button id="treinknop" class="kaal">Zelf de trein rijden</button>
         <button id="shopknop" class="kaal">Voertuigshop</button>
         <button id="deel" class="kaal">Kopieer link naar deze plek</button>
         <button id="meetknop" class="kaal">Meet de snelheid</button>

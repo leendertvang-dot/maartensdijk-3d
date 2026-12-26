@@ -905,7 +905,7 @@ button {
 :is(.ringspel, .racet) :is(#straat, #boven, #gids, #d_kar, #d_vorm) {
   display: none !important;
 }
-:is(#ringstand, #racestand) {
+:is(#ringstand, #racestand, #treinstand) {
   position: fixed;
   top: max(16px, env(safe-area-inset-top));
   left: 50%;
@@ -920,13 +920,13 @@ button {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-:is(#ringstand, #racestand)[hidden] {
+:is(#ringstand, #racestand, #treinstand)[hidden] {
   display: none;
 }
-:is(#ringstand, #racestand) > * {
+:is(#ringstand, #racestand, #treinstand) > * {
   padding: 10px 14px 7px;
 }
-:is(#ringstand, #racestand) .haast {
+:is(#ringstand, #racestand, #treinstand) .haast {
   background: var(--rood);
   color: var(--wit);
 }
@@ -936,7 +936,7 @@ button {
   font-weight: 650;
 }
 @media (max-width: 480px) {
-  :is(#ringstand, #racestand) > * {
+  :is(#ringstand, #racestand, #treinstand) > * {
     padding-inline: 9px;
     font-size: 15px;
   }
@@ -1049,10 +1049,10 @@ button {
 :is(#ringuit, #raceuit) [hidden] {
   display: none;
 }
-:is(#racestand, #ringstand) [hidden] {
+:is(#racestand, #ringstand, #treinstand) [hidden] {
   display: none;
 }
-:is(#ck_plaats, #rg_plaats) {
+:is(#ck_plaats, #rg_plaats, #tr_snel) {
   background: var(--bord);
   color: var(--wit);
 }
@@ -1278,6 +1278,7 @@ button {
 /* in de kerk: geen voertuigen, en aan het orgel alleen het klavier */
 .kerk #vervoer,
 .toren #vervoer,
+.treint :is(#vervoer, #k_foto, #straat, #schop),
 .kerk #k_foto,
 .orgelt :is(#straat, #mini, #gids, #joy) {
   display: none !important;
@@ -1291,6 +1292,7 @@ button {
 #k_maarten,
 #k_kantine,
 #k_grap,
+#k_trein,
 #k_orgel {
   position: fixed;
   left: 50%;
@@ -1313,6 +1315,7 @@ button {
 #k_maarten kbd,
 #k_kantine kbd,
 #k_grap kbd,
+#k_trein kbd,
 #k_orgel kbd {
   font: inherit;
   opacity: 0.75;
@@ -1439,6 +1442,7 @@ button {
       #k_maarten,
       #k_kantine,
       #k_grap,
+      #k_trein,
       .klavier
     )
     kbd {
@@ -1553,6 +1557,7 @@ button {
   #k_maarten,
   #k_kantine,
   #k_grap,
+  #k_trein,
   #worpmeter,
   #tafelstand
 )[hidden] {
@@ -2724,4 +2729,29 @@ summary {
 }
 #samen [hidden] {
   display: none;
+}
+/* de trein: snelheid, afstand, tijd en drie knoppen op een rij */
+#treinstand button {
+  border-left: 1px solid #0c1f2e24;
+  font-weight: 650;
+}
+#treinstand #tr_stop {
+  background: var(--bord);
+  color: var(--wit);
+}
+#treinstand :is(b, span) {
+  min-width: 74px;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  #treinstand {
+    top: calc(max(16px, env(safe-area-inset-top)) + 62px);
+  }
+  #treinstand > * {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  #treinstand :is(b, span) {
+    min-width: 54px;
+  }
 }

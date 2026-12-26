@@ -988,7 +988,8 @@ export class Geluid {
       // een bak is lang: vlakbij hoor je hem overal even hard
       r = Math.max(0, d - 9),
       k = stil ? 0 : Math.min(1, o.v / 36);
-    D.G.gain.setTargetAtTime((2.2 * k) / (1 + (r / 34) ** 1.4), t, 0.12);
+    this.tikMotor(o, t);
+    D.G.gain.setTargetAtTime(((o?.zit ? 1.1 : 2.2) * k) / (1 + (r / 34) ** 1.4), t, 0.12);
     R.G.gain.setTargetAtTime((1.1 * k * k) / (1 + (r / 20) ** 1.6), t, 0.1);
     R.F.frequency.setTargetAtTime(700 + 1500 * k, t, 0.2);
     for (const q of [D, R]) q.P?.pan.setTargetAtTime(pan, t, 0.08);
@@ -1012,6 +1013,24 @@ export class Geluid {
           this.toon(f, g, s, 'sine', G);
         setTimeout(() => G.disconnect(), 900);
       }
+    }
+  }
+  /** in de cabine: het zoemen van de motoren, dat met de snelheid omhoog loopt */
+  tikMotor(o, t) {
+    if (!o?.zit && !this.zoem) return;
+    this.zoem ||= [1, 1.51].map((m) => {
+      const q = this.c.createOscillator(),
+        g = this.c.createGain();
+      q.type = 'triangle';
+      g.gain.value = 0;
+      q.connect(g).connect(this.uit);
+      q.start();
+      return { q, g, m };
+    });
+    const v = o?.zit ? o.v : 0;
+    for (const { q, g, m } of this.zoem) {
+      q.frequency.setTargetAtTime((70 + v * 19) * m, t, 0.1);
+      g.gain.setTargetAtTime(o?.zit && v > 0.1 ? 0.012 + 0.03 * o.gas : 0, t, 0.15);
     }
   }
   /** de machinist waarschuwt: hoge en lage toon */
