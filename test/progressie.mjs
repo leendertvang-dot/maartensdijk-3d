@@ -79,6 +79,17 @@ const s = await server(),
 p.on('pageerror', (e) => fouten.push(e.message));
 luister(p);
 await p.addInitScript(() => {
+  // na elk beeld wachten tot het klaar is: anders stapelen ze zich op een trage computer op en komt het spel niet vooruit
+  const vraag = window.requestAnimationFrame.bind(window),
+    punt = new Uint8Array(4);
+  window.requestAnimationFrame = (f) =>
+    vraag((t) => {
+      f(t);
+      const R = window.__md?.M?.R;
+      if (!R) return;
+      R.setRenderTarget(null);
+      R.getContext().readPixels(0, 0, 1, 1, 0x1908, 0x1401, punt);
+    });
   try {
     localStorage.setItem('md_kw', '"laag"');
     localStorage.setItem(
@@ -110,7 +121,7 @@ await p.click('#shop .dicht');
 // drie balen thuis
 await p.waitForFunction(() => __md.BK?.B?.gebracht !== undefined, null, { timeout: 120000, polling: 200 });
 await p.evaluate(() => (__md.BK.B.gebracht += 3));
-await p.waitForFunction(() => __md.PR.geld === 325, null, { timeout: 30000, polling: 100 });
+await p.waitForFunction(() => __md.PR.geld === 325, null, { timeout: 120000, polling: 100 });
 await p.waitForFunction(
   () => /Je verdient €75. Saldo: €325/.test(document.querySelector('#melding').textContent),
   null,

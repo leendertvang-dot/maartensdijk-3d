@@ -68,9 +68,10 @@ export class BuitenVerkeer {
     a.x = a.z = 1e6;
     for (const [k, b] of this.slot) if (b === a) this.slot.delete(k);
   }
-  /** jij en stil zoals in leven.js */
-  tik(dt, jij, stil = []) {
+  /** jij en stil zoals in leven.js, overweg = die bij station Hollandsche Rading */
+  tik(dt, jij, stil = [], overweg) {
     if (!this.aan) return;
+    this.overweg = overweg;
     const { L } = this,
       oog = this.M.cam.position,
       leeg = L.every((a) => a.weg);
@@ -142,9 +143,17 @@ export class BuitenVerkeer {
         else if (b !== a && !a.door) voor(naar, 0, false);
       }
     }
+    // rood licht bij het spoor: wie nog kan stoppen, wacht voor de streep
+    if (this.overweg?.rood) {
+      const naar = this.overweg.streep(a.x, a.z, a.kijk);
+      if (naar !== null && naar - half > -1.5 && naar < 90 && (a.v < 1 || naar - half > (a.v * a.v) / 9))
+        voor(naar - half, 0, false);
+    }
     if (route.eind) voor(route.tot - half - a.s, 0, false);
     const wens = Math.max(1.5, Math.min(a.klem ? 2.5 : 99, route.tempo(route.q) * a.pit, route.hard(a.s, rem * 0.7)));
     volg(a, kop, dt, Math.max(wens, a.v * 0.8), a.fiets ? 0.9 : 1.6, a.fiets ? 4 : 8);
+    // in de rij voor het spoor is wachten gewoon: niet ongeduldig worden en niet verdwijnen
+    if (this.overweg?.rood && Math.hypot(a.x - this.overweg.m.x, a.z - this.overweg.m.z) < 120) a.wacht = 0;
     if (kop?.eigen && a.auto && a.wacht > 5) this.dorp?.toeter(a, true, dt);
     a.s += a.v * dt;
     this.plaats(a, dt);
@@ -158,18 +167,19 @@ export class BuitenVerkeer {
     return !b.eigen && Math.cos(b.kijk - a.kijk) < -0.3;
   }
   plaats(a, dt) {
-    const p = a.route.op(a.s, (this.p ||= {}));
+    const p = a.route.op(a.s, (this.p ||= {})),
+      y = this.overweg?.hoogte(p.x, p.z) || 0;
     a.x = p.x;
     a.z = p.z;
     a.kijk = a.sprong ? p.kijk : a.kijk + Math.max(-2.4 * dt, Math.min(2.4 * dt, hoekje(p.kijk - a.kijk)));
     if (a.fiets) {
       a.fiets.sprong ||= a.sprong;
-      a.fiets.beweeg(p.x, 0, p.z, a.kijk, a.v, 0, dt);
+      a.fiets.beweeg(p.x, y, p.z, a.kijk, a.v, 0, dt);
     } else {
       a.rol += (a.v / 0.33) * dt;
-      a.auto.zet(p.x, 0, p.z, a.kijk, a.rol, a.rem);
+      a.auto.zet(p.x, y, p.z, a.kijk, a.rol, a.rem);
       a.vorig.copy(a.nu);
-      a.nu.makeRotationY(a.kijk).setPosition(p.x, 0, p.z);
+      a.nu.makeRotationY(a.kijk).setPosition(p.x, y, p.z);
       if (a.sprong) a.vorig.copy(a.nu);
     }
     a.sprong = false;

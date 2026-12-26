@@ -71,6 +71,8 @@ export class Leven {
     );
     if (net) {
       M.wegennet = new Wegennet(net, M.I.rand);
+      // die weg ligt in het noordelijke stuk land, dat later laadt
+      M.wegErbij = (net) => this.trein.bijStation(net);
       this.buiten = new BuitenVerkeer(M, M.wegennet, model, klein ? [4, 1] : [8, 3], this.verkeer);
       this.strepen = M.strepen = new Strepen(M, M.wegennet);
       M.leven.push(this.buiten, this.strepen);
@@ -134,9 +136,9 @@ export class Leven {
     if (!this.klaar || !this.aan) return;
     // wie boven op het viaduct of de A27 rijdt, zit het verkeer eronder niet in de weg
     const laag = jij && jij.h > 2 ? null : jij;
-    this.trein.tik(dt, laag, stil, this.verkeer);
+    this.trein.tik(dt, laag, stil, this.verkeer, this.buiten);
     this.verkeer.tik(dt, laag, stil, this.trein.overweg);
-    this.buiten?.tik(dt, laag, stil);
+    this.buiten?.tik(dt, laag, stil, this.trein.overwegen[1]);
     this.snelweg.tik(dt, jij);
     this.wandel(dt, laag);
     this.vogels.tik(dt, bang);

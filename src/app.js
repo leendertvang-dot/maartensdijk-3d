@@ -954,7 +954,7 @@ function werkGeluidBij() {
     verkeer: q && { d: q.d, x: q.a.x, z: q.a.z, v: q.a.v },
     kraan: BK?.klank,
     trein: leeft && V.trein.dichtbij(c.x, c.z),
-    bel: leeft && V.trein.overweg.rood && V.trein.overweg.m,
+    bel: leeft && V.trein.bel(c.x, c.z),
     plekken: V?.plekken,
     ganzen: leeft && V.vogels.ganzen(c),
   });

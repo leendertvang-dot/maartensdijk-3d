@@ -14,13 +14,23 @@ export const SPOOR = 0.33, // bovenkant van de rails, gelijk aan bouw/bodem.py
   TOP = 36; // 130 km/u
 const STEL = 8.6, // draaistel, meters uit het midden
   AAN = 24 * TOP, // zo ver voor de overweg gaan de lampen aan
-  NR = 20; // nummers voor de bewegingsvector: 20 en 21
+  NR = 20, // nummers voor de bewegingsvector: 20 en 21
+  STATION = [-366, -2217], // de weg over het spoor bij station Hollandsche Rading
+  /** zo ver ligt een weg uit het wegennet van een punt */
+  bijWeg = (w, x, z) =>
+    w.P.slice(1).reduce((n, [bx, bz], i) => {
+      const [ax, az] = w.P[i],
+        ux = bx - ax,
+        uz = bz - az,
+        t = klem(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1);
+      return Math.min(n, Math.hypot(x - ax - ux * t, z - az - uz * t));
+    }, 1e9);
 const LAGE = 6.6, // vlakke stuk van de overweg, meters uit het midden
   HELLING = 9,
   BOOM = 7.6, // slagboom, meters uit het midden
   STREEP = 9, // hier wacht het verkeer
-  HALF = 4.55, // van het midden van de weg tot de paal
-  WEG = 3.75, // halve breedte van de weg, met de rode stroken
+  PAAL = 0.8, // zo ver staat een paal naast de weg
+  WEG = 3.75, // halve breedte van de Dorpsweg, met de rode stroken
   ROOD = 2.2; // hier begint de rode strook
 
 // ---- het spoor buiten het dorp: [opzij, hoogte] van het bed, en [opzij, hoogte, soort] van een rail ----
@@ -291,8 +301,9 @@ export class Trein {
     this.terug = [new T.Matrix4(), new T.Matrix4()];
     this.aan = true;
     this.tijd = 0;
-    this.overweg = new Overweg(M, this.lijn, weg);
+    this.overweg = new Overweg(M, this.lijn, weg, { half: WEG, rood: ROOD });
     this.g.add(this.overweg.g);
+    this.overwegen = [this.overweg];
     this.stellen = this.lijn.map((l, b) => {
       const t = { b, l, nr: NR + b, v: TOP, vorige: b };
       this.begin(t);
@@ -304,8 +315,8 @@ export class Trein {
     this.leiding = new Bovenleiding(M, this.lijn, portalen, this.overweg);
     this.g.add(this.leiding.g);
     const P = (this.perron = new Perron(M, this.lijn)),
-      grond = M.ophoging;
-    M.ophoging = (x, z, h) => grond(x, z, h) + P.hoogte(x, z);
+      grond = (x, z) => this.overwegen.reduce((n, w) => n + w.hoogte(x, z), M.diepte(x, z));
+    M.ophoging = (x, z, h) => M.dek?.hoogte(x, z, h) ?? grond(x, z) + P.hoogte(x, z);
     // het perron ligt over struiken en bermen heen die op de kaart dicht zijn
     const vast = M.vast.bind(M);
     M.vast = (x, z, h) => !P.op(x, z, 0, 4) && vast(x, z, h);
@@ -314,6 +325,17 @@ export class Trein {
     this.schaduw = new Schaduwen(M, 12, 0.215);
     this.g.add(this.schaduw.o);
     this.tik(0);
+  }
+  /** de weg bij station Hollandsche Rading krijgt ook slagbomen; net = wegennet.js, dat er pas later is */
+  bijStation(net) {
+    const [x, z] = STATION,
+      q = net.wegen.filter((w) => w.s === 0).sort((a, b) => bijWeg(a, x, z) - bijWeg(b, x, z))[0];
+    if (!q || bijWeg(q, x, z) > 6) return;
+    const w = new Overweg(this.M, this.lijn, new Lijn(q.P, 2, 1), { half: q.h, rood: 0, x, z });
+    this.g.add(w.g);
+    this.overwegen.push(w);
+    // zonder slagbomen was hij dicht voor verkeer, zie `dicht` in bouw/buiten.py
+    net.open(q);
   }
   begin(t) {
     t.soort = t.vorige = 1 - t.vorige;
@@ -325,7 +347,7 @@ export class Trein {
   }
   toon(a) {
     this.aan = this.g.visible = a;
-    if (!a) this.overweg.open();
+    if (!a) for (const w of this.overwegen) w.open();
   }
   maakBakken() {
     const mat = new T.RawShaderMaterial({
@@ -470,10 +492,12 @@ export class Trein {
     );
   }
   /** jij en stil zoals in leven.js; verkeer om te zien of er nog iemand op de overweg staat */
-  tik(dt, jij, stil = [], verkeer) {
+  tik(dt, jij, stil = [], verkeer, buiten) {
     if (!this.aan) return;
     this.tijd += dt;
     const W = this.overweg,
+      // auto's en fietsers die nu op de overweg bij het station staan
+      daar = (buiten?.stukken || []).filter((a) => this.overwegen[1]?.op(a)),
       u = {},
       w = {};
     this.stellen.forEach((t, b) => {
@@ -492,6 +516,10 @@ export class Trein {
           const [s, , e] = l.bij(a.x, a.z);
           if (e < 1.7 + a.maat[0] / 2) kijk(s - 5);
         }
+      for (const a of daar) {
+        const [s, , e] = l.bij(a.x, a.z);
+        if (e < 1.7 + a.maat[0] / 2) kijk(s - 5);
+      }
       // rustig remmen als het kan, hard als het moet: een trein raakt hier nooit iemand
       const stop = gat - 2,
         nodig = t.v ** 2 / (2 * Math.max(0.3, stop));
@@ -538,10 +566,11 @@ export class Trein {
       this.terug[b].makeTranslation(-u.dx * t.v * dt, 0, -u.dz * t.v * dt);
     });
     // dicht zolang er een trein aankomt of nog op de overweg staat
-    W.tik(
-      dt,
-      this.stellen.some((t, b) => t.s > W.kruis[b] - AAN && t.s - t.n * BAK < W.kruis[b] + 8),
-    );
+    for (const w of this.overwegen)
+      w.tik(
+        dt,
+        this.stellen.some((t, b) => t.s > w.kruis[b] - AAN && t.s - t.n * BAK < w.kruis[b] + 8),
+      );
   }
   /** stilgezet beeld: niets schuift nog */
   zet() {
@@ -578,8 +607,8 @@ export class Trein {
     this.schaduw.zet(dicht, oog);
     this.leiding.bij(oog, f);
     this.perron.bij(oog);
-    const { m, g } = this.overweg;
-    g.visible = blik.ziet(m.x, 2, m.z, 40);
+    for (const { m, g } of this.overwegen)
+      g.visible = blik.ziet(m.x, 2, m.z, 40) && Math.hypot(m.x - oog.x, m.z - oog.z) < 1500;
   }
   dingen() {
     return this.aan ? this.terug.map((m, i) => [NR + i, this.nul, m]) : [];
@@ -596,7 +625,13 @@ export class Trein {
           c = Math.cos(k.kijk);
         if (Math.abs(dx * c - dz * s) < 1.5 && Math.abs(dx * s + dz * c) < BAK / 2) return t;
       }
-    return this.overweg.raak(x, z) || this.leiding.raak(x, z) || this.perron.raak(x, z);
+    for (const w of this.overwegen) if (w.raak(x, z)) return w;
+    return this.leiding.raak(x, z) || this.perron.raak(x, z);
+  }
+  /** de dichtstbijzijnde overweg waar de bel gaat */
+  bel(x, z) {
+    const d = (w) => Math.hypot(w.m.x - x, w.m.z - z);
+    return this.overwegen.filter((w) => w.rood).sort((a, b) => d(a) - d(b))[0]?.m;
   }
   /** het dichtstbijzijnde stuk trein, voor het geluid */
   dichtbij(x, z) {
@@ -611,10 +646,11 @@ export class Trein {
   }
 }
 
-// ---- de overweg in de Dorpsweg ----
+// ---- een overweg: in de Dorpsweg, en bij station Hollandsche Rading ----
 class Overweg {
-  constructor(M, lijnen, weg) {
-    this.weg = weg;
+  /** half = halve breedte van de weg, rood = hier begint de rode strook (0 = geen), x en z = ongeveer hier; zonder is het de Dorpsweg */
+  constructor(M, lijnen, weg, { half, rood, x, z }) {
+    Object.assign(this, { weg, half, strook: rood });
     this.g = new T.Group();
     // waar kruist elk spoor de weg
     const u = {},
@@ -622,7 +658,7 @@ class Overweg {
         let b = [1e9];
         for (let s = 0; s < weg.lang; s += 0.5) {
           weg.op(s, 0, u);
-          if (u.x > -1100) continue;
+          if (x === undefined ? u.x > -1100 : Math.hypot(u.x - x, u.z - z) > 30) continue;
           const [q, , e] = l.bij(u.x, u.z);
           if (e < b[0]) b = [e, s, q];
         }
@@ -640,7 +676,6 @@ class Overweg {
     this.UB = { ...this.U, uNr: { value: 0 } };
     this.maakDek(M);
     this.maakPalen();
-    M.ophoging = (x, z, h) => M.dek?.hoogte(x, z, h) ?? this.hoogte(x, z) + M.diepte(x, z);
     this.zetBomen();
   }
   /** plek langs en naast de weg, vanaf het midden van de overweg */
@@ -659,7 +694,19 @@ class Overweg {
     const { m } = this;
     if (Math.abs(x - m.x) > 20 || Math.abs(z - m.z) > 20) return 0;
     const [a, b] = this.lokaal(x, z);
-    return this.profiel(a) * klem((WEG + 0.8 - Math.abs(b)) / 0.8, 0, 1);
+    return this.profiel(a) * klem((this.half + 0.8 - Math.abs(b)) / 0.8, 0, 1);
+  }
+  /** staat of rijdt dit voertuig hier op het spoor? */
+  op(a) {
+    const [p, q] = this.lokaal(a.x, a.z);
+    return Math.abs(p) < LAGE + a.maat[0] / 2 && Math.abs(q) < this.half + 2;
+  }
+  /** meters tot de stopstreep voor een voertuig dat naar kijk toe rijdt, of null als het hier niet langs komt */
+  streep(x, z, kijk) {
+    const { m } = this,
+      mee = -Math.sin(kijk) * m.dx - Math.cos(kijk) * m.dz,
+      [p, q] = this.lokaal(x, z);
+    return Math.abs(mee) < 0.75 || Math.abs(q) > this.half + 2 ? null : -p * Math.sign(mee) - STREEP;
   }
   punt(a, o, y) {
     const { m } = this;
@@ -670,7 +717,10 @@ class Overweg {
     const P = [],
       Q = [],
       I = [],
-      X = [-WEG - 0.7, -WEG, 0, WEG, WEG + 0.7],
+      { half } = this,
+      // zonder rode strook is er een streep in het midden en een langs de kant
+      strook = this.strook || half + 9,
+      X = [-half - 0.7, -half, 0, half, half + 0.7],
       L = LAGE + HELLING,
       n = 40;
     for (let i = 0; i <= n; i++) {
@@ -731,16 +781,17 @@ class Overweg {
                 // zelfde asfalt als de rest van de weg, zie wereld.js
                 vec2 uv=vP.xz*vec2(1.,1.)/3.;
                 vec4 t0=texture(tLaag,vec3(uv,16.),LB),t1=texture(tLaag,vec3(uv,17.),LB);
-                float rd=smoothstep(${ROOD.toFixed(2)}-f,${ROOD.toFixed(2)}+f,q);
-                vec3 a=mix(t0.rgb*vec3(1.17,1.11,1.02),t1.rgb,rd)*1.4; // met de glans van de weg erbij, op het oog gelijk gemaakt
+                float rd=smoothstep(${strook.toFixed(2)}-f,${strook.toFixed(2)}+f,q);
+                vec3 a=mix(t0.rgb*vec3(1.17,1.11,1.02),t1.rgb,rd)*${this.strook ? '1.4' : 'vec3(.76,.81,.88)'}; // met de glans van de weg erbij, op het oog gelijk gemaakt
                 a*=.78+.44*(texture(tRuis,vP.xz*.0131).r*.55+texture(tRuis,vP.xz*.057).r*.45);
                 a*=1.-.26*smoothstep(.58,.82,texture(tRuis,vP.xz*.19+.3).r);
                 float hol=mix(t0.a,t1.a,rd);
                 // onderbroken streep naast de rode strook, stopstreep voor de slagboom
-                float st=smoothstep(.06+f,.06-f,abs(q-${ROOD.toFixed(2)}))*smoothstep(.25+fa,.25-fa,abs(fract(vQ.x/3.)-.5)*.66);
+                float st=smoothstep(.06+f,.06-f,abs(q-${strook.toFixed(2)}))*smoothstep(.25+fa,.25-fa,abs(fract(vQ.x/3.)-.5)*.66);
+                if(${this.strook ? 'false' : 'true'})st=max(smoothstep(.06+f,.06-f,abs(q-${(half - 0.25).toFixed(2)})),smoothstep(.06+f,.06-f,q)*smoothstep(1.5+fa,1.5-fa,abs(fract(vQ.x/12.)-.5)*12.)*step(${LAGE.toFixed(1)},abs(vQ.x)));
                 float kant=vQ.x*vQ.y;
                 st=max(st,smoothstep(.15+fa,.15-fa,abs(abs(vQ.x)-${(STREEP - 0.4).toFixed(2)}))*step(kant,0.)*step(.15,q));
-                a=mix(a,vec3(.46,.46,.44),st*step(q,${WEG.toFixed(2)})*(.7+.4*r.b));
+                a=mix(a,vec3(.46,.46,.44),st*step(q,${half.toFixed(2)})*(.7+.4*r.b));
                 // platen tussen en naast de rails
                 for(int i=0;i<2;i++){
                   vec2 d=vP.xz-uSp[i].xy;
@@ -750,7 +801,7 @@ class Overweg {
                   a=mix(a,vec3(.012),smoothstep(.075+fe,.075-fe,abs(e-.735)));
                   a=mix(a,vec3(.30,.29,.28),smoothstep(.036+fe,.036-fe,abs(e-.77)));
                 }
-                a=mix(a,vec3(.060,.080,.028)*(.6+.8*r.b),smoothstep(${WEG.toFixed(2)},${(WEG + 0.2).toFixed(2)},q));
+                a=mix(a,vec3(.060,.080,.028)*(.6+.8*r.b),smoothstep(${half.toFixed(2)},${(half + 0.2).toFixed(2)},q));
                 vec4 l1,l2;
                 vec3 up=vec3(0.,1.,0.);
                 plek(vP,l1,l2);
@@ -790,7 +841,8 @@ class Overweg {
   }
   /** per kant: rechts een paal met slagboom, links een paal met alleen lampen */
   maakPalen() {
-    const mat = this.materiaal(this.U),
+    const HALF = this.half + PAAL,
+      mat = this.materiaal(this.U),
       matB = this.materiaal(this.UB),
       paal = new Vorm(),
       boom = new Vorm();
@@ -900,7 +952,7 @@ class Overweg {
     if (this.stand > 0.35) return null;
     const [a, o] = this.lokaal(x, z);
     for (const r of [1, -1])
-      if (Math.abs(a * r + BOOM - 0.45) < 0.14 && o * r > 0.35 && o * r < HALF + 0.3) return this;
+      if (Math.abs(a * r + BOOM - 0.45) < 0.14 && o * r > 0.35 && o * r < this.half + PAAL + 0.3) return this;
     return null;
   }
 }
