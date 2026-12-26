@@ -603,6 +603,7 @@
       >
       <label class="vink"><input type="checkbox" id="leven" checked /><span>Verkeer, vogels en eenden</span></label>
       <div class="rij">
+        <button id="shopknop" class="kaal">Voertuigshop</button>
         <button id="deel" class="kaal">Kopieer link naar deze plek</button>
         <button id="meetknop" class="kaal">Meet de snelheid</button>
       </div>
@@ -623,6 +624,17 @@
           Beeldmateriaal Nederland, CC BY 4.0). <a href="licenties.txt" target="_blank">Alle licenties</a>
         </p>
       </section>
+    </dialog>
+    <dialog id="shop" aria-labelledby="shopkop">
+      <header>
+        <h2 id="shopkop">Voertuigshop</h2>
+        <button class="dicht" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <p id="shopgeld" role="status"></p>
+      <p>Verdien geld met missies. Je voertuigen blijven op dit apparaat bewaard.</p>
+      <div id="shoplijst" role="list"></div>
     </dialog>
     <dialog id="meet" aria-label="Snelheid meten">
       <header>

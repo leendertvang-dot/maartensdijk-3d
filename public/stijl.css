@@ -1999,6 +1999,49 @@ h3 {
   border-radius: 12px;
   padding: 18px 22px 20px;
 }
+#shop {
+  width: min(520px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  margin: auto;
+  border-radius: 12px;
+  padding: 18px 22px 20px;
+}
+#shop > * + * {
+  margin-top: 14px;
+}
+#shopgeld {
+  color: var(--bord);
+  font-size: 19px;
+  font-weight: 700;
+}
+#shoplijst {
+  display: grid;
+  gap: 8px;
+}
+.shopitem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #e0e6e9;
+  text-align: left;
+}
+.shopitem:not(:disabled):hover {
+  color: var(--wit);
+  background: var(--bord);
+}
+.shopitem:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.shopitem span {
+  font-weight: 650;
+  white-space: nowrap;
+}
 #menu > * + * {
   margin-top: 18px;
 }
