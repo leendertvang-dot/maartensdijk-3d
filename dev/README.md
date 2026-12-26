@@ -15,6 +15,10 @@ Deze demonstratie bewerkt het weiland niet. De zonhoogte is een lichtproef. Voor
 
 ## Verbeterpunten
 
+Kies **Dorpskaart openen**. Blauw geeft je positie aan. Klik op de kaart om boven die plek te vliegen.
+Kies een geel nummer of de omschrijving onder de kaart om terug te gaan naar een opgeslagen punt.
+Met Escape sluit je de kaart zonder te springen.
+
 Ga naar de plek en beschrijf kort wat beter kan. Kies **Markeer huidige plek**. Klik later op de omschrijving om
 met de vrije camera terug te gaan. Vanuit de vrije camera blijft ook de kijkhoek en hoogte bewaard.
 Met × verwijder je het punt. De lijst staat alleen in deze browser op dit lokale adres.
