@@ -191,11 +191,13 @@ const bos = await p.evaluate(() => {
     const q = tel[land.stof(b.x, b.z) >> 4];
     if (q) q[b.k === 15 || b.k === 7 ? 0 : 1]++;
   }
-  return { tel, heide: land.stof(-995, -4691) >> 4, akker: land.stof(-1329, -1476) >> 4 };
+  // en geen boom staat in een sloot of vijver
+  const nat = M.G.buitenbomen.filter((b) => land.soort(b.x, b.z) === 2).length;
+  return { tel, nat, heide: land.stof(-995, -4691) >> 4, akker: land.stof(-1329, -1476) >> 4 };
 });
 console.log('bos', JSON.stringify(bos));
 assert.ok(bos.tel[12][0] > 3 * bos.tel[12][1] && bos.tel[11][0] < bos.tel[11][1]);
-assert.deepEqual([bos.heide, bos.akker], [13, 14]);
+assert.deepEqual([bos.heide, bos.akker, bos.nat], [13, 14, 0]);
 // op het spoor ligt ballast, en de rails liggen even hoog als waar de trein op rijdt
 const spoor = await p.evaluate(() => {
   const land = M.buiten,

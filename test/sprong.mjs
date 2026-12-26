@@ -1,10 +1,13 @@
 // Vlak na de start naar de andere kant van het dorp springen, met een trage verbinding: dat stuk moet eerst laden, en de waas
 // blijft tot het er is.
 //   node test/sprong.mjs        beelden komen in werk/sprong_*.jpg
+import fs from 'fs';
 import path from 'path';
 import assert from 'node:assert/strict';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 
+// de proef hieronder rekt precies deze grens op, dus die moet er nog zo staan
+assert.match(fs.readFileSync(new URL('../src/app.js', import.meta.url), 'utf8'), /const WACHT = 9000;/);
 const s = await server(),
   b = await browser(),
   fouten = [];
@@ -19,6 +22,9 @@ async function proef(naam, x, noord, buiten = false) {
     let rij = [],
       t = 0;
     window.requestAnimationFrame = (f) => rij.push(f);
+    // het spel wacht hooguit negen seconden op een stuk dorp; hier telt de volgorde, niet hoe druk deze computer het heeft
+    const later = window.setTimeout;
+    window.setTimeout = (f, ms, ...a) => later(f, ms === 9000 ? 80000 : ms, ...a);
     window.__frame = (n = 1) => {
       for (let i = 0; i < n; i++) {
         t += 33;

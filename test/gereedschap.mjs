@@ -67,6 +67,8 @@ export async function browser() {
   b.newContext = async (opties) => {
     const c = await nieuw(opties);
     await c.addInitScript(muisslot);
+    // zonder videokaart staat de pagina bij de start zo'n twintig seconden stil, op een drukke computer langer dan de gewone dertig
+    c.setDefaultTimeout(120000);
     return c;
   };
   return b;

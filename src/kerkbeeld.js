@@ -214,6 +214,12 @@ function gebouw(v) {
   for (const s of [-1, 1]) v.doos(0, 0.12, 0, 2.9, s * 0.95 - 0.1, s * 0.95 + 0.1, STEEN);
   v.doos(0, 0.12, 2.75, 2.95, -1.05, 1.05, STEEN);
   v.rol([0.12, 1.15, -0.12], 0, 0.045, 0.05, KOPER, 10);
+  // het deurtje naar de trap van de toren
+  v.doos(1.98, 2.82, 0, 1.95, hal[2] - 0.05, hal[2], EIKEN);
+  for (const y of [0.25, 1.6]) v.doos(2.2, 2.82, y, y + 0.07, hal[2] - 0.06, hal[2], KOPER);
+  for (const x of [1.92, 2.88]) v.doos(x - 0.07, x + 0.07, 0, 2.02, hal[2] - 0.09, hal[2], STEEN);
+  v.doos(1.85, 2.95, 1.95, 2.1, hal[2] - 0.09, hal[2], STEEN);
+  v.rol([2.12, 1.02, hal[2] - 0.08], 2, 0.035, 0.03, KOPER, 10);
   // van de hal naar het schip
   const poort = gewelf(doorgang, 2.1, 3.5);
   dwars(v, hal[1] - 0.3, -1, hal[2], () => 4.3, doorgang, poort);
