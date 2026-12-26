@@ -120,3 +120,12 @@ Uit het rijksmonumentenregister (26487 tot en met 26490, 26496 en 26500) en foto
 - **Hallen Dierenriem 1977**: paarsrode steen beneden met donkerrode staalkolommen, bruine metalen band 1,2 hoog, donkergroen metalen schuin dak; daarnaast witte damwand met laaddeur.
 - **Toutenburglaan flats 1973**: beige steen, 2 lagen, witte balkonplaten, blauwe dakrand, brede witte ramen, roodbruine plint.
 - **Vredesteinlaan, dagopvang**: zwarte liggende planken, oranje pannen, creme ramen en dubbele deuren, 4 dakramen. Ernaast rode steen met donkergrijs dak.
+
+## Bantamlaan (26 december 2026)
+
+- Het pand met bouwjaar 2024 staat in de BAG en de BGT. In de gebruikte 3D BAG en op de hoogtekaart ontbreekt het nog.
+  De voorjaarsluchtfoto van PDOK (2026) laat een donker zadeldak, panelen aan de westkant en een lage aanbouw zien.
+- De omtrek van ongeveer 137 m² komt uit de [BAG](https://api.pdok.nl/kadaster/bag/ogc/v2/collections/pand).
+  Goothoogte (5,55 m), nokhoogte (8,75 m), hoogte van de aanbouw (2,95 m), paneelindeling en gevels zijn schattingen.
+- Bij een volgende import controleert `bouw/bantamlaan.py` eerst het pandnummer en het overlappende grondvlak.
+  Controleer na de wereldbouw met `python test/bantamlaan.py` de dakvlakken, panelen, hoogte en botsingen.

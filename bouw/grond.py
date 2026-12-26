@@ -1,4 +1,5 @@
 import anders
+import bantamlaan
 from basis import *
 import kerkmaat
 
@@ -141,7 +142,14 @@ class Pand:
 
 
 PN = []
-for i, yr, dt, g, a, V in D["pand"]:
+
+
+def pandgegevens():
+    yield from D["pand"]
+    yield from bantamlaan.aanvulling(PN)
+
+
+for i, yr, dt, g, a, V in pandgegevens():
     p = Pand()
     p.id = i
     p.jaar = yr
