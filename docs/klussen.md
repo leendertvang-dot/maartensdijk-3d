@@ -169,8 +169,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/huizen-land`, sinds 26-12-2026) **Mooiere huizen buiten het dorp.** De huizen in het land
   zijn kale dozen met een dak: geen schoorsteen, goot of dakraam, en overal dezelfde ramen. Geef ze meer verschil en meer
   detail van dichtbij. Bestanden: `bouw/buiten.py`, `src/buiten.js`.
-- `Aan het werk` (Claude, branch `claude/struiken-land`, sinds 25-12-2026) **Struiken in de tuinen buiten het dorp.** Waar `bouw/erfland.py` struiken ziet, ligt nu alleen donkergroene grond met wat
-  losse planten. Zet er echte struiken neer, zoals in het dorp, zonder boven de 450.000 driehoeken te komen.
+- `Afgerond` **Struiken in de tuinen buiten het dorp.** (Claude). Waar de luchtfoto struiken en borders ziet, staan nu dezelfde
+  struiken als in het dorp. Ze worden pas neergezet als je in de buurt bent, zonder extra bestand. Bestanden: `src/struiken.js`,
+  `src/groen.js`, `src/motor.js`, `test/noord.mjs`.
 - `Aan het werk` (Claude, branch `claude/bos-land`, sinds 26-12-2026) **Echt bos, heide en akkers in het land.** Onder de bomen ligt nu
   een strak gazon. Geef loofbos en naaldbos een bosbodem met blad, varens en jonge struiken, en maak heide en bouwland
   herkenbaar, op hun plek uit de BGT. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/struiken.js`.

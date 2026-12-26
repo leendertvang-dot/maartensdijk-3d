@@ -1,5 +1,6 @@
 // Rendert het dorp: laadt alles, houdt detailniveaus, schaduw en beeldkwaliteit bij.
 import * as T from 'three';
+import { struiken, VAK } from './struiken.js';
 import { InBeeld } from './inbeeld.js';
 import { Lader, pixels } from './laad.js';
 import { Wereld } from './wereld.js';
@@ -494,6 +495,13 @@ export class Motor {
     await this.O.laad(this.L, this.G, { klein: this.klein, an: this.ad });
     this.buiten = await new Buiten(this.sc, this.U).laad(this.L, this.klein, this.ad).catch(() => null);
     this.noord = new Noord(this);
+    if (this.buiten)
+      this.G.wild = (i, j) => {
+        const land = this.buiten.op((i + 0.5) * VAK, (j + 0.5) * VAK);
+        return land
+          ? struiken(land, i, j, (x, z) => this.buitenRand(x, z) && !this.vast(x, z) && this.bodem(x, z) !== 1)
+          : null;
+      };
     if (this.buiten) this.zetBuiten(await this.L.json('buiten_ding.json').catch(() => null));
     if (this.buiten) this.zetBuiten(await this.L.json('wijzers.json').catch(() => null));
     this.buitenKlaar = true;

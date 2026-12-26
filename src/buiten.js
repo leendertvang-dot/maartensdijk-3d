@@ -201,7 +201,7 @@ export function dichtbij(g, oog, ver) {
 export class Vlakte {
   /** west en noord zijn de hoek; rand = tot waar je kunt komen: west, zuid, oost, noord */
   constructor(west, noord, rand, grond, hoog, stof) {
-    Object.assign(this, { west, noord, rand, hoog, stof, tegels: new Map() });
+    Object.assign(this, { west, noord, rand, hoog, stof_: stof, tegels: new Map() });
     this.muur = new Uint8Array(grond, 0, (MAAT * MAAT) / 2);
     this.soorten = new Uint8Array(grond, (MAAT * MAAT) / 2);
   }
@@ -255,6 +255,11 @@ export class Vlakte {
       this.tegels.set(k, c);
     }
     return this.tegels.get(k);
+  }
+  /** het nummer uit bouw/wegsoort.py op deze plek: vier bits voor de weg, vier voor wat er in een tuin ligt */
+  stof(x, z) {
+    if (!this.heeft(x, z)) return 0;
+    return this.stof_?.[Math.floor(this.noord + z) * MAAT + Math.floor(x - this.west)] || 0;
   }
   /** hoogte van een huis op deze plek; in het dorp zelf weet dak.webp het beter */
   hoogte(x, z) {
@@ -355,10 +360,8 @@ export class Buiten {
     // net over de rand weet het land zelf ook nog wat er ligt
     return (this.op(x, z) || this.vlakten[0]).soort(x, z);
   }
-  /** het nummer uit bouw/wegsoort.py op deze plek: vier bits voor de weg, vier voor wat er in een tuin ligt */
   stof(x, z) {
-    const v = this.op(x, z);
-    return v?.stof?.[Math.floor(v.noord + z) * MAAT + Math.floor(x - v.west)] || 0;
+    return this.op(x, z)?.stof(x, z) || 0;
   }
   hoogte(x, z) {
     return this.op(x, z)?.hoogte(x, z) || 0;
