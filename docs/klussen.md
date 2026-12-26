@@ -158,6 +158,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Scherpe tuinen en erven in het land.** (Claude). Waar een tuin of plantsoen ligt komt uit de BGT, wat erin ligt uit
   de luchtfoto en infrarood: gazon, struiken, aarde, tegels en klinkers, met rechte randen langs het huis. Bestanden:
   `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/groen.js`, `test/noord.mjs`.
+- `Afgerond` **Mooiere huizen buiten het dorp.** (Claude). Pannendaken met overstek en goot, schoorstenen op de nok, en per huis
+  eigen kozijnen, ramen met roedes, luiken of gordijnen en een voordeur. Goten en schoorstenen worden alleen dichtbij getekend. De
+  huizen zelf hebben hun echte vorm, de ramen en deuren zijn verzonnen. Bestanden: `bouw/buiten.py`, `src/buiten.js`.
 - `Afgerond` **Struiken in de tuinen buiten het dorp.** (Claude). Waar de luchtfoto struiken en borders ziet, staan nu dezelfde
   struiken als in het dorp. Ze worden pas neergezet als je in de buurt bent, zonder extra bestand. Bestanden: `src/struiken.js`,
   `src/groen.js`, `src/motor.js`, `test/noord.mjs`.
