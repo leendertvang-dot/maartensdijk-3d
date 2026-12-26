@@ -149,6 +149,9 @@ een geclaimde taak eruit:
   voorbij Hilversum. Bij afslag Bilthoven (32) en Hilversum (33) kun je eraf, over het viaduct en weer terug. Met rotonde,
   natuurbrug, bos, vangrails, borden en verkeer dat voor je remt. Op de kaart staat Oprit A27 in de lijst (Claude). Bestanden:
   `bouw/a27.py`, `src/rijdek.js`, `src/rijdekbeeld.js`, `src/snelweg.js`, `test/a27.mjs`.
+- `Aan het werk` (Claude, branch `claude/a27-asfalt`, sinds 26-12-2026) **Het wegdek van de A27 echter.** Van dichtbij is het asfalt
+  wazig met kringen erin. Geef het korrel, naden tussen de stroken, reparaties en strepen met slijtage. Bestanden:
+  `src/rijdekbeeld.js`, `test/a27.mjs`.
 - `Aan het werk` (Claude, branch `claude/a27-verkeer`, sinds 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
   snelweg over de hele lengte. Bestanden: `src/snelweg.js`, `test/a27.mjs`; in `src/app.js` alleen de afstand voor het geluid.
 - `Afgerond` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Tussen Hollandsche Rading en Hilversum ligt nu
