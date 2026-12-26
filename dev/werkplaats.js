@@ -169,6 +169,7 @@ export async function start(Motor, Rit, EigenFiets) {
   verbeterpunten(
     () => ({ x: S.x, z: S.z, kijk: S.kijk, hoogte: vrij ? S.hoogte : -0.38, y: vrij ? y : 12 }),
     (p) => kies(vlucht, p),
+    M.I.rand,
   );
   groep('Dorp', [lopen, vlucht, { naam: 'Fiets', soort: 'fiets' }]);
   groep(
@@ -189,6 +190,11 @@ export async function start(Motor, Rit, EigenFiets) {
     const dt = Math.min(0.06, (nu - vorig) / 1000);
     vorig = nu;
     let p;
+    if (vind('#kaartvenster').open) {
+      S.stop();
+      requestAnimationFrame(beeld);
+      return;
+    }
     if (!veld.disabled) {
       if (bank.actief) {
         if (draaien) bank.draai(dt * 0.55, 0);
