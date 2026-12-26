@@ -40,6 +40,7 @@ LAND |= {"heide": "heide", "duin": "heide", "bouwland": "bouwland"}
 BAND, HOEK = 2.0, np.radians(6)  # zo breed is een vak bestrating, in meters, en zo fijn de richting
 KLEIN = 14  # vierkante meter
 ZELF = 255  # dit moet de foto zeggen
+VER, SMAL = 20, 9  # meter: een erf dat verder van een gebouw ligt en smaller is, is een pad
 
 
 def tegel(naam, map_, west, noord, i, j):
@@ -91,17 +92,21 @@ def lees(kleur, voor, zomer):
     return K
 
 
-def vakken(west, noord):
-    """per meter wat de BGT weet: 0 geen tuin, ZELF of een soort"""
-    vak = [
+def stukken(west, noord):
+    """de vakken waarin de BGT wordt opgehaald"""
+    return [
         (OX + x, OY + y, OX + x + STUK, OY + y + STUK)
         for x in range(west, west + MAAT, STUK)
         for y in range(noord - MAAT, noord, STUK)
     ]
+
+
+def vakken(west, noord):
+    """per meter wat de BGT weet: 0 geen tuin, ZELF of een soort"""
     m = np.zeros((MAAT, MAAT), np.uint8)
     for naam in ("begroeidterreindeel", "onbegroeidterreindeel"):
         with ThreadPoolExecutor(8) as T:
-            R = list(T.map(lambda v: laag(BGT, naam, KOLOM, v), vak))
+            R = list(T.map(lambda v: laag(BGT, naam, KOLOM, v), stukken(west, noord)))
         for (soort, plus), vorm, c in (f for F in R for f in F):
             if vorm != "Polygon" or plus == "kunststof":
                 continue
@@ -163,6 +168,27 @@ def leg_recht(K, hoek):
     return np.where(vol, beste, K).astype(np.uint8)
 
 
+def bij_huis(naam):
+    """per meter of er binnen VER meter een gebouw staat"""
+    west, noord, _ = VLAK[naam]
+    leeg = np.ones((MAAT, MAAT), np.uint8)
+    with ThreadPoolExecutor(8) as T:
+        R = list(T.map(lambda v: laag(BGT, "pand", ("lokaal_id",), v), stukken(west, noord)))
+    for _, vorm, c in (f for F in R for f in F):
+        for g in [c] if vorm == "Polygon" else c:
+            r = (np.array(g[0])[:, :2] / 100 - (west, noord)) * (1, -1) - 0.5
+            cv2.fillPoly(leeg, [np.round(r * 16).astype(np.int32)], 0, cv2.LINE_8, 4)
+    return cv2.distanceTransform(leeg, cv2.DIST_L2, 5) < VER
+
+
+def in_het_veld(K, kleur):
+    """een smal erf ver van een huis is een pad door het land: grind of zand, met gras ernaast"""
+    r, g, b = np.moveaxis(cv2.GaussianBlur(kleur, (0, 0), 6), 2, 0)
+    los = np.where((r > 1.06 * g) & (b < 0.88 * g), TERREIN["zand"], TERREIN["grind"])
+    kaal = (K >= TERREIN["aarde"]) | (K == 0)
+    return np.where(kaal, los, TERREIN["gras"]).astype(np.uint8)
+
+
 def meest(K, n):
     """de soort die er in een vakje van een meter het meest ligt, met n beeldpunten eromheen meegeteld"""
     beste, uit = np.zeros((STUK, STUK), np.float32), np.zeros((STUK, STUK), np.uint8)
@@ -179,16 +205,21 @@ def maak(naam):
     west, noord, map_ = VLAK[naam]
     m = vakken(west, noord)
     H = richting(naam)
+    # een erf dat zo smal is als een pad, en niet bij een huis hoort
+    breed = cv2.morphologyEx((m == ZELF).astype(np.uint8), cv2.MORPH_OPEN, np.ones((SMAL, SMAL), np.uint8))
+    pad = (breed == 0) & ~bij_huis(naam)
     k = MAAT // STUK
 
     def een(a):
         i, j = a
         s = np.s_[j * STUK : (j + 1) * STUK, i * STUK : (i + 1) * STUK]
         if (m[s] == ZELF).any():
-            K = lees(*(tegel(f, map_, west, noord, i, j) for f in FOTO))
+            foto = [tegel(f, map_, west, noord, i, j) for f in FOTO]
+            K = lees(*foto)
             q = STUK // 4
-            K = meest(leg_recht(K, H[j * q : (j + 1) * q, i * q : (i + 1) * q]), 1.5)
-            m[s] = np.where(m[s] == ZELF, K, m[s])
+            tuin = meest(leg_recht(K, H[j * q : (j + 1) * q, i * q : (i + 1) * q]), 1.5)
+            veld = meest(in_het_veld(K, foto[0]), 8)
+            m[s] = np.where(m[s] == ZELF, np.where(pad[s], veld, tuin), m[s])
 
     with ThreadPoolExecutor(4) as T:
         list(T.map(een, [(i, j) for i in range(k) for j in range(k)]))

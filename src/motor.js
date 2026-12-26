@@ -938,7 +938,7 @@ export class Motor {
       k = kleur(L),
       d = k > 0.36 ? 0.36 + (k - 0.36) * 0.28 : k < 0.31 ? k + (0.31 - k) * 0.42 : k;
     const hoog = Math.min(1, Math.max(0, (this.cam.position.y - 6) / 8)); // van boven gezien geen correctie
-    this.belD = Math.min(1.35, Math.max(0.36, licht(d) / L)) ** (1 - hoog);
+    this.belD = Math.min(2.3, Math.max(0.36, licht(d) / L)) ** (1 - hoog);
     if (this.belVers) {
       this.bel = this.belD;
       this.belVers = false;
