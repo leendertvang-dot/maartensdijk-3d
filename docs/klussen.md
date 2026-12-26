@@ -572,9 +572,9 @@ een geclaimde taak eruit:
 
 ## Kloppend maken
 
-- `Aan het werk` (Claude, branch `claude/a27-seizoen`, sinds 26-12-2026) **De A27 kent geen seizoenen.** In de winter ligt overal
-  sneeuw, maar de dijken en bermen van de snelweg blijven groen. In de herfst en bij regen verandert er ook niets. Bestanden:
-  `src/rijdekbeeld.js`, `test/seizoen.mjs`.
+- `Afgerond` **De A27 in de vier seizoenen.** (Claude). In de winter ligt er sneeuw op de bermen, dijken en vluchtstroken; de
+  rijstroken zijn bijna schoon. In de herfst kleurt het gras en ligt er wat blad. Bestanden: `src/rijdekbeeld.js`,
+  `test/seizoen.mjs`.
 - `Aan het werk` (Claude, branch `claude/grasrand`, sinds 26-12-2026) **Een kring in het gras om je heen.** Het gras met sprieten
   stopt een meter of twintig van je af en heeft een andere kleur dan het land erachter. Je ziet die rand in elke wei met je
   meelopen. Laat het overlopen. Bestanden: `src/groen.js`, `test/noord.mjs`.
