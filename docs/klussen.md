@@ -356,9 +356,9 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Aan het werk` (Claude, branch `claude/bosbodem`, sinds 26-12-2026) **Een echte bosbodem in het land.** Onder de bomen is het nu
-  kaal. Zet er varens, bosbessen, dode takken en omgevallen stammen, alleen dichtbij getekend zodat het licht blijft. Waar
-  precies is verzonnen. Bestanden: nieuw `src/bosbodem.js`, `src/wereld.js`, `test/noord.mjs`.
+- `Afgerond` **Een echte bosbodem in het land.** (Claude). In het loofbos en het naaldbos staan varens in groepen en liggen
+  omgevallen stammen, stronken en dode takken. Ze kleuren mee met de seizoenen, en over een stam loop of rijd je niet heen.
+  Waar precies is verzonnen. Bestanden: `src/bosbodem.js`, `src/leven.js`, `src/struiken.js`, `test/noord.mjs`.
 - `Afgerond` (Claude) **Verborgen grapjes en Easter eggs.** Er zitten er een paar in het dorp, met een beloning voor wie doorzoekt. Waar en hoe staat hier met opzet niet. De koeien in de wei loeien nu ook weer; door een fout deden ze dat nooit. Bestanden: `src/grapjes.js`, `src/grapbeeld.js`, `src/grapbezoek.js`, `src/dingen.js`, `src/leven.js`.
 
 - `Afgerond` **Controller in elk scherm.** Hij werkt nu ook op het startscherm en op de kaart: met het kruisje en A kies

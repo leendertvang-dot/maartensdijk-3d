@@ -55,6 +55,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `noord.js`                  | Het land tot aan Hilversum, dat pas geladen wordt als je die kant op gaat of de grote kaart opent                  |
 | `den.js`                    | De grove den in de bossen buiten het dorp, in code gemaakt; weet niets van beeld                                   |
 | `struiken.js`               | De struiken in tuinen en bossen buiten het dorp, per vak berekend uit de kaart; weet niets van beeld               |
+| `bosbodem.js`               | Varens, stammen, stronken en takken in het bos buiten het dorp, per vak berekend zoals de struiken                 |
 | `kaart.js`                  | De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan                                                   |
 | `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                                          |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                                           |
