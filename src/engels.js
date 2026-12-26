@@ -395,6 +395,11 @@ export const EN = {
   zuid: 'south',
   // menu
   Beeldkwaliteit: 'Image quality',
+  Seizoen: 'Season',
+  Lente: 'Spring',
+  Zomer: 'Summer',
+  Herfst: 'Autumn',
+  Winter: 'Winter',
   Automatisch: 'Automatic',
   automatisch: 'automatic',
   Licht: 'Low',

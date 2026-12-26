@@ -5,6 +5,7 @@ import { linde } from './dorpswegje.js';
 import { beton } from './erfvloer.js';
 import { KOP, LAND, LICHT, VLAKTE } from './glsl.js';
 import { FOTO, FOTON, STOF } from './omgeving.js';
+import { JAAR, JAARBLAD, LOOF, loofVan } from './seizoen.js';
 const RUW = (v, f, U, x = {}) =>
   new T.RawShaderMaterial({
     glslVersion: T.GLSL3,
@@ -21,6 +22,7 @@ export const bladVert =
   KOP +
   LICHT +
   PLAATS +
+  JAARBLAD +
   KROON +
   `
     in vec3 position;
@@ -35,6 +37,7 @@ export const bladVert =
     out vec3 vN,vP;
     flat out vec3 vTx,vTy,vT;
     flat out float vBr;
+    flat out vec4 vJ;
     out vec4 vL;
     out vec4 vA,vB;
     void main(){
@@ -58,8 +61,9 @@ export const bladVert =
       vU=a_u;
       vec3 kleur=mix(vec3(.86,.93,.98),vec3(1.16,1.06,.92),i_b.x);
       kleur*=mix(.86,1.12,i_b.y);
-      if(i_b.x>.977)kleur=eigenkleur(i_b.x);
+      if(i_b.x>.977&&(uJaar.y+uJaar.z<.5||i_b.x>.995))kleur=eigenkleur(i_b.x);
       vT=kleur;
+      vJ=jaarblad(i_b);
       float t=weg(l,s);
       float ds=length(vec3(b.xz-uOog.xz,uVlieg.z));
       float bs=gebouwschaduw(p,vec3(0.));
@@ -80,7 +84,7 @@ export const BLADLICHT = `
     float d=dot(N,uZon);
     // doorlaat van het blad uit deel 1, wit en roze (bloesem) laten minder kleur door
     alb=echtgroen(alb);
-    vec3 door=min(alb*vec3(3.8,3.3,2.0),vec3(.46,.56,.24))*uDoor;
+    vec3 door=min(alb*vec3(3.8,3.3,2.0),vec3(.46,.56,.24))*uDoor*(uLoof>=0.&&uLoof!=1.&&uJaar.w>=1.?0.:1.);
     float wt=smoothstep(.22,.45,min(alb.r,alb.b));
     door=mix(door,alb*.95,wt);
     vec3 rho=.5*(alb+door);
@@ -99,24 +103,44 @@ export const BLADLICHT = `
 const OVERGANG = `
 bool overgang(float z){float n=ign(gl_FragCoord.xy+17.);return z<0.?n<=1.+z:z<.999&&n>z;}
 `;
+// kale takken: op elk kaartje met blad staat in de winter een vertakte twijg
+const TWIJG = `
+  vec4 twijgen(vec2 u,bool plaatje){
+    vec2 q=fract(u*vec2(4.,6.)),w=fwidth(u*vec2(4.,6.));
+    vec2 e=floor(u*vec2(4.,6.));
+    float x=q.x-.5-.05*sin(q.y*8.+e.x*2.+e.y),z=abs(x),b=max(w.x,w.y)*.8,d=0.;
+    // stam, zijtakken schuin omhoog, en daaraan nog fijnere
+    float k=q.y*5.+(x<0.?.45:0.)-z*5.,l=abs(fract(k)-.5)/7.;
+    float m=q.y*17.+z*19.+(x<0.?.3:0.),n=abs(fract(m)-.5)/25.,ruim=step(z,.46*(1.-.55*q.y));
+    vec3 a=vec3(z,l,n),dik=vec3(.0125,.0075,.0042),c=clamp((dik-a)/b+.5,0.,1.)*min(vec3(1.),2.*dik/b);
+    d=max(c.x,max(c.y,c.z*step(.22,fract(floor(m)*.37+floor(k)*.61)))*ruim);
+    return vec4(vec3(.1),d*(plaatje?2.4:1.1+1.3*smoothstep(.02,.09,b)));
+  }
+`;
 export const bladFrag =
   KOP +
   LICHT +
+  JAAR +
   OVERGANG +
-  `in vec2 vU;in vec3 vN,vP;flat in vec3 vTx,vTy,vT;flat in float vBr;in vec4 vL,vA,vB;uniform sampler2D tBlad,tBladN;uniform float uPlaatje,uKant,uFijn,uDoor;out vec4 o;` +
+  TWIJG +
+  `in vec2 vU;in vec3 vN,vP;flat in vec3 vTx,vTy,vT;flat in float vBr;flat in vec4 vJ;uniform float uLoof;in vec4 vL,vA,vB;uniform sampler2D tBlad,tBladN;uniform float uPlaatje,uKant,uFijn,uDoor;out vec4 o;` +
   BLADLICHT +
   `
     void main(){
       vec4 t=texture(tBlad,vU,LB);
+      bool kaal=uJaar.w>=1.&&uLoof!=1.&&uLoof>=0.;
+      if(kaal)t=twijgen(vU,uPlaatje>.5);
       float a=t.a;
       if(uPlaatje>.5){
-        if(a<uKant)discard;
+        if(a<(kaal?ign(gl_FragCoord.xy):uKant))discard;
       } else if(a*1.10<mix(.20,.80,ign(gl_FragCoord.xy)))discard;
       if(uPlaatje<.5&&overgang(vL.z))discard;
       vec3 F=normalize(cross(vTx,vTy));
       vec3 Vd=normalize(vP-uOog);
       if(uPlaatje<.5&&abs(dot(F,Vd))<.34*ign(gl_FragCoord.xy+31.)+.12)discard;
       vec4 nt=texture(tBladN,vU,LB);
+      // elk blaadje valt op zijn eigen moment
+      if(!kaal&&uLoof!=1.&&fract(nt.b*5.37)<uJaar.w*(uLoof<0.?.45:1.))discard;
       vec2 nx=nt.rg*2.-1.;
       if(uPlaatje<.5)nx+=.16*sin(uTijd*vec2(1.9,2.3)+nx.yx*21.+vP.xz*1.3);
       vec3 N=normalize(vTx*nx.x+vTy*nx.y+F*sqrt(max(1.-dot(nx,nx),.02)));
@@ -141,7 +165,13 @@ export const bladFrag =
       zon=smoothstep(nt.b-wd,nt.b+wd,zon*(1.+2.*wd)-wd);
       float voor=dot(F,Vd)<0.?nt.a:1.-nt.a;
       float hol=mix(.42,1.12,smoothstep(.25,.80,voor));
-      vec3 c=bladkleur(t.rgb*vT*mix(.80,1.20,fract(nt.b*7.31)),N,Nk,vP,zon,zg,vL.y*vL.y*hol,uPlaatje>.5?vec4(1.):vA,uPlaatje>.5?vec4(1.):vB);
+      vec3 al=t.rgb*vT;
+      // bloemen zijn dan uitgebloeid
+      al=mix(al,vec3(.105,.105,.030),smoothstep(.13,.28,min(al.r,al.b))*min(uJaar.y+uJaar.z,1.));
+      if(kaal)al=vec3(.19,.150,.115)*(uLoof==3.?.75:1.);
+      else if(vJ.a>0.)al=mix(al,vJ.rgb*mix(vec3(1.),vec3(.55,1.05,.8),step(.80,fract(nt.b*3.7))*uJaar.y)*clamp(dot(t.rgb,vec3(3.,6.,1.)),.45,1.5),vJ.a);
+      al=mix(al,SNEEUW,uJaar.z*smoothstep(.15,.75,Nk.y+(fract(nt.b*9.1)-.5)*.5)*(kaal?.35:.8));
+      vec3 c=bladkleur(al*mix(.80,1.20,fract(nt.b*7.31)),N,Nk,vP,zon,zg,vL.y*vL.y*hol,uPlaatje>.5?vec4(1.):vA,uPlaatje>.5?vec4(1.):vB);
       if(uPlaatje>.5){
         o=vec4(sqrt(clamp(c*.25,0.,1.)),1.);
         return;
@@ -179,7 +209,7 @@ export const houtVert =
       float ds=length(vec3(i_a.xy-uOog.xz,uVlieg.z));
       float fi=uLod.x>0.?smoothstep(uLod.x-uLod.w,uLod.x+uLod.w,ds):1.,f=1.-smoothstep(uLod.y-uLod.w,uLod.y+uLod.w,ds);
       if(fi<.999)f=-max(fi,1e-4);
-      float kr=smoothstep(uKroon.x-uKroon.z*1.05,uKroon.x-uKroon.z*.3,l.y/s);
+      float kr=smoothstep(uKroon.x-uKroon.z*1.05,uKroon.x-uKroon.z*.3,l.y/s)*(1.-.85*uJaar.w);
       vL=vec4(gebouwschaduw(p,vec3(0.))*mix(1.,.22,kr),mix(1.,.42,kr),f,i_b.y);
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
     }
@@ -187,6 +217,7 @@ export const houtVert =
 export const houtFrag =
   KOP +
   LICHT +
+  JAAR +
   OVERGANG +
   `
     in vec2 vU;
@@ -212,6 +243,7 @@ export const houtFrag =
       vec3 Tz=normalize(cross(vec3(0.,1.,0.),N0)+vec3(1e-5)),Ty=cross(N0,Tz);
       vec2 nm=texture(tLaagN,vec3(uu,29.),LB).rg*2.-1.;
       vec3 N=normalize(N0*sqrt(max(1.-dot(nm,nm),0.))+Tz*nm.x+Ty*nm.y);
+      a=mix(a,SNEEUW,uJaar.z*smoothstep(.25,.7,N.y)*.85);
       float b=uPlaatje>.5?1.:nabijschaduw(vP,N0,vL.x*mix(.45,1.,boomschaduw(vP+N0*.4)));
       b*=smoothstep(-.05,.10,dot(N0,uZon));
       float ao=vL.y*(.55+.45*smoothstep(0.,.8,vP.y));
@@ -231,6 +263,7 @@ const plaatVert =
   KOP +
   LICHT +
   PLAATS +
+  JAARBLAD +
   `
     in vec2 position;
     uniform mat4 projectionMatrix,viewMatrix;
@@ -268,7 +301,10 @@ const plaatVert =
       vP=p;
       vT=mix(vec3(.86,.93,.98),vec3(1.16,1.06,.92),i_b.x)*mix(.86,1.12,i_b.y);
       // het plaatje voor veraf is blauwer dan het blad zelf, bij rood blad zie je dat
-      if(i_b.x>.977)vT=eigenkleur(i_b.x)*(i_b.x>.995?vec3(.66,.86,.56):vec3(1.));
+      if(i_b.x>.977&&(uJaar.y+uJaar.z<.5||i_b.x>.995))vT=eigenkleur(i_b.x)*(i_b.x>.995?vec3(.66,.86,.56):vec3(1.));
+      // het plaatje is van een boom met de middelste tint, de rest verschilt daarvan
+      vec4 j=jaarblad(i_b),j0=jaarblad(vec4(.50196,.50196,0.,0.));
+      if(j.a>0.)vT=mix(vT,echtgroen(j.rgb)/echtgroen(j0.rgb)*mix(.86,1.12,i_b.y),j.a);
       vT*=mix(vec3(1.),vec3(.36,.46,.62),i_b.z);
       vS=mix(.42,1.,gebouwschaduw(vec3(b.x,s*uCel.w*.6,b.y),vec3(0.)));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
@@ -290,7 +326,7 @@ const plaatFrag =
     void main(){
       vec2 dx=dFdx(vU),dy=dFdy(vU);
       vec4 t=vH>.5?textureGrad(tPlaatH,vU,dx,dy):textureGrad(tPlaat,vU,dx,dy);
-      if(t.a<.22+.42*ign(gl_FragCoord.xy))discard;
+      if(t.a<mix(.22,.08,uJaar.w)+.42*ign(gl_FragCoord.xy))discard;
       if(vF<.999&&ign(gl_FragCoord.xy+17.)<=1.-vF)discard;
       vec3 c=t.rgb/max(t.a,.3);
       c=c*c*4.*vT*vS;
@@ -302,6 +338,7 @@ const grasVert =
   KOP +
   LICHT +
   VLAKTE +
+  JAAR +
   LAND +
   FOTO +
   FOTON +
@@ -350,7 +387,7 @@ const grasVert =
       // stroken: 0 berm, 1 gazon, 2 berm met boterbloem, 3 gazon met madelief, 4 en 5 hoog gras; 10 fluitenkruid, 11 gele lis
       float cel=0.,w0=0.,h0=0.,dicht=L<20.?step(fract(r3*17.31),.46):1.;
       if(g==3.){
-        cel=r2>.965?3.:1.;
+        cel=r2>.965-.09*uJaar.x?3.:1.;
         w0=.5*mix(.95,1.30,r);
         h0=.25*mix(.62,1.02,r);
         dicht=1.;
@@ -405,6 +442,9 @@ const grasVert =
           }
         }
       }
+      // bloemen zijn er in de lente en de zomer
+      if(uJaar.y+uJaar.z>.5)cel=cel==3.?1.:cel==2.||cel>9.5?0.:cel;
+      h0*=1.-.6*uJaar.z;
       if(cel>3.5&&cel<9.5){
         w0*=1.5;
         h0*=1.55;
@@ -474,6 +514,7 @@ const grasVert =
 const grasFrag =
   KOP +
   LICHT +
+  JAAR +
   FOTO +
   FOTON +
   `
@@ -499,7 +540,7 @@ const grasFrag =
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
       te*=te;
-      vec3 a=echtgroen(t.rgb)*vK;
+      vec3 a=mix(jaargras(echtgroen(t.rgb)*vK,sp),SNEEUW,uJaar.z*smoothstep(-.1,.5,vh+.3*sp)*.94);
       vec3 c=a*(vZ*(.07+vh*.20)+vA_*(.24+.82*vh));
       c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
       c+=(vZ*.006+vA_*.024)*vh;
@@ -741,6 +782,7 @@ export class Groen {
           uDoor: { value: 1 },
           uKant: { value: 0.42 },
           uBerk: { value: b.naam === 'berk' ? 1 : 0 },
+          uLoof: { value: loofVan(b.naam) },
         });
         UL.uDicht.value = 0.17;
         const blad = new Bos(geo[`b${k}_${l}_blad`], RUW(bladVert, bladFrag, UL, { side: T.DoubleSide }), l ? 300 : 40),
@@ -761,6 +803,9 @@ export class Groen {
       (s) => !linde(s[0], s[1]) && !beton(s[0], s[1]),
     );
     this.rst = new Map();
+    /** wild(i, j) geeft de struiken buiten het dorp in dat vak, of null als het land er nog niet is; zie motor.js */
+    this.wild = null;
+    this.gevuld = new Set();
     for (const s of this.st) {
       const k = (Math.floor(s[0] / 20) + 500) * 1000 + Math.floor(s[1] / 20) + 500;
       let q = this.rst.get(k);
@@ -779,6 +824,7 @@ export class Groen {
           uFijn: { value: j ? 0 : 1 },
           uDoor: { value: k === 11 ? 0.12 : 1 },
           uKant: { value: 0.42 },
+          uLoof: { value: k === 11 ? LOOF.groen : k % 3 ? LOOF.groen : -1 },
         });
         const b = new Bos(geo[`s${k}_${j}`], RUW(bladVert, bladFrag, UL, { side: T.DoubleSide }), 200);
         b.o.renderOrder = 3;
@@ -1007,27 +1053,60 @@ export class Groen {
   // plaatjes van elke boom vanuit 8 richtingen, gemaakt met dezelfde shader; px voor ooghoogte, pxh voor drie hoogten daarboven
   plaatjes(R, px, pxh = px >> 1) {
     const n = this.soorten.length,
-      vel = (p, kolommen) => {
-        const rt = new T.WebGLRenderTarget(p * kolommen, p * n, {
+      vel = (p, kolommen) =>
+        new T.WebGLRenderTarget(p * kolommen, p * n, {
           samples: 4,
           generateMipmaps: true,
           minFilter: T.LinearMipmapLinearFilter,
           magFilter: T.LinearFilter,
           depthBuffer: true,
         });
-        R.setRenderTarget(rt);
-        R.setClearColor(0x000000, 0);
-        R.clear();
-        rt.scissorTest = true;
-        return rt;
-      },
-      sc = new T.Scene(),
+    this.rt = vel(px, 8);
+    this.rh = vel(pxh, 24);
+    this.tekenPlaatjes(R);
+    this.P = {};
+    this.soorten.forEach((k, i) => {
+      const { b } = this.V[k];
+      const UL = this.eigen({
+        tPlaat: { value: this.rt.texture },
+        tPlaatH: { value: this.rh.texture },
+        uCel: { value: new T.Vector4(1, 1 / n, b.R * 2.5, b.H * 1.06) },
+        uSoort: { value: i },
+        uLoof: { value: loofVan(b.naam) },
+        uLod: this.lodU(k, 2),
+      });
+      const stof = RUW(plaatVert, plaatFrag, UL, { side: T.DoubleSide }),
+        p = new Bos(this.plat, stof, 200),
+        z = (p.zicht = new Bos(this.plat, stof, 200));
+      p.o.renderOrder = z.o.renderOrder = 4;
+      // per beeld een van de twee: de hele lijst of alleen de kant waar je heen kijkt
+      const heel = (cam) => this.rondom !== false || cam.parent?.type === 'CubeCamera';
+      p.o.onBeforeRender = (R, sc, cam) => (p.g.instanceCount = heel(cam) ? p.vol : 0);
+      z.o.onBeforeRender = (R, sc, cam) => (z.g.instanceCount = heel(cam) ? 0 : z.n);
+      this.g.add(p.o, z.o);
+      this.P[k] = p;
+    });
+    this.zetLod(this.kr);
+    this.vulPlaatjes();
+  }
+  /** de plaatjes (opnieuw) tekenen: bij het begin en als het een ander seizoen wordt */
+  tekenPlaatjes(R) {
+    const { rt, rh } = this,
+      px = rt.width / 8,
+      pxh = rh.width / 24;
+    for (const q of [rt, rh]) {
+      q.scissorTest = false;
+      q.viewport.set(0, 0, q.width, q.height);
+      R.setRenderTarget(q);
+      R.setClearColor(0x000000, 0);
+      R.clear();
+      q.scissorTest = true;
+    }
+    const sc = new T.Scene(),
       cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 200),
       oog = this.U.uOog.value.clone(),
       wind = this.U.uWind.value;
     this.U.uWind.value = 0;
-    const rt = vel(px, 8),
-      rh = vel(pxh, 24);
     const S0 = this.U.tS.value;
     this.U.tS.value = this.leeg ||= (() => {
       const t = new T.DataTexture(new Uint8Array(4), 2, 2, T.RedFormat);
@@ -1047,15 +1126,14 @@ export class Groen {
       this.U.tB.value = w1;
       this.U.tZV.value = w3;
     }
-    this.P = {};
     this.soorten.forEach((k, i) => {
       const v = this.V[k],
         b = v.b,
         L = v.l[0],
         w = b.R * 2.5,
         h = b.H * 1.06,
-        bl = new Bos(this.geo[`b${k}_0_blad`], L.blad.o.material.clone(), 1),
-        hu = new Bos(this.geo[`b${k}_0_hout`], L.hout.o.material.clone(), 1);
+        bl = new Bos(this.geo[`b${k}_0_blad`], RUW(bladVert, bladFrag, {}, { side: T.DoubleSide }), 1),
+        hu = new Bos(this.geo[`b${k}_0_hout`], RUW(houtVert, houtFrag, {}), 1);
       for (const q of [bl, hu]) {
         q.o.material.uniforms = this.eigen({
           uKroon: v.kroon,
@@ -1065,6 +1143,8 @@ export class Groen {
           uFijn: { value: 0 },
           uDoor: { value: 1 },
           uKant: { value: 0.36 },
+          uBerk: { value: b.naam === 'berk' ? 1 : 0 },
+          uLoof: { value: loofVan(b.naam) },
         });
         q.begin();
         q.zet(0, 0, 0, 1, 128, 128, 0);
@@ -1097,23 +1177,8 @@ export class Groen {
       sc.remove(bl.o, hu.o);
       bl.g.dispose();
       hu.g.dispose();
-      const UL = this.eigen({
-        tPlaat: { value: rt.texture },
-        tPlaatH: { value: rh.texture },
-        uCel: { value: new T.Vector4(1, 1 / n, w, h) },
-        uSoort: { value: i },
-        uLod: this.lodU(k, 2),
-      });
-      const stof = RUW(plaatVert, plaatFrag, UL, { side: T.DoubleSide }),
-        p = new Bos(this.plat, stof, 200),
-        z = (p.zicht = new Bos(this.plat, stof, 200));
-      p.o.renderOrder = z.o.renderOrder = 4;
-      // per beeld een van de twee: de hele lijst of alleen de kant waar je heen kijkt
-      const heel = (cam) => this.rondom !== false || cam.parent?.type === 'CubeCamera';
-      p.o.onBeforeRender = (R, sc, cam) => (p.g.instanceCount = heel(cam) ? p.vol : 0);
-      z.o.onBeforeRender = (R, sc, cam) => (z.g.instanceCount = heel(cam) ? 0 : z.n);
-      this.g.add(p.o, z.o);
-      this.P[k] = p;
+      bl.o.material.dispose();
+      hu.o.material.dispose();
     });
     this.U.tS.value = S0;
     this.U.tB.value.dispose();
@@ -1123,10 +1188,6 @@ export class Groen {
     this.U.uOog.value.copy(oog);
     this.U.uWind.value = wind;
     R.setRenderTarget(null);
-    this.rt = rt;
-    this.rh = rh;
-    this.zetLod(this.kr);
-    this.vulPlaatjes();
   }
   maakRand() {
     const g = new T.BufferGeometry();
@@ -1176,6 +1237,7 @@ export class Groen {
         out vec3 vN,vP;
         flat out vec3 vTx,vTy,vT;
         flat out float vBr;
+        flat out vec4 vJ;
         out vec4 vL,vA,vB;
         // i_b.z: 0 = opstaand takje op de rand, .5 = huid op de zijkant, 1 = huid bovenop
         void main(){
@@ -1216,6 +1278,7 @@ export class Groen {
           vU=a_u+vec2(.25*huid,0.);
           vU.y-=(1.-huid)*(1.-position.y*.001)*.70*.1627;
           vT=vec3(.80,.84,.86)*mix(.80,1.2,i_b.x);
+          vJ=vec4(.30,.19,.035,.45*uJaar.y);
           float d=distance(b.xz,uOog.xz);
           vec3 bo=b+(boven>.5||huid<.5?vec3(0.,.10,0.):Nz*.12);
           float bs=nabijschaduw(bo,vec3(0.),gebouwschaduw(b,vec3(0.))*boomschaduw(b))*mix(1.,smoothstep(-.10,.25,dot(Nz,uZon)),huid*(1.-boven));
@@ -1229,7 +1292,13 @@ export class Groen {
       RUW(
         v,
         bladFrag,
-        this.eigen({ uPlaatje: { value: 0 }, uFijn: { value: 0 }, uDoor: { value: 1 }, uKant: { value: 0.42 } }),
+        this.eigen({
+          uPlaatje: { value: 0 },
+          uFijn: { value: 0 },
+          uDoor: { value: 1 },
+          uKant: { value: 0.42 },
+          uLoof: { value: LOOF.groen },
+        }),
         { side: T.DoubleSide },
       ),
       2500,
@@ -1295,7 +1364,9 @@ export class Groen {
     const RUIM = 3; // zoveel meter speling: de lijst blijft staan tot je een stukje gelopen bent
     for (const o of this.gr) {
       if (!o.visible) continue;
-      const { alle, aan, L } = o.userData,
+      // onder de sneeuw steekt niet elke pol uit
+      const { alle, L } = o.userData,
+        aan = Math.round(o.userData.aan * (1 - 0.45 * this.U.uJaar.value.z)),
         at = o.geometry.attributes.i_g,
         uit = at.array,
         ver = (L * 0.49 + RUIM) ** 2,
@@ -1392,12 +1463,18 @@ export class Groen {
       e1 = Math.floor((cz + D) / 20);
     for (let i = hh < D ? c0 : c1 + 1; i <= c1; i++)
       for (let j = e0; j <= e1; j++) {
-        const q = this.rst.get((i + 500) * 1000 + j + 500);
-        if (!q) continue;
         const mx = i * 20 + 10 - cx,
           mz = j * 20 + 10 - cz,
           md = Math.hypot(mx, mz);
         if (!alles && md > 24 && mx * kx + mz * kz < md * hoek - 16) continue;
+        const w = (i + 500) * 1000 + j + 500,
+          wild = this.gevuld.has(w) ? null : this.wild?.(i, j);
+        if (wild) {
+          this.gevuld.add(w);
+          this.rst.set(w, [...(this.rst.get(w) || []), ...wild]);
+        }
+        const q = this.rst.get(w);
+        if (!q) continue;
         for (const s of q) {
           const d = Math.hypot(s[0] - cx, s[1] - cz, hh);
           if (d > D + 3) continue;

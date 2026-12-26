@@ -173,6 +173,46 @@ assert.equal(
     .join(),
   'weide,haag,aarde,tegels,klinkers_rood,klinkers_grijs,grind,asfalt,beton,aarde',
 );
+// goten en schoorstenen: van dichtbij wel, van ver niet
+const fijn = await p.evaluate(() => {
+  const tel = (y) => {
+    M.noord.tik({ x: 2580, y, z: -2380 }, 900);
+    return M.noord.g.children.filter((m) => m.userData.detail && m.visible).length;
+  };
+  return [tel(2), tel(600), M.noord.g.children.filter((m) => m.userData.detail).length];
+});
+console.log('goten en schoorstenen', fijn.join());
+assert.ok(fijn[0] > 0 && fijn[0] < 12 && fijn[1] === 0 && fijn[2] > 20);
+// struiken in de tuinen: genoeg, elke keer op dezelfde plek, en niet op de weg, in een muur of in het dorp
+const groen = await p.evaluate(() => {
+  const L = [],
+    tijd = [];
+  let anders = 0;
+  // Hollandsche Rading en Lage Vuursche, en een strook langs de rand van het dorp
+  for (const [i0, i1, j0, j1] of [
+    [-55, -30, -85, -60],
+    [115, 135, -130, -110],
+    [-75, 38, -24, -14],
+  ])
+    for (let i = i0; i < i1; i++)
+      for (let j = j0; j < j1; j++) {
+        const t = performance.now(),
+          s = M.G.wild(i, j);
+        tijd.push(performance.now() - t);
+        if ((i + j) % 9 === 0 && JSON.stringify(s) !== JSON.stringify(M.G.wild(i, j))) anders++;
+        L.push(...(s || []));
+      }
+  tijd.sort((a, b) => a - b);
+  return {
+    aantal: L.length,
+    anders,
+    fout: L.filter(([x, z, , , k]) => M.vast(x, z) || M.bodem(x, z) === 1 || !M.buitenRand(x, z) || !M.G.S[k]).length,
+    vak: +tijd[Math.floor(tijd.length * 0.95)].toFixed(2),
+    ver: M.G.wild(900, 900),
+  };
+});
+console.log('struiken', JSON.stringify(groen));
+assert.ok(groen.aantal > 1000 && groen.fout === 0 && groen.anders === 0 && groen.ver === null);
 // lukt het ophalen niet, dan blijft de grove foto liggen
 const kapot = await p.evaluate(async () => {
   const N = new M.noord.constructor({

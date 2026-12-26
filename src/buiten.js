@@ -1,6 +1,7 @@
 // Huizen en schuren rond het dorp, met hun echte vorm, en de kaarten met wegen, sloten en schaduwen voor omgeving.js.
 import * as T from 'three';
 import { KOP, LICHT } from './glsl.js';
+import { JAAR } from './seizoen.js';
 
 // zelfde indeling als in bouw/buiten.py: west, noord, breedte en vak in meters
 export const WEST = -2324,
@@ -19,6 +20,9 @@ export const GRAS = 0,
   WEG = 1,
   WATER = 2,
   HUIS = 3;
+const DETAIL = 1000, // vakken vanaf dit nummer zijn goten en schoorstenen, zie bouw/buiten.py
+  DETAILVAK = 256,
+  DETAILVER = 260;
 const vert =
   KOP +
   `
@@ -43,6 +47,7 @@ const vert =
 const frag =
   KOP +
   LICHT +
+  JAAR +
   `
     in vec3 vP,vN,vK;
     in vec2 vU;
@@ -94,12 +99,20 @@ const frag =
     void main(){
       vec3 N=normalize(vN),V=normalize(uOog-vP),a=vK;
       vec2 w=max(fwidth(vU),vec2(.004));
-      if(vS>5.5){
+      vec3 doek=vec3(0.);
+      bool glad=vS>8.5;
+      if(vS>5.5&&!glad){
         a=hek(w);
         if(dot(N,V)<0.)N=-N;
       }
-      float ao=1.,glas=0.,vlek=texture(tRuis,vP.xz*.09+vP.y*.13).r;
-      if(vS<.5)a*=mix(vec3(1.),stof(vU*vec2(.5,.5),10.),.8)*(.82+.36*vlek);
+      float ao=1.,glas=0.,gordijn=0.,diep=1.,vlek=texture(tRuis,vP.xz*.09+vP.y*.13).r;
+      if(glad)ao=N.y<-.5?.5:.9;
+      else if(vS<.5){
+        // pannen, met een rij vorsten op de nok; een schuur heeft golfplaten
+        bool pan=vM.x>0.;
+        a*=mix(vec3(1.),pan?stof(vU*vec2(.488,.397),a.r>a.g*1.35?11.:12.):stof(vU*.3125,9.),.85)*(.80+.38*vlek);
+        if(pan)a*=1.-.35*staaf(vM.y-vU.y-.2,.02,w.y);
+      }
       else if(vS<1.5)a*=.84+.32*vlek;
       else if(vS>5.5)a*=.9+.2*vlek;
       else if(vS>4.5){
@@ -113,17 +126,43 @@ const frag =
         float n=floor((vM.x-.7)/2.7),x=vU.x-.5*vM.x+n*1.35,i=floor(x/2.7),e=floor(vU.y/2.75);
         if(vS<2.5||vS>3.5){
           a*=mix(vec3(1.),stof(vU*.45,0.),.8);
+          // elk huis zijn eigen kozijnen: wit, creme, groen of antraciet; oude huizen met roedes en soms luiken
+          float t=fract(vZ*5.7),oud=step(fract(vZ*9.3),.42),luik=oud*step(fract(vZ*15.1),.55)*step(vM.y,4.6);
+          vec3 kz=t<.55?vec3(.62):t<.75?vec3(.55,.52,.42):t<.88?vec3(.035,.07,.045):vec3(.05,.055,.06);
+          vec3 lk=fract(vZ*21.)<.6?vec3(.025,.075,.04):vec3(.05,.07,.13);
+          // plint van donkere stenen
+          a*=1.-.38*(1.-smoothstep(-w.y,w.y,vU.y-.32))*step(vU.y,1.);
           if(n>.5&&i>=0.&&i<n&&(e+1.)*2.75<vM.y+.45&&e<4.){
             vec2 q=vec2(x-(i+.5)*2.7,vU.y-e*2.75-1.50);
-            float h=fract(vZ*7.31+i*.37+e*.59+vM.x*.13),deur=step(e,.5)*step(abs(i-floor(vZ*n)),.1);
+            float h=fract(vZ*7.31+i*.37+e*.59+vM.x*.13),deur=step(e,.5)*step(abs(i-floor(vZ*n)),.1)*step(n<1.5?.6:.25,fract(vM.x*3.7+vZ*17.));
             if(deur>.5){
-              q.y+=.42;
-              a=mix(a,vec3(.62),blok(q,vec2(.58,1.12),w));
-              a=mix(a,h>.5?vec3(.03,.06,.045):vec3(.10,.035,.025),blok(q,vec2(.47,1.03),w));
-            } else if(h>.12){
-              vec2 m=vec2(h>.55?.92:.62,.66);
-              a=mix(a,vec3(.62),blok(q,m,w));
-              glas=blok(q,m-.09,w)*(1.-blok(vec2(q.x,0.),vec2(.035,1.),w)*step(.55,h));
+              vec3 dk=fract(vZ*11.)>.66?vec3(.025,.06,.04):fract(vZ*11.)>.33?vec3(.10,.03,.022):vec3(.03,.045,.08);
+              a=mix(a,vec3(.20,.19,.17),blok(q+vec2(0.,1.46),vec2(.72,.07),w)); // stoep
+              q.y+=.38;
+              a=mix(a,kz,blok(q,vec2(.58,1.10),w));
+              a=mix(a,dk,blok(q,vec2(.48,1.01),w));
+              a*=1.-.35*(blok(q+vec2(0.,.52),vec2(.34,.32),w)-blok(q+vec2(0.,.52),vec2(.31,.29),w));
+              glas=blok(q-vec2(0.,.55),vec2(.30,oud>.5?.20:.34),w);
+            } else if(h>.10){
+              vec2 m=vec2(oud>.5?.60:h>.45?.98:.70,oud>.5?.74:.66);
+              // rollaag erboven, vensterbank eronder
+              a*=1.-(.30+.25*step(.5,fract(vU.x*9.)))*blok(q-vec2(0.,m.y+.10),vec2(m.x+.05,.10),w);
+              a=mix(a,oud>.5?vec3(.10,.05,.04):vec3(.26,.25,.23),blok(q+vec2(0.,m.y+.05),vec2(m.x+.07,.05),w));
+              if(luik>.5){
+                float s=abs(q.x)-m.x-.27;
+                vec3 pl=lk*(1.-.3*step(.42,abs(fract(s*6.)-.5)));
+                a=mix(a,pl,blok(vec2(s,q.y),vec2(.25,m.y),w));
+              }
+              a=mix(a,kz,blok(q,m,w));
+              glas=blok(q,m-.07,w);
+              // stijlen: een in het midden, of roedes
+              float r=oud>.5?max(staaf(q.x,.022,w.x),staaf(fract(q.y/.46+.5)*.46-.23,.016,w.y)):step(.45,h)*staaf(q.x-m.x*.28,.035,w.x);
+              glas*=1.-clamp(r,0.,1.);
+              // in de dag zit schaduw van de muur, erachter hangt een gordijn
+              diep=smoothstep(m.y-.07,m.y-.30,q.y);
+              float g=fract(h*13.7);
+              gordijn=g<.45?smoothstep(m.x*.52,m.x*.60,abs(q.x))*(.75+.25*sin(q.x*46.)):g<.62?smoothstep(.12,.16,q.y)*.9:0.;
+              doek=fract(h*31.)>.5?vec3(.30,.28,.24):vec3(.17,.16,.16);
             }
           }
           // boeideel en goot
@@ -134,11 +173,14 @@ const frag =
           if(vM.x>7.&&vM.y>2.7&&vZ>.35)a=mix(a,a*.42+.012,blok(vU-vec2(vM.x*.5,.0),vec2(1.9,min(3.3,vM.y-.4)),w));
         }
       }
+      if(vS>4.5&&vS<5.5)a=jaargras(a,vlek);
+      if(vS<5.5)a=mix(a,SNEEUW,sneeuwdek(vP,N,1.));
       vec3 c=a*(EZ*max(dot(N,uZon),0.)+omgeving(N)*ao)*PI1;
       if(glas>0.){
         vec3 R=reflect(-V,N);
         float f=.06+.94*pow(1.-max(dot(N,V),0.),5.);
-        c=mix(c,vec3(.018,.02,.022)+lin(lucht(vec3(R.x,max(R.y,.04),R.z),3.))*f*(R.y<0.?.35:1.),glas);
+        vec3 kamer=mix(vec3(.018,.02,.022),doek*(EZ*max(dot(N,uZon),0.)*.35+omgeving(N)*.5)*PI1,gordijn)*(.35+.65*diep);
+        c=mix(c,kamer+lin(lucht(vec3(R.x,max(R.y,.04),R.z),3.))*f*(R.y<0.?.35:1.),glas);
       }
       o=vec4(horizon(afwerking(nevel(c,vP)),vP),1.);
     }
@@ -162,7 +204,10 @@ export function panden(buf, U, g0, west, noord, hoog = 0) {
     i = v + alle(2) * PUNT + hoog;
   const los = i - hoog;
   for (let j = 0; j < n; j++) {
-    const [a, b, nv, ni] = kop.subarray(j * 4, j * 4 + 4),
+    const [nr, b, nv, ni] = kop.subarray(j * 4, j * 4 + 4),
+      detail = nr >= DETAIL,
+      a = detail ? nr - DETAIL : nr,
+      vak = detail ? DETAILVAK : VAK,
       g = new T.BufferGeometry(),
       zet = (naam, A, bytes, van, norm) =>
         g.setAttribute(
@@ -179,9 +224,13 @@ export function panden(buf, U, g0, west, noord, hoog = 0) {
     zet('a_k', Uint8Array, 1, 12, true);
     zet('a_u', Uint16Array, 2, 16, false);
     g.setIndex(new T.BufferAttribute(new Uint16Array(buf, i, ni), 1));
-    g.boundingSphere = new T.Sphere(new T.Vector3(west + (a + 0.5) * VAK, 6, (b + 0.5) * VAK - noord), VAK * 0.71 + 60);
+    g.boundingSphere = new T.Sphere(
+      new T.Vector3(west + (a + 0.5) * vak, 6, (b + 0.5) * vak - noord),
+      vak * 0.71 + (detail ? 20 : 60),
+    );
     const m = new T.Mesh(g, mat);
     m.matrixAutoUpdate = false;
+    m.userData.detail = detail;
     g0.add(m);
     v += nv * PUNT;
     i += ni * 2;
@@ -192,8 +241,10 @@ export function panden(buf, U, g0, west, noord, hoog = 0) {
 /** wat verder weg is dan je kunt zien, hoeft niet getekend te worden */
 export function dichtbij(g, oog, ver) {
   for (const m of g.children) {
-    const b = m.geometry.boundingSphere;
-    m.visible = Math.hypot(b.center.x - oog.x, b.center.z - oog.z) < ver + b.radius;
+    const { center: c, radius: r } = m.geometry.boundingSphere,
+      d = Math.hypot(c.x - oog.x, c.z - oog.z);
+    // een goot of schoorsteen is van ver kleiner dan een beeldpunt
+    m.visible = d < ver + r && (!m.userData.detail || Math.hypot(d, oog.y) < DETAILVER + r);
   }
 }
 
@@ -201,7 +252,7 @@ export function dichtbij(g, oog, ver) {
 export class Vlakte {
   /** west en noord zijn de hoek; rand = tot waar je kunt komen: west, zuid, oost, noord */
   constructor(west, noord, rand, grond, hoog, stof) {
-    Object.assign(this, { west, noord, rand, hoog, stof, tegels: new Map() });
+    Object.assign(this, { west, noord, rand, hoog, stof_: stof, tegels: new Map() });
     this.muur = new Uint8Array(grond, 0, (MAAT * MAAT) / 2);
     this.soorten = new Uint8Array(grond, (MAAT * MAAT) / 2);
   }
@@ -255,6 +306,11 @@ export class Vlakte {
       this.tegels.set(k, c);
     }
     return this.tegels.get(k);
+  }
+  /** het nummer uit bouw/wegsoort.py op deze plek: vier bits voor de weg, vier voor wat er in een tuin ligt */
+  stof(x, z) {
+    if (!this.heeft(x, z)) return 0;
+    return this.stof_?.[Math.floor(this.noord + z) * MAAT + Math.floor(x - this.west)] || 0;
   }
   /** hoogte van een huis op deze plek; in het dorp zelf weet dak.webp het beter */
   hoogte(x, z) {
@@ -355,10 +411,8 @@ export class Buiten {
     // net over de rand weet het land zelf ook nog wat er ligt
     return (this.op(x, z) || this.vlakten[0]).soort(x, z);
   }
-  /** het nummer uit bouw/wegsoort.py op deze plek: vier bits voor de weg, vier voor wat er in een tuin ligt */
   stof(x, z) {
-    const v = this.op(x, z);
-    return v?.stof?.[Math.floor(v.noord + z) * MAAT + Math.floor(x - v.west)] || 0;
+    return this.op(x, z)?.stof(x, z) || 0;
   }
   hoogte(x, z) {
     return this.op(x, z)?.hoogte(x, z) || 0;
