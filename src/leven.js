@@ -58,7 +58,7 @@ export class Leven {
       // van Python (y naar het noorden) naar de wereld, op het water van dingen.js
       model.eenden.map(([x, y, dx, dy, ruim]) => [x, -y, -0.58, dx, -dy, ruim]),
     );
-    M.leven.push(this.verkeer, this.snelweg, this.trein, this.weg);
+    M.leven.push(this.verkeer, this.snelweg, this.trein, this.weg, this.eenden);
     if (net) {
       M.wegennet = new Wegennet(net, M.I.rand);
       this.buiten = new BuitenVerkeer(M, M.wegennet, model, klein ? [4, 1] : [8, 3], this.verkeer);

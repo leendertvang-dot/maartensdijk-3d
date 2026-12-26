@@ -293,10 +293,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Overal onder de grens voor driehoeken.** Op stand Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420
   gemeten blikken waren het er meer. Bomen die niet in beeld vallen worden niet meer getekend, het beeld is gelijk (Claude).
   Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
-- `Aan het werk` (Claude, branch `claude/leven-lichter`, sinds 25-12-2026) **Ook met verkeer onder de grens (hoge
-  prioriteit).** De meting telt niet mee wat leeft. In het echte spel staan er op stand Normaal op drukke plekken 512.000 tot
-  567.000 driehoeken in beeld. Zoek uit wat het zwaarst is, maak dat in de verte grover zonder dat je het ziet, en laat de test
-  alles meetellen. Bestanden: `src/verkeer.js`, `src/leven.js`, `test/driehoeken.mjs`.
+- `Afgerond` **Ook met verkeer onder de grens (hoge prioriteit).** In het echte spel stonden er op stand Normaal tot 550.000
+  driehoeken in beeld, want auto's, treinen, eenden en de A27 werden ook getekend als ze achter je waren. Dat gebeurt niet meer,
+  en trekker, eenden, wandelaars en vrachtwagens zijn in de verte grover. Nu blijft het onder de 450.000 en het beeld is gelijk
+  (Claude). Bestanden: `src/inbeeld.js`, `src/verkeer.js`, `src/snelweg.js`, `src/trein.js`, `src/voertuig.js`, `test/leven.mjs`.
 - `Afgerond` **Spiegeling op geparkeerde auto's.** Op de motorkap en de ruiten zat een gerafelde lichte rand, alsof er sneeuw op
   lag. De lak is nu glad en de horizon erin loopt vloeiend door, ook bij het verkeer (Claude). Bestanden: `src/dingen.js`,
   `test/lak.mjs`.
