@@ -44,6 +44,7 @@ import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
+import { Torenbezoek } from './torenbezoek.js';
 import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
@@ -902,7 +903,7 @@ function werkGeluidBij() {
   const c = M.cam.position,
     v = R?.v,
     { heli: h, f35: j, chinook: n, auto: a, trekker: b } = R?.vloot || {},
-    binnen = KB.binnen || huis() || (v?.U.uBinnen.value && !F.aan) ? 1 : 0,
+    binnen = KB.binnen || (huis() && !huis().buiten) || (v?.U.uBinnen.value && !F.aan) ? 1 : 0,
     leeft = V?.klaar && V.aan,
     q = leeft && V.dichtbij(c.x, c.z);
   G.tik({
@@ -999,7 +1000,8 @@ function kerkEerst() {
   if (huis()) melding(t('Loop eerst weer naar buiten.'), 1800);
   return KB.binnen || !!huis();
 }
-function kerkIn() {
+/** plek = waar je de kerk in komt; zonder is dat de grote deur */
+function kerkIn(plek) {
   try {
     kerkBeeld ||= new KerkBeeld(M);
   } catch (e) {
@@ -1012,8 +1014,9 @@ function kerkIn() {
   M.zaal = kerkBeeld;
   S.zaal = KB.vast;
   kerkDeur(true);
+  if (plek) S.zet(plek.x, plek.z, plek.kijk);
   body.classList.add('kerk');
-  melding(t('De Dorpskerk van binnen. Voorin staat het orgel.'), 3600);
+  if (!plek) melding(t('De Dorpskerk van binnen. Voorin staat het orgel.'), 3600);
 }
 function kerkUit() {
   huisUit();
@@ -1069,6 +1072,16 @@ function orgelStop() {
 }
 $('#k_orgel').onclick = orgelBegin;
 // ---- op de koffie en de schuur in ----
+let ZICHTPLEK = null;
+/** wat je vanaf de kerktoren kunt aanwijzen */
+function uitzicht() {
+  ZICHTPLEK ||= [
+    ...P.plekken.filter((p) => p.naam !== 'Dorpskerk').map((p) => ({ naam: p.naam, x: p.x, z: -p.y })),
+    ...(M.bakens ? [{ naam: t('Domtoren'), x: M.bakens.domPlek[0], z: M.bakens.domPlek[1], ver: true }] : []),
+  ];
+  // de Dom staat ver weg, en is alleen te zien als hij getekend wordt
+  return ZICHTPLEK.filter((p) => !p.ver || M.bakens.dom.visible);
+}
 function huizenAan() {
   const op = (knop) => ({
       knop,
@@ -1076,6 +1089,9 @@ function huizenAan() {
       vrij: () => staat === 'lopen' && !R.v && !R.wacht && !F.aan && !RL.aan && !W && !KB.binnen,
       fietsWeg: () => fiets(false),
       balen: () => (BK?.B?.beeld ? BK.B : null),
+      rustig: () => staat === 'lopen' && !OS.open,
+      kerk: { binnen: () => KB.binnen, in: kerkIn, uit: kerkUit },
+      plekken: uitzicht,
       deur(p, binnen) {
         waas();
         M.B.leeg = true;
@@ -1098,6 +1114,7 @@ function huizenAan() {
   erbij(Maartenbezoek, $('#k_maarten'));
   erbij(Kantinebezoek, $('#k_kantine'));
   erbij(Grapbezoek, $('#k_grap'));
+  erbij(Torenbezoek, $('#k_toren'));
 }
 function huisUit() {
   if (!huis()) return;
@@ -2287,7 +2304,7 @@ let nm = '',
   nmT = 0;
 function straat(nu) {
   // binnen in een gebouw sta je in geen enkele straat
-  const n = KB.binnen || huis() ? '' : M.dek?.naam(S.x, S.z, S.h) || M.naam(S.x, S.z);
+  const n = KB.binnen || huis() ? huis()?.naam || '' : M.dek?.naam(S.x, S.z, S.h) || M.naam(S.x, S.z);
   if (n === nm || nu < nmT) return;
   nmT = nu + 700;
   nm = n;
@@ -2411,14 +2428,14 @@ function lus(nu) {
     M.teken(q.x, q.y, q.z, S.kijk, S.hoogte, dt);
   } else {
     S.tik(dt);
-    S.h = M.ophoging?.(S.x, S.z, S.h) || 0;
+    S.h = huis()?.h ?? (M.ophoging?.(S.x, S.z, S.h) || 0);
     kerkBij(dt);
     const c = Math.cos(S.kijk),
       s = Math.sin(S.kijk),
       f = S.fiets && EF?.tik(dt, S, (...a) => R.R.ruimte(...a));
     if (f) M.eigen = EF;
     if (f) M.teken(f.x, f.y, f.z, f.kijk, f.hoogte, dt, f.o);
-    else M.teken(S.x + c * S.dx, S.oog + S.dy + S.h, S.z - s * S.dx, S.kijk, S.hoogte, dt);
+    else M.teken(S.x + c * S.dx, S.oog + S.dy + S.h, S.z - s * S.dx, S.kijk, S.hoogte, dt, huis()?.beeldhoek);
   }
   helmBij(dt);
   if (nu > gt) {
@@ -2512,7 +2529,7 @@ function leef(dt) {
     S.gevoel = +$('#gevoel').value;
     S.bob = $('#bob').checked;
     S.opStap = () => G.stap(KB.binnen || huis() ? 2 : V.grond(S.x, S.z, S.h));
-    S.opHinder = (x, z) => M.hinder(x, z, S);
+    S.opHinder = (x, z) => !S.zaal && M.hinder(x, z, S);
     const jo = $('#joy');
     S.opJoy = (x, y, dx, dy, ren) => {
       // in een voertuig en in de fotostand valt er niets te rennen
@@ -2863,6 +2880,9 @@ function leef(dt) {
       },
       get MK() {
         return HZ.find((h) => h instanceof Maartenbezoek);
+      },
+      get TB() {
+        return HZ.find((h) => h instanceof Torenbezoek);
       },
       get KN() {
         return HZ.find((h) => h instanceof Kantinebezoek);
