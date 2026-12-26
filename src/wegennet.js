@@ -37,7 +37,7 @@ export class Wegennet {
   /** nog een stuk land erbij, zie bouw/noord.py; w.open = wegen die eerst doodliepen aan de rand: [nummer, richting] */
   erbij(w) {
     for (const [i, richting] of w.open || []) this.wegen[i].richting = richting;
-    for (const q of this.wegen) q.samenA = q.samenF = undefined;
+    this.vergeet();
     const n = this.wegen.length,
       nieuw = leesWegen(w).map((q, i) => ({ ...q, i: n + i, richting: w.wegen[i][6], straat: !!w.wegen[i][7] }));
     this.namen.push(...w.namen);
@@ -58,6 +58,15 @@ export class Wegennet {
           }
       }
     }
+  }
+  vergeet() {
+    for (const q of this.wegen) q.samenA = q.samenF = undefined;
+  }
+  /** laat verkeer toe op een weg die dicht was */
+  open(q) {
+    if (q.richting !== 2) return;
+    q.richting = 0;
+    this.vergeet();
   }
   /** hoeveel meter weg er aan dit stuk vastzit: op een los straatje zou verkeer alleen heen en weer rijden */
   samen(q, fiets) {

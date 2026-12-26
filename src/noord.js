@@ -64,6 +64,7 @@ export class Noord {
     const n = W.wegen.length;
     W.erbij(this.net);
     this.M.strepen?.erbij(W, W.wegen.slice(n));
+    this.M.wegErbij?.(W);
     this.net = null;
   }
 }
