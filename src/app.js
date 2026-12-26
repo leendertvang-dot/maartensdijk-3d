@@ -2884,7 +2884,8 @@ function leef(dt) {
     b.disabled = false;
     b.onclick = (e) => begin(plek, e.detail > 0);
     $('#anders').hidden = false;
-    setTimeout(() => $('#waas').classList.add('weg'), 120);
+    // ben je intussen al ergens heen gesprongen, dan haalt spring() de waas weg
+    setTimeout(() => sprong || $('#waas').classList.add('weg'), 120);
     const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);
     if (kamer) SV.toon(kamer);
     rest = M.laadRest().then(
