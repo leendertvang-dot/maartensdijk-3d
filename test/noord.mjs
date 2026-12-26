@@ -410,6 +410,36 @@ assert.ok(
   boven.every(([licht, ruw]) => licht > 0.86 && licht < 1.15 && ruw < 0.12),
   'Het gras klopt niet van bovenaf: ' + JSON.stringify(boven),
 );
+// in de winter is de wei om je heen even wit als verderop: het korte gras ligt onder de sneeuw
+const wit = await p.evaluate(() => {
+  const gl = M.R.getContext();
+  M.seizoen('winter');
+  const uit = [1.7, 3.4, 8].map((h) => {
+    M.B.leeg = true;
+    for (let i = 0; i < 24; i++) M.teken(-1300, h, 1100, (-40 * Math.PI) / 180, -0.35, 0, { fov: 55 });
+    const b = M.b,
+      A = new Uint8Array(b * M.h * 4),
+      rij = (van, tot) => {
+        let som = 0,
+          n = 0;
+        for (let y = Math.floor(M.h * van); y < M.h * tot; y++)
+          for (let x = 0; x < b; x++) {
+            som += A[(y * b + x) * 4 + 1];
+            n++;
+          }
+        return som / n;
+      };
+    gl.readPixels(0, 0, b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+    return +(rij(0.02, 0.3) / rij(0.62, 0.7)).toFixed(3);
+  });
+  M.seizoen('zomer');
+  return uit;
+});
+console.log('sneeuw om je heen tegen verderop', JSON.stringify(wit));
+assert.ok(
+  wit.every((q) => q > 0.94 && q < 1.08),
+  'De wei is om je heen niet even wit als verderop: ' + JSON.stringify(wit),
+);
 // het riet langs een sloot: in de winter staat het er nog, strogeel en zo dicht dat je er amper doorheen kijkt
 const riet = await p.evaluate(() => {
   const gl = M.R.getContext(),
