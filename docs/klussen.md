@@ -453,8 +453,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Gras van bovenaf.** (Claude). Vanuit de trekker, de camera achter de auto en de helikopter zie je nu gewoon gras en
   geen donkere takjes, en de grond verderop herhaalt zich niet meer. Bestanden: `src/groen.js`, `src/omgeving.js`,
   `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/sneeuwwei`, sinds 26-12-2026) **Sneeuw op de wei zonder grijze plekken.** Om je heen is de
-  wei in de winter grijzer dan verderop, met witte gaten erin. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Afgerond` **Sneeuw op de wei zonder grijze plekken.** (Claude). Kort gras ligt nu onder de sneeuw en hier en daar steekt een
+  gele pol uit. Van bovenaf is de wei egaal wit. Bestanden: `src/groen.js`, `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.

@@ -486,6 +486,12 @@ const grasVert =
       // bloemen zijn er in de lente en de zomer
       if(uJaar.y+uJaar.z>.5)cel=cel==3.?1.:cel==2.||cel>9.5?0.:cel;
       h0*=1.-.6*uJaar.z;
+      if(uJaar.z>0.&&g<13.5&&g!=7.){
+        // kort gras ligt onder de sneeuw; in groepjes steekt er een pol uit, en vanuit de lucht zie je ook die niet
+        float pol=smoothstep(.56,.66,texture(tRuis,b*.047).r*.5+texture(tRuis,b*.29).r*.5)*step(.80,r2)*(1.-smoothstep(2.2,4.5,uOog.y));
+        h0*=mix(1.,3.*pol,uJaar.z);
+        w0*=1.-.80*uJaar.z;
+      }
       if(cel>3.5&&cel<9.5){
         w0*=1.5;
         h0*=1.55;
@@ -654,7 +660,7 @@ const grasFrag =
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
       te*=te;
-      vec3 a=mix(jaargras(echtgroen(t.rgb)*vK,sp),SNEEUW,uJaar.z*(.30+.45*sp));
+      vec3 a=mix(jaargras(echtgroen(t.rgb)*vK,sp),SNEEUW,uJaar.z*.22*sp);
       if(rt){
         // onderin staat het riet in zijn eigen schaduw
         vh=mix(.18,1.,smoothstep(.0,.75,vRt.y/max(vRt.z,.1)));
@@ -664,8 +670,8 @@ const grasFrag =
       c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
       c+=(vZ*.006+vA_*.024)*vh;
       // een pol steekt uit de sneeuw: onderin is hij zo wit als de grond, naar boven zie je de bevroren sprieten
-      c=mix(c,SNEEUW*(vZ*uZon.y+vA_*.92),rt?0.:uJaar.z*mix(1.,mix(.40,.92,smoothstep(1.9,3.4,uOog.y)),smoothstep(.15,.95,vH)));
-      c=mix(c,vB.rgb*mix(.75+.4*vh,1.14+.1*(vh-.5),smoothstep(2.2,5.,uOog.y)),vB.w);
+      c=mix(c,SNEEUW*(vZ*uZon.y+vA_*.92),rt?0.:uJaar.z*mix(1.,.05,smoothstep(.0,.30,vH)));
+      c=mix(c,vB.rgb*mix(.75+.4*vh,1.14+.1*(vh-.5),smoothstep(2.2,5.,uOog.y)),vB.w*(1.-.8*uJaar.z));
       o=vec4(klaar(c*PI1,vP),1.);
     }
   `;
