@@ -550,6 +550,34 @@ export class Geluid {
       this.tikje(520 + 900 * vol + Math.random() * 260, 0.11, 0.07, 3.5, this.uit, w);
     }
   }
+  /** wat je in de brandweerkazerne hoort: het alarm, je spullen, de twee tonen van de sirene, water, vuur en sissen */
+  brandweer(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'alarm') for (let i = 0; i < 9; i++) this.toon(1480, 0.09, 0.11, 'square', this.uit, i * 0.12);
+    else if (wat === 'hoog' || wat === 'laag') this.toon(wat === 'hoog' ? 520 : 390, 0.05, 0.75, 'sawtooth');
+    else if (wat === 'pak') {
+      for (let i = 0; i < 4; i++) this.tikje(1500 + i * 420, 0.14, 0.16, 0.7, this.uit, i * 0.13);
+      this.tikje(2900, 0.3, 0.03, 3, this.uit, 0.6);
+    } else if (wat === 'slang') {
+      this.tikje(1800, 0.4, 0.04, 2.5);
+      this.toon(640, 0.08, 0.18, 'triangle', this.uit, 0.03);
+      this.tikje(260, 0.4, 0.2, 0.8, this.uit, 0.16, 'lowpass');
+    } else if (wat === 'open' || wat === 'dicht') this.tikje(900, 0.3, 0.06, 1.6);
+    else if (wat === 'straal') {
+      this.tikje(1500, 0.2, 0.42, 0.4);
+      this.tikje(5200, 0.07, 0.4, 0.5);
+    } else if (wat === 'knetter') {
+      this.tikje(170, 0.34, 0.3, 0.7, this.uit, 0, 'lowpass');
+      for (let i = 0; i < 3; i++)
+        this.tikje(1500 + Math.random() * 2500, 0.12, 0.025, 2, this.uit, Math.random() * 0.2);
+    } else if (wat === 'sis') this.tikje(6200, 0.09, 0.35, 0.6);
+    else if (wat === 'raam') {
+      this.tikje(3800, 0.25, 0.8, 0.5);
+      this.toon(784, 0.07, 0.3, 'triangle', this.uit, 0.05);
+    } else if (wat === 'klaar')
+      [523, 659, 784, 1047].forEach((f, i) => this.toon(f, 0.09, 0.4, 'triangle', this.uit, i * 0.13));
+    else this.tikje(1200, 0.2, 0.05, 1.5);
+  }
   /** wat je in de sporthal hoort: vloer, wand, bord, ring, net, worp of toeter; k = hoe hard, 0 tot 1 */
   sporthal(wat, k) {
     if (!this.c || !this.aan) return;
