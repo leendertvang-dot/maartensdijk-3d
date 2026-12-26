@@ -46,6 +46,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `app.js`                    | Startscherm, kaart, menu, toetsen, straatnamen, link naar een plek                                                 |
 | `speler.js`                 | Lopen, fietsen, botsen, toetsen, muis en aanraken                                                                  |
 | `eigenfiets.js`             | Je eigen fiets: stuur, trappende benen, armen aan het stuur en de camera erachter                                  |
+| `terrein.js`                | Botsingskaart, grondsoorten, straatnamen, landgrenzen, schoolplein en hoogtes; zonder beeld                         |
 | `motor.js`                  | Laadt alles, kiest detail per afstand, schaduw, belichting, kwaliteitsstanden (`STAND`)                            |
 | `beeld.js`                  | Nabewerking: contactschaduw, opschalen over de tijd, gloed, eindkleur                                              |
 | `glsl.js`                   | Gedeelde shadercode voor licht, schaduw en nevel                                                                   |
