@@ -72,6 +72,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenbalen.js`             | Samen balen halen: van wie is een baal en waar ligt hij; weet niets van internet of beeld                          |
 | `balenploeg.js`             | Knoopt samen balen halen aan de lijn van samen spelen                                                              |
 | `gastwagen.js`              | De balenwagens van de andere spelers in beeld                                                                      |
+| `samenland.js`              | Samen op het hooiland: ieders streken nadoen en het land gelijk houden; weet niets van beeld                       |
+| `hooiploeg.js`              | Knoopt samen hooien aan de lijn van samen spelen                                                                   |
+| `gastwerktuig.js`           | De maaier, hark, pers en kipper van de andere spelers in beeld                                                     |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                    |
 | `tempo.js`                  | Snelheidsregeling van de auto: stapvoets, dorp of vrij; weet niets van beeld of knoppen                            |
 | `temposcherm.js`            | Het bord met de doelsnelheid, de toetsen erbij, en gas en rem onder je duim                                        |
@@ -128,6 +131,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                                 |
 | `wegennet.js`               | Straatnamen, kruispunten en routes buiten het dorp, zonder beeld                                                   |
 | `buitenverkeer.js`          | Auto's en fietsers buiten het dorp, altijd bij jou in de buurt                                                     |
+| `inbeeld.js`                | Zegt of iets in beeld valt, zodat wat beweegt achter je rug niet getekend wordt                                    |
 | `wandelaars.js`             | Mensen op straat: waar ze lopen, oversteken en voor je opzij gaan; weet niets van beeld                            |
 | `wandelbeeld.js`            | De wandelaars en hun honden in beeld, elk lichaamsdeel in een tekenopdracht                                        |
 | `strepen.js`                | Witte strepen op de wegen en rode fietspaden buiten het dorp                                                       |
@@ -326,6 +330,8 @@ Een huis aanpassen gaat zo:
   erachter maakt hij beelden in `werk/boerderij_*.jpg`.
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
+- `node test/leven.mjs` telt in het echte spel, met al het verkeer erbij, of er niet te veel driehoeken in beeld staan, en
+  vergelijkt het beeld met en zonder het overslaan van wat je niet ziet.
 - `node test/mensen.mjs` laat in vijf straten mensen lopen: blijven ze op de stoep, wachten ze voor auto's en gaan ze voor je
   opzij? Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.
@@ -335,6 +341,7 @@ Een huis aanpassen gaat zo:
 - `node test/andermotor.mjs` laat elk voertuig langskomen en meet hoe hard, van welke kant en met welke toon je het hoort.
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/samenbalen.mjs` laat drie spelers op een slechte lijn dezelfde balen halen, en dan twee bezoekers elkaars wagen zien.
+- `node test/samenland.mjs` laat drie spelers op een slechte lijn samen maaien, harken en persen, en dan twee bezoekers elkaars werktuigen zien.
   `REKEN=1` doet alleen het rekenwerk.
 - `node test/samenbal.mjs` speelt een hele voetbalwedstrijd na over een slechte lijn, en dan een stukje met twee bezoekers.
   `BEELD=0` rekent alleen.

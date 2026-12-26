@@ -20,6 +20,9 @@ export class Land {
     this.m = Math.round(lang / CEL);
     /** per vak twee getallen: gras dat staat, en gras dat ligt */
     this.vak = new Uint8Array(this.n * this.m * 2);
+    this.opWerk = null; // seintje als er iemand gewerkt heeft, voor samen spelen
+    this.gast = false; // in de kamer van een ander groeit het gras alleen bij hem
+    this.hulp = false; // hielp er iemand mee met maaien?
     this.rust = 0; // wat er bij het groeien nog niet in hele stapjes past
     this.nieuw();
   }
@@ -123,6 +126,25 @@ export class Land {
   hark(van, naar, [x, z]) {
     return this.leg(this.raap(van, naar), x, z);
   }
+  /**
+   * Vegen met de hark, van de ene stand naar de volgende: alles op een rij, zoveel werkbreedtes achter de rotors. In stukjes van
+   * een kwart meter, anders komen er bij trage beelden gaten in de rij. over = wat er de vorige keer niet meer bij kon.
+   */
+  veeg(was, nu, achter, over = 0) {
+    const mix = ([a, b], [c, d], t) => [a + (c - a) * t, b + (d - b) * t],
+      lijn = (t) => [mix(was[0], nu[0], t), mix(was[1], nu[1], t)],
+      n = Math.ceil(Math.max(...[0, 1].map((k) => Math.hypot(nu[k][0] - was[k][0], nu[k][1] - was[k][1]))) / (CEL / 2));
+    let som = 0;
+    for (let i = 0; i < n; i++) {
+      const tot = lijn((i + 1) / n),
+        [[ax, az], [bx, bz]] = tot,
+        op = this.raap(lijn(i / n), tot);
+      som += op;
+      if (op || over)
+        over = this.leg(op + over, (ax + bx) / 2 - (bz - az) * achter, (az + bz) / 2 + (bx - ax) * achter);
+    }
+    return { som, over };
+  }
   /** zoveel gras neerleggen op een rij van een meter breed; geeft wat er niet meer bij kon */
   leg(som, x, z) {
     const [p, q] = this.naar(x, z),
@@ -155,6 +177,11 @@ export class Land {
     const stap = Math.floor(this.rust);
     if (stap < 1) return;
     this.rust -= stap;
+    this.groeiStap(stap);
+    this.opWerk?.('groei', stap);
+  }
+  /** overal zoveel stapjes hoger */
+  groeiStap(stap) {
     for (let k = 0; k < this.vak.length; k += 2)
       if (this.vak[k] < HOOG) {
         this.vak[k] = Math.min(HOOG, this.vak[k] + stap);

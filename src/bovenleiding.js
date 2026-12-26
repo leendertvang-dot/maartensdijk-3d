@@ -3,6 +3,7 @@
 // Maten vanaf de bovenkant van de rails: rijdraad 5,5 m, draagkabel 8,5 m, 9,8 m tussen de voeten.
 import * as T from 'three';
 import { KOP } from './glsl.js';
+import { inStukken } from './inbeeld.js';
 import { Vorm, VAST_F, draadMat } from './vorm.js';
 
 const RAIL = 0.33, // bovenkant van de rails, gelijk aan bouw/bodem.py
@@ -104,6 +105,7 @@ function portaal(soort, ver) {
 export class Bovenleiding {
   /** lijnen = de twee sporen, portalen = [x, y, soort] uit spoor.json */
   constructor(M, lijnen, portalen, overweg) {
+    this.M = M;
     this.g = new T.Group();
     // onder een viaduct staat geen boog, en daar hangt de draagkabel laag
     this.onder = (x, z) => (M.dek?.bij(x, z) || []).filter((p) => p.y > 5);
@@ -220,20 +222,19 @@ export class Bovenleiding {
     d.setAttribute('a_r', new T.BufferAttribute(new Float32Array(R), 3));
     d.setAttribute('a_s', new T.BufferAttribute(new Float32Array(S), 1));
     d.setIndex(I);
-    const draad = new T.Mesh(d, draadMat(M.U));
-    draad.frustumCulled = false;
-    draad.renderOrder = 8;
-    this.g.add(draad);
+    const mat = draadMat(M.U);
+    for (const g of inStukken(d, 400, 1)) {
+      const draad = new T.Mesh(g, mat);
+      draad.renderOrder = 8;
+      this.g.add(draad);
+    }
   }
-  /** kiest per portaal het net, en alleen opnieuw als je een eind verder bent */
+  /** kiest per portaal het net, en alleen wat in beeld valt */
   bij(oog, f) {
-    const v = this.van;
-    if (v && Math.hypot(v[0] - oog.x, v[1] - oog.z) < 15 && v[2] === f) return;
-    this.van = [oog.x, oog.z, f];
     for (const [a, b] of this.sets) a.n = b.n = 0;
     for (const p of this.P) {
       const d = Math.hypot(p.x - oog.x, p.z - oog.z);
-      if (d > 1500 * f) continue;
+      if (d > 1500 * f || !this.M.blik.ziet(p.x, 5, p.z, 14)) continue;
       const q = this.sets[p.soort][d < DICHTBIJ * f ? 0 : 1];
       q.A.setXYZ(q.n++, p.x, p.z, p.r);
     }
