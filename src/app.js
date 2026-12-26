@@ -2903,6 +2903,7 @@ function leef(dt) {
         },
         eraf(id) {
           BK.ploeg?.weg(id);
+          BK.hooi?.weg(id);
           melding(t('{0} is weg', t(KLEUREN[id][0])), 2600);
         },
         eind(reden) {
@@ -2915,7 +2916,11 @@ function leef(dt) {
         },
         bal: balHoor,
         balen: (id, b) => BK.ploeg?.hoor(id, b),
-        hart: () => BK.ploeg?.stuur(),
+        land: (id, b) => BK.hooi?.hoor(id, b),
+        hart() {
+          BK.ploeg?.stuur();
+          BK.hooi?.stuur();
+        },
         race: {
           nodig: nodigUit,
           af(reden) {

@@ -1,6 +1,7 @@
 // Treinen op het spoor naast de A27: treinstellen, bovenleiding, en de overweg in de Dorpsweg met slagbomen.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { inStukken } from './inbeeld.js';
 import { Lijn } from './weg.js';
 import { Vorm, VAST_F } from './vorm.js';
 import { Bovenleiding } from './bovenleiding.js';
@@ -347,15 +348,13 @@ export class Trein {
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
     g.setAttribute('a_q', new T.BufferAttribute(new Float32Array(Q), 2));
     g.setIndex(I);
-    const o = new T.Mesh(
-      g,
-      new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        uniforms: this.M.U,
-        side: T.DoubleSide,
-        vertexShader:
-          KOP +
-          `
+    const mat = new T.RawShaderMaterial({
+      glslVersion: T.GLSL3,
+      uniforms: this.M.U,
+      side: T.DoubleSide,
+      vertexShader:
+        KOP +
+        `
             in vec3 position;
             in vec2 a_q;
             uniform mat4 viewMatrix,projectionMatrix;
@@ -368,10 +367,10 @@ export class Trein {
               gl_Position.z-=.00003*gl_Position.w;
             }
           `,
-        fragmentShader:
-          KOP +
-          LICHT +
-          `
+      fragmentShader:
+        KOP +
+        LICHT +
+        `
             in vec3 vP;
             in vec2 vQ;
             out vec4 o;
@@ -388,11 +387,12 @@ export class Trein {
               o=vec4(klaar(c,vP),1.);
             }
           `,
-      }),
-    );
-    o.frustumCulled = false;
-    o.renderOrder = 5;
-    this.g.add(o);
+    });
+    for (const q of inStukken(g, 400, 1)) {
+      const o = new T.Mesh(q, mat);
+      o.renderOrder = 5;
+      this.g.add(o);
+    }
   }
   /** jij en stil zoals in leven.js; verkeer om te zien of er nog iemand op de overweg staat */
   tik(dt, jij, stil = [], verkeer) {
@@ -474,17 +474,19 @@ export class Trein {
   bij(oog, f) {
     this.oog.copy(oog);
     if (!this.aan) return;
-    const n = [0, 0],
+    const { blik } = this.M,
+      n = [0, 0],
       dicht = [];
     for (const t of this.stellen)
       t.bak.forEach((k, i) => {
         if (!k.zicht) return;
+        dicht.push(k);
+        if (!blik.ziet(k.x, 2, k.z, BAK / 2 + 2)) return;
         const kop = i === 0 || i === t.n - 1 ? 0 : 1,
           q = this.sets[kop],
           j = n[kop]++;
         q.A.setXYZW(j, k.x, k.z, k.r + (i && !kop ? Math.PI : 0), 0);
         q.B.setXYZW(j, t.soort, t.nr, kop ? 0 : i ? -1 : 1, i === 1 || i === t.n - 3 ? 1 : 0);
-        dicht.push(k);
       });
     this.sets.forEach((q, i) => {
       q.g.instanceCount = n[i];
@@ -493,6 +495,8 @@ export class Trein {
     });
     this.schaduw.zet(dicht, oog);
     this.leiding.bij(oog, f);
+    const { m, g } = this.overweg;
+    g.visible = blik.ziet(m.x, 2, m.z, 40);
   }
   dingen() {
     return this.aan ? this.terug.map((m, i) => [NR + i, this.nul, m]) : [];

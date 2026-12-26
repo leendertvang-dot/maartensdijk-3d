@@ -1,5 +1,6 @@
 // Rendert het dorp: laadt alles, houdt detailniveaus, schaduw en beeldkwaliteit bij.
 import * as T from 'three';
+import { InBeeld } from './inbeeld.js';
 import { Lader, pixels } from './laad.js';
 import { Wereld } from './wereld.js';
 import { Groen } from './groen.js';
@@ -84,6 +85,7 @@ export class Motor {
     this.sc.add(this.voertuigen);
     this.vloot = [];
     this.zon = zon;
+    this.blik = new InBeeld();
     this.leven = []; // verkeer, snelweg, vogels: alles met een eigen bij(), dingen() of raak()
     this.schV = new T.Scene();
     this.scv = new T.OrthographicCamera(-1, 1, 1, -1, 0.5, 900);
@@ -800,6 +802,7 @@ export class Motor {
       U.uNab.value.w = y < 45 ? 1 : 0;
       if (y < 45) this.tekenSchaduw();
     }
+    this.blik.zet(cam, this.s.ver);
     for (const q of this.leven) q.bij(cam.position, this.s.kr);
     this.buiten?.bij(cam.position, this.verBlok);
     this.noord?.tik(cam.position, this.verBlok);

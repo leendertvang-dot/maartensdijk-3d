@@ -5,9 +5,10 @@ import { Peer } from 'peerjs';
 import { PLEK, keurStand, nieuweCode } from './samen.js';
 import { keurBal } from './samenbal.js';
 import { keurBalen } from './samenbalen.js';
+import { keurLand } from './samenland.js';
 import { keurBriefje } from './samenrace.js';
 
-const VOOR = 'maartensdijk3d-5-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
+const VOOR = 'maartensdijk3d-6-', // het cijfer gaat omhoog als de berichten veranderen: oud en nieuw vinden elkaar dan niet
   HART = 1000, // elke zoveel ms een levensteken, ook als het tabblad op de achtergrond staat
   STIL = 40000, // zo lang niets gehoord: weg. Wie netjes stopt, is meteen weg
   ZOEK = 15000,
@@ -17,12 +18,13 @@ const VOOR = 'maartensdijk3d-5-', // het cijfer gaat omhoog als de berichten ver
     ['race', 'races', keurBriefje, 'brief'],
     ['bal', 'ballen', keurBal, 'bal'],
     ['hooi', 'hooien', keurBalen, 'balen'],
+    ['land', 'landen', keurLand, 'land'],
   ];
 
 export class Verbinding {
   /**
    * seintjes: open(), stand(id, s), brief(id, b) over een race, bal(id, b) over een
-   * voetbalwedstrijd, balen(id, b) over balen halen, weg(id), eind(reden) met reden 'weg', 'vol', 'onbekend' of 'net'
+   * voetbalwedstrijd, balen(id, b) over balen halen, land(id, b) over het hooiland, weg(id), eind(reden) met reden 'weg', 'vol', 'onbekend' of 'net'
    * server: andere server om elkaar te vinden, voor de test
    */
   constructor(seintjes, server) {
@@ -224,6 +226,10 @@ export class Verbinding {
   /** jouw balenwagen en de balen die je verplaatst aan iedereen */
   stuurBalen(b) {
     this.post(POST[2], b);
+  }
+  /** jouw werktuig en wat je met het gras doet aan iedereen */
+  stuurLand(b) {
+    this.post(POST[3], b);
   }
   post([een, alle], w) {
     if (this.open) for (const c of this.lijnen.values()) this.zeg(c, this.spil ? { [alle]: [[0, w]] } : { [een]: w });

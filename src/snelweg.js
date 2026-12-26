@@ -237,6 +237,7 @@ export class Snelweg {
     return null;
   }
   bij(oog, f) {
+    const { blik } = this.M;
     this.oog.copy(oog);
     if (!this.g.visible || this.A[0].x === undefined) return;
     for (const q of this.sets) {
@@ -245,7 +246,7 @@ export class Snelweg {
         d1 = [24, 70, 150, 3200][q.lod] * f;
       for (const a of q.L) {
         const d = Math.hypot(a.d, oog.y);
-        if (d < d0 || d >= d1) continue;
+        if (d < d0 || d >= d1 || !blik.ziet(a.x, a.y + 1, a.z, 4)) continue;
         q.IA.setXYZW(n, a.x, a.z, a.r, a.y);
         const c = LAKKEN[a.lak];
         q.IB.array.set([c[0] * 255, c[1] * 255, c[2] * 255, q.soort], n * 4);
@@ -255,7 +256,7 @@ export class Snelweg {
       q.o.visible = n > 0;
       if (n) q.IA.needsUpdate = q.IB.needsUpdate = true;
     }
-    this.vracht.bij();
+    this.vracht.bij(blik, f);
   }
   dingen() {
     return this.g.visible ? this.terug.map((m, i) => [13 + i, this.nul, m]) : [];
@@ -318,6 +319,7 @@ class Vrachtwagens {
     doos(0.75, 2.95, 1.24, 0.5, 3.3, 0, 0.22);
     doos(0.85, 2.3, 1.15, 3.3, 3.85, 0, 0.7);
     doos(2.62, 2.93, 1.15, 1.95, 2.95, 3, 0.09);
+    const romp = I.length; // van ver weg zijn de wielen niet meer te zien
     for (const x of [-11.6, -10.3, -9.0, 0.2, 2.1])
       for (const z of [-1.12, 1.12]) {
         const k = P.length / 3,
@@ -337,27 +339,19 @@ class Vrachtwagens {
         K.push(2);
         for (let i = 0; i < n; i++) I.push(c, k + i * 2 + (z > 0 ? 1 : 0), k + i * 2 + 2 + (z > 0 ? 1 : 0));
       }
-    const g = new T.InstancedBufferGeometry();
-    g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
-    g.setAttribute('a_n', new T.BufferAttribute(new Float32Array(N), 3));
-    g.setAttribute('a_k', new T.BufferAttribute(new Float32Array(K), 1));
-    g.setIndex(I);
-    this.IA = new T.InstancedBufferAttribute(new Float32Array(L.length * 4), 4).setUsage(T.DynamicDrawUsage);
-    this.IB = new T.InstancedBufferAttribute(new Float32Array(L.length * 4), 4);
-    L.forEach((a, i) => this.IB.setXYZW(i, i * 1.7, a.lak / 12, 15 + a.b * 3, 0));
-    g.setAttribute('i_a', this.IA);
-    g.setAttribute('i_b', this.IB);
-    g.instanceCount = L.length;
-    g.boundingSphere = new T.Sphere();
-    this.o = new T.Mesh(
-      g,
-      new T.RawShaderMaterial({
-        glslVersion: T.GLSL3,
-        uniforms: M.U,
-        side: T.DoubleSide,
-        vertexShader:
-          KOP +
-          `
+    const vast = {
+      position: new T.BufferAttribute(new Float32Array(P), 3),
+      a_n: new T.BufferAttribute(new Float32Array(N), 3),
+      a_k: new T.BufferAttribute(new Float32Array(K), 1),
+    };
+    this.eigen = L.map((a, i) => [i * 1.7, a.lak / 12, 15 + a.b * 3, 0]);
+    const mat = new T.RawShaderMaterial({
+      glslVersion: T.GLSL3,
+      uniforms: M.U,
+      side: T.DoubleSide,
+      vertexShader:
+        KOP +
+        `
             in vec3 position,a_n;
             in float a_k;
             in vec4 i_a,i_b;
@@ -376,10 +370,10 @@ class Vrachtwagens {
               gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
             }
           `,
-        fragmentShader:
-          KOP +
-          LICHT +
-          `
+      fragmentShader:
+        KOP +
+        LICHT +
+        `
             in vec3 vP,vN,vL;
             flat in float vK;
             flat in vec4 vI;
@@ -405,12 +399,35 @@ class Vrachtwagens {
               o=vec4(klaar(c,vP),1.-vI.z/255.);
             }
           `,
-      }),
-    );
-    this.o.frustumCulled = false;
+    });
+    this.o = new T.Group();
+    this.netten = [I, I.slice(0, romp)].map((index) => {
+      const g = new T.InstancedBufferGeometry(),
+        maak = () => new T.InstancedBufferAttribute(new Float32Array(L.length * 4), 4).setUsage(T.DynamicDrawUsage),
+        q = { g, A: maak(), B: maak(), n: 0 };
+      for (const n in vast) g.setAttribute(n, vast[n]);
+      g.setAttribute('i_a', q.A);
+      g.setAttribute('i_b', q.B);
+      g.setIndex(index);
+      g.boundingSphere = new T.Sphere();
+      q.o = new T.Mesh(g, mat);
+      q.o.frustumCulled = false;
+      this.o.add(q.o);
+      return q;
+    });
   }
-  bij() {
-    this.L.forEach((a, i) => this.IA.setXYZW(i, a.x, a.z, a.r, a.y));
-    this.IA.needsUpdate = true;
+  bij(blik, f) {
+    for (const q of this.netten) q.n = 0;
+    this.L.forEach((a, i) => {
+      if (!blik.ziet(a.x, a.y + 2, a.z, 15)) return;
+      const q = this.netten[a.d < 450 * f ? 0 : 1];
+      q.A.setXYZW(q.n, a.x, a.z, a.r, a.y);
+      q.B.setXYZW(q.n++, ...this.eigen[i]);
+    });
+    for (const q of this.netten) {
+      q.g.instanceCount = q.n;
+      q.o.visible = q.n > 0;
+      q.A.needsUpdate = q.B.needsUpdate = true;
+    }
   }
 }
