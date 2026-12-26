@@ -80,6 +80,12 @@ const kies = (naam) =>
 
 assert.equal(await p.evaluate(() => document.querySelector('[name=jaar]:checked').value), 'zomer');
 const beeld = { zomer: await kijk('zomer') };
+// de bomen geven bij drukte ruimte; bij het vergelijken van beelden mag dat niet meespelen
+const max = await p.evaluate(() => {
+  const { max } = __md.M.s;
+  __md.M.s.max = 0;
+  return max;
+});
 for (const naam of ['lente', 'herfst', 'winter']) {
   await kies(naam);
   assert.deepEqual(await p.evaluate(() => __md.M.U.uJaar.value.toArray()), SEIZOENEN[naam]);
@@ -114,9 +120,10 @@ const tel = () =>
     const { M, V } = __md,
       { info } = M.R;
     for (let i = 0; i < 100; i++) V?.tik(0.05, null, [], []);
-    for (let i = 0; i < 3; i++) M.teken(-20.5, 1.68, 6, (-262 * Math.PI) / 180, 0.035, 0.03);
+    for (let i = 0; i < 40; i++) M.teken(-20.5, 1.68, 6, (-262 * Math.PI) / 180, 0.035, 0.03);
     return info.render.triangles;
   });
+await p.evaluate((n) => (__md.M.s.max = n), max);
 const winter = await tel();
 await kies('zomer');
 const zomer = await tel();
