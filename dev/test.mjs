@@ -63,8 +63,17 @@ try {
       await p.waitForFunction(() => document.querySelector('output').textContent.includes('Achter de auto'));
     }
   }
+  await p.fill('#notitie', 'Boom bij het kruispunt');
+  await p.click('#markeer');
+  await p.reload();
   await p.selectOption('#plek', '1');
   await p.waitForFunction(() => document.querySelector('output').textContent.includes('X 50.0'));
+  await p.click('#punten button:first-child');
+  await p.waitForFunction(() => document.querySelector('output').textContent.includes('X 10.0'));
+  await p.click('#punten button:last-child');
+  await p.reload();
+  await p.waitForSelector('fieldset:enabled');
+  assert.equal(await p.locator('#punten button').count(), 0);
   assert.deepEqual(fouten, []);
   console.log('Bedieningsproef geslaagd');
 } finally {
