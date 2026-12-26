@@ -1436,6 +1436,12 @@ button {
 #k_klas {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px);
 }
+/* op de telefoon staat de tekst boven, en mag de knop niet over de antwoorden op het bord liggen */
+@media (pointer: coarse) {
+  #k_klas {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
+  }
+}
 :is(#orgel, #k_orgel, #k_koffie, #k_schuur, #k_klas)[hidden] {
   display: none;
 }

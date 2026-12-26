@@ -216,8 +216,8 @@ const frag =
         k=i<1.?vec3(.62,.42,.08):i<2.?vec3(.14,.34,.30):i<3.?vec3(.66,.62,.52):i<4.?vec3(.48,.12,.07):vec3(.10,.20,.32);
         k*=.65+.6*texture(tRuis,p.xz*11.).r;
       } else if(vK==${K.VISJE}){
-        float s=h1(uNr+3.);
-        k=s<.4?vec3(.85,.26,.03):s<.7?vec3(.80,.55,.06):vec3(.10,.30,.62);
+        float s=fract((uNr+.5)/3.);
+        k=s<.33?vec3(.80,.16,.012):s<.66?vec3(.82,.50,.03):vec3(.50,.05,.03);
         k=mix(k,vec3(.80,.76,.66),(1.-smoothstep(-.016,-.004,vE.y))*.45+step(.72,fract(vE.x*38.))*.35*step(.5,s));
         glans=.05;
       } else if(vK==${K.VOER})k=vec3(.42,.20,.07);
