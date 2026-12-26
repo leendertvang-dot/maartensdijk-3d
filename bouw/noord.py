@@ -103,7 +103,7 @@ def kronen(zomer, lente, dicht, weg):
     cv2.polylines(as_, [np.int32(stroken()[1][:, :2] * (1, -1) + (-WEST, NOORD))], False, 1, 1)
     ver = cv2.distanceTransform(1 - as_, cv2.DIST_L2, 5)
     # waar je zelf rijdt of loopt staat het bos dichter
-    ver = np.minimum(ver, cv2.distanceTransform(1 - weg, cv2.DIST_L2, 5) + 210)
+    ver = np.minimum(ver, cv2.distanceTransform(1 - weg, cv2.DIST_L2, 5) + 255)
     rng = np.random.default_rng(28)
     bezet = dicht.copy()
     J, I = np.nonzero(k)
