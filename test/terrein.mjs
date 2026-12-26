@@ -50,6 +50,15 @@ assert.equal(t.vast(1.1, -0.1), false);
 assert.equal(t.vast(1.1, -1.1), true);
 assert.equal(t.vast(0.1, -1.1), false, 'Elke rij begint bij een nieuwe byte');
 assert.equal(t.vast(-1, 0), true, 'Buiten ongeladen land kun je niet lopen');
+
+const bits = new Terrein({ ...I, h: [0, 0, 9, 8, 0.5] });
+bits.bots = new Uint8Array(16);
+bits.bots[1] = 1;
+assert.equal(bits.vast(3.9, -0.1), false, 'Het laatste bit in de eerste byte is vrij');
+assert.equal(bits.vast(4.1, -0.1), true, 'Kolom acht staat in het eerste bit van de tweede byte');
+assert.equal(bits.vast(4.1, -0.6), false, 'Dat bit hoort alleen bij de eerste rij');
+assert.equal(bits.vast(5, -0.1), true, 'Een ontbrekend stuk botsingskaart in het dorp blijft dicht');
+
 assert.equal(t.diepte(4, -4), -1);
 assert.ok(Math.abs(t.diepte(2.4, -4) + 0.5) < 1e-12, 'De trap loopt geleidelijk af');
 assert.equal(t.diepte(1.9, -4), 0);
