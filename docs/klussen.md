@@ -437,8 +437,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes
   meer. Op heggen buiten het dorp blijft sneeuw liggen, en ze zijn in de zomer minder fel. Bestanden: `src/groen.js`,
   `src/buiten.js`, `test/seizoen.mjs`.
-- `Aan het werk` (Claude, branch `claude/riet`, sinds 26-12-2026) **Riet langs de sloten.** Het riet lijkt op losse gele stippen.
-  Maak er stengels met blad en pluimen van, dicht op elkaar langs de waterkant. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Afgerond` **Riet langs de sloten.** (Claude). Stengels met afhangend blad en pluimen, dicht op elkaar langs de waterkant. In de
+  herfst en winter wordt het strogeel en blijft het staan. Bestanden: `src/groen.js`, `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.

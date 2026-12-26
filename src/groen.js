@@ -374,6 +374,7 @@ const grasVert =
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
+    out vec4 vRt; // riet: plek op het kaartje in meters, hoogte, en eigen toeval; 0 = gewoon gras
     uniform sampler2D tVlak,tZonB;
     uniform float uBuiten;
     // land rond het dorp: weiland, waar de foto groen is en geen weg of sloot ligt
@@ -446,9 +447,8 @@ const grasVert =
       vec3 tint=vec3(1.);
       if(g>13.5){
         cel=4.;
-        w0=mix(.32,.55,r);
-        h0=mix(.55,1.,r);
-        tint=mix(vec3(1.1,1.02,.8),vec3(1.75,1.42,1.15),smoothstep(.4,.9,r2));
+        w0=mix(.42,.60,r);
+        h0=mix(.80,1.30,r3)/(1.-.6*uJaar.z); // riet blijft in de winter staan
         dicht=1.;
       } else if(g>11.5){
         // groepjes: smal en rechtop, met kale plekken ertussen
@@ -532,6 +532,7 @@ const grasVert =
         float cx=cel<1.5?0.:cel<3.5?1.:3.,cy=cel<3.5?2.:5.,hf=mod(cel,2.);
         vU=vec2((cx+position.x*sx*.975+.5)*.25,(cy+.5*hf+.498-position.y*.462)/6.);
       }
+      vRt=g>13.5?vec4((position.x+.5)*br,position.y*h,h,r+position.z*.31+.01):vec4(0.);
       if(h<.012)p.y=-99.;
       vec3 o0=vec3(b.x,max(y0,0.)+.10,b.y);
       float zl=gebouwschaduw(o0,vec3(0.))*smoothstep(.02,.85,boomschaduw(o0));
@@ -581,10 +582,51 @@ const grasFrag =
     in vec2 vU;
     in vec3 vP,vZ,vA_,vK;
     in float vH;
-    in vec4 vB;
+    in vec4 vB,vRt;
     uniform sampler2D tBlad,tRand,tVlak;
     uniform float uBuiten;
     out vec4 o;
+    float toeval(float n){
+      return fract(sin(n*91.345)*47453.5453);
+    }
+    // hoeveel een halm van 2*d breed van dit beeldpunt bedekt
+    float halm(float p,float d,float w){
+      return clamp((d-abs(p))/w+.5,0.,1.)*min(1.,2.*d/w+.25);
+    }
+    // riet: per kaartje zes stengels met afhangend blad en een pluim; kleur en dekking
+    vec4 riet(vec2 u,float H,float zaad){
+      vec2 w=max(fwidth(u),vec2(.0015));
+      float dor=clamp(uJaar.y*.75+uJaar.z,0.,1.),dek=0.,lx=length(w);
+      vec3 k=mix(vec3(.078,.100,.034),vec3(.25,.19,.095),dor);
+      for(int i=0;i<6;i++){
+        float n=float(i)+floor(zaad*977.)*7.,a=toeval(n),b=toeval(n+.37),c=toeval(n+.71),
+          top=H*(.66+.34*b),y=u.y/max(top,.1),x=u.x-(float(i)+.25+.5*a)*.13-(c-.5)*.30*y*y;
+        if(y>1.)continue;
+        // de stengel
+        float s=halm(x,.0055-.002*y,w.x);
+        vec3 kl=mix(vec3(.105,.120,.045),vec3(.27,.21,.105),max(dor,.55*smoothstep(.45,.0,y)));
+        // om en om een blad, dat opzij en dan naar beneden buigt
+        float t=abs(x),z=.23+.08*b,kant=x>0.?0.:1.,boog=.85*t-1.9*t*t,v=(u.y-boog-.12*b)/z,m=(floor(v*.5-kant*.5+.5)*2.+kant),
+          d=(v-m)*z,lang=.20+.13*toeval(n+m*3.1);
+        float bl=t<lang&&m>.5&&m*z<top*.86?halm(d,.0125*sqrt(max(1.-t/lang,0.)),lx):0.;
+        bl*=1.-.55*dor*step(.4,toeval(n+m*5.3));
+        vec3 kb=mix(mix(vec3(.050,.082,.026),vec3(.098,.128,.042),toeval(n+m)),vec3(.25,.19,.095),dor);
+        // de pluim hangt een beetje naar een kant: sprieten die schuin omhoog staan, onderin het breedst
+        float q=(u.y-top*.85)/(top*.15),pl=0.;
+        if(q>0.&&b>.45){
+          float px=x-(c-.5)*.07*q*q,h=(u.y-abs(px)*1.7)*46.+a*9.+(px>0.?.5:0.),ruw=toeval(floor(h)+n*1.7+step(0.,px)*13.);
+          pl=halm(px,.030*pow(q,.4)*pow(1.-q,.75)*(.45+.75*ruw),w.x)*mix(1.-.75*smoothstep(.55,.8,fract(h)),.75,smoothstep(.15,.6,w.y*46.));
+        }
+        vec3 kp=mix(mix(vec3(.082,.058,.040),vec3(.135,.105,.068),c),vec3(.29,.235,.155),max(dor,.25*a));
+        float al=max(max(s,bl),pl);
+        k=mix(k,pl>max(s,bl)?kp:bl>s?kb:kl,al>dek?min(1.,al*2.5):al*.4);
+        dek=max(dek,al);
+      }
+      // van verder af zijn de halmen dunner dan een beeldpunt: dan telt de hele pol
+      float ver=smoothstep(.006,.030,lx);
+      return vec4(k,min(1.,dek*(1.+1.6*ver)+ver*.34*smoothstep(.10,-.10,u.y/max(H,.1)-.45-.40*toeval(floor(u.x*17.)+zaad*31.))
+        *smoothstep(.02,.20,u.x)*smoothstep(.78,.50,u.x)));
+    }
     void main(){
       // rand van het gras: per spriet net wat verder of minder ver, dat geeft een losse overgang naar de weg
       vec2 kv=kuv(vP.xz);
@@ -594,19 +636,25 @@ const grasFrag =
         ra=clamp(.5+min(.75-v,v-.25)*6.,0.,1.);
       }
       float sp=fract(sin(floor(vU.x*300.)*12.9898)*43758.5);
-      if(ra<.50+.20*(sp-.30)-max(vP.y,0.)*(.08+.62*sp))discard;
+      bool rt=vRt.w>0.;
+      if(!rt&&ra<.50+.20*(sp-.30)-max(vP.y,0.)*(.08+.62*sp))discard;
       float vh=mix(vH,1.,(1.-smoothstep(.50,.88,ra))*.60);
-      vec4 t=texture(tBlad,vU,LB);
-      if(t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
+      vec4 t=rt?riet(vRt.xy,vRt.z,vRt.w):texture(tBlad,vU,LB);
+      if(rt?t.a<.06+.88*ign(gl_FragCoord.xy):t.a*1.2*smoothstep(-.03,.10,vH)<mix(.14,.86,ign(gl_FragCoord.xy)))discard;
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
       te*=te;
       vec3 a=mix(jaargras(echtgroen(t.rgb)*vK,sp),SNEEUW,uJaar.z*(.30+.45*sp));
+      if(rt){
+        // onderin staat het riet in zijn eigen schaduw
+        vh=mix(.18,1.,smoothstep(.0,.75,vRt.y/max(vRt.z,.1)));
+        a=mix(t.rgb*(.85+.3*fract(vRt.w*7.)),SNEEUW,uJaar.z*smoothstep(.80,1.,vRt.y/max(vRt.z,.1))*.45);
+      }
       vec3 c=a*(vZ*(.07+vh*.20)+vA_*(.24+.82*vh));
       c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
       c+=(vZ*.006+vA_*.024)*vh;
       // een pol steekt uit de sneeuw: onderin is hij zo wit als de grond, naar boven zie je de bevroren sprieten
-      c=mix(c,SNEEUW*(vZ*uZon.y+vA_*.92),uJaar.z*mix(1.,.40,smoothstep(.15,.95,vh)));
+      c=mix(c,SNEEUW*(vZ*uZon.y+vA_*.92),rt?0.:uJaar.z*mix(1.,.40,smoothstep(.15,.95,vH)));
       c=mix(c,vB.rgb*(.75+.4*vh),vB.w);
       o=vec4(klaar(c*PI1,vP),1.);
     }
