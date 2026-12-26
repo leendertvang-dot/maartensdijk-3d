@@ -375,7 +375,10 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Aan het werk` (Codex voor Wim, branch `codex/pandcontrole`, sinds 26-12-2026) **Controleer en vul ontbrekende panden aan met BAG en dakhoogtes.** Begin bij de Bantamlaan. Controleer de bestaande geometrie en handmatige correcties vóór toevoeging.
+- `Afgerond` **Ontbrekend pand bij de Bantamlaan.** (Codex voor Wim). BAG-contour met zadeldak, aanbouw en panelen.
+  Dubbele bebouwing wordt gecontroleerd in `bouw/bantamlaan.py`. Test in `test/bantamlaan.py`.
+- `Nieuw` **Overige pandverschillen nalopen.** Controleer de 25 andere mogelijke toevoegingen en acht mogelijke sloopgevallen
+  eerst met recente luchtfoto’s, de gebouwde hoogtekaart en de handmatige correcties in `bouw/anders.py`.
 
 - `Afgerond` **Een echte bosbodem in het land.** (Claude). In het loofbos en het naaldbos staan varens in groepen en liggen
   omgevallen stammen, stronken en dode takken. Ze kleuren mee met de seizoenen, en over een stam loop of rijd je niet heen.

@@ -42,10 +42,10 @@ class Bantamlaan(unittest.TestCase):
         bots = gzip.decompress((DATA / "bots.bin").read_bytes())
         dak = cv2.imread(str(DATA / "dak.webp"), cv2.IMREAD_GRAYSCALE)
         for x, y, laag, hoog in [(426, -46, 6, 10), (427, -56, 2, 4)]:
-            hoogte = dak[noord - y - 1, x - west] / 4
+            hoogte = dak[int(noord - y - 1), int(x - west)] / 4
             self.assertTrue(laag <= hoogte <= hoog, (x, y, hoogte))
             i, j = int((x - x0) / stap), int((y - y0) / stap)
-            self.assertTrue(bots[j * ((breedte + 7) // 8) + i // 8] & (1 << (i % 8)))
+            self.assertTrue(bots[j * ((int(breedte) + 7) // 8) + i // 8] & (1 << (i % 8)))
 
 
 if __name__ == "__main__":
