@@ -19,13 +19,15 @@ export const json = (n) => JSON.parse(bin(n));
 export function dorp() {
   const M = Object.create(Motor.prototype),
     I = json('dorp.json'),
-    [x0, y0, x1, y1] = I.rand;
-  return Object.assign(M, {
-    I,
+    terrein = M.maakTerrein(I);
+  Object.assign(terrein, {
     bots: new Uint8Array(bin('bots.bin')),
     grond: new Uint8Array(bin('grond.bin')),
-    KW: Math.round((x1 - x0) * 2),
-    KH: Math.round((y1 - y0) * 2),
+    straat: new Uint8Array(bin('straat.bin')),
+  });
+  return Object.assign(M, {
+    I,
+    terrein,
     leven: [],
     vloot: [],
     voertuigen: new T.Group(),

@@ -343,7 +343,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Even water na een verre sprong.** Wie vlak na de start via de kaart ver weg sprong, zag daar water met losse
   struiken. Dat stuk laadt nu eerst, en de waas blijft staan tot het er is, hooguit negen tellen (Claude). In `npm run beeld`
   zie je het nog wel bij de tweede plek; gebruik daar `ALLES=1`. Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`.
-- `Aan het werk` (Codex, branch `codex/terrein`, sinds 26-12-2026) **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
+- `Afgerond` (Codex) **Terrein als eigen onderdeel.** Botsingskaart, grondsoorten, straatnamen,
+  schoolplein, landgrenzen en hoogtes staan in `src/terrein.js`, zonder browser of tekenwerk. Bestaande spelonderdelen
+  kunnen hun vragen nog via `src/motor.js` stellen. Extra land, gebouwen en rijdek die later laden tellen meteen mee.
+  Getest in `test/terrein.mjs` en met 300.000 vergelijkingen met de vorige code op de echte dorpskaarten.
 - `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
