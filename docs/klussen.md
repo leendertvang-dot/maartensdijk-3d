@@ -412,7 +412,16 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
-- `Aan het werk` (Claude, branch `claude/hakselaar`, sinds 26-12-2026) **Maak twee gedetailleerde 3D-modellen voor boerderijmissie 2.** Gebruik de John Deere 7500 als vormreferentie voor de zelfrijdende maïshakselaar met maïsbek, hoge cabine en draaibare uitwerppijp. Maak voor achter de trekker een VGM-kipper naar Wims voorbeeldfoto. Geef de hoge bak én de opzetstukken een gele kleur, met schuine verstevigingsribben, een rood chassis met dissel en steunpoot, twee dicht bij elkaar geplaatste assen met brede banden, een hydraulische cilinder en een bewegende achterklep. Houd de modellen in het spel merkloos. Toon ze ook in de werkplaats. Stem de aansluitpunten en animaties af met `claude/missies`. Hergebruik de bestaande koppeling en laat de besturing van de missie, het vullen en lossen bij die taak.
+- `Afgerond` **Maak twee gedetailleerde 3D-modellen voor boerderijmissie 2.** Een zelfrijdende maïshakselaar met maïsbek,
+  draaiende trommels, hoge cabine en een uitwerppijp die draait en een klep heeft, en een hoge gele kipper met opzetstukken,
+  schuine ribben, rood chassis, dissel, steunpoot, twee assen, cilinder en achterklep. Allebei zonder merk (Claude). De kipper
+  is gemaakt naar de beschrijving; de voorbeeldfoto was er niet bij, dus vergelijk ze nog. Kleur en binnenkant van de hakselaar
+  zijn verzonnen. Ze staan nog nergens in het dorp. Voor missie 2: `GeleKipper` koppelt en kiept als `Kipper` en `mond` is de
+  plek waar het haksel in moet. Bij `Hakselaar` zet je de standen in `wil`, richt je de pijp met `richt(x, z)` en geeft
+  `straal` waar het haksel uitkomt. De hakselaar heeft geen eigen bewegingsnummer, want er is er geen meer vrij. Bestanden:
+  `bouw/hakselaar.py`, `bouw/gelekipper.py`, `src/hakselaar.js`, `src/gelekipper.js`, `test/oogstmachines.mjs`.
+- `Nieuw` **De hakselaar en de gele kipper in de werkplaats tonen.** Kan zodra de werkplaats in `dev/` op `main` staat:
+  zet ze erbij in `dev/werktuigen.js`.
 
 - `Afgerond` **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
 - `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
