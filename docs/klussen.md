@@ -48,12 +48,14 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude) **De brandweerkazerne van binnen.** Deel van gebouwen betreden. Loop door de grote witte deur, luid het
   alarm, trek je pak aan, pak de slang en blus het oefenhuis, met je snelste tijd om te verbeteren. De inrichting is verzonnen.
   Bestanden: `src/brandweer.js`, `src/brandweervorm.js`, `src/brandweerbeeld.js`, `src/brandweerbezoek.js`.
-- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne en de Sint-Maartenskerk zijn klaar.
+- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne, de Sint-Maartenskerk en de kantine bij het voetbalveld zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
-- `Aan het werk` (Claude, branch `claude/kantine`, sinds 26-12-2026) **De kantine bij het voetbalveld van binnen.** Deel van
-  gebouwen betreden. Loop het clubhuis binnen, kijk door de ramen naar het veld en speel tafelvoetbal. Geen clubnaam en geen
-  reclame. De inrichting is verzonnen.
+- `Afgerond` (Claude) **De kantine bij het voetbalveld van binnen.** Deel van gebouwen betreden. Loop door de glazen deuren naar
+  binnen, kijk door de ramen naar het veld, speel tafelvoetbal tegen rood en luid de bel aan de bar. De deur en de ramen zitten
+  waar ze buiten ook zitten; de inrichting is verzonnen, zonder clubnaam en zonder reclame. Bestanden: `src/tafelvoetbal.js`,
+  `src/kantine.js`, `src/kantinevorm.js`, `src/kantinebeeld.js`, `src/kantinebezoek.js`, `test/kantine.mjs`. Nog niet door mensen
+  gespeeld en niet op een echte telefoon geprobeerd.
 - `Afgerond` (Claude) **De Sint-Maartenskerk van binnen.** Deel van gebouwen betreden. De zon schijnt door gekleurd glas, je steekt
   kaarsjes aan, luidt de klok door op tijd aan het touw te trekken, en met een lampion wordt het avond. De vijfhoek is echt, de deur
   en de inrichting zijn verzonnen. Bestanden: `src/maartenskerk.js`, `src/maartenvorm.js`, `src/maartenbeeld.js`,
