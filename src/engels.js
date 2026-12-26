@@ -186,6 +186,33 @@ export const EN = {
   Groen: 'Green',
   Paars: 'Purple',
   Oranje: 'Orange',
+  // de kantine
+  'Speel tafelvoetbal': 'Play table football',
+  Tafelvoetbal: 'Table football',
+  'Schiet!': 'Shoot!',
+  'Rondje van de zaak!': 'A round on the house!',
+  'Jij bent blauw. Schuif met je duim naar links en rechts. Wie het eerst vijf heeft, wint.':
+    'You are blue. Slide your thumb left and right. First to five wins.',
+  'Jij bent blauw. Schuif met je duim op en neer. Wie het eerst vijf heeft, wint.':
+    'You are blue. Slide your thumb up and down. First to five wins.',
+  'Jij bent blauw. Schuif met W en S of met de muis, schiet met E of spatie. Vijf punten wint.':
+    'You are blue. Slide with W and S or the mouse, shoot with E or space. Five points wins.',
+  'De kantine. Speel tafelvoetbal, of luid de bel aan de bar.':
+    'The clubhouse. Play table football, or ring the bell at the bar.',
+  'De kantine is open. Loop door de glazen deuren naar binnen.':
+    'The clubhouse is open. Walk in through the glass doors.',
+  'Nieuwe bal!': 'New ball!',
+  'Goal voor rood.': 'Goal for red.',
+  'Goal!': 'Goal!',
+  'Rood wint met {0}. Volgende keer beter!': 'Red wins {0}. Better luck next time!',
+  'Gewonnen met {0}!': 'You win {0}!',
+  Vandaag: 'Today',
+  Tosti: 'Toastie',
+  'Broodje bal': 'Meatball roll',
+  Patat: 'Chips',
+  Soep: 'Soup',
+  Thee: 'Tea',
+  Ranja: 'Squash',
   // de Sint-Maartenskerk
   'Steek een kaarsje aan': 'Light a candle',
   'Blaas de kaarsjes uit': 'Blow out the candles',
