@@ -42,19 +42,27 @@ export const STOF = `
   uniform float uStof;
   ${tabel('WEGL', WEGLAAG)}
   ${tabel('TERL', TERREINLAAG)}
-  // de vier vakjes om je heen stemmen naar hoe dichtbij ze zijn: zo wordt een schuine rand geen trap
+  float stofnr(ivec2 j,bool n,bool tuin){
+    int w=int((n?texelFetch(tStofN,j,0).r:texelFetch(tStof,j,0).r)*255.+.5);
+    return tuin?TERL[min(w>>4,14)]:WEGL[w&7];
+  }
+  // de vakjes om je heen stemmen naar hoe dichtbij ze zijn: zo wordt een schuine rand geen trap
   float stof(vec2 b,bool n,bool tuin){
     ivec2 maat=textureSize(tStof,0);
     vec2 q=b*float(maat.x)-.5,f=fract(q);
     ivec2 p=ivec2(floor(q));
-    vec4 s,g=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
-    for(int i=0;i<4;i++){
-      ivec2 j=clamp(p+ivec2(i&1,i>>1),ivec2(0),maat-1);
-      int w=int((n?texelFetch(tStofN,j,0).r:texelFetch(tStof,j,0).r)*255.+.5);
-      s[i]=tuin?TERL[min(w>>4,14)]:WEGL[w&7];
+    vec4 s;
+    #define VAKJE(d) stofnr(clamp(p+d,ivec2(0),maat-1),n,tuin)
+    for(int i=0;i<4;i++)s[i]=VAKJE(ivec2(i&1,i>>1));
+    if(s.x==s.y&&s.z==s.w&&s.x==s.z)return s.x;
+    // alleen langs een rand tellen er zestien mee
+    vec4 w=vec4(0.),gx=vec4(-1.,0.,1.,2.)-f.x,gy=vec4(-1.,0.,1.,2.)-f.y;
+    gx=exp(-.78*gx*gx);
+    gy=exp(-.78*gy*gy);
+    for(int i=0;i<16;i++){
+      int x=i&3,y=i>>2;
+      w+=gx[x]*gy[y]*vec4(equal(s,vec4(VAKJE(ivec2(x-1,y-1)))));
     }
-    vec4 w=vec4(0.);
-    for(int i=0;i<4;i++)w[i]=dot(g,vec4(equal(s,vec4(s[i]))));
     float m=max(max(w.x,w.y),max(w.z,w.w));
     return w.x==m?s.x:w.y==m?s.y:w.z==m?s.z:s.w;
   }

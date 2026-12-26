@@ -257,11 +257,11 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
-- `Aan het werk` (Claude, branch `claude/voegen`, sinds 26-12-2026) **Blauwe voegen in witte muren.** Buiten het dorp ligt de tekening
-  van rode baksteen ook op witte en grijze muren, en dan worden de voegen blauwgroen. Bestand: `src/buiten.js`.
-- `Aan het werk` (Claude, branch `claude/veldpad`, sinds 26-12-2026) **Klinkers en plantvakken midden in de polder.** Elk erf buiten het dorp
-  wordt gelezen als een tuin, ook een grindpad door het land. Ver van een huis hoort daar grind of zand. Bestanden:
-  `bouw/erfland.py`, `public/data/buiten_soort.bin` en `noord_soort.bin`.
+- `Afgerond` **Klinkers en plantvakken midden in de polder.** Een smal erf ver van een gebouw is nu een grindpad. Randen in
+  tuinen en van paden zijn glad in plaats van een zaagtand van hele meters (`src/omgeving.js`), en onder dichte bomen wennen
+  je ogen aan het donker (`src/motor.js`). Controle in `test/noord.mjs`.
+- `Afgerond` **Blauwe voegen in witte muren.** Buiten het dorp is een witte muur nu wit, ook tussen de stenen. Op grijze en gele
+  muren telt van de tekening alleen licht en donker (`src/buiten.js`). Controle in `test/noord.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Race: een tegenstander rijdt door de camera.** Komt een andere auto tussen de camera en jouw auto, dan
   vervaagt hij, met zijn schaduw. Vanaf je stoel zie je iedereen gewoon. In `src/racebeeld.js`, `src/dingen.js` en `test/race.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Race: sneller bijsturen bij drukte.** Staat er te veel in beeld, dan wordt het nu binnen een halve

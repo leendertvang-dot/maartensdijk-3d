@@ -193,11 +193,41 @@ const bos = await p.evaluate(() => {
   }
   // en geen boom staat in een sloot of vijver
   const nat = M.G.buitenbomen.filter((b) => land.soort(b.x, b.z) === 2).length;
-  return { tel, nat, heide: land.stof(-995, -4691) >> 4, akker: land.stof(-1329, -1476) >> 4 };
+  // het pad door het land ten oosten van het dorp: welke soorten er over de breedte liggen
+  const soortBijPad = (n) => {
+    const t = {};
+    for (let x = 270; x < 330; x++) {
+      const k = M.buiten.stof(x, -n) >> 4;
+      if (k) t[k] = (t[k] || 0) + 1;
+    }
+    return Object.keys(t).join();
+  };
+  return {
+    tel,
+    nat,
+    heide: land.stof(-995, -4691) >> 4,
+    akker: land.stof(-1329, -1476) >> 4,
+    pad: [860, 880, 900, 920, 940].map((n) => soortBijPad(n)),
+  };
 });
 console.log('bos', JSON.stringify(bos));
 assert.ok(bos.tel[12][0] > 3 * bos.tel[12][1] && bos.tel[11][0] < bos.tel[11][1]);
 assert.deepEqual([bos.heide, bos.akker, bos.nat], [13, 14, 0]);
+// een smal erf midden in de polder is een grindpad, geen tuin met klinkers en planten
+assert.deepEqual(bos.pad, Array(5).fill('7'));
+// onder dichte bomen wennen je ogen aan het donker, net als in het echt, en in het open veld niet
+const ogen = await p.evaluate(() => {
+  const na = (x, n, g) => {
+    for (let i = 0; i < 4; i++) {
+      M.teken(x, 1.7, -n, (-g * Math.PI) / 180, 0, 0.03, { fov: 62 });
+      M.belichting(0, true);
+    }
+    return +M.bel.toFixed(2);
+  };
+  return [na(600, 300, 300), na(-1500, -300, 90)];
+});
+console.log('ogen in het bos en in het veld', ogen.join());
+assert.ok(ogen[0] > 1.5 && ogen[0] <= 2.3 && ogen[1] < 1.3);
 // op het spoor ligt ballast, en de rails liggen even hoog als waar de trein op rijdt
 const spoor = await p.evaluate(() => {
   const land = M.buiten,
@@ -410,6 +440,24 @@ assert.ok(
   boven.every(([licht, ruw]) => licht > 0.86 && licht < 1.15 && ruw < 0.12),
   'Het gras klopt niet van bovenaf: ' + JSON.stringify(boven),
 );
+// een witgeschilderde muur is wit, ook de voegen: de tekening van rode steen maakte die blauwgroen
+const wit = await p.evaluate(() => {
+  for (let i = 0; i < 30; i++) M.teken(-791, 1.7, -5795, (-226 * Math.PI) / 180, 0, 0, { fov: 62 });
+  const gl = M.R.getContext(),
+    [b, h] = [Math.floor(M.b * 0.3), Math.floor(M.h * 0.14)],
+    A = new Uint8Array(b * h * 4);
+  // het stuk muur boven de ramen
+  gl.readPixels(Math.floor(M.b * 0.05), Math.floor(M.h * 0.7), b, h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  let blauw = 0,
+    licht = 0;
+  for (let i = 0; i < A.length; i += 4) {
+    if (A[i + 1] - A[i] > 12) blauw++;
+    licht += A[i + 1];
+  }
+  return [+((4 * blauw) / A.length).toFixed(3), Math.round((4 * licht) / A.length)];
+});
+console.log('blauwe voegen en licht in een witte muur', wit.join());
+assert.ok(wit[0] < 0.02 && wit[1] > 90, 'Een witte muur is niet wit: ' + wit);
 // het riet langs een sloot: in de winter staat het er nog, strogeel en zo dicht dat je er amper doorheen kijkt
 const riet = await p.evaluate(() => {
   const gl = M.R.getContext(),
