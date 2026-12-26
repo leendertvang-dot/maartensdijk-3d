@@ -418,6 +418,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/schaduw-spreiden`, sinds 26-12-2026) **De schaduwkaart verversen zonder hikje.** Rijd je
   hard, dan wordt de schaduwkaart een paar keer per seconde in een keer opnieuw getekend. Dat beeld kost tot 610.000
   driehoeken. Verdeel het over meer beelden. Bestanden: `src/motor.js`, `test/rijlicht.mjs`.
+- `Aan het werk` (Claude, branch `claude/viaduct-beton`, sinds 26-12-2026) **Het beton van de viaducten echter.** Onder de A27 bij de
+  Dorpsweg is het beton een wazig vlak. Geef het naden, korrel en vochtplekken. Bestanden: `src/rijdekbeeld.js`,
+  `test/a27.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
