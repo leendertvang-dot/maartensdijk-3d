@@ -1,8 +1,8 @@
-"""Wat er in tuinen, op erven en in plantsoenen buiten het dorp ligt: gras, struiken, aarde of bestrating.
+"""Wat er in tuinen, op erven en in plantsoenen buiten het dorp ligt, en waar bos, heide en bouwland is.
 
 python bouw/erfland.py             haalt alles op en leest het uit, een paar minuten: bronnen/erfland.png; daarna wegsoort.py
 
-Waar een tuin of plantsoen is zegt de BGT. Wat er ligt komt uit de open luchtfoto's (Beeldmateriaal Nederland, CC BY 4.0) in
+Waar een tuin, plantsoen, bos, heide of akker is zegt de BGT. Wat er ligt komt uit de open luchtfoto's (Beeldmateriaal Nederland, CC BY 4.0) in
 gewone kleuren en infrarood, op dezelfde manier als erffoto.py dat in het dorp doet. De foto's zelf komen niet in de repo.
 Rij 0 is het noorden, een meter per beeldpunt, eerst het vak rond het dorp en eronder dat van het noorden.
 """
@@ -35,6 +35,8 @@ PLUS = {"gras- en kruidachtigen": "gras", "heesters": "struik", "planten": "stru
 PLUS |= {"bodembedekkers": "struik", "struikrozen": "struik", "tegels": "tegels", "gebakken klinkers": "klinkers_rood"}
 PLUS |= {"betonstraatstenen": "klinkers_grijs", "beton element": "beton", "cementbeton": "beton", "asfalt": "asfalt"}
 PLUS |= {"grind": "grind", "gravel": "grind", "puin": "grind", "zand": "zand", "grasklinkers": "gras"}
+LAND = {"loofbos": "loofbos", "gemengd bos": "loofbos", "houtwal": "loofbos", "naaldbos": "naaldbos"}
+LAND |= {"heide": "heide", "duin": "heide", "bouwland": "bouwland"}
 BAND, HOEK = 2.0, np.radians(6)  # zo breed is een vak bestrating, in meters, en zo fijn de richting
 KLEIN = 14  # vierkante meter
 ZELF = 255  # dit moet de foto zeggen
@@ -103,9 +105,12 @@ def vakken(west, noord):
         for (soort, plus), vorm, c in (f for F in R for f in F):
             if vorm != "Polygon" or plus == "kunststof":
                 continue
-            if naam[0] == "b" and soort not in ("groenvoorziening", "struiken"):
+            if naam[0] == "b" and soort not in ("groenvoorziening", "struiken", *LAND):
                 continue
-            nr = TERREIN[PLUS[plus]] if plus in PLUS else TERREIN["struik"] if soort == "struiken" else ZELF
+            if soort in LAND and naam[0] == "b":
+                nr = TERREIN[LAND[soort]]
+            else:
+                nr = TERREIN[PLUS[plus]] if plus in PLUS else TERREIN["struik"] if soort == "struiken" else ZELF
             P = [
                 np.round(((np.array(r)[:, :2] / 100 - (west, noord)) * (1, -1) - 0.5) * 16).astype(np.int32) for r in c
             ]

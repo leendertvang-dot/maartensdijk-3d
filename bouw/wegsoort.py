@@ -27,6 +27,7 @@ WEG = ("asfalt", "asfalt_rood", "klinkers_rood", "klinkers_grijs", "tegels", "aa
 TERREIN = dict(
     gras=1, struik=2, aarde=3, tegels=4, klinkers_rood=5, klinkers_grijs=6, grind=7, asfalt=8, beton=9, zand=10
 )
+TERREIN |= dict(loofbos=11, naaldbos=12, heide=13, bouwland=14)
 VLAK = dict(buiten=(-2324, 1770, "lente"), noord=(-1250, 5826, "noord"))
 LAAG = {n: i for i, n in enumerate(json.load(open(SITE + "/dorp.json"))["lagen"])}
 FIJN = 4  # beeldpunten per meter op de foto
