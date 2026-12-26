@@ -10,5 +10,9 @@ const bouw = await context({
   write: false,
   target: 'es2022',
 });
-const { port } = await bouw.serve({ host: '127.0.0.1', port: 8081, servedir: 'public' });
+const { port } = await bouw.serve({
+  host: '127.0.0.1',
+  port: Number(process.env.DEV_POORT || 8081),
+  servedir: 'public',
+});
 console.log('Werkplaats op http://127.0.0.1:' + port + '/dev/');
