@@ -26,9 +26,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Het beeld blijft scherp.** Stond je stil, dan werd alles in een halve seconde wazig: stenen, tegels en ramen
   smeerden uit. De verschuiving waarmee elk beeld wordt getekend werd de verkeerde kant op verrekend. Nu blijft het scherp, ook
   tijdens het lopen, zonder extra rekenwerk (Claude). Bestanden: `src/beeld.js`, `test/scherp.mjs`.
-- `Aan het werk` (Claude, branch `claude/regen`, sinds 26-12-2026) **Regen.** Kies bij Instellingen droog of regen: een grijze
-  lucht, vallende druppels, natte straten met plassen die spiegelen, en het geluid van regen. De stand van de zon hoort bij de
-  dag-nachtcyclus en blijft zoals hij is. Bestanden: `src/regen.js`, `src/neerslag.js`, `src/glsl.js`.
+- `Afgerond` **Regen.** Kies bij Instellingen droog of regen. De lucht trekt langzaam dicht, er vallen druppels, straten worden
+  donker en glimmen, in de plassen zie je kringen, en je hoort het ruisen. Binnen valt er dan geen zon meer door de ramen. In de
+  winter blijft het sneeuwen. De stand van de zon hoort bij de dag-nachtcyclus en blijft zoals hij was (Claude). Bestanden:
+  `src/regen.js`, `src/neerslag.js`, `src/glsl.js`, `src/wereld.js`, `test/regen.mjs`.
 - `Nieuw` **Seizoenen vanzelf laten wisselen.** Nu kiest de speler zelf. Laat het seizoen meelopen met de spelprogressie en de
   dag-nachtcyclus als die er zijn. Bestanden: `src/seizoen.js`, `src/app.js`.
 
