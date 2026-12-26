@@ -49,7 +49,8 @@ export async function bezoeker(naam, telefoon) {
     p,
     naam,
     stap: (n = 1) => p.evaluate((n) => __frame(n), n),
-    wacht: (f, a) => p.waitForFunction(f, a, { timeout: 60000, polling: 100 }),
+    // ruim: op een drukke testcomputer duurt alleen het openen van drie spellen al een minuut
+    wacht: (f, a) => p.waitForFunction(f, a, { timeout: 120000, polling: 100 }),
     foto: (n) =>
       process.env.BEELD !== '0' &&
       p.screenshot({ path: path.join(WERK, `samen_${mob ? 'mob_' : ''}${n}.png`), timeout: 120000 }),
