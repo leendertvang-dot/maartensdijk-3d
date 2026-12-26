@@ -257,8 +257,8 @@ een geclaimde taak eruit:
   `test/scherp.mjs`.
 - `Aan het werk` (Claude, branch `claude/dakkapellen`, sinds 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen zijn een
   kaal wit vlak, omdat hun onderkant in de open data scheef ligt. Geef ze ramen. Bestanden: `bouw/huis.py`, `public/data`.
-- `Aan het werk` (Claude, branch `claude/race-zicht`, sinds 26-12-2026) **Race: een tegenstander rijdt door de camera.** Hij vult dan
-  het halve beeld. Laat hem vervagen als hij tussen de camera en jouw auto komt. Bestanden: `src/racebeeld.js`, `src/dingen.js`.
+- `Afgerond` (Claude, 26-12-2026) **Race: een tegenstander rijdt door de camera.** Komt een andere auto tussen de camera en jouw auto, dan
+  vervaagt hij, met zijn schaduw. Vanaf je stoel zie je iedereen gewoon. In `src/racebeeld.js`, `src/dingen.js` en `test/race.mjs`.
 - `Afgerond` **Grote gebouwen kloppen.** Een stuk of tien stallen, loodsen en een rij woningen stonden als school of flat in het
   dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
   hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,

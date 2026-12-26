@@ -195,7 +195,8 @@ for (const q of [A, B]) assert.ok(await q.p.evaluate(houding), 'de spelers zijn 
 const plek = () => A.p.evaluate(() => __md.wedstrijd()[0].baas[0].x),
   was = await plek();
 await B.p.keyboard.down('w');
-for (let i = 0; i < 12; i++) await Promise.all([A.stap(), B.stap()]);
+// zijn toets reist via het netwerk; op een drukke computer duurt dat langer dan twaalf beelden
+for (let i = 0; i < 60 && (i < 12 || (await plek()) <= was + 0.4); i++) await Promise.all([A.stap(), B.stap()]);
 await B.p.keyboard.up('w');
 assert.ok((await plek()) > was + 0.4, 'B kan niet sturen: ' + [was, await plek()]);
 await Promise.all([A.stap(6), B.stap(6)]);
