@@ -151,9 +151,9 @@ een geclaimde taak eruit:
   voorbij Hilversum. Bij afslag Bilthoven (32) en Hilversum (33) kun je eraf, over het viaduct en weer terug. Met rotonde,
   natuurbrug, bos, vangrails, borden en verkeer dat voor je remt. Op de kaart staat Oprit A27 in de lijst (Claude). Bestanden:
   `bouw/a27.py`, `src/rijdek.js`, `src/rijdekbeeld.js`, `src/snelweg.js`, `test/a27.mjs`.
-- `Aan het werk` (Claude, branch `claude/a27-asfalt`, sinds 26-12-2026) **Het wegdek van de A27 echter.** Van dichtbij is het asfalt
-  wazig met kringen erin. Geef het korrel, naden tussen de stroken, reparaties en strepen met slijtage. Bestanden:
-  `src/rijdekbeeld.js`, `test/a27.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **Het wegdek van de A27 echter.** Van dichtbij was het asfalt wazig met kringen erin. Nu zie je de
+  korrel, een naad naast de strepen, per rijstrook een iets andere tint en hier en daar een vervangen vak. In
+  `src/rijdekbeeld.js` en `test/a27.mjs`.
 - `Aan het werk` (Claude, branch `claude/a27-verkeer`, sinds 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
   snelweg over de hele lengte. Bestanden: `src/snelweg.js`, `test/a27.mjs`; in `src/app.js` alleen de afstand voor het geluid.
 - `Afgerond` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Tussen Hollandsche Rading en Hilversum ligt nu
@@ -413,6 +413,9 @@ een geclaimde taak eruit:
   tellen alleen mee in de schaduw als ze dichtbij liggen, en bij drukte worden huizen en losse dingen in de verte eerder
   eenvoudiger. Op het moment dat de schaduwkaart opnieuw wordt getekend zijn het er nog wel meer. In `src/voertuig.js`,
   `src/wereld.js`, `src/groen.js`, `src/motor.js`, `src/baalbeeld.js` en `test/rijlicht.mjs`.
+- `Aan het werk` (Claude, branch `claude/schaduw-spreiden`, sinds 26-12-2026) **De schaduwkaart verversen zonder hikje.** Rijd je
+  hard, dan wordt de schaduwkaart een paar keer per seconde in een keer opnieuw getekend. Dat beeld kost tot 610.000
+  driehoeken. Verdeel het over meer beelden. Bestanden: `src/motor.js`, `test/rijlicht.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
@@ -427,7 +430,16 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
-- `Aan het werk` (Claude, branch `claude/hakselaar`, sinds 26-12-2026) **Maak twee gedetailleerde 3D-modellen voor boerderijmissie 2.** Gebruik de John Deere 7500 als vormreferentie voor de zelfrijdende maïshakselaar met maïsbek, hoge cabine en draaibare uitwerppijp. Maak voor achter de trekker een VGM-kipper naar Wims voorbeeldfoto. Geef de hoge bak én de opzetstukken een gele kleur, met schuine verstevigingsribben, een rood chassis met dissel en steunpoot, twee dicht bij elkaar geplaatste assen met brede banden, een hydraulische cilinder en een bewegende achterklep. Houd de modellen in het spel merkloos. Toon ze ook in de werkplaats. Stem de aansluitpunten en animaties af met `claude/missies`. Hergebruik de bestaande koppeling en laat de besturing van de missie, het vullen en lossen bij die taak.
+- `Afgerond` **Maak twee gedetailleerde 3D-modellen voor boerderijmissie 2.** Een zelfrijdende maïshakselaar met maïsbek,
+  draaiende trommels, hoge cabine en een uitwerppijp die draait en een klep heeft, en een hoge gele kipper met opzetstukken,
+  schuine ribben, rood chassis, dissel, steunpoot, twee assen, cilinder en achterklep. Allebei zonder merk (Claude). De kipper
+  is gemaakt naar de beschrijving; de voorbeeldfoto was er niet bij, dus vergelijk ze nog. Kleur en binnenkant van de hakselaar
+  zijn verzonnen. Ze staan nog nergens in het dorp. Voor missie 2: `GeleKipper` koppelt en kiept als `Kipper` en `mond` is de
+  plek waar het haksel in moet. Bij `Hakselaar` zet je de standen in `wil`, richt je de pijp met `richt(x, z)` en geeft
+  `straal` waar het haksel uitkomt. De hakselaar heeft geen eigen bewegingsnummer, want er is er geen meer vrij. Bestanden:
+  `bouw/hakselaar.py`, `bouw/gelekipper.py`, `src/hakselaar.js`, `src/gelekipper.js`, `test/oogstmachines.mjs`.
+- `Nieuw` **De hakselaar en de gele kipper in de werkplaats tonen.** Kan zodra de werkplaats in `dev/` op `main` staat:
+  zet ze erbij in `dev/werktuigen.js`.
 
 - `Afgerond` **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
 - `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
