@@ -252,9 +252,9 @@ een geclaimde taak eruit:
   laten bijna overal 4,2 meter weg vrij. Goten, straatkolken, putdeksels en slijtage in de straat, en verkleuring in de
   gevels (Claude). Je eigen auto is even groot gebleven. Bestanden: `bouw/straatwerk.py`, `bouw/ding.py`, `bouw/bodem.py`,
   `src/dingen.js`, `src/verkeer.js`, `src/wereld.js`.
-- `Aan het werk` (Claude, branch `claude/putdeksel`, sinds 26-12-2026) **Putdeksels en straatkolken heel.** Ring en deksel liggen op
-  dezelfde hoogte en schijnen door elkaar heen. Trek ze uit elkaar en geef het deksel een patroon. Bestanden: `src/wereld.js`,
-  `test/scherp.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **Putdeksels en straatkolken heel.** Ring en deksel lagen op dezelfde hoogte en schenen door elkaar
+  heen. Nu ligt het deksel boven, met noppen en twee gaten voor de haak, en de spijlen van een kolk ook. De betonnen rand is niet
+  meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` **Grote gebouwen kloppen.** Een stuk of tien stallen, loodsen en een rij woningen stonden als school of flat in het
   dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
   hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
