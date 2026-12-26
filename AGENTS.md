@@ -334,8 +334,9 @@ Een huis aanpassen gaat zo:
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
 - `node test/leven.mjs` telt in het echte spel, met al het verkeer erbij, of er niet te veel driehoeken in beeld staan, en
-- `node test/seizoen.mjs` kiest elk seizoen, telt de driehoeken in de winter en kijkt of de zomer daarna precies terugkomt.
   vergelijkt het beeld met en zonder het overslaan van wat je niet ziet.
+- `node test/drukte.mjs` laat verkeer over de Dorpsweg rijden en telt of het beeld op Normaal onder de grens blijft.
+- `node test/seizoen.mjs` kiest elk seizoen, telt de driehoeken in de winter en kijkt of de zomer daarna precies terugkomt.
 - `node test/mensen.mjs` laat in vijf straten mensen lopen: blijven ze op de stoep, wachten ze voor auto's en gaan ze voor je
   opzij? Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.
