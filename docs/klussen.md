@@ -418,6 +418,11 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/schaduw-spreiden`, sinds 26-12-2026) **De schaduwkaart verversen zonder hikje.** Rijd je
   hard, dan wordt de schaduwkaart een paar keer per seconde in een keer opnieuw getekend. Dat beeld kost tot 610.000
   driehoeken. Verdeel het over meer beelden. Bestanden: `src/motor.js`, `test/rijlicht.mjs`.
+- `Aan het werk` (Claude, branch `claude/viaduct-beton`, sinds 26-12-2026) **Het beton van de viaducten echter.** Onder de A27 bij de
+  Dorpsweg is het beton een wazig vlak. Geef het naden, korrel en vochtplekken. Bestanden: `src/rijdekbeeld.js`,
+  `test/a27.mjs`.
+- `Aan het werk` (Claude, branch `claude/berkenbast`, sinds 26-12-2026) **Berken met echte bast.** De stam heeft nu strakke zwarte en
+  witte ringen, als een slagboom. Maak er korte, onregelmatige streepjes van. Bestanden: `src/groen.js`, `test/seizoen.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
@@ -518,6 +523,9 @@ een geclaimde taak eruit:
   balenwagen, kipper, maaier, hark en balenpers op een rij. Rijd erheen met de trekker, of kies Het erf op de kaart, en kies met
   een knop of met 1 tot 5 welke erachter komt. Bij elke machine staat hoeveel werk je ermee deed, en dat blijft bewaard (Claude).
   Bestanden: `src/erf.js`, `src/erfklus.js`, `src/erfvloer.js`, `src/balenklus.js`, `test/erf.mjs`. Nog niet door mensen gespeeld.
+- `Aan het werk` (Claude, branch `claude/toren-op`, sinds 26-12-2026) **De toren van de Dorpskerk beklimmen.** Ga vanuit de kerk de
+  trap op, langs het uurwerk en de klok, en kijk boven uit over het hele dorp. Hoe het er van binnen uitziet is verzonnen.
+  Bestanden: nieuw `src/torenklim*.js`, `src/app.js`, `test/torenklim.mjs`.
 - `Afgerond` (Claude) **Orgel spelen in de dorpskerk.** Idee van Wim: loop door de groene deur in de toren naar binnen en speel op het
   orgel, met vijf registers en vier wijsjes om te horen of mee te spelen. De buitenkant en de toren zijn niet veranderd.
   Bestanden: `src/kerk.js`, `src/kerkbeeld.js`, `src/orgel.js`, `src/orgelscherm.js`.
