@@ -140,7 +140,8 @@ export const wereldFrag =
         }
         if(uRegen>0.){
           // steen en tegels zuigen water op; op een straat blijft het ook staan
-          bool straat=N.y>.9&&li>15&&li<21&&vP.y<1.;
+          // ook het beton van putdeksels en erven, en de verf van de strepen
+          bool straat=N.y>.9&&(li>15&&li<21||li==10||li==27)&&vP.y<1.;
           alb*=1.-uRegen*(1.-door)*(straat?.42:N.y>.2?.26:.10);
           if(straat){
             water=plas(vP.xz)*(1.-uJaar.z);
