@@ -8,12 +8,19 @@ export const VOERTUIGEN = {
   chinook: { naam: 'Chinook', prijs: 3000 },
 };
 
+export const MISSIE = { balen: 8, geld: 250 },
+  BAAL = { geleend: 25, eigen: 40 }, // voor elke baal daarna
+  RACE = [100, 60, 40, 20], // eerste, tweede, derde en verder
+  STER = 30, // per ster in het ringenspel
+  SAMEN = 50, // race of ringen via internet
+  EERSTE = 150; // eenmalig, voor een parcours dat je wint of een level dat je haalt
+
 const standaard = () => ({ geld: 0, voertuigen: [], missies: {} });
 
 export class Progressie {
-  constructor({ bewaar, melding = () => {} } = {}) {
+  constructor({ bewaar } = {}) {
     this.bewaar = bewaar;
-    this.melding = melding;
+    this.betaald = 0; // zoveel balen van dit bezoek zijn al betaald
     this.staat = { ...standaard(), ...(bewaar?.lees('progressie', {}) || {}) };
     this.staat.voertuigen = [...new Set(this.staat.voertuigen || [])];
     this.staat.missies = this.staat.missies || {};
@@ -28,9 +35,9 @@ export class Progressie {
     return this.staat.voertuigen.includes(soort);
   }
   leenbaar(soort) {
-    // Tot de eerste missie is elk voertuig een tijdelijke leenrit. Daarna gaat de shop
-    // bepalen welke voertuigen je echt bezit.
-    return !!soort && !this.voltooid('balen');
+    // Tot de eerste missie is elk voertuig een tijdelijke leenrit. Daarna bepaalt de shop welke voertuigen je echt bezit.
+    // De trekker blijft altijd te leen, anders kun je geen balen meer rijden en dus niets verdienen.
+    return !!soort && (soort === 'trekker' || !this.voltooid('balen'));
   }
   voltooid(id) {
     return !!this.staat.missies[id];
@@ -47,12 +54,43 @@ export class Progressie {
     this.bewaarNu();
     return true;
   }
-  /** Geef de balenmissie precies één keer uit, ook wanneer dezelfde opslag opnieuw wordt geladen. */
+  /**
+   * Hoeveel balen je sinds het openen van het spel thuisbracht. De eerste acht zijn samen een missie, die een keer betaalt.
+   * Daarna levert elke baal geld op, met je eigen trekker meer. Geeft { missie, geld }, of null als er niets bij kwam.
+   */
   balen(gebracht) {
-    if (gebracht < 8 || this.voltooid('balen')) return false;
-    this.staat.missies.balen = { beloning: 250, op: Date.now() };
-    this.verdien(250);
-    this.melding('Missie voltooid: balen afgeleverd. Je krijgt €250.', 4200);
-    return true;
+    if (gebracht < this.betaald) this.betaald = gebracht; // het hooiland is opnieuw begonnen
+    let missie = false,
+      geld = 0;
+    if (!this.voltooid('balen')) {
+      if (gebracht < MISSIE.balen) return null;
+      this.staat.missies.balen = { beloning: MISSIE.geld, op: Date.now() };
+      this.betaald = MISSIE.balen;
+      missie = true;
+      geld = MISSIE.geld;
+    }
+    geld += (gebracht - this.betaald) * (this.eigen('trekker') ? BAAL.eigen : BAAL.geleend);
+    this.betaald = gebracht;
+    if (!geld) return null;
+    this.verdien(geld);
+    return { missie, geld };
+  }
+  /** Een race uitgereden: hoe beter je plaats, hoe meer, en de eerste keer winnen telt extra. Geeft wat je verdient. */
+  race(n, plaats, samen = false) {
+    if (samen) return this.beloon(SAMEN);
+    return this.beloon(RACE[plaats - 1] ?? RACE.at(-1), plaats === 1 && 'race' + n);
+  }
+  /** Een level van het ringenspel gevlogen, met 0 tot 3 sterren */
+  ringen(n, sterren, samen = false) {
+    if (samen) return this.beloon(SAMEN);
+    return this.beloon(sterren * STER, sterren > 0 && 'ringen' + n);
+  }
+  beloon(geld, eerste) {
+    if (eerste && !this.voltooid(eerste)) {
+      this.staat.missies[eerste] = { beloning: EERSTE, op: Date.now() };
+      geld += EERSTE;
+    }
+    if (geld) this.verdien(geld);
+    return geld;
   }
 }

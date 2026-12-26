@@ -240,6 +240,7 @@ if (MOB) {
   await p.waitForSelector('#raceuit[open]');
   await stap(2);
   await foto('uitslag');
+  assert.match(await p.textContent('#cu_uitleg'), /Je verdient €\d+\./);
   const bewaard = await p.evaluate(() => JSON.parse(localStorage.getItem('md_race')));
   assert.ok(bewaard[0].plaats >= 1 && bewaard[0].tijd > 60, JSON.stringify(bewaard));
   assert.ok(await p.evaluate(() => __md.V.verkeer.aan), 'Het verkeer komt niet terug');

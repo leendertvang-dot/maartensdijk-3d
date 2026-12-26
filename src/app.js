@@ -59,7 +59,7 @@ import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
-import { Progressie, VOERTUIGEN } from './progressie.js';
+import { BAAL, Progressie, VOERTUIGEN } from './progressie.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -146,7 +146,7 @@ function maat() {
 }
 function magVoertuig(soort) {
   if (!PR || PR.eigen(soort) || PR.leenbaar(soort)) return true;
-  melding(t('Dit voertuig staat nog in de shop. Verdien geld met missies en koop het daar.'), 4200);
+  melding(t('Dit voertuig staat nog in de shop. Verdien geld met balen, races of ringen en koop het daar.'), 4200);
   toonShop();
   if (!$('dialog[open]')) openVenster($('#shop'));
   return false;
@@ -159,10 +159,10 @@ function toonShop() {
     const b = document.createElement('button');
     b.className = 'shopitem';
     b.disabled = PR.eigen(soort) || PR.geld < v.prijs;
-    b.innerHTML = `<b>${t(v.naam)}</b><span>${PR.eigen(soort) ? t('In bezit') : t('€{0}', v.prijs)}</span>`;
+    b.innerHTML = `<b>${t(v.naam)}</b><span>${PR.eigen(soort) ? t('In bezit') : PR.leenbaar(soort) ? t('€{0}, nu te leen', v.prijs) : t('€{0}', v.prijs)}</span>`;
     b.onclick = () => {
       if (PR.koop(soort)) {
-        melding(t('{0} gekocht.', v.naam), 2600);
+        melding(t('{0} gekocht.', t(v.naam)), 2600);
         toonShop();
         voertuigKnoppen();
       }
@@ -170,6 +170,17 @@ function toonShop() {
     vak.append(b);
   }
   $('#shopgeld').textContent = t('Saldo: €{0}', PR.geld);
+  $('#shoptip').textContent = PR.voltooid('balen')
+    ? t('Elke baal die je thuisbrengt is €{0} waard, met je eigen trekker €{1}.', BAAL.geleend, BAAL.eigen)
+    : t('Je eerste missie: breng acht balen naar het erf. De trekker is te leen.');
+}
+/** telt de balen die je thuisbracht, en betaalt */
+function balenGeld() {
+  const u = PR?.balen(BK?.B?.gebracht || 0);
+  if (!u) return;
+  if (u.missie) melding(t('Missie voltooid: balen afgeleverd. Je krijgt €{0}.', u.geld), 4200);
+  // eerst even laten lezen hoeveel er binnen zijn
+  else setTimeout(() => melding(t('Je verdient €{0}. Saldo: €{1}', u.geld, PR.geld), 2800), 2400);
 }
 function voertuigKnoppen() {
   const fiets = $('#k_fiets');
@@ -2417,7 +2428,7 @@ function lus(nu) {
   raceBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   BK.beweeg(dt);
-  PR?.balen(BK?.B?.gebracht || 0);
+  balenGeld();
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
   else if (OS.open) {
     kerkBij(dt);
@@ -2544,7 +2555,7 @@ function leef(dt) {
       jo.firstElementChild.style.translate = `${dx * 33}px ${dy * 33}px`;
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
-    PR = new Progressie({ bewaar, melding });
+    PR = new Progressie({ bewaar });
     if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
     BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
     TS = new TempoScherm({
@@ -2595,6 +2606,7 @@ function leef(dt) {
             SM.race.binnen(uitslag.duur, uitslag.punten);
             uitslag.wie = raceRijen;
           }
+          uitslag.geld = PR?.ringen(uitslag.n, uitslag.sterren, uitslag.samen);
           RS.uitslag(uitslag);
         },
       },
@@ -2649,6 +2661,7 @@ function leef(dt) {
           SM.race.binnen(uitslag.tijd);
           uitslag.wie = raceRijen;
         }
+        uitslag.geld = PR?.race(uitslag.n, uitslag.plaats, uitslag.samen);
         RZ.uitslag(uitslag);
         if (uitslag.plaats <= 3) G.doelpunt();
       },
@@ -2883,6 +2896,9 @@ function leef(dt) {
       },
       get TB() {
         return HZ.find((h) => h instanceof Torenbezoek);
+      },
+      get PR() {
+        return PR;
       },
       get KN() {
         return HZ.find((h) => h instanceof Kantinebezoek);
