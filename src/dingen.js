@@ -169,6 +169,10 @@ const frag =
 // de auto's van anderen zijn iets kleiner dan echt, dan is er ruimte om te passeren; gelijk aan AUTO_MAAT in bouw/ding.py
 export const AUTO_MAAT = 0.9;
 // rijdende auto's: eigen hoogte in plaats van schaal, en wielen die draaien
+/** wat rijdt kan in de camera komen; uDicht = hoeveel ervan weg is, van 0 tot 1 */
+const fragRij = frag
+  .replace('void main(){', 'uniform float uDicht; void main(){')
+  .replace('vec3 N=normalize(vN)', 'if(ign(gl_FragCoord.xy+11.)<uDicht)discard; vec3 N=normalize(vN)');
 const vertRij = vert
   .replace('uniform mat4', 'uniform float uRol;uniform mat4')
   .replace('position*.001*i_a.w', `position*${(0.001 * AUTO_MAAT).toFixed(5)}`)
@@ -459,8 +463,8 @@ export class Dingen {
   rijMat(nr) {
     return RUW(
       vertRij,
-      frag,
-      { ...this.mat.uniforms, uNr: { value: nr }, uRol: { value: 0 }, uRem: { value: 0 } },
+      fragRij,
+      { ...this.mat.uniforms, uNr: { value: nr }, uRol: { value: 0 }, uRem: { value: 0 }, uDicht: { value: 0 } },
       { side: T.DoubleSide },
     );
   }
@@ -487,6 +491,11 @@ export class Dingen {
         L[0].IA.needsUpdate = true;
         mat.uniforms.uRol.value = rol % (2 * Math.PI);
         mat.uniforms.uRem.value = rem;
+      },
+      /** hoeveel ervan vervaagd is, van 0 tot 1 */
+      dicht(k) {
+        mat.uniforms.uDicht.value = k;
+        if (k >= 1) for (const q of L) q.o.visible = false;
       },
       /** ander nummer voor de bewegingsvector */
       nummer(n) {
