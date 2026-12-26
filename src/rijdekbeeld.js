@@ -1,6 +1,6 @@
 // Tekent de A27 met zijn afslagen: wegdek, bermen en dijken, viaducten, vangrails, lichtmasten en borden, in stukken.
 import * as T from 'three';
-import { KOP, LICHT } from './glsl.js';
+import { KOP, LICHT, BETON as BETONVLAK } from './glsl.js';
 import { BAAN, RIT, WEG, RING, NATUUR, ONDER, KRUIS } from './rijdek.js';
 
 const VAK = 512,
@@ -39,6 +39,7 @@ const vert =
 const frag =
   KOP +
   LICHT +
+  BETONVLAK +
   `
     in vec3 vP,vN;
     in vec4 vQ;
@@ -119,7 +120,10 @@ const frag =
         // op de toppen van de steentjes slijt de verf het eerst
         a=mix(a,vec3(.62,.62,.60)*(.86+.14*korrel),w*mix(.9,.9*smoothstep(.35,1.,korrel+.45*r.r),dicht));
       } else if(vK<4.5)a=gras;
-      else if(vK<5.5)a=vec3(.30,.29,.27)*(.80+.40*texture(tRuis,vec2(vQ.y*.07,vP.y*.13)).r);
+      else if(vK<5.5){
+        a=vec3(.30,.29,.27);
+        a*=vQ.w>1.5?betonmuur(vQ.x,vQ.y,vQ.z):vQ.w>.5?liggers(vQ.xy):.80+.40*texture(tRuis,vec2(vQ.y*.07,vP.y*.13)).r;
+      }
       else if(vK<6.5)a=vec3(.30,.32,.33);
       else if(vK<7.5)a=vec3(.13,.085,.05)*(.75+.5*texture(tRuis,vec2(vQ.y*.9,vP.y*.1)).g);
       else{
@@ -377,7 +381,12 @@ export class RijdekBeeld {
       ],
       [0, -1, 0],
       BETON,
-      null,
+      [
+        [-ab - 0.5, q.L[i], 0, 1],
+        [ab + 0.5, q.L[i], 0, 1],
+        [bb + 0.5, q.L[j], 0, 1],
+        [-bb - 0.5, q.L[j], 0, 1],
+      ],
       0.3,
     );
     // landhoofd aan elke kant en een rij pijlers in het midden
@@ -396,7 +405,12 @@ export class RijdekBeeld {
           [naast(k, -b, -0.1), naast(k, b, -0.1), naast(k, b, y + D - 0.1), naast(k, -b, y + D - 0.1)],
           [r[2] - l[2], 0, l[0] - r[0]],
           BETON,
-          null,
+          [
+            [-b, -0.1, y, 2],
+            [b, -0.1, y, 2],
+            [b, y + D - 0.1, y, 2],
+            [-b, y + D - 0.1, y, 2],
+          ],
           0.4,
         );
       }
