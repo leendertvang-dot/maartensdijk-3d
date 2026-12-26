@@ -60,7 +60,8 @@ const VERTRAGING = 130, // zoveel ms loopt een ander achter, zodat er altijd twe
 export class Volger {
   constructor() {
     this.rij = [];
-    this.klok = this.doel = null; // verschil tussen onze klok en die van de ander, nu en waar het heen gaat
+    // verschil tussen onze klok en die van de ander: doel is de beste schatting, klok loopt er vloeiend achteraan voor het beeld
+    this.klok = this.doel = null;
     this.nu = 0;
   }
   voeg(s, nu) {
