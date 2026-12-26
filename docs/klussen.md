@@ -420,14 +420,16 @@ een geclaimde taak eruit:
   tellen alleen mee in de schaduw als ze dichtbij liggen, en bij drukte worden huizen en losse dingen in de verte eerder
   eenvoudiger. Op het moment dat de schaduwkaart opnieuw wordt getekend zijn het er nog wel meer. In `src/voertuig.js`,
   `src/wereld.js`, `src/groen.js`, `src/motor.js`, `src/baalbeeld.js` en `test/rijlicht.mjs`.
-- `Aan het werk` (Claude, branch `claude/schaduw-spreiden`, sinds 26-12-2026) **De schaduwkaart verversen zonder hikje.** Rijd je
-  hard, dan wordt de schaduwkaart een paar keer per seconde in een keer opnieuw getekend. Dat beeld kost tot 610.000
-  driehoeken. Verdeel het over meer beelden. Bestanden: `src/motor.js`, `test/rijlicht.mjs`.
-- `Aan het werk` (Claude, branch `claude/viaduct-beton`, sinds 26-12-2026) **Het beton van de viaducten echter.** Onder de A27 bij de
-  Dorpsweg is het beton een wazig vlak. Geef het naden, korrel en vochtplekken. Bestanden: `src/rijdekbeeld.js`,
-  `test/a27.mjs`.
-- `Aan het werk` (Claude, branch `claude/berkenbast`, sinds 26-12-2026) **Berken met echte bast.** De stam heeft nu strakke zwarte en
-  witte ringen, als een slagboom. Maak er korte, onregelmatige streepjes van. Bestanden: `src/groen.js`, `test/seizoen.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **De schaduwkaart verversen zonder hikje.** Rijd je hard, dan werd de schaduwkaart een paar keer
+  per seconde in een keer opnieuw getekend, met tot 610.000 driehoeken in dat ene beeld. Nu groeit de volgende kaart in vijf
+  beelden, eerst de huizen en dan de bomen, en wordt hij pas gebruikt als hij af is. In de gemeten stukken race is het hoogste beeld nu 477.000. In `src/motor.js` en `test/rijlicht.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **Het beton van de viaducten echter.** Onder de A27 bij de Dorpsweg was het beton een wazig vlak. Nu
+  liggen er liggers naast elkaar met naden en vochtplekken, en op de landhoofden zie je strepen van de regen en de naden van de
+  bekisting. Ook bij de andere viaducten. De verdeling is een aanname. In `src/glsl.js`, `src/wereld.js`,
+  `src/rijdekbeeld.js` en `test/a27.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
+  korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
+  `test/seizoen.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.

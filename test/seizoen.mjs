@@ -129,6 +129,31 @@ await kies('zomer');
 const zomer = await tel();
 console.log('driehoeken in de winter', winter, 'en in de zomer', zomer);
 assert.ok(winter < GRENS && winter < zomer + 25000, 'Te veel driehoeken in de winter');
+// de bast van een berk: korte streepjes, geen ringen die helemaal rond gaan
+const ringen = await p.evaluate(() => {
+  const { M } = __md,
+    { G } = M,
+    k = G.soorten.find((k) => G.V[k].b.naam === 'berk'),
+    t = G.bomen
+      .filter((b) => b.k === k)
+      .sort((a, b) => Math.hypot(a.x + 585, a.z + 306) - Math.hypot(b.x + 585, b.z + 306))[0],
+    gl = M.R.getContext(),
+    A = new Uint8Array(M.b * M.h * 4);
+  for (let i = 0; i < 30; i++)
+    M.teken(t.x + Math.sin(1.2) * 1.6, 1.6, t.z + Math.cos(1.2) * 1.6, 1.2, 0, 0, { fov: 55 });
+  gl.readPixels(0, 0, M.b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  const licht = [];
+  for (let y = 4; y < M.h * 0.6; y++) {
+    let meest = 0;
+    for (let x = (M.b >> 1) - 5; x <= (M.b >> 1) + 5; x++) meest = Math.max(meest, A[(y * M.b + x) * 4]);
+    licht.push(meest);
+  }
+  const midden = [...licht].sort((a, b) => a - b)[Math.floor(licht.length * 0.8)];
+  return [licht.filter((l) => l < midden * 0.7).length / licht.length, midden];
+});
+console.log('ringen om de berk', ringen);
+assert.ok(ringen[1] > 90, 'De berk is niet wit: ' + ringen[1]);
+assert.ok(ringen[0] < 0.1, 'Er lopen donkere ringen om de berk: ' + ringen[0]);
 assert.equal(fouten, 0);
 await b.close();
 s.stop();

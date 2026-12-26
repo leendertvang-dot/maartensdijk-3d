@@ -186,3 +186,22 @@ export const LAND = `
     return vec2(d.x*uLand.z+d.y*uLand.w,d.x*uLand.w-d.y*uLand.z)*uLandM.xy+.5;
   }
 `;
+/** beton: de onderkant van een viaduct uit liggers naast elkaar, en vochtstrepen op een muur. Heeft tRuis nodig */
+export const BETON = `
+  // p = plek in meters, x dwars op de liggers en y erlangs; geeft hoe licht het beton is
+  float liggers(vec2 p){
+    float k=p.x/1.2,n=floor(k),d=(k-n-.5)*1.2,f=fwidth(p.x)+.004,
+      naad=smoothstep(.022+f,.022,.6-abs(d))*min(1.,.055/f),
+      tint=.90+.20*fract(sin(n*12.9898+4.1)*43758.5453),
+      wolk=texture(tRuis,p*vec2(.23,.11)).r,poeder=texture(tRuis,p*vec2(1.7,1.1)).g,
+      // langs de naden trekt vocht door het beton, op sommige plekken meer dan op andere
+      nat=smoothstep(.34,.0,.6-abs(d))*smoothstep(.46,.72,texture(tRuis,vec2(n*.37,p.y*.045)).r);
+    return tint*(.78+.44*wolk)*mix(1.,.86+.28*poeder,smoothstep(.35,.03,f))*(1.-.34*nat)*(1.-.72*naad);
+  }
+  // u = langs de muur, h = hoogte boven de grond, top = bovenkant
+  float betonmuur(float u,float h,float top){
+    float streep=texture(tRuis,vec2(u*.42,h*.035)).r,wolk=texture(tRuis,vec2(u,h)*.13).r,
+      f=fwidth(u)+fwidth(h)+.004,naad=max(smoothstep(.012+f,.012,abs(fract(u/2.4)-.5)*2.4),smoothstep(.012+f,.012,abs(fract(h/1.25)-.5)*1.25))*min(1.,.03/f);
+    return (.84+.32*wolk)*mix(1.,.62+.55*streep,smoothstep(-.5,top,h))*mix(.72,1.,smoothstep(0.,.9,h))*(1.-.35*naad);
+  }
+`;
