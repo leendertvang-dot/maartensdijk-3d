@@ -25,6 +25,9 @@ een geclaimde taak eruit:
   gekleurd en vallend blad in de herfst, kale takken en sneeuw op daken, gras en straat in de winter. De zomer is het beeld dat er
   al was (Claude). Bestanden: `src/seizoen.js`, `src/neerslag.js`, `src/groen.js`, `src/wereld.js`, `src/omgeving.js`,
   `test/seizoen.mjs`.
+- `Afgerond` **Het beeld blijft scherp.** Stond je stil, dan werd alles in een halve seconde wazig: stenen, tegels en ramen
+  smeerden uit. De verschuiving waarmee elk beeld wordt getekend werd de verkeerde kant op verrekend. Nu blijft het scherp, ook
+  tijdens het lopen, zonder extra rekenwerk (Claude). Bestanden: `src/beeld.js`, `test/scherp.mjs`.
 - `Aan het werk` (Claude, branch `claude/regen`, sinds 26-12-2026) **Regen.** Kies bij Instellingen droog of regen: een grijze
   lucht, vallende druppels, natte straten met plassen die spiegelen, en het geluid van regen. De stand van de zon hoort bij de
   dag-nachtcyclus en blijft zoals hij is. Bestanden: `src/regen.js`, `src/neerslag.js`, `src/glsl.js`.
