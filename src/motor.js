@@ -138,6 +138,7 @@ export class Motor {
       uRuis: { value: 0 },
       uBel: { value: new T.Vector2(1, 1) },
       uJaar: { value: new T.Vector4() }, // het seizoen, zie seizoen.js
+      uRegen: { value: 0 }, // hoe hard het regent, zie regen.js
       uVlieg: { value: new T.Vector4() },
       tVoer: { value: null },
       uVoer: { value: new T.Matrix4() },
@@ -854,7 +855,7 @@ export class Motor {
       0,
       -Math.sin(kijk) * Math.cos(hoogte) * zon.x + Math.sin(hoogte) * zon.y - Math.cos(kijk) * Math.cos(hoogte) * zon.z,
     );
-    U.uGloed.value = zs * this.zonzicht(x, y, z, dt);
+    U.uGloed.value = zs * this.zonzicht(x, y, z, dt) * (1 - U.uRegen.value);
     cam.updateProjectionMatrix();
     U.uStraal.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert();
     U.uRuis.value = this.B.n % 64;

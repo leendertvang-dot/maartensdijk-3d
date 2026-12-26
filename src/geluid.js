@@ -71,6 +71,14 @@ export class Geluid {
     this.kwaakT = t;
     this.belT = this.lasT = t;
   }
+  /** k = hoe hard het regent, 0 tot 1: geruis van dichtbij en van ver */
+  regen(k) {
+    if (!this.c || (!k && !this.nat)) return;
+    this.nat ||= [this.lus(5200, 0.4, 'bandpass', 0), this.lus(1300, 0.5, 'bandpass', 0)];
+    const t = this.c.currentTime;
+    this.nat[0].G.gain.setTargetAtTime(k * 0.16, t, 0.3);
+    this.nat[1].G.gain.setTargetAtTime(k * 0.11, t, 0.3);
+  }
   /** eindeloze ruis door een filter */
   lus(f, q, type, g, breed, doel = this.buiten) {
     const c = this.c,

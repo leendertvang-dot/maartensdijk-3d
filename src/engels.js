@@ -396,6 +396,9 @@ export const EN = {
   // menu
   Beeldkwaliteit: 'Image quality',
   Seizoen: 'Season',
+  Weer: 'Weather',
+  Droog: 'Dry',
+  Regen: 'Rain',
   Lente: 'Spring',
   Zomer: 'Summer',
   Herfst: 'Autumn',
