@@ -15,6 +15,8 @@ import { Trein } from './trein.js';
 import { Wandelaars, Wandelnet } from './wandelaars.js';
 import { Wandelbeeld } from './wandelbeeld.js';
 import { Vogels, Eenden } from './vogels.js';
+import { Bosbodem } from './bosbodem.js';
+import { Weidevee } from './weidevee.js';
 
 export class Leven {
   constructor(M) {
@@ -44,7 +46,7 @@ export class Leven {
     this.plekken = {
       toren: om(klank.toren),
       scholen: klank.scholen.map(om),
-      koeien: (M.D.L.find((l) => l.n === 'koe')?.l || []).map(([x, z]) => [x, z]),
+      koeien: M.D.alle('koe').map(([x, z]) => [x, z]),
     };
     this.verkeer = new Verkeer(M, wegen, model, klein ? [2, 2, 2] : [5, 4, 6], trekker);
     M.dek = new Rijdek(a27.stroken, LAND, (x, z) => !M.buitenRand(x, z));
@@ -58,7 +60,15 @@ export class Leven {
       // van Python (y naar het noorden) naar de wereld, op het water van dingen.js
       model.eenden.map(([x, y, dx, dy, ruim]) => [x, -y, -0.58, dx, -dy, ruim]),
     );
-    M.leven.push(this.verkeer, this.snelweg, this.trein, this.weg);
+    M.leven.push(
+      this.verkeer,
+      this.snelweg,
+      this.trein,
+      this.weg,
+      this.eenden,
+      new Bosbodem(M),
+      new Weidevee(M, this.plekken.koeien),
+    );
     if (net) {
       M.wegennet = new Wegennet(net, M.I.rand);
       this.buiten = new BuitenVerkeer(M, M.wegennet, model, klein ? [4, 1] : [8, 3], this.verkeer);
@@ -67,6 +77,7 @@ export class Leven {
     }
     if (stoepen && mensen) {
       this.mensen = new Wandelaars(new Wandelnet(stoepen), klein ? 8 : 18, (x, z) => M.vast(x, z));
+      this.mensen.wacht = this.trein.perron.wachtend(60);
       this.stoet = new Wandelbeeld(M, this.mensen, mensen);
       M.leven.push(this.stoet);
     }

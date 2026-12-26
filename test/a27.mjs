@@ -167,6 +167,51 @@ for (const u of uitslag.uit) assert.ok(u.klaar && u.stoot === 0, `${u.naam} lukt
 assert.ok(uitslag.uit[0].top > 5, 'het viaduct is niet hoog');
 assert.equal(uitslag.soort, 'weg');
 assert.ok(uitslag.dicht > 4.3 && uitslag.dicht < 40, 'het verkeer stopt niet netjes: ' + uitslag.dicht);
+// het wegdek heeft korrel: van dichtbij verschillen beeldpunten naast elkaar
+const korrel = await p.evaluate(() => {
+  const x = -990,
+    z = -380,
+    gl = M.R.getContext(),
+    { b, h } = M,
+    A = new Uint8Array(b * h * 4);
+  for (let i = 0; i < 20; i++) M.teken(x, M.dek.hoogte(x, z, 1.5) + 1.3, z, (-197 * Math.PI) / 180, -0.6, 0.03);
+  gl.readPixels(0, 0, b, h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  let som = 0,
+    n = 0,
+    licht = 0;
+  for (let j = 4; j < h / 2; j++)
+    for (let i = (b * 0.3) | 0; i < b * 0.7; i++) {
+      const k = (j * b + i) * 4;
+      som += Math.abs(A[k] - (A[k - 4] + A[k + 4]) / 2);
+      licht += A[k];
+      n++;
+    }
+  return [som / licht, licht / n];
+});
+console.log('korrel van het wegdek', korrel[0].toFixed(4), 'licht', korrel[1].toFixed(0));
+assert.ok(korrel[0] > 0.016, 'Het wegdek is vlak: ' + korrel[0]);
+// onder de viaducten zie je liggers met naden: recht omhoog gekeken wisselen licht en donker elkaar af
+for (const [naam, x, z] of [
+  ['Dorpsweg', -1128, -20],
+  ['N234', ...D.plek(brug, 110, 0).slice(0, 2)],
+]) {
+  const naden = await p.evaluate(
+    ([x, z]) => {
+      const gl = M.R.getContext(),
+        { b, h } = M,
+        A = new Uint8Array(b * h * 4);
+      for (let i = 0; i < 20; i++) M.teken(x, 1.7, z, 0.3, 1.45, 0.03);
+      gl.readPixels(0, 0, b, h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+      const L = [];
+      for (let k = 0; k < A.length; k += 4) L.push(A[k + 1]);
+      L.sort((p, q) => p - q);
+      return L[(L.length * 0.03) | 0] / L[L.length >> 1];
+    },
+    [x, z],
+  );
+  console.log('naden onder het viaduct', naam, naden.toFixed(3));
+  assert.ok(naden < 0.6, `Het viaduct ${naam} is van onderen vlak: ${naden}`);
+}
 await b.close();
 s.stop();
 console.log('goed');

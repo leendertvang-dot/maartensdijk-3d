@@ -6,6 +6,7 @@ import { grof, stofNr } from './voertuig.js';
 import { Schaduwen } from './verkeer.js';
 
 const FIJN = 13, // zo dichtbij alle details
+  MIDDEN = 40, // daarna nog maar een grove vorm
   VER = 125,
   PAS = 4.45, // zoveel verder is de stap na een meter lopen, in radialen
   SCHEEN = 0.48, // van knie tot zool
@@ -129,7 +130,8 @@ export class Wandelbeeld {
   /** W = Wandelaars, model = mensen.bin */
   constructor(M, W, model) {
     Object.assign(this, { M, W, model });
-    const mensen = W.G.reduce((n, g) => n + g.L.length, 0),
+    this.G = [...W.G, ...(W.wacht || [])]; // wie loopt, en wie op het perron staat
+    const mensen = this.G.reduce((n, g) => n + g.L.length, 0),
       honden = W.G.filter((g) => g.hond).length;
     this.g = new T.Group();
     this.mat = new T.RawShaderMaterial({
@@ -147,7 +149,7 @@ export class Wandelbeeld {
           : /romp|hoofd|tas/.test(n)
             ? mensen
             : mensen * 2;
-      if (veel) this.delen[n] = [model.delen[n], grof(model.delen[n], 0.06)].map((g) => this.stel(g, veel));
+      if (veel) this.delen[n] = this.netten(model.delen[n]).map((g) => this.stel(g, veel));
     }
     // de riem: een dun staafje tussen hand en halsband
     if (honden) {
@@ -166,7 +168,7 @@ export class Wandelbeeld {
     this.g.add(this.schaduw.o);
     M.voertuigen.add(this.g);
     this.R = Array.from({ length: 8 }, M4);
-    for (const g of W.G) g.L.forEach((p) => (p.kleren = this.kleed(p.nr)));
+    for (const g of this.G) g.L.forEach((p) => (p.kleren = this.kleed(p.nr)));
     W.G.filter((g) => g.hond).forEach(
       (g, i) => (g.hond.k = [VAN.jas, VAN.broek, VAN.vacht + (i % VACHT.length), VAN.huid]),
     );
@@ -206,9 +208,14 @@ export class Wandelbeeld {
     this.g.add(o);
     return { o, g, A, n: 0 };
   }
-  bijD(naam, fijn, m, k) {
+  /** drie netten: van dichtbij, vanaf de overkant en van ver */
+  netten(g) {
+    const midden = grof(g, 0.06);
+    return [g, midden, grof(midden, 0.11)];
+  }
+  bijD(naam, lod, m, k) {
     const D = this.delen[naam],
-      d = fijn ? D[0] : D.at(-1),
+      d = D[Math.min(lod, D.length - 1)],
       e = m.elements,
       i = d.n++;
     d.A[0].setXYZW(i, e[0], e[4], e[8], e[12]);
@@ -217,7 +224,7 @@ export class Wandelbeeld {
     d.A[3].setXYZW(i, ...k);
   }
   /** iemand die loopt of stilstaat; geeft de plek van zijn rechterhand */
-  mens(p, fijn, hond, tijd) {
+  mens(p, lod, hond, tijd) {
     const { model: m, R } = this,
       { k, romp, hoofd, maat } = p.kleren,
       gaat = klem(p.v / 0.9, 0, 1),
@@ -244,14 +251,14 @@ export class Wandelbeeld {
     O.updateMatrix();
     gewricht(wortel, O.matrix, [0, 0, hoog], 0, 0, wieg);
     gewricht(bak, wortel, [0, 0, m.heup[2]], -0.035 - 0.03 * gaat, Math.sin(f) * 0.09 * gaat, -wieg * 1.3);
-    this.bijD('romp' + romp, fijn, bak, k);
+    this.bijD('romp' + romp, lod, bak, k);
     gewricht(lid, bak, [0, 0, m.nek], 0.05 + 0.012 * adem, p.om - Math.sin(f) * 0.07 * gaat, 0);
-    this.bijD('hoofd' + hoofd, fijn, lid, k);
+    this.bijD('hoofd' + hoofd, lod, lid, k);
     for (const { s, a, b } of been) {
       gewricht(lid, wortel, [0, m.heup[1] * s, m.heup[2]], a, 0, -s * 0.02);
-      this.bijD('dij', fijn, lid, k);
+      this.bijD('dij', lod, lid, k);
       gewricht(eind, lid, [0, 0, -m.dij], b, 0, 0);
-      this.bijD('scheen', fijn, eind, k);
+      this.bijD('scheen', lod, eind, k);
     }
     for (const s of [1, -1]) {
       const vast = s < 0 && (hond || p.tas),
@@ -266,9 +273,9 @@ export class Wandelbeeld {
         0,
         -s * (0.1 + (p.tas && s < 0 ? 0.07 : 0)),
       );
-      this.bijD('bovenarm', fijn, lid, k);
+      this.bijD('bovenarm', lod, lid, k);
       gewricht(eind, lid, [0, 0, -m.boven], b, 0, 0);
-      this.bijD('onderarm', fijn, eind, k);
+      this.bijD('onderarm', lod, eind, k);
       if (!vast) continue;
       if (hond) (this.hand ||= new T.Vector3()).set(0, -0.3, -0.02).applyMatrix4(eind);
       else {
@@ -277,11 +284,11 @@ export class Wandelbeeld {
         O.position.copy(P);
         O.rotation.set(zwaai * 0.5, p.kijk, 0);
         O.updateMatrix();
-        this.bijD('tas', fijn, O.matrix, k);
+        this.bijD('tas', lod, O.matrix, k);
       }
     }
   }
-  dier(h, fijn) {
+  dier(h, lod) {
     const { hond: m } = this.model,
       { R, hand } = this,
       gaat = klem(h.v / 0.7, 0, 1),
@@ -293,7 +300,7 @@ export class Wandelbeeld {
     O.scale.setScalar(1);
     O.updateMatrix();
     wortel.copy(O.matrix);
-    this.bijD('hond', fijn, wortel, h.k);
+    this.bijD('hond', lod, wortel, h.k);
     gewricht(
       deel,
       wortel,
@@ -302,9 +309,9 @@ export class Wandelbeeld {
       0.28 * Math.sin(h.tijd * 0.9),
       0,
     );
-    this.bijD('hondkop', fijn, deel, h.k);
+    this.bijD('hondkop', lod, deel, h.k);
     gewricht(deel, wortel, [m.staart[0], 0, m.staart[1]], 0.1, 0.45 * Math.sin(h.tijd * 9), 0);
-    this.bijD('staart', fijn, deel, h.k);
+    this.bijD('staart', lod, deel, h.k);
     m.poten.forEach(([x, y], i) => {
       for (const s of [1, -1]) {
         // kruislings, zoals een hond in stap
@@ -316,7 +323,7 @@ export class Wandelbeeld {
           0,
           0,
         );
-        this.bijD('poot', fijn, deel, h.k);
+        this.bijD('poot', lod, deel, h.k);
       }
     });
     // riem van de hand naar de halsband
@@ -325,7 +332,7 @@ export class Wandelbeeld {
     O.quaternion.setFromUnitVectors(T.Object3D.DEFAULT_UP, P.clone().sub(hand).normalize());
     O.scale.set(1, P.distanceTo(hand), 1);
     O.updateMatrix();
-    this.bijD('riem', true, O.matrix, h.k);
+    this.bijD('riem', 0, O.matrix, h.k);
   }
   grond(p) {
     return (this.M.ophoging?.(p.x, p.z) || 0) + p.y;
@@ -341,7 +348,7 @@ export class Wandelbeeld {
       schaduw = [],
       tijd = performance.now() / 1000;
     for (const n in this.delen) for (const d of this.delen[n]) d.n = 0;
-    for (const g of this.W.G) {
+    for (const g of this.G) {
       if (g.weg) continue;
       g.L.forEach((p, i) => {
         const dx = p.x - oog.x,
@@ -349,11 +356,11 @@ export class Wandelbeeld {
           vlak = Math.hypot(dx, dz),
           d = Math.hypot(vlak, oog.y);
         if (d > VER * f || (vlak > 4 && dx * kx + dz * kz < vlak * omlaag)) return;
-        const fijn = d < FIJN * f;
-        this.mens(p, fijn, i === 0 && g.hond, tijd);
+        const lod = d < FIJN * f ? 0 : d < MIDDEN * f ? 1 : 2;
+        this.mens(p, lod, i === 0 && g.hond, tijd);
         schaduw.push({ x: p.x, z: p.z, kijk: p.kijk, v: 0, maat: [0.34, 0.5, 1.72], fiets: false });
         if (i || !g.hond) return;
-        this.dier(g.hond, fijn);
+        this.dier(g.hond, lod);
         schaduw.push({ x: g.hond.x, z: g.hond.z, kijk: g.hond.kijk, v: 0, maat: [0.75, 0.24, 0.6], fiets: false });
       });
     }

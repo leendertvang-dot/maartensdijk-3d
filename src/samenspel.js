@@ -15,7 +15,7 @@ export class Samenspel {
   constructor(M, vak, lees, seintjes, server) {
     Object.assign(this, { lees, seintjes });
     this.gasten = new Gasten(M, vak);
-    this.race = new SamenRace(seintjes.race || {}, (id) => this.gasten.G.get(id)?.volger.klok);
+    this.race = new SamenRace(seintjes.race || {}, (id) => this.gasten.G.get(id)?.volger.doel);
     this.T = 0;
     this.lijn = new Verbinding(
       {
@@ -30,6 +30,7 @@ export class Samenspel {
         brief: (id, b) => this.race.hoor(id, b),
         bal: (id, b) => this.seintjes.bal?.(id, b),
         balen: (id, b) => this.seintjes.balen?.(id, b),
+        land: (id, b) => this.seintjes.land?.(id, b),
         weg: (id) => {
           this.race.eraf(id);
           this.gasten.weg(id);

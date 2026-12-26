@@ -4,6 +4,7 @@ import path from 'path';
 import zlib from 'zlib';
 import { Auto, SPORT, omtrek } from '../src/auto.js';
 import { WAT as TREKKER } from '../src/boer.js';
+import { overDeWeg } from '../src/kinderstand.js';
 import { Race, RACEAUTO, RACETREKKER } from '../src/race.js';
 import { BANEN } from '../src/racebaan.js';
 import { inloop } from '../src/rit.js';
@@ -155,8 +156,10 @@ export function mens(a, race, dt) {
   a.in.rem = hard ? 1 : 0;
   a.in.gas = hard ? 0 : 1;
 }
+/** een kind in de kinderstand: drukt altijd op gas, of steeds twee tellen wel en een tel niet */
+const drukt = (kind, t) => kind === 'altijd' || t % 3 < 2;
 /** een hele race; geeft de uitslag en wat er onderweg gebeurde */
-export function rijd(n, { kunde, turbo, tegen, gewoon, hulp = true, dt = 1 / 30 } = {}) {
+export function rijd(n, { kunde, turbo, tegen, gewoon, kind, hulp = true, dt = 1 / 30 } = {}) {
   const soort = BANEN[n].soort || 'auto',
     rijdt = BANEN[n].a27 && verkeer(),
     los = gewoon === 'los',
@@ -184,7 +187,7 @@ export function rijd(n, { kunde, turbo, tegen, gewoon, hulp = true, dt = 1 / 30 
       { dek: () => dek, verkeer: () => rijdt?.(0) || [] },
     ),
     a = soort === 'fiets' ? fiets() : auto(race, soort),
-    p = race.begin(n, wegen, tegen ?? (soort === 'trekker' ? 4 : 5));
+    p = ((race.mild = !!kind), race.begin(n, wegen, tegen ?? (soort === 'trekker' ? 4 : 5)));
   a.neerzetten(p.x, p.z, p.kijk, p.y);
   a.turbo = 0.5;
   a.los = los;
@@ -193,7 +196,8 @@ export function rijd(n, { kunde, turbo, tegen, gewoon, hulp = true, dt = 1 / 30 
   a.opStoot = () => log.stoot++;
   a.opNeer = (t) => (log.sprong = Math.max(log.sprong, t));
   for (let t = 0; t < 400 && race.aan; t += dt) {
-    if (race.fase === 'race') gewoon ? mens(a, race, dt) : stuur(a, race, kunde, turbo);
+    if (kind) Object.assign(a.in, overDeWeg(a, race, drukt(kind, t)));
+    else if (race.fase === 'race') gewoon ? mens(a, race, dt) : stuur(a, race, kunde, turbo);
     if (race.jij.naast || Math.abs(race.jij.o) > 5) log.naast = (log.naast || 0) + dt;
     if (rijdt) {
       const L = rijdt(dt),

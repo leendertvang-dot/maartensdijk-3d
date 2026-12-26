@@ -219,6 +219,7 @@ if (MOB) {
   await foto('uitslag');
   assert.equal(await p.textContent('#ru_kop'), 'Level 1 gehaald!');
   assert.ok(await p.isVisible('#ru_verder'));
+  assert.match(await p.textContent('#ru_uitleg'), /Je verdient €240\./);
   const bewaard = await p.evaluate(() => JSON.parse(localStorage.getItem('md_ringen')));
   assert.equal(bewaard[0].sterren, 3);
   await p.click('#ru_verder');

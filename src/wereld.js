@@ -1,6 +1,8 @@
 import * as T from 'three';
-import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { KOP, LICHT, VLAKTE, BETON } from './glsl.js';
 import { FOTO } from './omgeving.js';
+import { JAAR } from './seizoen.js';
+import { NAT } from './regen.js';
 export const wereldVert =
   KOP +
   `
@@ -26,6 +28,11 @@ export const wereldVert =
       vK=a_k.rgb*2.;
       vL=floor(a_k.a*255.+.5);
       gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
+      if(abs(vL-10.)<.5&&abs(vP.y-.02)<.004&&vN.y>.9){
+        // putdeksel in zijn ring, spijlen op een kolk: hoogtes zijn hele centimeters, dus ze liggen gelijk; het lichtste ligt boven
+        vec4 q=projectionMatrix*(viewMatrix*vec4(mix(vP,uOog,min(.03*vK.r/max(distance(vP,uOog),.1),.3)),1.));
+        gl_Position.z=q.z/q.w*gl_Position.w;
+      }
       if(vL>63.5&&abs(vL-84.)>.5){
         // wat op een muur ligt een stukje naar je toe halen, maar nooit zo ver dat het door een heg of boom schijnt
         float a=distance(vP,uOog);
@@ -38,7 +45,10 @@ export const wereldFrag =
   KOP +
   LICHT +
   VLAKTE +
+  JAAR +
+  NAT +
   FOTO +
+  BETON +
   `
     in vec3 vP,vN,vK;
     in vec2 vU;
@@ -57,7 +67,7 @@ export const wereldFrag =
       float ds=length(V);
       V/=ds;
       vec3 alb;
-      float glas=0.,schijn=0.,binnen=0.,zl=1.,hol=1.,door=0.;
+      float glas=0.,schijn=0.,binnen=0.,zl=1.,hol=1.,door=0.,water=-1.;
       vec2 nm;
       vec3 px=dFdx(vP),py=dFdy(vP);
       vec2 ux=dFdx(vU),uy=dFdy(vU);
@@ -88,6 +98,20 @@ export const wereldFrag =
           alb*=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35);
         } else if(N.y>.9&&li>15)alb*=.78+.44*(g1*.55+g2*.45);
         else alb*=.88+.24*g2;
+        bool ijzer=li==10&&N.y>.9&&abs(vP.y-.02)<.004;
+        if(ijzer&&abs(vK.r-.42)<.03&&length(vU)<.41){
+          // gietijzeren putdeksel: noppen in ringen, een gladde rand en twee gaten voor de haak
+          float ro=length(vU),ring=floor(ro/.05),hk=atan(vU.y,vU.x)/6.2832*max(1.,floor(ring*6.2832)),f=fwidth(ro)+.002,
+            nop=smoothstep(.019+f,.019-f,length(vec2(fract(hk)-.5,fract(ro/.05)-.5)*.05))*step(.05,ro)*step(ro,.35),
+            gat=smoothstep(.022+f,.022-f,length(vec2(abs(vU.x)-.30,vU.y)));
+          alb=vec3(.225,.222,.218)*mix(.30+.75*mix(nop,.35,smoothstep(.015,.05,f)),.06,gat)*(.8+.4*g2);
+          nm*=.3;
+        }
+        if(li==10&&abs(vP.x+1120.)<70.&&abs(vP.z+22.)<45.&&vP.y<4.7){
+          // het viaduct van de A27 over de Dorpsweg: de onderkant en de landhoofden
+          if(N.y<-.9)alb*=liggers(vU);
+          else if(abs(N.y)<.1)alb*=betonmuur(vU.x,vP.y,4.65);
+        }
         vec3 los=alb;
         if(door>0.)alb=echtgroen(alb);
         // weilanden krijgen per perceel de kleur van de luchtfoto, zodat ze doorlopen in het land buiten het dorp
@@ -114,13 +138,36 @@ export const wereldFrag =
           alb=los/vec3(.100,.150,.029)*mix(perceel,echtgroen(perceel)*.95,gr);
         } else{
           vec3 kl=vK;
-          if((li==10||li==25)&&uFoto>.5&&N.y>.9&&vP.y<.1){
+          if((li==10||li==25)&&!ijzer&&!(li==10&&abs(vP.y-.01)<.004&&abs(vK.r-.72)<.02)&&uFoto>.5&&N.y>.9&&vP.y<.1){
             // een breed erf is nooit egaal: lichte en donkere plekken, zand en sporen komen van de luchtfoto
             vec3 gem=li==10?vec3(.229,.223,.187):vec3(.300,.271,.223),f=textureLod(tFotoB,fotob(vP.xz),1.).rgb;
             kl=mix(vK,clamp(f/(gem*vK),.62,1.45)*vK,.85);
             alb=mix(gem,alb,.6);
           }
           alb*=kl;
+        }
+        if(uJaar.x+uJaar.y+uJaar.z>0.){
+          bool grond=N.y>.9&&li>15&&vP.y<1.;
+          if(li>20&&li<24||li==26)alb=jaargras(alb,g1);
+          if(grond)alb=bladval(alb,vP.xz,ds,li<18?.45:li==22?.12:1.);
+          // op de rijbaan is gereden, op de stoep gelopen
+          float s=sneeuwdek(vP,N,!grond?1.:li<18?.40:li<21?.58:1.);
+          alb=mix(alb,SNEEUW,s);
+          hol=mix(hol,.92,s);
+          nm*=1.-.8*s;
+          door*=1.-s;
+          schijn*=1.-s;
+        }
+        if(uRegen>0.){
+          // steen en tegels zuigen water op; op een straat blijft het ook staan
+          // ook het beton van putdeksels en erven, en de verf van de strepen
+          bool straat=N.y>.9&&(li>15&&li<21||li==10||li==27)&&vP.y<1.;
+          alb*=1.-uRegen*(1.-door)*(straat?.42:N.y>.2?.26:.10);
+          if(straat){
+            water=plas(vP.xz)*(1.-uJaar.z);
+            alb*=1.-.35*water;
+            nm=mix(nm,kringen(vP.xz,ds)*.16,water);
+          }
         }
       } else{
         float cel=vL-64.,lg=32.+cel;
@@ -253,6 +300,15 @@ export const wereldFrag =
         c+=(EZ*li_*hol*.010+om*ao*(.3+.7*hol)*.012)*door*PI1;
         if(vL<22.5)c+=alb*vec3(2.5,2.3,1.)*EZ*li_*(.03+te*te*.24)*(.4+.6*hol)*PI1;
       }
+      if(water>=0.){
+        // een natte straat spiegelt de lucht en, onderaan, de donkere huizen en bomen; een plas doet dat scherp
+        vec3 Nn=normalize(mix(N+Nb*.6,Nb,water)),R=reflect(-V,Nn),q=R*R;
+        float fr=(.02+.98*pow(1.-max(dot(V,Nn),0.),5.))*uRegen*mix(.62,1.,water);
+        float vis=(q.x*(R.x>0.?l1.x:l1.z)+q.z*(R.z>0.?l1.w:l1.y))/(q.x+q.z+1e-3);
+        vec3 h=lin(lucht(vec3(R.x,max(R.y,.03),R.z),mix(4.,1.5,water)));
+        h=mix(h,vec3(.075,.075,.065),smoothstep(.75,.25,vis+max(R.y,0.)*.9)*.85)*min(l2.x*1.2,1.);
+        c=mix(c,h,fr);
+      }
       if(binnen>0.)c+=vec3(1.15,.62,.24)*glas*(.05+alb*1.9)*.55;
       if(glas>0.02){
         vec3 Nr=normalize(N+(vec3(rand(floor(vP.xz*.5+vP.y)),rand(floor(vP.zx*.5+3.)),.5)-.5)*.035);
@@ -317,6 +373,9 @@ export const MATEN = {
   schors: [0, 0.1],
   lei: [0, 0.55],
 };
+/** zo ver zie je huizen en bomen in de lak, in meters */
+export const LAKVER = 260;
+
 export class Wereld {
   constructor(sc, U, info) {
     this.sc = sc;
@@ -357,6 +416,19 @@ export class Wereld {
       o.visible = d < ver;
       o.geometry.setDrawRange(0, d < fijn ? u.ni : d < grof ? u.ng : d < verst ? u.nl : u.nver);
     }
+  }
+  /** even minder driehoeken: deel(blok, afstand) = hoeveel er hooguit getekend worden. Geeft een functie die alles terugzet */
+  even(p, deel) {
+    const was = this.blokken.map((o) => o.geometry.drawRange.count);
+    for (const o of this.blokken) {
+      const u = o.userData;
+      o.geometry.setDrawRange(0, Math.min(o.geometry.drawRange.count, deel(u, u.bol.distanceToPoint(p))));
+    }
+    return () => this.blokken.forEach((o, i) => o.geometry.setDrawRange(0, was[i]));
+  }
+  /** voor een spiegeling van 128 beeldpunten: dichtbij de grote vlakken, verder daken en hele muren, en ver weg niets */
+  spiegel(p) {
+    return this.even(p, (u, d) => (d < 40 ? u.nl : d < LAKVER ? u.nver : 0));
   }
   voegToe(b, ng) {
     const g = new T.BufferGeometry();

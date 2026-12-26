@@ -1,6 +1,7 @@
 // Voertuigen van dichtbij: lak met een heldere laag, chroom, glas, lampen en een spiegeling van de echte omgeving.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { LAKVER } from './wereld.js';
 
 // kleur (lineair), ruwheid | metaal, heldere laag, licht dat het zelf geeft, soort. Volgorde als MAT in bouw/voertuig.py
 const STOF = {
@@ -412,16 +413,27 @@ async function haalModel(L, naam) {
     g.setAttribute('a_m', B(new Uint8Array(b, o, nv * 20), 20, 4, 12, false));
     g.setAttribute('a_u', B(new Uint16Array(b, o, nv * 10), 10, 2, 8, true));
     g.setIndex(new T.BufferAttribute(new Uint16Array(b, oi, ni), 1));
-    g.boundingSphere = new T.Sphere(new T.Vector3(), 9);
+    g.boundingSphere = omvang(g.getAttribute('a_p'));
     delen[n] = g;
   }
   return { ...j, delen };
 }
 
 const SCHAAL = 0.00025; // een stap in het model, in meters
+/** de bol om een deel heen: wat buiten beeld valt slaat three.js dan over */
+function omvang(p) {
+  const doos = new T.Box3(),
+    v = new T.Vector3();
+  for (let i = 0; i < p.count; i++) doos.expandByPoint(v.fromBufferAttribute(p, i).multiplyScalar(SCHAAL));
+  const bol = doos.getBoundingSphere(new T.Sphere());
+  bol.radius += 0.05;
+  return bol;
+}
 /** hetzelfde deel met veel minder driehoeken, voor van ver: alles binnen een blokje van cel wordt een punt */
-export function grof(g, cel) {
-  if (g.userData.grof) return g.userData.grof;
+export function grof(g, cel, stoffen = true) {
+  const bewaard = (g.userData.grof ||= {}),
+    soort = cel + (stoffen ? 's' : '');
+  if (bewaard[soort]) return bewaard[soort];
   const p = g.getAttribute('a_p'),
     stof = g.getAttribute('a_m'),
     { array: oud } = g.index,
@@ -430,7 +442,9 @@ export function grof(g, cel) {
     I = [];
   for (let i = 0; i < p.count; i++) {
     // verschillende stoffen blijven los van elkaar, anders verkleurt de rand
-    const k = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round((v * SCHAAL) / cel)).join() + '/' + stof.getX(i);
+    const k =
+      [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round((v * SCHAAL) / cel)).join() +
+      (stoffen ? '/' + stof.getX(i) : '');
     if (!eerste.has(k)) eerste.set(k, i);
     naar[i] = eerste.get(k);
   }
@@ -442,8 +456,11 @@ export function grof(g, cel) {
   for (const n in g.attributes) uit.setAttribute(n, g.attributes[n]);
   uit.setIndex(new T.BufferAttribute(new Uint16Array(I), 1));
   uit.boundingSphere = g.boundingSphere;
-  return (g.userData.grof = uit);
+  return (bewaard[soort] = uit);
 }
+
+// van een schaduw zie je alleen de omtrek: punten op zoveel meter van elkaar is genoeg
+const SCHADUWNET = 0.06;
 
 export class Voertuig {
   constructor(M, model, nr) {
@@ -495,10 +512,9 @@ export class Voertuig {
       glas = naam.startsWith('glas'),
       m = new T.Mesh(g, o.mat || (glas ? this.glas : this.mat));
     m.renderOrder = glas ? 12 : 0;
-    m.frustumCulled = false;
     (ouder || this.g).add(m);
     if (!glas && o.schaduw !== false) {
-      const s = new T.Mesh(g, this.diep);
+      const s = new T.Mesh(grof(g, SCHADUWNET, false), this.diep);
       s.frustumCulled = false;
       s.matrixAutoUpdate = false;
       s.matrixWorldAutoUpdate = false;
@@ -506,6 +522,16 @@ export class Voertuig {
       m.userData.schaduw = s;
     }
     return m;
+  }
+  /** van ver weg een grover net, met punten op zoveel meter van elkaar */
+  ver(aan, cel) {
+    if (aan === this.isVer) return;
+    this.isVer = aan;
+    this.g.traverse((m) => {
+      if (!m.geometry?.attributes.a_p) return; // een vlam of een bordje heeft een eigen net
+      const heel = (m.userData.net ||= m.geometry);
+      m.geometry = aan ? grof(heel, cel) : heel;
+    });
   }
   /** plaatsen en onthouden waar het vorig beeld stond; pas aanroepen als alle delen goed staan */
   zet(pos, q) {
@@ -562,6 +588,8 @@ export class Kubus {
     for (const l of G.S) for (const q of l) weg.push(q.b.o);
     const was = weg.map((o) => o?.visible);
     weg.forEach((o) => o && (o.visible = false));
+    const terug = M.W.spiegel(pos);
+    G.spiegel(pos.x, pos.z, LAKVER);
     for (let i = 0; i < (this.klaar ? zijden : 6); i++) {
       R.setRenderTarget(this.rt, this.n);
       R.clear(true, true, false);
@@ -570,6 +598,7 @@ export class Kubus {
     }
     R.setRenderTarget(null);
     weg.forEach((o, i) => o && (o.visible = was[i]));
+    terug();
     U.uOog.value.copy(oog);
     U.uBel.value.copy(bel);
     U.uVlieg.value.copy(vlieg);

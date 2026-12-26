@@ -7,7 +7,7 @@ import { STANDEN } from './camera.js';
 import { EigenFiets } from './eigenfiets.js';
 import { Balenklus, HULP as BALENHULP } from './balenklus.js';
 import { TempoScherm, HULP as TEMPOHULP } from './temposcherm.js';
-import { KaartLand } from './kaartland.js';
+import { GroteKaart } from './kaart.js';
 import { Leven } from './leven.js';
 import { Voetbal } from './voetbal.js';
 import { Wedstrijd } from './wedstrijd.js';
@@ -17,6 +17,7 @@ import { RingBeeld } from './ringbeeld.js';
 import { RingScherm } from './ringscherm.js';
 import { Race, RACEAUTO, RACETREKKER } from './race.js';
 import { VORMEN } from './boer.js';
+import { drukt, doorDeLucht, fietsStap, overDeWeg } from './kinderstand.js';
 import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
@@ -39,17 +40,28 @@ import { Dorpswegje } from './dorpswegje.js';
 import { Erfvloer } from './erfvloer.js';
 import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
+import { Klasbezoek } from './klasbezoek.js';
+import { Sporthalbezoek } from './sporthalbezoek.js';
+import { Brandweerbezoek } from './brandweerbezoek.js';
+import { Kantinebezoek } from './kantinebezoek.js';
+import { Maartenbezoek } from './maartenbezoek.js';
+import { Machinistbezoek } from './machinistbezoek.js';
+import { Torenbezoek } from './torenbezoek.js';
+import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
 import { FASE, RINGEN } from './samenrace.js';
+import { Neerslag } from './neerslag.js';
+import { Regen } from './regen.js';
 import { Meekijker, Spil, VOETBAL, ploegen } from './samenbal.js';
 import { SamenScherm } from './samenscherm.js';
 import { geheugen, klaar, kleiner, terug } from './soepel.js';
 import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
-import { t, getal, bijTaal, zetTaal } from './taal.js';
+import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
+import { BAAL, Progressie, VOERTUIGEN } from './progressie.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -86,6 +98,7 @@ let M,
   V, // verkeer, vogels en eenden
   VB, // voetbalveld
   BK, // balen halen met de trekker
+  PR, // geld, missies en eigen voertuigen
   TS, // snelheidsregeling van de auto
   SP, // de spelers in beeld, pas geladen bij de eerste wedstrijd
   W = null, // de wedstrijd die bezig is
@@ -132,6 +145,48 @@ function melding(tekst, ms = 3200) {
 }
 function maat() {
   if (M?.s) M.maat(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3));
+}
+function magVoertuig(soort) {
+  if (!PR || PR.eigen(soort) || PR.leenbaar(soort)) return true;
+  melding(t('Dit voertuig staat nog in de shop. Verdien geld met balen, races of ringen en koop het daar.'), 4200);
+  toonShop();
+  if (!$('dialog[open]')) openVenster($('#shop'));
+  return false;
+}
+function toonShop() {
+  const vak = $('#shoplijst');
+  if (!vak || !PR) return;
+  vak.replaceChildren();
+  for (const [soort, v] of Object.entries(VOERTUIGEN)) {
+    const b = document.createElement('button');
+    b.className = 'shopitem';
+    b.disabled = PR.eigen(soort) || PR.geld < v.prijs;
+    b.innerHTML = `<b>${t(v.naam)}</b><span>${PR.eigen(soort) ? t('In bezit') : PR.leenbaar(soort) ? t('€{0}, nu te leen', v.prijs) : t('€{0}', v.prijs)}</span>`;
+    b.onclick = () => {
+      if (PR.koop(soort)) {
+        melding(t('{0} gekocht.', t(v.naam)), 2600);
+        toonShop();
+        voertuigKnoppen();
+      }
+    };
+    vak.append(b);
+  }
+  $('#shopgeld').textContent = t('Saldo: €{0}', PR.geld);
+  $('#shoptip').textContent = PR.voltooid('balen')
+    ? t('Elke baal die je thuisbrengt is €{0} waard, met je eigen trekker €{1}.', BAAL.geleend, BAAL.eigen)
+    : t('Je eerste missie: breng acht balen naar het erf. De trekker is te leen.');
+}
+/** telt de balen die je thuisbracht, en betaalt */
+function balenGeld() {
+  const u = PR?.balen(BK?.B?.gebracht || 0);
+  if (!u) return;
+  if (u.missie) melding(t('Missie voltooid: balen afgeleverd. Je krijgt €{0}.', u.geld), 4200);
+  // eerst even laten lezen hoeveel er binnen zijn
+  else setTimeout(() => melding(t('Je verdient €{0}. Saldo: €{1}', u.geld, PR.geld), 2800), 2400);
+}
+function voertuigKnoppen() {
+  const fiets = $('#k_fiets');
+  if (fiets && PR) fiets.title = PR.eigen('fiets') ? t('Fiets (F)') : t('Fiets kopen in de shop');
 }
 function stand(n) {
   M.kwaliteit(n);
@@ -270,6 +325,7 @@ function keerOm() {
 }
 /** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal', 'ringen' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
+  if (hoe && ['auto', 'trekker', 'heli', 'f35', 'chinook'].includes(hoe) && !magVoertuig(hoe)) return;
   zetLiggend();
   staat = 'lopen';
   body.classList.remove('start');
@@ -563,6 +619,7 @@ async function springUit() {
 }
 async function rijd(soort) {
   if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
+  if (!magVoertuig(soort)) return;
   ringStop();
   raceStop();
   if (R.v) {
@@ -690,7 +747,7 @@ async function vlieg(h, eerste) {
   v.doel = { x, z: -y, r, h: hoog, top };
 }
 function rondleiding(soort) {
-  if (kaart.open) kaart.close();
+  if (K.isOpen) K.sluit();
   ringStop();
   raceStop();
   $('#melding').classList.remove('aan');
@@ -859,7 +916,7 @@ function werkGeluidBij() {
   const c = M.cam.position,
     v = R?.v,
     { heli: h, f35: j, chinook: n, auto: a, trekker: b } = R?.vloot || {},
-    binnen = KB.binnen || huis() || (v?.U.uBinnen.value && !F.aan) ? 1 : 0,
+    binnen = KB.binnen || (huis() && !huis().buiten) || (v?.U.uBinnen.value && !F.aan) ? 1 : 0,
     leeft = V?.klaar && V.aan,
     q = leeft && V.dichtbij(c.x, c.z);
   G.tik({
@@ -956,7 +1013,8 @@ function kerkEerst() {
   if (huis()) melding(t('Loop eerst weer naar buiten.'), 1800);
   return KB.binnen || !!huis();
 }
-function kerkIn() {
+/** plek = waar je de kerk in komt; zonder is dat de grote deur */
+function kerkIn(plek) {
   try {
     kerkBeeld ||= new KerkBeeld(M);
   } catch (e) {
@@ -969,8 +1027,9 @@ function kerkIn() {
   M.zaal = kerkBeeld;
   S.zaal = KB.vast;
   kerkDeur(true);
+  if (plek) S.zet(plek.x, plek.z, plek.kijk);
   body.classList.add('kerk');
-  melding(t('De Dorpskerk van binnen. Voorin staat het orgel.'), 3600);
+  if (!plek) melding(t('De Dorpskerk van binnen. Voorin staat het orgel.'), 3600);
 }
 function kerkUit() {
   huisUit();
@@ -1026,6 +1085,16 @@ function orgelStop() {
 }
 $('#k_orgel').onclick = orgelBegin;
 // ---- op de koffie en de schuur in ----
+let ZICHTPLEK = null;
+/** wat je vanaf de kerktoren kunt aanwijzen */
+function uitzicht() {
+  ZICHTPLEK ||= [
+    ...P.plekken.filter((p) => p.naam !== 'Dorpskerk').map((p) => ({ naam: p.naam, x: p.x, z: -p.y })),
+    ...(M.bakens ? [{ naam: t('Domtoren'), x: M.bakens.domPlek[0], z: M.bakens.domPlek[1], ver: true }] : []),
+  ];
+  // de Dom staat ver weg, en is alleen te zien als hij getekend wordt
+  return ZICHTPLEK.filter((p) => !p.ver || M.bakens.dom.visible);
+}
 function huizenAan() {
   const op = (knop) => ({
       knop,
@@ -1033,6 +1102,14 @@ function huizenAan() {
       vrij: () => staat === 'lopen' && !R.v && !R.wacht && !F.aan && !RL.aan && !W && !KB.binnen,
       fietsWeg: () => fiets(false),
       balen: () => (BK?.B?.beeld ? BK.B : null),
+      rustig: () => staat === 'lopen' && !OS.open,
+      kerk: { binnen: () => KB.binnen, in: kerkIn, uit: kerkUit },
+      plekken: uitzicht,
+      trein: () => (V.klaar ? V.trein : null),
+      open: openVenster,
+      bewaar,
+      verdien: (u) => PR?.trein(u.n, u.sterren),
+      uitVoertuig,
       deur(p, binnen) {
         waas();
         M.B.leeg = true;
@@ -1049,7 +1126,31 @@ function huizenAan() {
     };
   erbij(Koffiehuis, $('#k_koffie'));
   erbij(Schuurbezoek, $('#k_schuur'));
+  erbij(Klasbezoek, $('#k_klas'));
+  erbij(Sporthalbezoek, $('#k_sporthal'));
+  erbij(Brandweerbezoek, $('#k_brandweer'));
+  erbij(Maartenbezoek, $('#k_maarten'));
+  erbij(Kantinebezoek, $('#k_kantine'));
+  erbij(Grapbezoek, $('#k_grap'));
+  erbij(Torenbezoek, $('#k_toren'));
+  erbij(Machinistbezoek, $('#k_trein'));
+  $('#treinknop').onclick = () => {
+    $('#menu').close();
+    if (staat === 'lopen' && !R.wacht && !W && !RC.aan && !RG.aan && !kerkEerst()) machinist().kiezen();
+  };
 }
+/** voor je in de trein stapt: het voertuig blijft staan waar je was */
+function uitVoertuig() {
+  if (R.v?.lucht && !R.v.staat) return void melding(t('Land eerst, dan kun je in de trein stappen.'), 3000);
+  RL.stop();
+  if (S.fiets) fiets(false);
+  if (R.v) {
+    R.klaar();
+    toonRit();
+  }
+  return true;
+}
+const machinist = () => HZ.find((h) => h instanceof Machinistbezoek);
 function huisUit() {
   if (!huis()) return;
   huis().uit();
@@ -1225,6 +1326,7 @@ async function raceNaar(n, samen = null) {
     $('#melding').classList.remove('aan');
   }
   RC = lucht ? RACE.lucht : RACE.weg;
+  RC.mild = RZ.kind;
   const { v } = R,
     p = lucht ? RC.begin(n, wat, 3, samen) : RC.begin(n, R.wegen, soort === 'trekker' ? 4 : 5, samen);
   R.uit = false;
@@ -1235,7 +1337,7 @@ async function raceNaar(n, samen = null) {
     if (soort === 'trekker') v.wat = { ...v.eigen, ...RACETREKKER };
     if (v) {
       v.turbo = 0.5;
-      v.hulp = $('#ck_hulp input').checked ? (a) => RC.hulp(a) : null;
+      v.hulp = $('#ck_hulp input').checked && !RZ.kind ? (a) => RC.hulp(a) : null;
       v.leid = () => RC.leid();
       v.neerzetten(p.x, p.z, p.kijk, p.y);
     } else S.zet(p.x, p.z, p.kijk, p.y);
@@ -1243,6 +1345,7 @@ async function raceNaar(n, samen = null) {
     M.schans = (x, z) => RC.schans(x, z);
     (VO ||= new Voorladen(M)).begin(RC.B.Q);
   }
+  if (RZ.kind) R.zelf = (v) => (lucht ? doorDeLucht : overDeWeg)(v, RC, kindGas());
   if (v) R.R.begin(v);
   if (V.klaar) V.verkeer.toon(false);
   S.stop();
@@ -1253,9 +1356,12 @@ async function raceNaar(n, samen = null) {
   RZ.toon(RC);
   doek.focus();
 }
+/** drukt het kind in de kinderstand nu op gas */
+const kindGas = () => drukt(S, S.pad, R.duim);
 /** ruimt het parcours op en geeft de straten terug aan het verkeer */
 function raceOp() {
   R.wachten = S.wachten = false;
+  R.zelf = null;
   S.zuig = 1;
   RZ.eind();
   M.schans = null;
@@ -1299,248 +1405,24 @@ function raceBij(dt) {
   if (v?.wat?.soepel && RC.aan && !rustig)
     M.B.vaart(Math.min(0.55, Math.max(0, (v.snelheid - 22) / 60)) + v.druk * 0.45);
   if (RC.aan && RC.samen) SM.race.ver(RC.ver);
-  if (RC.aan) RZ.toon(RC);
+  if (RC.aan) RZ.toon(RC, dt, RZ.kind && kindGas());
 }
 // ---- kaart ----
-const kaart = $('#kaart'),
-  kies = $('#kies');
-const K = {
-  s: 1,
-  x: 0,
-  y: 0,
-  min: 0.2,
-  /** breedte en hoogte van het dorp in meters, een beeldpunt van de kaart is een meter */
-  get maat() {
-    const [west, zuid, oost, noord] = M.I.rand;
-    return [oost - west, noord - zuid];
-  },
-  /** waar je heen kunt: links, boven, rechts en onder op de kaart; 0,0 is de hoek van het dorp */
-  get grens() {
-    const [west, zuid, oost, noord] = M.land;
-    return [...this.punt(west, noord), ...this.punt(oost, zuid)];
-  },
-  zet() {
-    const v = $('.kaartvlak').getBoundingClientRect(),
-      [x0, y0, x1, y1] = this.grens.map((q) => q * this.s),
-      binnen = (p, a, b, maat) => (b - a < maat ? (maat - a - b) / 2 : Math.min(-a, Math.max(maat - b, p)));
-    this.x = binnen(this.x, x0, x1, v.width);
-    this.y = binnen(this.y, y0, y1, v.height);
-    const b = $('#blad');
-    b.style.transform = `translate(${this.x}px,${this.y}px) scale(${this.s})`;
-    b.style.setProperty('--p', 1 / this.s);
-    this.land?.schaal(this.s);
-  },
-  /** zover kun je uitzoomen: het land vult altijd het hele vak */
-  ruimte(v) {
-    const [x0, y0, x1, y1] = this.grens;
-    this.min = Math.max(v.width / (x1 - x0), v.height / (y1 - y0));
-  },
-  pas() {
-    const v = $('.kaartvlak').getBoundingClientRect(),
-      [b, h] = this.maat;
-    this.ruimte(v);
-    this.s = Math.max(v.width / b, v.height / h);
-    this.x = v.width / 2 - this.kx * this.s;
-    this.y = v.height / 2 - this.ky * this.s;
-    this.zet();
-  },
-  toon(x, y) {
-    // Schuif de kaart pas mee als de stip of speld de rand bereikt.
-    const v = $('.kaartvlak').getBoundingClientRect(),
-      verschuiving = (p, min, max) => Math.max(min, Math.min(max, p)) - p;
-    this.x += verschuiving(this.x + x * this.s, 32, v.width - 32);
-    this.y += verschuiving(this.y + y * this.s, 40, v.height - 32);
-    this.zet();
-  },
-  wijs(x, y) {
-    const [west, , , noord] = M.I.rand,
-      [x0, y0, x1, y1] = this.grens;
-    this.kx = Math.max(x0 + 15, Math.min(x1 - 15, x));
-    this.ky = Math.max(y0 + 15, Math.min(y1 - 15, y));
-    kies.style.left = this.kx + 'px';
-    kies.style.top = this.ky + 'px';
-    const naam = M.naam(west + this.kx, this.ky - noord),
-      dx = Math.round(west + this.kx - S.x),
-      dy = Math.round(noord - this.ky + S.z);
-    $('#kaartplek').textContent = [
-      naam || t('Geen straatnaam'),
-      dx && Math.abs(dx) + ' m ' + t(dx > 0 ? 'oost' : 'west'),
-      dy && Math.abs(dy) + ' m ' + t(dy > 0 ? 'noord' : 'zuid'),
-    ]
-      .filter(Boolean)
-      .join(' · ');
-  },
-  punt(x, y) {
-    const r = M.I.rand;
-    return [x - r[0], r[3] - y];
-  },
-  zoom(f, cx, cy) {
-    const o = this.s;
-    this.s = Math.max(this.min, Math.min(4, this.s * f));
-    const k = this.s / o;
-    this.x = cx - (cx - this.x) * k;
-    this.y = cy - (cy - this.y) * k;
-    this.zet();
-  },
-};
-function ga(p, metMuis) {
-  RL.stop();
-  kaart.close();
-  staat === 'begin' ? begin(p, metMuis) : spring(p);
-}
-function kiesPunt(a, b, metMuis) {
-  const [west, , , noord] = M.I.rand,
-    [x, z] = [west + a, b - noord];
-  if (!M.opLand(x, z, 15)) return;
-  ga({ x: west + a, y: noord - b, k: -S.kijk / graad }, metMuis);
-}
-kies.onclick = () => kiesPunt(K.kx, K.ky, false);
-kies.onfocus = () => K.toon(K.kx, K.ky);
-kies.onkeydown = (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const stap = e.shiftKey ? 1 : 16 / K.s;
-  if (e.key === 'ArrowLeft') K.wijs(K.kx - stap, K.ky);
-  else if (e.key === 'ArrowRight') K.wijs(K.kx + stap, K.ky);
-  else if (e.key === 'ArrowUp') K.wijs(K.kx, K.ky - stap);
-  else if (e.key === 'ArrowDown') K.wijs(K.kx, K.ky + stap);
-  else if (e.key === 'Home') K.wijs(...K.punt(S.x, -S.z));
-  else if (['+', '=', '-'].includes(e.key)) K.zoom(e.key === '-' ? 0.8 : 1.25, K.x + K.kx * K.s, K.y + K.ky * K.s);
-  else return;
-  e.preventDefault();
-  K.toon(K.kx, K.ky);
-};
-const afst = (p) => {
-  const d = Math.hypot(p.x - S.x, -p.y - S.z);
-  return d < 995 ? Math.max(0, Math.round(d / 10) * 10) + ' m' : getal(d / 1000, 1) + ' km';
-};
-function openKaart() {
-  if (kaart.open) return;
-  // het land rond het dorp laadt pas na de start
-  if (M.buiten) (K.land ||= new KaartLand($('#blad'), M)).zetNamen();
-  // op de kaart kun je ook naar het noorden
-  if (M.noord && !M.noord.klaar)
-    M.noord.laad().then(() => {
-      if (!M.noord.klaar || !kaart.open) return;
-      K.land?.zetNamen();
-      K.ruimte($('.kaartvlak').getBoundingClientRect());
-      K.zet();
-      K.land?.schaal(K.s);
-    });
-  K.wijs(...K.punt(S.x, -S.z));
-  $('#plekken').innerHTML = '';
-  $('#spelden').innerHTML = '';
-  P.plekken.forEach((p) => {
-    const li = document.createElement('li'),
-      b = document.createElement('button');
-    b.className = 'wijzer';
-    b.innerHTML = `<span></span><span>${afst(p)}</span>`;
-    b.firstChild.textContent = p.naam;
-    b.onclick = (e) => ga(p, e.detail > 0);
-    li.append(b);
-    $('#plekken').append(li);
-    const s = document.createElement('button'),
-      [x, y] = K.punt(p.x, p.y);
-    s.style.left = x + 'px';
-    s.style.top = y + 'px';
-    s.title = p.naam;
-    // Elke speld is ook via het bijbehorende bord bereikbaar.
-    s.tabIndex = -1;
-    s.setAttribute('aria-label', p.naam);
-    // wat buiten de kaart ligt, staat alleen in de lijst
-    s.hidden = M.buitenRand(p.x, -p.y);
-    s.onclick = (e) => {
-      e.stopPropagation();
-      ga(p, e.detail > 0);
-    };
-    $('#spelden').append(s);
-    const op = (a) => {
-      b.classList.toggle('op', a);
-      s.classList.toggle('op', a);
-    };
-    for (const q of [b, s]) {
-      q.onpointerenter = () => op(true);
-      q.onpointerleave = () => op(false);
-    }
-    b.onfocus = () => {
-      if (b.matches(':focus-visible')) K.toon(x, y);
-      op(true);
-    };
-    b.onblur = () => op(false);
-  });
+const K = new GroteKaart({
+  wereld: () => M,
+  plekken: () => P.plekken,
   // alle balen die ergens liggen, als stip
-  $('#spelden').append(
-    ...(BK?.stippen() || []).map((p) => {
-      const i = document.createElement('i'),
-        [x, y] = K.punt(...p);
-      i.style.left = x + 'px';
-      i.style.top = y + 'px';
-      return i;
-    }),
-  );
-  openVenster(kaart);
-  G.zacht(true);
-  $('#kaart aside').scrollTop = 0;
-  K.pas();
-  const [a, b] = K.punt(S.x, -S.z),
-    i = $('#ik');
-  i.style.left = a + 'px';
-  i.style.top = b + 'px';
-  i.style.setProperty('--r', -S.kijk / graad + 'deg');
-  i.hidden = staat === 'begin';
-}
-{
-  const v = $('.kaartvlak'),
-    pt = new Map();
-  let g = 0;
-  kaart.addEventListener('close', () => {
-    pt.clear();
-    G.zacht(false);
-  });
-  addEventListener('resize', () => {
-    if (kaart.open) K.pas();
-  });
-  v.addEventListener(
-    'wheel',
-    (e) => {
-      e.preventDefault();
-      const r = v.getBoundingClientRect();
-      K.zoom(Math.exp(-e.deltaY * 0.0014), e.clientX - r.left, e.clientY - r.top);
-    },
-    { passive: false },
-  );
-  v.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('#spelden button')) return;
-    v.setPointerCapture(e.pointerId);
-    pt.set(e.pointerId, [e.clientX, e.clientY]);
-    g = pt.size > 1 ? 20 : 0;
-  });
-  v.addEventListener('pointermove', (e) => {
-    const o = pt.get(e.pointerId);
-    if (!o) return;
-    const n = [e.clientX, e.clientY];
-    if (pt.size === 1) {
-      K.x += n[0] - o[0];
-      K.y += n[1] - o[1];
-      g += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]);
-      K.zet();
-    } else {
-      const [a] = [...pt.entries()].filter((q) => q[0] !== e.pointerId).map((q) => q[1]),
-        r = v.getBoundingClientRect(),
-        d0 = Math.hypot(o[0] - a[0], o[1] - a[1]),
-        d1 = Math.hypot(n[0] - a[0], n[1] - a[1]);
-      g += 20;
-      K.zoom(d1 / Math.max(d0, 1), (n[0] + a[0]) / 2 - r.left, (n[1] + a[1]) / 2 - r.top);
-    }
-    pt.set(e.pointerId, n);
-  });
-  const op = (e) => {
-    if (!pt.delete(e.pointerId) || pt.size || g > 7) return;
-    const r = v.getBoundingClientRect();
-    kiesPunt((e.clientX - r.left - K.x) / K.s, (e.clientY - r.top - K.y) / K.s, e.pointerType === 'mouse');
-  };
-  v.addEventListener('pointerup', op);
-  v.addEventListener('pointercancel', (e) => pt.delete(e.pointerId));
-}
+  stippen: () => BK?.stippen() || [],
+  speler: () => S,
+  begonnen: () => staat !== 'begin',
+  open: openVenster,
+  zacht: (aan) => G.zacht(aan),
+  ga(p, metMuis) {
+    RL.stop();
+    K.sluit();
+    staat === 'begin' ? begin(p, metMuis) : spring(p);
+  },
+});
 document.querySelectorAll('.dicht, .dichtknop').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach((d) =>
   d.addEventListener('click', (e) => {
@@ -1549,8 +1431,13 @@ document.querySelectorAll('dialog').forEach((d) =>
 );
 // De uitleg over de toetsen verdwijnt zodra de stip geen focus meer heeft. Bij een muisklik schoof de lijst dan onder je klik vandaan.
 $('#plekken').onmousedown = (e) => e.preventDefault();
-$('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = openKaart;
+$('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = () => K.open();
 $('#k_menu').onclick = openMenu;
+$('#shopknop').onclick = () => {
+  $('#menu').close();
+  toonShop();
+  openVenster($('#shop'));
+};
 $('#k_fiets').onclick = () => fiets(!S.fiets);
 $('#k_auto').onclick = () => rijd('auto');
 $('#k_trekker').onclick = () => rijd('trekker');
@@ -1637,7 +1524,7 @@ for (const knop of document.querySelectorAll('.balk button, #mini, #d_spring, #m
 }
 addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.code === 'KeyM' && kaart.open) return kaart.close();
+  if (e.code === 'KeyM' && K.isOpen) return K.sluit();
   if (staat === 'film' && e.code === 'Escape') return TR.stop();
   if (staat !== 'lopen' || $('dialog[open]')) return;
   if (F.aan) {
@@ -1659,6 +1546,7 @@ addEventListener('keydown', (e) => {
   if (!$('#uitnodiging').hidden && (e.code === 'KeyN' || (e.code === 'Enter' && e.target.tagName !== 'BUTTON')))
     return uitnodiging(e.code === 'Enter');
   if (!RC.aan && BK?.toets(e.code)) return;
+  if (!$('dialog[open]') && machinist()?.toets(e.code)) return;
   if (e.code === 'KeyE' && (orgelBegin() || HZ.some((h) => h.doe()))) return;
   if (TS?.toets(e.code)) return;
   if (RG.aan) {
@@ -1674,7 +1562,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyI') return ringspel();
   if (e.code === 'KeyV') return wedstrijd();
   if (e.code === 'KeyU') samen();
-  else if (e.code === 'KeyM') openKaart();
+  else if (e.code === 'KeyM') K.open();
   else if (e.code === 'KeyF') fiets(!S.fiets);
   else if (e.code === 'KeyR') rijd('auto');
   else if (e.code === 'KeyX') rijd('trekker');
@@ -2148,12 +2036,7 @@ const PAD = new Pad({
             ? $('#menu').close()
             : openMenu()),
   terug: (in_) =>
-    in_ &&
-    staat === 'lopen' &&
-    !W &&
-    !RG.aan &&
-    !RC.aan &&
-    (kaart.open ? kaart.close() : !$('dialog[open]') && openKaart()),
+    in_ && staat === 'lopen' && !W && !RG.aan && !RC.aan && (K.isOpen ? K.sluit() : !$('dialog[open]') && K.open()),
   op: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd('heli'),
   neer: (in_) => in_ && !ALS.loop(1) && staat === 'lopen' && !W && !RC.aan && foto(!F.aan),
   links: (in_) => in_ && !ALS.loop(-1) && staat === 'lopen' && !W && !RG.aan && !RC.aan && rijd('auto'),
@@ -2192,6 +2075,21 @@ document.querySelectorAll('[name=kw]').forEach((r) => {
     stand(beginStand());
   };
 });
+for (const r of document.querySelectorAll('[name=jaar]')) {
+  r.checked = r.value === bewaar.lees('jaar', 'zomer');
+  r.onchange = () => {
+    bewaar.zet('jaar', r.value);
+    M?.seizoen(r.value);
+  };
+}
+let weer; // regen of droog
+for (const r of document.querySelectorAll('[name=weer]')) {
+  r.checked = r.value === bewaar.lees('weer', 'droog');
+  r.onchange = () => {
+    bewaar.zet('weer', r.value);
+    weer?.zet(r.value === 'regen');
+  };
+}
 $('#gevoel').value = bewaar.lees('gevoel', 1);
 $('#gevoel').oninput = (e) => {
   S.gevoel = +e.target.value;
@@ -2446,7 +2344,8 @@ function mini() {
 let nm = '',
   nmT = 0;
 function straat(nu) {
-  const n = M.dek?.naam(S.x, S.z, S.h) || M.naam(S.x, S.z);
+  // binnen in een gebouw sta je in geen enkele straat
+  const n = KB.binnen || huis() ? huis()?.naam || '' : M.dek?.naam(S.x, S.z, S.h) || M.naam(S.x, S.z);
   if (n === nm || nu < nmT) return;
   nmT = nu + 700;
   nm = n;
@@ -2481,7 +2380,7 @@ const route = (s) => {
 };
 function lus(nu) {
   requestAnimationFrame(lus);
-  if (document.hidden || kaart.open) {
+  if (document.hidden || K.isOpen) {
     // ook op de kaart de controller uitlezen, anders kan B hem niet sluiten
     if (!document.hidden) PAD.lees();
     vorig = nu;
@@ -2559,6 +2458,7 @@ function lus(nu) {
   raceBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   BK.beweeg(dt);
+  balenGeld();
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
   else if (OS.open) {
     kerkBij(dt);
@@ -2568,15 +2468,17 @@ function lus(nu) {
     const q = huis().K.opStoel();
     M.teken(q.x, q.y, q.z, S.kijk, S.hoogte, dt);
   } else {
-    S.tik(dt);
-    S.h = M.ophoging?.(S.x, S.z, S.h) || 0;
+    if (S.fiets && RC?.aan && RZ.kind)
+      fietsStap(S, overDeWeg({ x: S.x, z: S.z, kijk: S.koers, v: S.vaart }, RC, kindGas()), dt);
+    else S.tik(dt);
+    S.h = huis()?.h ?? (M.ophoging?.(S.x, S.z, S.h) || 0);
     kerkBij(dt);
     const c = Math.cos(S.kijk),
       s = Math.sin(S.kijk),
       f = S.fiets && EF?.tik(dt, S, (...a) => R.R.ruimte(...a));
     if (f) M.eigen = EF;
     if (f) M.teken(f.x, f.y, f.z, f.kijk, f.hoogte, dt, f.o);
-    else M.teken(S.x + c * S.dx, S.oog + S.dy + S.h, S.z - s * S.dx, S.kijk, S.hoogte, dt);
+    else M.teken(S.x + c * S.dx, S.oog + S.dy + S.h, S.z - s * S.dx, S.kijk, S.hoogte, dt, huis()?.beeldhoek);
   }
   helmBij(dt);
   if (nu > gt) {
@@ -2625,7 +2527,7 @@ function leef(dt) {
       .concat(BK.klaar ? BK.B.hindernis() : []);
   V.tik(
     dt,
-    vliegt
+    vliegt || (!v && huis()?.trein)
       ? null
       : v
         ? { x: v.x, z: v.z, vx: -Math.sin(k) * vaart, vz: -Math.cos(k) * vaart, maat: maat(v), h: v.h }
@@ -2670,7 +2572,7 @@ function leef(dt) {
     S.gevoel = +$('#gevoel').value;
     S.bob = $('#bob').checked;
     S.opStap = () => G.stap(KB.binnen || huis() ? 2 : V.grond(S.x, S.z, S.h));
-    S.opHinder = (x, z) => M.hinder(x, z, S);
+    S.opHinder = (x, z) => !S.zaal && M.hinder(x, z, S);
     const jo = $('#joy');
     S.opJoy = (x, y, dx, dy, ren) => {
       // in een voertuig en in de fotostand valt er niets te rennen
@@ -2685,6 +2587,7 @@ function leef(dt) {
       jo.firstElementChild.style.translate = `${dx * 33}px ${dy * 33}px`;
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
+    PR = new Progressie({ bewaar });
     if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
     BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
     TS = new TempoScherm({
@@ -2735,6 +2638,7 @@ function leef(dt) {
             SM.race.binnen(uitslag.duur, uitslag.punten);
             uitslag.wie = raceRijen;
           }
+          uitslag.geld = PR?.ringen(uitslag.n, uitslag.sterren, uitslag.samen);
           RS.uitslag(uitslag);
         },
       },
@@ -2789,6 +2693,7 @@ function leef(dt) {
           SM.race.binnen(uitslag.tijd);
           uitslag.wie = raceRijen;
         }
+        uitslag.geld = PR?.race(uitslag.n, uitslag.plaats, uitslag.samen);
         RZ.uitslag(uitslag);
         if (uitslag.plaats <= 3) G.doelpunt();
       },
@@ -2807,6 +2712,7 @@ function leef(dt) {
       kies: raceBegin,
       stop: raceStop,
       kamer: inKamer,
+      tik,
     });
     $('#un_ja').onclick = () => uitnodiging(true);
     $('#un_nee').onclick = () => uitnodiging(false);
@@ -2855,6 +2761,7 @@ function leef(dt) {
         },
         eraf(id) {
           BK.ploeg?.weg(id);
+          BK.hooi?.weg(id);
           melding(t('{0} is weg', t(KLEUREN[id][0])), 2600);
         },
         eind(reden) {
@@ -2867,7 +2774,11 @@ function leef(dt) {
         },
         bal: balHoor,
         balen: (id, b) => BK.ploeg?.hoor(id, b),
-        hart: () => BK.ploeg?.stuur(),
+        land: (id, b) => BK.hooi?.hoor(id, b),
+        hart() {
+          BK.ploeg?.stuur();
+          BK.hooi?.stuur();
+        },
         race: {
           nodig: nodigUit,
           af(reden) {
@@ -2891,7 +2802,7 @@ function leef(dt) {
     SV = new SamenScherm({
       spel: SM,
       open: openVenster,
-      afst: (p) => afst({ x: p.x, y: -p.z }),
+      afst: (p) => K.afstand({ x: p.x, y: -p.z }),
       naar: naarSpeler,
       binnen() {
         autoKleur();
@@ -2920,7 +2831,7 @@ function leef(dt) {
         F.draai(dk, dh);
         return true;
       }
-      if (W || OS.open) return true;
+      if (W || OS.open || (RC?.aan && RZ.kind)) return true;
       if (!R.v) return false;
       R.R.draai(dk, dh);
       return true;
@@ -2955,6 +2866,10 @@ function leef(dt) {
           R.v.landing ? 2600 : 1500,
         );
     };
+    M.seizoen(bewaar.lees('jaar', 'zomer'));
+    new Neerslag(M);
+    weer = new Regen(M, G);
+    weer.zet(bewaar.lees('weer', 'droog') === 'regen', true);
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
     stand(beginStand());
     addEventListener('resize', maat);
@@ -2963,12 +2878,14 @@ function leef(dt) {
     vorig = performance.now();
     requestAnimationFrame(lus);
     $('#begin').classList.add('klaar');
+    voertuigKnoppen();
     bijTaal(() => ($('#looptekst').textContent = t(eigen ? 'Ga naar deze plek' : 'Begin met lopen')));
     const b = $('#loop');
     b.disabled = false;
     b.onclick = (e) => begin(plek, e.detail > 0);
     $('#anders').hidden = false;
-    setTimeout(() => $('#waas').classList.add('weg'), 120);
+    // ben je intussen al ergens heen gesprongen, dan haalt spring() de waas weg
+    setTimeout(() => sprong || $('#waas').classList.add('weg'), 120);
     const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);
     if (kamer) SV.toon(kamer);
     rest = M.laadRest().then(
@@ -3007,6 +2924,33 @@ function leef(dt) {
       },
       get SB() {
         return HZ[1];
+      },
+      get MK() {
+        return HZ.find((h) => h instanceof Maartenbezoek);
+      },
+      get TB() {
+        return HZ.find((h) => h instanceof Torenbezoek);
+      },
+      get TM() {
+        return machinist();
+      },
+      get PR() {
+        return PR;
+      },
+      get KN() {
+        return HZ.find((h) => h instanceof Kantinebezoek);
+      },
+      get BW() {
+        return HZ.find((h) => h instanceof Brandweerbezoek);
+      },
+      get SH() {
+        return HZ.find((h) => h instanceof Sporthalbezoek);
+      },
+      get KL() {
+        return HZ.find((h) => h instanceof Klasbezoek);
+      },
+      get GB() {
+        return HZ.find((h) => h instanceof Grapbezoek);
       },
       get RC() {
         return RC;

@@ -4,27 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import assert from 'node:assert/strict';
 import { browser, luister, server, WORTEL } from './gereedschap.mjs';
+import { GRENS, zwaar } from './zwaar.mjs';
 
-const GRENS = 450000;
-// de zwaarste plekken van de metingen op 25-12-2026, ook langs alle wegen tussen de kijkpunten: x, noord, kijkrichting
-const zwaar = [
-  [-706.6, 19.1, 180],
-  [-535.3, -755.1, 0],
-  [-20.5, -6, 262],
-  [-910.7, -352.5, 100],
-  [-859.5, -354.8, 105],
-  [-581.3, -788.5, 0],
-  [-449.8, -583, 330],
-  [-12.4, -5.9, 240],
-  [-535.3, -755.1, 330],
-  [-521.7, -750.1, 306],
-  [-637.5, 19.9, 178],
-  [-29.7, -5.9, 272],
-  [-434.3, -588.4, 290],
-  [-842.6, 17.6, 179],
-  [34, -0.9, 263],
-  [-769.7, -624.2, 19],
-];
 const punten = Object.values(JSON.parse(fs.readFileSync(path.join(WORTEL, 'test', 'kijkpunten.json'))));
 const plekken = process.env.ALLES
   ? punten.flatMap((q) => [0, 90, 180, 270].map((r) => [q.x, q.y, q.kijk + r]))
@@ -47,7 +28,10 @@ assert.ok(meest <= GRENS, `te veel driehoeken: ${meest}`);
 
 // Eerst kijk je ergens heen, dan verandert er net te weinig om de lijsten te verversen. Zo is er het minst speling. Daarna
 // wordt hetzelfde ogenblik twee keer getekend: met en zonder weglaten.
+// De rem bij drukte (zie telling() in groen.js) staat hier stil: die mag tussen twee beelden niets verschuiven.
 const uitslag = await p.evaluate(async (zwaar) => {
+  M.s.max = 0;
+  M.G.rem = 1;
   const G = M.G,
     R = M.R,
     BR = 480,
@@ -153,19 +137,26 @@ for (const [i, [blokken, n]] of verte.entries()) {
   assert.ok(n <= 10, `${plekken[i]}: ${n} beeldpunten anders doordat huizen ver weg zuiniger zijn`);
 }
 console.log(`huizen ver weg zuiniger: hooguit ${Math.max(...verte.map((q) => q[1]))} beeldpunten anders`);
-// de spiegeling op een auto kijkt alle kanten op en heeft dus alle bomen nodig
+// de spiegeling op een auto kijkt alle kanten op en heeft dus rondom alle bomen nodig, tot zo ver als je ze in de lak ziet
 const spiegel = await p.evaluate(() => {
-  M.laatst[0] = 1e9;
-  straatbeeld([-706.6, -19.1, 0, 0, 1.68], 1);
+  const [x, z] = [-706.6, 19.1],
+    ver = 260;
+  M.G.spiegel(x, z, ver);
   return M.G.soorten.map((k) => {
-    const q = M.G.P[k];
-    q.o.onBeforeRender(null, null, { parent: { type: 'CubeCamera' } });
-    const r = [q.g.instanceCount, q.vol];
-    q.o.onBeforeRender(null, null, M.cam);
-    return [...r, q.g.instanceCount];
+    const q = M.G.P[k],
+      stand = (cam) => {
+        for (const b of [q, q.zicht, q.spiegel]) b.o.onBeforeRender(null, null, cam);
+        return [q.spiegel.g.instanceCount, q.g.instanceCount + q.zicht.g.instanceCount];
+      },
+      hoort = [...M.G.bomen, ...(M.G.buitenbomen || [])].filter(
+        (b) => b.k === k && Math.abs(b.x - x) < ver && Math.abs(b.z - z) < ver,
+      ).length,
+      lak = stand({ parent: { type: 'CubeCamera' } });
+    return [hoort, lak, stand(M.cam)[0]];
   });
 });
-for (const [n, vol, gewoon] of spiegel) assert.deepEqual([n, gewoon], [vol, 0]);
-console.log('de spiegeling heeft alle bomen');
+assert.ok(spiegel.some(([hoort]) => hoort > 5));
+for (const [hoort, lak, gewoon] of spiegel) assert.deepEqual([lak, gewoon], [[hoort, 0], 0]);
+console.log('de spiegeling heeft rondom alle bomen');
 await b.close();
 s.stop();

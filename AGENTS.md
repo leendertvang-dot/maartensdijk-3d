@@ -54,12 +54,24 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `omgeving.js`               | Alles buiten het dorp tot aan de horizon, voor wie vliegt                                                          |
 | `buiten.js`                 | Land rond het dorp: huizen, waar je kunt lopen en rijden, minikaart, en kaarten voor `omgeving.js`                 |
 | `noord.js`                  | Het land tot aan Hilversum, dat pas geladen wordt als je die kant op gaat of de grote kaart opent                  |
+| `den.js`                    | De grove den in de bossen buiten het dorp, in code gemaakt; weet niets van beeld                                   |
+| `struiken.js`               | De struiken in tuinen en bossen buiten het dorp, per vak berekend uit de kaart; weet niets van beeld               |
+| `bosbodem.js`               | Varens, stammen, stronken en takken in het bos buiten het dorp, per vak berekend zoals de struiken                 |
+| `weidevee.js`               | Koeien en schapen in de weilanden buiten het dorp: waar de kuddes staan, het kuieren en het beeld                  |
+| `kaart.js`                  | De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan                                                   |
 | `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                                          |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                                           |
 | `torenklok.js`              | De wijzers op de Dorpskerk, op de echte tijd                                                                       |
+| `torenklim.js`              | De toren van de Dorpskerk op: trap, uurwerk, klok, omloop en wat je ziet liggen; geen beeld                        |
+| `torenkamer.js`             | De binnenkant van die toren in beeld (`Motor.zaal`); op de omloop zie je het gewone dorp                           |
+| `torenbezoek.js`            | Van de kerk de toren op en af, met knop, geluid en verrekijker                                                     |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                                      |
+| `seizoen.js`                | Lente, zomer, herfst en winter: vier getallen, en de kleur van gras, blad en sneeuw                                |
+| `regen.js`                  | Regen: één getal voor een grijze lucht, natte straten, plassen en kringen in het water                             |
+| `neerslag.js`               | Vlokken, vallend blad en bloesem rond de kijker                                                                    |
 | `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                                            |
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                                                |
+| `autovlek.js`               | De donkere plek onder geparkeerde en rijdende auto's                                                               |
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                                             |
 | `samenspel.js`              | Samen spelen via internet: jouw plek de lijn op, de anderen in beeld                                               |
 | `samen.js`                  | Kamercodes, berichten nakijken en vloeiend volgen; weet niets van internet of beeld                                |
@@ -73,6 +85,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenbalen.js`             | Samen balen halen: van wie is een baal en waar ligt hij; weet niets van internet of beeld                          |
 | `balenploeg.js`             | Knoopt samen balen halen aan de lijn van samen spelen                                                              |
 | `gastwagen.js`              | De balenwagens van de andere spelers in beeld                                                                      |
+| `samenland.js`              | Samen op het hooiland: ieders streken nadoen en het land gelijk houden; weet niets van beeld                       |
+| `hooiploeg.js`              | Knoopt samen hooien aan de lijn van samen spelen                                                                   |
+| `gastwerktuig.js`           | De maaier, hark, pers en kipper van de andere spelers in beeld                                                     |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                    |
 | `tempo.js`                  | Snelheidsregeling van de auto: stapvoets, dorp of vrij; weet niets van beeld of knoppen                            |
 | `temposcherm.js`            | Het bord met de doelsnelheid, de toetsen erbij, en gas en rem onder je duim                                        |
@@ -84,6 +99,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `ringbeeld.js`              | De ringen in beeld                                                                                                 |
 | `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                                          |
 | `race.js`                   | De race: tegenstanders, ronden, plaats, tijd en schansen; weet niets van beeld                                     |
+| `kinderstand.js`            | Kinderstand van de race: je geeft alleen gas, sturen en remmen gaan vanzelf; weet niets van beeld of knoppen       |
 | `raceauto.js`               | Soepel rijden in een race: sturen, driften, zachte rail langs de baan en langs een muur glijden                    |
 | `bandenrook.js`             | Rook en zwarte sporen van de banden bij het driften, en stof in de berm                                            |
 | `voorladen.js`              | Zet tijdens het aftellen het dorp langs het parcours alvast op de videokaart, tegen schokjes                       |
@@ -91,6 +107,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                                   |
 | `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                                       |
 | `racescherm.js`             | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                                              |
+| `progressie.js`             | Geld, missies en eigen voertuigen; de bedragen staan bovenaan                                                      |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar                                   |
 | `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                                                  |
 | `valscherm.js`              | Het doek en de lijnen van de parachute, in code gemaakt                                                            |
@@ -111,11 +128,39 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `schuurvorm.js`             | Spanten, voerhek, werkbank, hooi en de poes als vormen                                                             |
 | `schuurbeeld.js`            | De schuur in beeld: zon door de lichtplaten, stof, koeien en balen (`Motor.zaal`)                                  |
 | `schuurbezoek.js`           | In en uit lopen, de knop en het geluid van de schuur                                                               |
+| `klas.js`                   | Een klaslokaal in de Kingschool: waar je loopt, de rekenles en wat je er doet; weet niets van beeld of geluid      |
+| `klasvorm.js`               | Tafels, stoelen, kasten, aquarium en de rest van het lokaal als vormen                                             |
+| `klasplaat.js`              | Wat er op het digibord, de tekeningen en de wereldbol staat, getekend op een doek                                  |
+| `klasbeeld.js`              | Het lokaal in beeld, met eigen licht (`Motor.zaal`)                                                                |
+| `klasdeur.js`               | De verzonnen deur aan het plein, met luifel en tegelpad                                                            |
+| `klasbezoek.js`             | In en uit lopen, de knop en het geluid van het lokaal                                                              |
+| `sporthal.js`               | De sporthal van De Vierstee: waar je loopt, de bal, de meter en de punten; weet niets van beeld of geluid          |
+| `sporthalvorm.js`           | Spanten, baskets, doelen, wandrekken en gymspullen als vormen                                                      |
+| `sporthalbeeld.js`          | De hal in beeld: lampen, lijnen op de vloer, ballen en het scorebord (`Motor.zaal`)                                |
+| `sporthalbezoek.js`         | In en uit lopen, de knop, de meter en het geluid van de hal                                                        |
+| `tafelvoetbal.js`           | Tafelvoetbal: bal, stangen en de tegenstander; rekent alleen, weet niets van beeld                                 |
+| `kantine.js`                | De kantine bij het voetbalveld: waar je loopt, waar je staat aan de tafel, en de bel                               |
+| `kantinevorm.js`            | Bar, tafeltjes, prijzenkast en de voetbaltafel als vormen, zonder clubnaam of reclame                              |
+| `kantinebeeld.js`           | De kantine in beeld: lampen, zon door de ramen, uitzicht op het veld en de stangen (`Motor.zaal`)                  |
+| `kantinebezoek.js`          | In en uit lopen, schuiven en schieten, de stand en het geluid van de kantine                                       |
+| `brandweer.js`              | De brandweerkazerne: waar je loopt, het alarm, elke druppel water en het vuur; weet niets van beeld of geluid      |
+| `brandweervorm.js`          | De hal, de brandweerwagen, het oefenhuis, de pakken en de straalpijp als vormen                                    |
+| `brandweerbeeld.js`         | De kazerne in beeld: vuur, zwaailichten, water, stoom en een natte vloer (`Motor.zaal`)                            |
+| `brandweerbezoek.js`        | In en uit lopen, de knop en het geluid van de kazerne                                                              |
+| `maartenskerk.js`           | De Sint-Maartenskerk: waar je loopt, kaarsjes, lampion en de klok als slinger; weet niets van beeld of geluid      |
+| `maartenvorm.js`            | De vijfhoek met kap, banken, altaar, kaarsenbak, klok en lampionnen als vormen                                     |
+| `maartenbeeld.js`           | De kerk in beeld: zon door gekleurd glas, lichtbundels, kaarslicht en avond (`Motor.zaal`)                         |
+| `maartenbezoek.js`          | In en uit lopen, de knop en het geluid van de kerk                                                                 |
+| `maartendeur.js`            | De verzonnen eiken deur in de gevel                                                                                |
+| `grapjes.js`                | Het rekenwerk van een paar geheime grapjes; zoek je ze liever zelf, lees dit bestand dan niet                      |
+| `grapbeeld.js`              | Wat daarvan in beeld komt                                                                                          |
+| `grapbezoek.js`             | Knoopt die grapjes aan knop, geluid en beeld                                                                       |
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                                               |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                                              |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                                 |
 | `wegennet.js`               | Straatnamen, kruispunten en routes buiten het dorp, zonder beeld                                                   |
 | `buitenverkeer.js`          | Auto's en fietsers buiten het dorp, altijd bij jou in de buurt                                                     |
+| `inbeeld.js`                | Zegt of iets in beeld valt, zodat wat beweegt achter je rug niet getekend wordt                                    |
 | `wandelaars.js`             | Mensen op straat: waar ze lopen, oversteken en voor je opzij gaan; weet niets van beeld                            |
 | `wandelbeeld.js`            | De wandelaars en hun honden in beeld, elk lichaamsdeel in een tekenopdracht                                        |
 | `strepen.js`                | Witte strepen op de wegen en rode fietspaden buiten het dorp                                                       |
@@ -130,6 +175,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `hark.js`, `harkklus.js`    | De dubbele cirkelhark, op dezelfde manier: veegt gemaaid gras op een rij                                           |
 | `pers.js`, `persklus.js`    | De balenpers, op dezelfde manier: raapt de rij op en laat er ronde balen uit rollen, die balen.js overneemt        |
 | `kipper.js`, `kipklus.js`   | De kipper, op dezelfde manier: bak omhoog, klep open en een hoop gras op de grond                                  |
+| `gelekipper.js`             | De hoge gele kipper op twee assen, voor boerderijmissie 2; staat nog niet in het dorp                              |
+| `hakselaar.js`              | De maïshakselaar met alles wat eraan beweegt, voor boerderijmissie 2; staat nog niet in het dorp                   |
 | `erf.js`, `erfklus.js`      | Het erf: de vaste plek van elke machine, kiezen welke erachter komt, en de tellers                                 |
 | `erfvloer.js`               | De betonplaten van het erf; er groeien daar geen gras en struiken                                                  |
 | `kar.js`                    | Een kar achter je trekker: loopt mee om de haak, botst en laat zich achteruit sturen                               |
@@ -143,6 +190,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rijdek.js`                 | De A27 met afslagen: hoogte, vangrails en waar je rijdt; vraag altijd met je hoogte erbij                          |
 | `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                                           |
 | `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                                                 |
+| `perron.js`                 | Station Hollandsche Rading: perrons, schuilhok, borden en wie er staat te wachten                                  |
+| `machinist.js`              | Zelf de trein rijden: hendel, dienstregeling en sterren; geen beeld                                                |
+| `cabine.js`                 | De cabine van binnen, met het scherm op het dashboard                                                              |
+| `machinistbezoek.js`        | Instappen, besturen, vensters en uitstappen; telt in `app.js` mee als een gebouw waar je in zit                    |
 | `bovenleiding.js`           | De betonnen spitsbogen over het spoor, met draagkabel, rijdraad en hangers                                         |
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                                                 |
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is                                 |
@@ -206,7 +257,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                         |
 | `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG                     |
 | `wegsoort.py`                        | Ligging en materiaal van elke weg en elk pad buiten het dorp, uit de BGT; voor `buiten.py`    |
-| `erfland.py`                         | Gras, struiken en bestrating in tuinen buiten het dorp, uit luchtfoto en infrarood            |
+| `erfland.py`                         | Wat er in tuinen buiten het dorp ligt (luchtfoto), en waar bos, heide en akkers zijn          |
+| `naald.py`                           | Welke bomen in het naaldbos een den of spar zijn; na `omgeving.py` en `noord.py`              |
 | `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`              |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN              |
 | `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`         |
@@ -218,6 +270,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                           |
 | `trekker.py`                         | De trekker en de kipper                                                                       |
 | `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                   |
+| `gelekipper.py`                      | De hoge gele kipper op twee assen                                                             |
+| `hakselaar.py`                       | De zelfrijdende maïshakselaar                                                                 |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                          |
 | `maaier.py`                          | De schijvenmaaier                                                                             |
 | `hark.py`                            | De dubbele cirkelhark                                                                         |
@@ -250,7 +304,7 @@ python bouw/wereld.py                  # 5 tot 8 minuten, rekent licht en schadu
 ```
 
 De auto, de helikopter, de fietsers en het land buiten het dorp horen daar niet bij. Die maak je alleen opnieuw als je
-ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`,
+ze verandert: `python bouw/sportwagen.py`, `python bouw/helikopter.py`, `python bouw/leven.py`, `python bouw/trekker.py`, `python bouw/grotetrekker.py`, `python bouw/f35.py`, `python bouw/gelekipper.py`, `python bouw/hakselaar.py`,
 `python bouw/chinook.py`, `python bouw/fiets.py`, `python bouw/voetbal.py`, `python bouw/balen.py`, `python bouw/omgeving.py`, `python bouw/leien.py`.
 
 `python bouw/dakfoto.py` leest de daken opnieuw uit de luchtfoto. Dat is alleen nodig als er een nieuwe luchtfoto is.
@@ -287,6 +341,8 @@ Een huis aanpassen gaat zo:
 - `node test/erf.mjs` kiest op het erf elke machine, ook staand op een telefoon, en rijdt ermee weg. Met `beeld` erachter
   komen er plaatjes in `werk/`.
 - `node test/kiepen.mjs` kiept de lading van de kipper in het land. Met `beeld` erachter komen er plaatjes in `werk/`.
+- `node test/oogstmachines.mjs` zet de maïshakselaar en de gele kipper in het land en kijkt of alles de goede kant op beweegt.
+  Met `beeld` erachter komen er plaatjes in `werk/oogst_*.jpg`.
 - `node test/persen.mjs` perst een rij tot balen, en kijkt of er niets blijft liggen en de balen goed terechtkomen. Met `beeld`
   erachter komen er beelden in `werk/persen_*.jpg`.
 - `node test/land.mjs` maait, harkt en raapt op het weiland van de boerderij. Met `beeld` erachter komen er beelden in
@@ -299,15 +355,39 @@ Een huis aanpassen gaat zo:
 - `node test/orgel.mjs` loopt de Dorpskerk in, speelt op het orgel en loopt weer naar buiten. Beelden in `werk/orgel_*.jpg`.
 - `node test/koffie.mjs` belt aan bij het koffiehuisje, drinkt koffie, eet gebak en loopt weer naar buiten. Beelden in `werk/koffie_*.jpg`.
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
+- `node test/klas.mjs` loopt het klaslokaal in, maakt de rekenles, luidt de bel, voert de vissen en loopt weer naar buiten. Met
+  `beeld` erachter komen er beelden in `werk/klas_*.jpg`.
+- `node test/kantine.mjs` loopt de kantine in, speelt tafelvoetbal en luidt de bel. Rekent ook na of de tafel eerlijk is. `MOB=1`
+  is een liggende telefoon, `MOB=2` een staande. Met `beeld` erachter komen er beelden in `werk/kantine_*.jpg`.
+- `node test/sporthal.mjs` loopt de sporthal in, gooit een ronde lang ballen in de basket en loopt weer naar buiten. Rekent ook na
+  dat groen op de meter overal raak is. Met `beeld` erachter komen er beelden in `werk/sporthal_*.jpg`.
+- `node test/brandweer.mjs` loopt de brandweerkazerne in, luidt het alarm, blust het oefenhuis en loopt weer naar buiten. Met
+  `beeld` erachter komen er beelden in `werk/brandweer_*.jpg`.
+- `node test/maartenskerk.mjs` loopt de Sint-Maartenskerk in, steekt kaarsjes aan, luidt de klok en pakt een lampion. Met
+  `beeld` erachter komen er beelden in `werk/maarten_*.jpg`.
+- `node test/grapjes.mjs` loopt de geheime grapjes na. Met `beeld` erachter komen er beelden in `werk/grap_*.jpg`: kijk er niet naar als
+  je ze zelf wilt vinden.
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
+- `node test/machinist.mjs` rijdt beide treinritten, stopt bij het perron, loopt daar rond en schiet er ook een keer voorbij.
+  `MOB=1` is de telefoon. Met `beeld` erachter komen er beelden in `werk/machinist_*.jpg`.
+- `node test/torenklim.mjs` beklimt de toren van de Dorpskerk, loopt de omloop rond en gaat weer naar beneden. `MOB=1` is de
+  telefoon. Met `beeld` erachter komen er beelden in `werk/torenklim_*.jpg`.
 - `node test/toren.mjs` meet de toren van de Dorpskerk na en kijkt of de wijzers de goede tijd aanwijzen. Met `beeld` erachter
   maakt hij beelden in `werk/toren_*.jpg`.
 - `node test/boerderij.mjs` meet de rieten daken na: hoogte, dikte van het net, en geen muur die erdoorheen steekt. Met `beeld`
   erachter maakt hij beelden in `werk/boerderij_*.jpg`.
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
+- `node test/leven.mjs` telt in het echte spel, met al het verkeer erbij, of er niet te veel driehoeken in beeld staan, en
+  vergelijkt het beeld met en zonder het overslaan van wat je niet ziet.
+- `node test/kaart.mjs` zoomt, sleept en knijpt op de grote kaart, en gaat met een tik en een bord ergens heen.
+- `node test/seizoen.mjs` kiest elk seizoen, telt de driehoeken in de winter en kijkt of de zomer daarna precies terugkomt.
+- `node test/regen.mjs` laat het regenen en weer droog worden, en kijkt of het droge beeld precies terugkomt.
+- `node test/scherp.mjs` kijkt of het beeld scherp blijft als je stilstaat.
+- `node test/rijlicht.mjs` rijdt een stuk van de race en telt of het beeld op Normaal onder de driehoekengrens blijft.
+- `node test/drukte.mjs` laat verkeer over de Dorpsweg rijden en telt of het beeld op Normaal onder de grens blijft.
 - `node test/mensen.mjs` laat in vijf straten mensen lopen: blijven ze op de stoep, wachten ze voor auto's en gaan ze voor je
   opzij? Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.
@@ -317,6 +397,7 @@ Een huis aanpassen gaat zo:
 - `node test/andermotor.mjs` laat elk voertuig langskomen en meet hoe hard, van welke kant en met welke toon je het hoort.
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
 - `node test/samenbalen.mjs` laat drie spelers op een slechte lijn dezelfde balen halen, en dan twee bezoekers elkaars wagen zien.
+- `node test/samenland.mjs` laat drie spelers op een slechte lijn samen maaien, harken en persen, en dan twee bezoekers elkaars werktuigen zien.
   `REKEN=1` doet alleen het rekenwerk.
 - `node test/samenbal.mjs` speelt een hele voetbalwedstrijd na over een slechte lijn, en dan een stukje met twee bezoekers.
   `BEELD=0` rekent alleen.
@@ -325,6 +406,8 @@ Een huis aanpassen gaat zo:
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
   `MOB=1` als telefoon. Beelden in `werk/race_*.png`.
+- `node test/kinderstand.mjs` racet in de kinderstand met alleen de spatiebalk, met elk voertuig, en `MOB=1` met een vinger op het
+  scherm. `BEELD=0` rekent alleen. Beelden in `werk/kind_*.png`.
 - `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
   Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
 - `node test/driehoeken.mjs` kijkt of er op stand Normaal nergens te veel driehoeken in beeld zijn, en of het beeld gelijk is
@@ -415,5 +498,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.
+- Een browser zonder venster die de muis vastzet, stuurt zichzelf tienduizenden muisbewegingen per seconde en legt de machine
+  plat. `browser()` in `test/gereedschap.mjs` zet daarom een nagemaakt slot klaar. Start in een test nooit zelf een browser.
 - Mensen vergrendelen de muis pas na een klik. Test toetsen en menu ook met alleen het toetsenbord.
 - Opslag in de browser (`localStorage`) kan leeg zijn of een fout geven. Zet elke toegang in try/catch.

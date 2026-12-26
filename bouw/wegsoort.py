@@ -27,6 +27,7 @@ WEG = ("asfalt", "asfalt_rood", "klinkers_rood", "klinkers_grijs", "tegels", "aa
 TERREIN = dict(
     gras=1, struik=2, aarde=3, tegels=4, klinkers_rood=5, klinkers_grijs=6, grind=7, asfalt=8, beton=9, zand=10
 )
+TERREIN |= dict(loofbos=11, naaldbos=12, heide=13, bouwland=14)
 VLAK = dict(buiten=(-2324, 1770, "lente"), noord=(-1250, 5826, "noord"))
 LAAG = {n: i for i, n in enumerate(json.load(open(SITE + "/dorp.json"))["lagen"])}
 FIJN = 4  # beeldpunten per meter op de foto
@@ -144,6 +145,12 @@ def maak(naam):
     m = m[MAAT * list(VLAK).index(naam) :][:MAAT]
     ver, (j, i) = ndimage.distance_transform_edt(m == 0, return_indices=True)
     m = np.where((ver < 3) & (d < 1.5), m[j, i], m)
+    # tussen en naast de rails ligt ballast, daar groeit geen gras
+    bed = np.zeros((MAAT, MAAT), np.uint8)
+    for l in json.load(open(SITE + "/spoor.json"))["sporen"]:
+        p = (np.cumsum(np.reshape(l, (-1, 2)), 0) / 100 - (west, noord)) * (1, -1) - 0.5
+        cv2.polylines(bed, [np.round(p * 16).astype(np.int32)], False, 1, 6, cv2.LINE_8, 4)
+    m = np.where((bed > 0) & (d > 0), TERREIN["grind"], m)
     v = tabel[v] | m << 4
     f = f"{SITE}/{naam}_soort.bin"
     open(f, "wb").write(gzip.compress(v.tobytes(), 9, mtime=0))

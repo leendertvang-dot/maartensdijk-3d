@@ -1,5 +1,8 @@
 // Rendert het dorp: laadt alles, houdt detailniveaus, schaduw en beeldkwaliteit bij.
 import * as T from 'three';
+import { SEIZOENEN } from './seizoen.js';
+import { struiken, VAK } from './struiken.js';
+import { InBeeld } from './inbeeld.js';
 import { Lader, pixels } from './laad.js';
 import { Terrein } from './terrein.js';
 import { Wereld } from './wereld.js';
@@ -9,6 +12,7 @@ import { Torenklok } from './torenklok.js';
 import { Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
 import { verhard } from './erfvloer.js';
+import { padVerhard } from './klasdeur.js';
 import { Buiten, HUIS, WATER, WEG } from './buiten.js';
 import { Noord } from './noord.js';
 import { Kubus } from './voertuig.js';
@@ -36,6 +40,7 @@ export const STAND = {
     sch: 1536,
     gras: 0.75,
     kr: 0.95,
+    max: 445000, // driehoeken in beeld; daarboven gaan bomen eerder naar het lichtere model
     ver: 650,
     fijn: 90,
     grof: 210,
@@ -84,6 +89,7 @@ export class Motor {
     this.sc.add(this.voertuigen);
     this.vloot = [];
     this.zon = zon;
+    this.blik = new InBeeld();
     this.leven = []; // verkeer, snelweg, vogels: alles met een eigen bij(), dingen() of raak()
     this.schV = new T.Scene();
     this.scv = new T.OrthographicCamera(-1, 1, 1, -1, 0.5, 900);
@@ -132,6 +138,8 @@ export class Motor {
       uVs: { value: new T.Vector4() },
       uRuis: { value: 0 },
       uBel: { value: new T.Vector2(1, 1) },
+      uJaar: { value: new T.Vector4() }, // het seizoen, zie seizoen.js
+      uRegen: { value: 0 }, // hoe hard het regent, zie regen.js
       uVlieg: { value: new T.Vector4() },
       tVoer: { value: null },
       uVoer: { value: new T.Matrix4() },
@@ -391,6 +399,7 @@ export class Motor {
     }
     terrein.grond = new Uint8Array(await p.gr);
     verhard(terrein.grond, I.rand, Math.round((x1 - x0) * 2));
+    padVerhard(terrein.grond, I.rand, Math.round((x1 - x0) * 2));
     {
       // twee beelden van vier auto's naast elkaar; in elk beeld staan de vier kanalen onder en naast elkaar
       const B = [await p.au, await p.au2],
@@ -483,6 +492,13 @@ export class Motor {
     await this.O.laad(this.L, this.G, { klein: this.klein, an: this.ad });
     this.buiten = await new Buiten(this.sc, this.U).laad(this.L, this.klein, this.ad).catch(() => null);
     this.noord = new Noord(this);
+    if (this.buiten)
+      this.G.wild = (i, j) => {
+        const land = this.buiten.op((i + 0.5) * VAK, (j + 0.5) * VAK);
+        return land
+          ? struiken(land, i, j, (x, z) => this.buitenRand(x, z) && !this.vast(x, z) && this.bodem(x, z) !== 1)
+          : null;
+      };
     if (this.buiten) this.zetBuiten(await this.L.json('buiten_ding.json').catch(() => null));
     if (this.buiten) this.zetBuiten(await this.L.json('wijzers.json').catch(() => null));
     this.buitenKlaar = true;
@@ -539,11 +555,19 @@ export class Motor {
       return o;
     };
     this.sl = [];
+    // het laatste getal is het deel van de schaduwkaart waarin het komt, zie volgendeSchaduw()
+    const bij = (g, m, lijst, deel) => {
+      const o = zet(g, m);
+      o.userData.deel = deel;
+      this.sl.push([o, lijst]);
+    };
     for (const k of this.G.soorten)
-      for (const l of this.G.V[k].l)
-        this.sl.push([zet(l.blad.g, this.G.diep), l.blad], [zet(l.hout.g, this.G.diepH), l.hout]);
-    for (const l of this.G.S) this.sl.push([zet(l[0].b.g, this.G.diep), l[0].b]);
-    for (const q of this.D.L) if (q.d0 === 0) this.sl.push([zet(q.g, this.D.diep), q]);
+      this.G.V[k].l.forEach((l, i) => {
+        bij(l.blad.g, this.G.diep, l.blad, i ? 2 : 0);
+        bij(l.hout.g, this.G.diepH, l.hout, i ? 2 : 1);
+      });
+    for (const l of this.G.S) bij(l[0].b.g, this.G.diep, l[0].b, 3);
+    for (const q of this.D.L) if (q.d0 === 0) bij(q.g, this.D.diep, q, 3);
   }
   maakVer() {
     // grondvlak tot de horizon
@@ -598,8 +622,9 @@ export class Motor {
   }
   schaduw(px) {
     this.rtS?.dispose();
-    this.rtS = null;
-    this.schp = null;
+    this.rtN?.dispose();
+    this.rtS = this.rtN = null;
+    this.schp = this.schN = null;
     // Een schaduwkaart moet bestaan voordat er iets mee getekend wordt, ook als hij nog leeg is.
     this.nulS ||= this.schaduwkaart(2, 2);
     this.U.tVoer.value ||= this.nulS.depthTexture;
@@ -611,6 +636,7 @@ export class Motor {
     const w = px,
       h = Math.round(px * 0.62);
     this.rtS = this.schaduwkaart(w, h);
+    this.rtN = this.schaduwkaart(w, h); // hierin groeit de volgende, zie tekenSchaduw()
     this.U.tNabij.value = this.rtS.depthTexture;
     this.U.uNab.value.set(1 / w, 1 / h, 0.05, 1);
     this.bereik = px > 1800 ? 46 : px > 1200 ? 40 : 32;
@@ -625,18 +651,38 @@ export class Motor {
     this.R.setRenderTarget(null);
     return r;
   }
+  /**
+   * De schaduwkaart rond de camera. Rijd je een eind verder, dan wordt de volgende in een paar beelden opgebouwd en pas
+   * gebruikt als hij af is. Met schp = null komt hij in een keer: dan is er iets veranderd dat je meteen moet zien.
+   */
   tekenSchaduw() {
-    const { U, cam, scm } = this,
+    const { cam } = this,
       p = cam.position,
       B = this.bereik,
-      vx = -Math.sin(this.kijk),
-      vz = -Math.cos(this.kijk),
-      cx = p.x + vx * B * 0.45,
-      cz = p.z + vz * B * 0.45;
-    if (this.schp && Math.hypot(cx - this.schp[0], cz - this.schp[1]) < B * 0.16) return false;
-    this.G.bij(cx, cz, 0, 0, 0, true);
-    this.D.bij(cx, cz, 0, 0, 0, 1, true);
-    const h = B * 0.6;
+      cx = p.x - Math.sin(this.kijk) * B * 0.45,
+      cz = p.z - Math.cos(this.kijk) * B * 0.45,
+      weg = this.schp ? Math.hypot(cx - this.schp[0], cz - this.schp[1]) : Infinity,
+      meteen = weg > B * 0.4;
+    if (meteen || !this.schN) {
+      if (weg < B * 0.13) return;
+      this.schN = this.volgendeSchaduw(cx, cz);
+    }
+    const N = this.schN;
+    this.schBezig = true;
+    do this.schaduwDeel(N, meteen);
+    while (meteen && N.deel < N.delen.length);
+    if (N.deel < N.delen.length) return;
+    [this.rtS, this.rtN] = [this.rtN, this.rtS];
+    this.U.tNabij.value = this.rtS.depthTexture;
+    this.U.uNabij.value.copy(N.kijk);
+    this.schp = N.plek;
+    this.schN = null;
+  }
+  /** wat er in de volgende schaduwkaart komt, verdeeld in delen van ongeveer evenveel driehoeken */
+  volgendeSchaduw(cx, cz) {
+    const { scm } = this,
+      B = this.bereik,
+      h = B * 0.6;
     scm.left = -B;
     scm.right = B;
     scm.bottom = -B * 0.39 - 1;
@@ -659,19 +705,42 @@ export class Motor {
     scm.top += oy;
     scm.bottom += oy;
     scm.updateProjectionMatrix();
-    U.uNabij.value.multiplyMatrices(scm.projectionMatrix, inv);
-    for (const [m, b] of this.sl) m.visible = b.n > 0;
-    const F = new T.Frustum().setFromProjectionMatrix(U.uNabij.value);
-    for (const m of this.sch.children) if (m.userData.bol) m.visible = F.intersectsBox(m.userData.bol);
-    const R = this.R;
-    R.setRenderTarget(this.rtS);
-    R.setClearColor(0xffffff, 1);
-    R.clear();
-    R.render(this.sch, scm);
+    const kijk = new T.Matrix4().multiplyMatrices(scm.projectionMatrix, inv),
+      F = new T.Frustum().setFromProjectionMatrix(kijk),
+      sl = this.sl.map((q) => q[0]),
+      // eerst huizen en al het andere, dan per beeld een deel van de bomen; daar zitten verreweg de meeste driehoeken in
+      vast = this.sch.children.filter((m) => !sl.includes(m) && (!m.userData.bol || F.intersectsBox(m.userData.bol))),
+      delen = [vast, ...[0, 1, 2, 3].map((d) => sl.filter((m) => m.userData.deel === d))];
+    return { plek: [cx, cz], kijk, F, deel: 0, delen: delen.map((d) => new Set(d)) };
+  }
+  schaduwDeel(N, meteen) {
+    const { R, scm, sch } = this,
+      wat = N.delen[N.deel];
+    if (meteen ? N.deel === 1 : N.deel) {
+      // bomen en losse dingen delen hun lijst met het gewone beeld, dat hem daarna dus opnieuw vult
+      this.G.bij(...N.plek, 0, 0, 0, true);
+      this.D.bij(...N.plek, 0, 0, 0, 1, true);
+      for (const [m, b] of this.sl) m.visible = b.n > 0;
+      this.laatst[0] = 1e9;
+    }
+    const was = sch.children.map((m) => m.visible);
+    for (const m of sch.children) {
+      if (!wat.has(m)) m.visible = false;
+      else m.userData.kies?.(N.F);
+    }
+    R.setRenderTarget(this.rtN);
+    if (!N.deel) {
+      R.setClearColor(0xffffff, 1);
+      R.clear();
+    }
+    // de kleinste randjes geven geen schaduw die je ziet, en als het druk is zijn de grote vlakken genoeg
+    const druk = this.G.krap < 1,
+      terug = this.W.even(this.cam.position, (u, d) => (druk && d > 25 ? u.nl : u.ng));
+    R.render(sch, scm);
+    terug();
     R.setRenderTarget(null);
-    this.schp = [cx, cz];
-    this.laatst[0] = 1e9;
-    return true;
+    sch.children.forEach((m, i) => (m.visible = was[i]));
+    N.deel++;
   }
   /** vast: precies zoveel beeldpunten per punt, voor een foto */
   maat(b, h, dpr, vast) {
@@ -743,10 +812,22 @@ export class Motor {
     if (this.s.kub && v.spiegelt !== false) {
       this.kubus ||= new Kubus(this, this.s.kub > 1 ? 256 : 128);
       U.tKubus.value = null;
-      this.kubus.teken(p, this.s.kub);
+      // is het druk, dan niet in hetzelfde beeld als een stuk schaduw; de spiegeling loopt dan heel even achter
+      if (!this.kubus.klaar || !this.schBezig || this.G.krap === 1) this.kubus.teken(p, this.s.kub);
       U.tKubus.value = this.kubus.rt.texture;
       v.U.uKubus.value = 1;
     }
+  }
+  /** lente, zomer, herfst of winter, zie seizoen.js; de plaatjes van verre bomen horen daarbij */
+  seizoen(naam) {
+    const S = SEIZOENEN[naam];
+    if (!S || naam === this.jaar) return;
+    const was = this.jaar;
+    this.jaar = naam;
+    this.U.uJaar.value.set(...S);
+    if (this.G?.rt && (was || naam !== 'zomer')) this.G.tekenPlaatjes(this.R);
+    this.laatst[0] = 1e9;
+    this.belVers = true;
   }
   /** binnen in een gebouw met een eigen wereld: alleen die tekenen. zaal = { sc, bij(oog) } */
   tekenZaal(x, y, z, kijk, hoogte, dt, o) {
@@ -787,10 +868,12 @@ export class Motor {
     cam.updateProjectionMatrix();
     U.uOog.value.copy(cam.position);
     this.R.info.reset();
+    this.schBezig = false;
     if (this.s.sch) {
       U.uNab.value.w = y < 45 ? 1 : 0;
       if (y < 45) this.tekenSchaduw();
     }
+    this.blik.zet(cam, this.s.ver);
     for (const q of this.leven) q.bij(cam.position, this.s.kr);
     this.buiten?.bij(cam.position, this.verBlok);
     this.noord?.tik(cam.position, this.verBlok);
@@ -799,7 +882,12 @@ export class Motor {
       vh = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect);
     let dk = Math.abs(((((kijk - l[2] + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI);
     const hh = this.hh;
-    if (Math.hypot(x - l[0], z - l[1]) > 1.6 + hh * 0.05 || Math.abs(y - l[3]) > 1.5 + hh * 0.08 || dk > 0.14) {
+    if (
+      Math.hypot(x - l[0], z - l[1]) > 1.6 + hh * 0.05 ||
+      Math.abs(y - l[3]) > 1.5 + hh * 0.08 ||
+      dk > 0.14 ||
+      this.G.vol
+    ) {
       const ho = Math.min(3.1, vh + 0.24 + Math.abs(hoogte) * 0.5),
         c = Math.cos(ho),
         kx = -Math.sin(kijk),
@@ -807,15 +895,16 @@ export class Motor {
       // van boven gezien ligt ook wat achter je voeten staat in beeld
       const alles = Math.abs(hoogte) > 0.9 || (hoogte < -0.25 && y > 12);
       this.G.bij(x, z, kx, kz, c, alles, hh);
-      this.D.bij(x, z, kx, kz, c, this.s.kr, alles, hh);
-      this.W.zicht(cam.position, this.verBlok, this.s.fijn, this.s.grof);
+      this.D.bij(x, z, kx, kz, c, this.s.kr * (0.5 + 0.5 * this.G.krap), alles, hh);
+      // is het druk, dan gaan ook huizen eerder naar het lichtere model, zie telling() in groen.js
+      this.W.zicht(cam.position, this.verBlok, this.s.fijn * this.G.krap, this.s.grof * this.G.krap);
       this.laatst = [x, z, kijk, y];
     }
     const zs = Math.max(
       0,
       -Math.sin(kijk) * Math.cos(hoogte) * zon.x + Math.sin(hoogte) * zon.y - Math.cos(kijk) * Math.cos(hoogte) * zon.z,
     );
-    U.uGloed.value = zs * this.zonzicht(x, y, z, dt);
+    U.uGloed.value = zs * this.zonzicht(x, y, z, dt) * (1 - U.uRegen.value);
     cam.updateProjectionMatrix();
     U.uStraal.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert();
     U.uRuis.value = this.B.n % 64;
@@ -831,6 +920,7 @@ export class Motor {
     this.R.setRenderTarget(doel);
     this.R.clear(true, true, false);
     this.R.render(this.sc, cam);
+    this.G.telling(this.R.info.render.triangles, this.s.max);
     this.B.eind(cam);
     cam.updateProjectionMatrix();
     this.belichting(dt);

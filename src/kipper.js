@@ -27,6 +27,7 @@ export class Kipper extends Maaier {
     this.gelost = 0; // hoeveel er op de hoop ligt
     this.kiep = 0;
     this.vrachten = 0; // sinds het begin
+    this.los = HOOP;
     this.vorm = [
       ...rondom([
         [-1.08, -2.65],
@@ -58,11 +59,14 @@ export class Kipper extends Maaier {
     W.deel('vracht', terug(this.vracht, 0, vloer));
     this.cilinder = groep(W.g, cilinder[0][0], 0, cilinder[0][1]);
     W.deel('cilinder', this.cilinder);
-    this.wielen = [1, -1].map((s) => {
-      const g = groep(W.g, 0, y * s, r);
-      if (s < 0) g.rotation.y = Math.PI;
-      return { g, m: W.deel('karwiel', g), k: -s / r };
-    });
+    // de gele kipper heeft twee assen, zie gelekipper.js
+    this.wielen = (model.assen || [0]).flatMap((as) =>
+      [1, -1].map((s) => {
+        const g = groep(W.g, as, y * s, r);
+        if (s < 0) g.rotation.y = Math.PI;
+        return { g, m: W.deel('karwiel', g), k: -s / r };
+      }),
+    );
     // de hoop ligt stil, dus zonder eigen nummer
     this.H = new Voertuig(M, model, 0);
     M.voertuigen.add(this.H.g);
@@ -95,8 +99,8 @@ export class Kipper extends Maaier {
   waarom() {
     if (Math.abs(this.v) > 0.6) return 'stilstaan';
     if (!this.vol) return 'leeg';
-    if (this.M.bodem(...this.uit(HOOP, 0), this.h) !== WEIDE) return 'ver';
-    for (const v of [-2.3, -3, -3.8])
+    if (this.M.bodem(...this.uit(this.los, 0), this.h) !== WEIDE) return 'ver';
+    for (const v of [this.los + 0.7, this.los, this.los - 0.8])
       for (const l of [-1, 0, 1]) if (this.M.vast(...this.uit(v, l), this.h)) return 'geenplek';
     return null;
   }
@@ -119,12 +123,12 @@ export class Kipper extends Maaier {
   }
   /** ligt de hoop nog achter de bak? */
   vlakbij() {
-    const [x, z] = this.uit(HOOP, 0);
+    const [x, z] = this.uit(this.los, 0);
     return Math.hypot(x - this.hoop.x, z - this.hoop.z) < 1.2;
   }
   /** hier komt een nieuwe hoop, de vorige is dan weg */
   leg() {
-    const [x, z] = this.uit(HOOP, 0);
+    const [x, z] = this.uit(this.los, 0);
     this.hoop = { x, z, kijk: this.kijk, y: this.M.ophoging?.(x, z, this.h) || 0 };
     this.gelost = 0;
     this.H.sprong = true;

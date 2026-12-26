@@ -245,6 +245,10 @@ if (mob) {
   await druk('Tab');
   await focus('#kwal input:checked');
   await druk('Tab');
+  await focus('#jaar input:checked');
+  await druk('Tab');
+  await focus('#weer input:checked');
+  await druk('Tab');
   await focus('#taal input:checked');
   await druk('Tab');
   await focus('#gevoel');

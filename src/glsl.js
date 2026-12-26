@@ -1,4 +1,6 @@
 // Gedeelde GLSL: licht, schaduw, nevel en kleurafwerking (zelfde kleurtabel als de Blender-beelden)
+import { WEER } from './regen.js';
+
 export const KOP = `precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler3D;precision highp sampler2DShadow;`;
 export const LICHT = `
   uniform sampler2D tS,tAO,tB,tRuis,tHemel;
@@ -12,6 +14,7 @@ export const LICHT = `
   uniform vec2 uVer;
   uniform float uTijd,uRuis;
   uniform vec2 uBel;
+  uniform vec4 uJaar; // hoeveel lente, herfst en sneeuw, en hoe kaal de bomen zijn, zie seizoen.js
   // uVlieg: vanuit de lucht gezien (0..1), 1 / zichtafstand, hoogte boven de kronen; w = voertuigschaduw aan
   uniform vec4 uVlieg;
   uniform sampler2DShadow tVoer;
@@ -21,8 +24,7 @@ export const LICHT = `
   float ign(vec2 p){
     return fract(52.9829189*fract(dot(floor(p),vec2(.06711056,.00583715)))+uRuis*.61803399);
   }
-  // zon op 22 graden hoogte: warm, maar geen zonsondergang (even helder als het licht waarmee de kaarten zijn gemaakt)
-  const vec3 EZ=vec3(9.3,7.7,5.9);
+  ${WEER}
   // blad en gras zijn grijzer dan je denkt: gemeten op de luchtfoto is er veel meer blauw in het groen
   vec3 echtgroen(vec3 c){
     return mix(vec3(dot(c,vec3(.30,.60,.10))),c,vec3(.72,.72,.80))*vec3(.98,1.,1.02);
@@ -38,7 +40,7 @@ export const LICHT = `
   }
   vec3 omgeving(vec3 n){
     vec3 q=n*n;
-    return q.x*(n.x>0.?vec3(1.18,1.35,1.50):vec3(2.30,2.30,2.20))+q.y*(n.y>0.?vec3(1.92,2.17,2.70):vec3(1.12,1.12,.72))+q.z*(n.z>0.?vec3(1.68,1.81,1.80):vec3(1.15,1.32,1.50));
+    return grauw(q.x*(n.x>0.?vec3(1.18,1.35,1.50):vec3(2.30,2.30,2.20))+q.y*(n.y>0.?vec3(1.92,2.17,2.70):vec3(1.12,1.12,.72))+q.z*(n.z>0.?vec3(1.68,1.81,1.80):vec3(1.15,1.32,1.50)));
   }
   // strooilicht op een plek: aandeel per richting (O N W Z, op, neer) ten opzichte van open veld, met kleur
   void plek(vec3 p,out vec4 a,out vec4 b){
@@ -55,7 +57,7 @@ export const LICHT = `
   }
   vec3 omgevingp(vec3 n,vec4 a,vec4 b){
     vec3 q=n*n;
-    return (q.x*(n.x>0.?vec3(1.18,1.35,1.50)*a.x:vec3(2.30,2.30,2.20)*a.z)+q.y*(n.y>0.?vec3(1.92,2.17,2.70)*b.x:vec3(1.12,1.12,.72)*b.y)+q.z*(n.z>0.?vec3(1.68,1.81,1.80)*a.w:vec3(1.15,1.32,1.50)*a.y))*vec3(mix(1.,b.z,.65),1.,mix(1.,b.w,.65));
+    return grauw((q.x*(n.x>0.?vec3(1.18,1.35,1.50)*a.x:vec3(2.30,2.30,2.20)*a.z)+q.y*(n.y>0.?vec3(1.92,2.17,2.70)*b.x:vec3(1.12,1.12,.72)*b.y)+q.z*(n.z>0.?vec3(1.68,1.81,1.80)*a.w:vec3(1.15,1.32,1.50)*a.y))*vec3(mix(1.,b.z,.65),1.,mix(1.,b.w,.65)));
   }
   float gebouwschaduw(vec3 p,vec3 n){
     vec3 q=p+n*.5;
@@ -67,24 +69,24 @@ export const LICHT = `
     float h=(p.y-4.5)/3.5;
     if(buiten(kuv(p.xz)))return 1.;
     float t=textureLod(tZV,vec3(kuv(p.xz),(clamp(h,0.,4.)+.5)*.2),0.).r;
-    return mix(t,1.,clamp((p.y-18.5)/3.5,0.,1.));
+    return mix(t,1.,max(clamp((p.y-18.5)/3.5,0.,1.),uJaar.w*.7));
   }
   float boomschaduw(vec3 p){
     vec2 g=p.xz-uZon.xz/uZon.y*max(p.y,0.);
     vec2 u=kuv(g);
-    return buiten(u)?1.:textureLod(tB,u,0.).r;
+    return buiten(u)?1.:mix(textureLod(tB,u,0.).r,1.,uJaar.w*.7);
   }
   vec3 lucht(vec3 d,float lod){
     float el=asin(clamp(d.y,-1.,1.));
     vec2 u=vec2(.5-atan(-d.z,d.x)*.1591549,(.5-el*PI1)*1.861818);
-    return textureLod(tHemel,u,lod).rgb;
+    return wolken(textureLod(tHemel,u,lod).rgb,d);
   }
   // uBel: belichting (x) en dezelfde stap voor de lucht, die al in beeldkleur staat (y)
   vec3 hem(vec3 c){
     return pow(max(c,vec3(0.)),vec3(uBel.y));
   }
   vec3 afwerking(vec3 c){
-    c=max(c*uBel.x,vec3(1e-6));
+    c=max(c*uBel.x*mix(vec3(1.),vec3(.95,.99,1.07),uJaar.z),vec3(1e-6));
     // een oog en een camera halen de schaduwen op: donker krijgt meer licht, de zonkant blijft zoals hij is
     c*=1.+.75*(1.-smoothstep(-6.,-.5,log2(dot(c,vec3(.2126,.7152,.0722)))));
     vec3 t=clamp((log2(c)+9.)/15.,0.,1.);
@@ -99,7 +101,8 @@ export const LICHT = `
   vec3 nevel(vec3 c,vec3 p){
     float d=distance(p,uOog);
     float f=(1.-exp(-max(d-uNevel.z,0.)/uNevel.x))*uNevel.y*(12./max(uOog.y,12.));
-    return mix(c,vec3(.97,.875,.77),f);
+    if(uRegen>0.)f=mix(f,.62*(1.-exp(-d/520.))*mix(1.,.3,smoothstep(15.,110.,uOog.y)),uRegen);
+    return mix(c,mix(vec3(.97,.875,.77),vec3(.62,.66,.70),uRegen),f);
   }
   vec3 horizon(vec3 k,vec3 p){
     vec3 v=p-uOog;
@@ -181,5 +184,24 @@ export const LAND = `
   vec2 landuv(vec2 p){
     vec2 d=p-uLand.xy;
     return vec2(d.x*uLand.z+d.y*uLand.w,d.x*uLand.w-d.y*uLand.z)*uLandM.xy+.5;
+  }
+`;
+/** beton: de onderkant van een viaduct uit liggers naast elkaar, en vochtstrepen op een muur. Heeft tRuis nodig */
+export const BETON = `
+  // p = plek in meters, x dwars op de liggers en y erlangs; geeft hoe licht het beton is
+  float liggers(vec2 p){
+    float k=p.x/1.2,n=floor(k),d=(k-n-.5)*1.2,f=fwidth(p.x)+.004,
+      naad=smoothstep(.022+f,.022,.6-abs(d))*min(1.,.055/f),
+      tint=.90+.20*fract(sin(n*12.9898+4.1)*43758.5453),
+      wolk=texture(tRuis,p*vec2(.23,.11)).r,poeder=texture(tRuis,p*vec2(1.7,1.1)).g,
+      // langs de naden trekt vocht door het beton, op sommige plekken meer dan op andere
+      nat=smoothstep(.34,.0,.6-abs(d))*smoothstep(.46,.72,texture(tRuis,vec2(n*.37,p.y*.045)).r);
+    return tint*(.78+.44*wolk)*mix(1.,.86+.28*poeder,smoothstep(.35,.03,f))*(1.-.34*nat)*(1.-.72*naad);
+  }
+  // u = langs de muur, h = hoogte boven de grond, top = bovenkant
+  float betonmuur(float u,float h,float top){
+    float streep=texture(tRuis,vec2(u*.42,h*.035)).r,wolk=texture(tRuis,vec2(u,h)*.13).r,
+      f=fwidth(u)+fwidth(h)+.004,naad=max(smoothstep(.012+f,.012,abs(fract(u/2.4)-.5)*2.4),smoothstep(.012+f,.012,abs(fract(h/1.25)-.5)*1.25))*min(1.,.03/f);
+    return (.84+.32*wolk)*mix(1.,.62+.55*streep,smoothstep(-.5,top,h))*mix(.72,1.,smoothstep(0.,.9,h))*(1.-.35*naad);
   }
 `;
