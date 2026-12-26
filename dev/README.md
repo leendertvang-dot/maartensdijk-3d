@@ -28,6 +28,10 @@ De werkplaats gebruikt geen opgeslagen spelvoortgang.
 ## Controleren
 
 Installeer zo nodig Chromium met `npx playwright install chromium`.
+Voer `node dev/controle.mjs` uit om de werkplaats te bundelen en de drie onderstaande tests te draaien.
+De controle stopt bij de eerste fout en schrijft niets naar public.
+
+Met `node dev/tabbladen.mjs` controleer je gelijktijdig opslaan en verwijderen in twee tabbladen.
 De opdracht `node dev/test.mjs` test de bediening met vervangers voor motor, rit en fiets.
 Met `node dev/modellen.mjs` test je per werktuig 100 animatiestappen met de echte modelbestanden.
 Start voor de echte 3D-proef eerst de werkplaats en voer in een tweede terminal `node dev/dorp.mjs` uit.
