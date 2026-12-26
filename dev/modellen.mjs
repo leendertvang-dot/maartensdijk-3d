@@ -34,6 +34,27 @@ for (const item of werktuigen) {
     standen.add(stand.join(','));
   }
   assert.ok(standen.size > 1, item.naam + ' beweegt niet');
+  const stil = bank.beeld(0, false);
+  const moment = w.draai;
+  assert.deepEqual(bank.beeld(1, false), stil);
+  assert.equal(w.draai, moment);
+  bank.draai(Math.PI / 2, 0);
+  assert.notDeepEqual(bank.beeld(0, false), stil);
+  const afstand = (p) => Math.hypot(p.x - w.x, p.z - w.z, p.y - w.h - 1);
+  for (const [factor, grens] of [
+    [100, 24],
+    [0.001, 3],
+  ]) {
+    bank.zoom(factor);
+    assert.ok(Math.abs(afstand(bank.beeld(0, false)) - grens) < 1e-6);
+  }
+  bank.weg();
+  assert.equal(bank.actief, false);
+  const aantal = M.leven.length;
+  await bank.zet(item, { x: 20, z: 30, kijk: 0 });
+  assert.equal(M.leven.length, aantal);
+  assert.equal(w.W.g.visible, true);
+  assert.ok(Math.abs(afstand(bank.beeld(0, false)) - 8) < 1e-6);
   bank.weg();
   assert.equal(w.W.g.visible, false);
   console.log(item.naam, 'geslaagd');
