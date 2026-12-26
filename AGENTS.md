@@ -105,6 +105,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                                   |
 | `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                                       |
 | `racescherm.js`             | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                                              |
+| `progressie.js`             | Geld, missies en eigen voertuigen; de bedragen staan bovenaan                                                      |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar                                   |
 | `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                                                  |
 | `valscherm.js`              | Het doek en de lijnen van de parachute, in code gemaakt                                                            |
