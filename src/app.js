@@ -42,6 +42,7 @@ import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
+import { Kantinebezoek } from './kantinebezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
 import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
@@ -1095,6 +1096,7 @@ function huizenAan() {
   erbij(Sporthalbezoek, $('#k_sporthal'));
   erbij(Brandweerbezoek, $('#k_brandweer'));
   erbij(Maartenbezoek, $('#k_maarten'));
+  erbij(Kantinebezoek, $('#k_kantine'));
   erbij(Grapbezoek, $('#k_grap'));
 }
 function huisUit() {
@@ -2861,6 +2863,9 @@ function leef(dt) {
       },
       get MK() {
         return HZ.find((h) => h instanceof Maartenbezoek);
+      },
+      get KN() {
+        return HZ.find((h) => h instanceof Kantinebezoek);
       },
       get BW() {
         return HZ.find((h) => h instanceof Brandweerbezoek);
