@@ -23,6 +23,9 @@ een geclaimde taak eruit:
   gekleurd en vallend blad in de herfst, kale takken en sneeuw op daken, gras en straat in de winter. De zomer is het beeld dat er
   al was (Claude). Bestanden: `src/seizoen.js`, `src/neerslag.js`, `src/groen.js`, `src/wereld.js`, `src/omgeving.js`,
   `test/seizoen.mjs`.
+- `Aan het werk` (Claude, branch `claude/regen`, sinds 26-12-2026) **Regen.** Kies bij Instellingen droog of regen: een grijze
+  lucht, vallende druppels, natte straten met plassen die spiegelen, en het geluid van regen. De stand van de zon hoort bij de
+  dag-nachtcyclus en blijft zoals hij is. Bestanden: `src/regen.js`, `src/neerslag.js`, `src/glsl.js`.
 - `Nieuw` **Seizoenen vanzelf laten wisselen.** Nu kiest de speler zelf. Laat het seizoen meelopen met de spelprogressie en de
   dag-nachtcyclus als die er zijn. Bestanden: `src/seizoen.js`, `src/app.js`.
 
@@ -375,9 +378,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/autos-echt`, sinds 26-12-2026) **Auto's in het dorp echter.** De spiegeling in ruiten en
   dak is gerafeld, naden en lampranden zijn dikke zwarte lijnen, en in de schaduw van een boom lijken auto's te zweven.
   Bestanden: `src/dingen.js`, `test/lak.mjs`.
-- `Aan het werk` (Claude, branch `claude/druk-bomen`, sinds 26-12-2026) **Druk verkeer onder de driehoekengrens.** Op de
-  Dorpsweg staan er met verkeer in beeld vaak 452.000 tot 455.000 driehoeken, boven de grens van 450.000. Laat bomen dan iets
-  eerder naar het lichtere model gaan. Bestanden: `src/groen.js`, `src/motor.js`.
+- `Afgerond` **Druk verkeer onder de driehoekengrens.** Op de Dorpsweg stonden er met verkeer in beeld vaak meer dan 450.000
+  driehoeken. Wordt het op Normaal te druk, dan gaan bomen en struiken stapje voor stapje iets eerder naar hun lichtere model,
+  en later langzaam terug (Claude). Bestanden: `src/groen.js`, `src/motor.js`, `test/drukte.mjs`.
 - `Aan het werk` (Claude, branch `claude/app-kaart`, sinds 26-12-2026) **App opsplitsen: de kaart.** Haal de grote kaart uit
   `src/app.js` naar een eigen bestand. Het spel verandert niet.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.

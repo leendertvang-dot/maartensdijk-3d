@@ -39,6 +39,7 @@ export const STAND = {
     sch: 1536,
     gras: 0.75,
     kr: 0.95,
+    max: 445000, // driehoeken in beeld; daarboven gaan bomen eerder naar het lichtere model
     ver: 650,
     fijn: 90,
     grof: 210,
@@ -832,7 +833,12 @@ export class Motor {
       vh = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect);
     let dk = Math.abs(((((kijk - l[2] + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI);
     const hh = this.hh;
-    if (Math.hypot(x - l[0], z - l[1]) > 1.6 + hh * 0.05 || Math.abs(y - l[3]) > 1.5 + hh * 0.08 || dk > 0.14) {
+    if (
+      Math.hypot(x - l[0], z - l[1]) > 1.6 + hh * 0.05 ||
+      Math.abs(y - l[3]) > 1.5 + hh * 0.08 ||
+      dk > 0.14 ||
+      this.G.vol
+    ) {
       const ho = Math.min(3.1, vh + 0.24 + Math.abs(hoogte) * 0.5),
         c = Math.cos(ho),
         kx = -Math.sin(kijk),
@@ -864,6 +870,7 @@ export class Motor {
     this.R.setRenderTarget(doel);
     this.R.clear(true, true, false);
     this.R.render(this.sc, cam);
+    this.G.telling(this.R.info.render.triangles, this.s.max);
     this.B.eind(cam);
     cam.updateProjectionMatrix();
     this.belichting(dt);
