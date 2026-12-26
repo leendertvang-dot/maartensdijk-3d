@@ -67,6 +67,7 @@ try {
   }
   await p.fill('#notitie', 'Boom bij het kruispunt');
   await p.click('#markeer');
+  await p.waitForSelector('#punten button');
   await p.reload();
   await p.selectOption('#plek', '1');
   const opPlek = (x, z) =>
@@ -102,6 +103,7 @@ try {
   await p.click('#punten button:first-child');
   await opPlek(plekken[0].x, -plekken[0].y);
   await p.click('#punten button:last-child');
+  await p.waitForSelector('#punten button', { state: 'detached' });
   await p.reload();
   await p.waitForSelector('fieldset:enabled');
   assert.equal(await p.locator('#punten button').count(), 0);
