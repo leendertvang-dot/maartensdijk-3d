@@ -56,6 +56,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `den.js`                    | De grove den in de bossen buiten het dorp, in code gemaakt; weet niets van beeld                                   |
 | `struiken.js`               | De struiken in tuinen en bossen buiten het dorp, per vak berekend uit de kaart; weet niets van beeld               |
 | `bosbodem.js`               | Varens, stammen, stronken en takken in het bos buiten het dorp, per vak berekend zoals de struiken                 |
+| `kaart.js`                  | De grote kaart: schuiven, zoomen, een plek kiezen en erheen gaan                                                   |
 | `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                                          |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                                           |
 | `torenklok.js`              | De wijzers op de Dorpskerk, op de echte tijd                                                                       |
@@ -64,6 +65,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `neerslag.js`               | Vlokken, vallend blad en bloesem rond de kijker                                                                    |
 | `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                                            |
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                                                |
+| `autovlek.js`               | De donkere plek onder geparkeerde en rijdende auto's                                                               |
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                                             |
 | `samenspel.js`              | Samen spelen via internet: jouw plek de lijn op, de anderen in beeld                                               |
 | `samen.js`                  | Kamercodes, berichten nakijken en vloeiend volgen; weet niets van internet of beeld                                |
@@ -344,8 +346,10 @@ Een huis aanpassen gaat zo:
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
 - `node test/leven.mjs` telt in het echte spel, met al het verkeer erbij, of er niet te veel driehoeken in beeld staan, en
   vergelijkt het beeld met en zonder het overslaan van wat je niet ziet.
-- `node test/drukte.mjs` laat verkeer over de Dorpsweg rijden en telt of het beeld op Normaal onder de grens blijft.
+- `node test/kaart.mjs` zoomt, sleept en knijpt op de grote kaart, en gaat met een tik en een bord ergens heen.
 - `node test/seizoen.mjs` kiest elk seizoen, telt de driehoeken in de winter en kijkt of de zomer daarna precies terugkomt.
+- `node test/scherp.mjs` kijkt of het beeld scherp blijft als je stilstaat.
+- `node test/drukte.mjs` laat verkeer over de Dorpsweg rijden en telt of het beeld op Normaal onder de grens blijft.
 - `node test/mensen.mjs` laat in vijf straten mensen lopen: blijven ze op de stoep, wachten ze voor auto's en gaan ze voor je
   opzij? Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.

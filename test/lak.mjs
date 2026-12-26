@@ -6,6 +6,7 @@ import { gunzipSync } from 'zlib';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { strak } from '../src/dingen.js';
+import { autovlek } from '../src/autovlek.js';
 
 const map = new URL('../public/data/', import.meta.url),
   { mesh } = JSON.parse(fs.readFileSync(new URL('model.json', map))),
@@ -27,6 +28,15 @@ for (const naam in mesh) {
   g.setAttribute('position', lees(Int16Array, 8, 3, 0));
   g.setAttribute('a_n', lees(Int8Array, 16, 4, 8, true));
   g.setAttribute('a_k', lees(Uint8Array, 16, 4, 12, true));
+  // de donkere plek eronder is zo groot als de auto zelf, en er zijn er evenveel als er auto's in beeld zijn
+  const auto = new T.Mesh(new T.InstancedBufferGeometry()),
+    vlek = autovlek(auto, g, new T.InstancedBufferAttribute(new Float32Array(12), 4)),
+    { z: half, w: breed } = vlek.material.uniforms.uMaat.value;
+  assert.ok(half > 1.6 && half < 3.2 && breed > 0.7 && breed < 1.2, `${naam}: plek van ${half} bij ${breed}`);
+  auto.geometry.instanceCount = 2;
+  vlek.onBeforeRender();
+  assert.equal(vlek.geometry.instanceCount, 2);
+  assert.equal(vlek.parent, auto, 'De plek hoort bij de auto en verdwijnt samen');
   const p = g.attributes.position,
     oud = Array.from({ length: n }, (_, i) => richting(g.attributes.a_n, i));
   strak(g);
