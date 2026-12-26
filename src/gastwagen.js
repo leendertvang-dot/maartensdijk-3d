@@ -101,8 +101,8 @@ export class Gastwagens {
   tik(nu, verstop) {
     let i = 0;
     for (const [id, w] of this.G) {
-      w.nummer(NRS[i++ % NRS.length]);
       if (!w.er) continue;
+      w.nummer(NRS[i++]);
       w.volg(nu, this.gast(id));
       if (verstop && w.zichtbaar) w.toon(false);
     }
@@ -116,6 +116,10 @@ export class Gastwagens {
       if (w.W.g.visible) L.push({ x, z, kijk: w.kijk, v: 0, maat: MAAT });
     }
     this.schaduw.zet(L, oog);
+  }
+  /** nummers die nog vrij zijn, voor de werktuigen */
+  get vrij() {
+    return NRS.slice([...this.G.values()].filter((w) => w.er).length);
   }
   dingen() {
     return [...this.G.values()].flatMap((w) => (w.W.g.visible ? w.dingen() : []));

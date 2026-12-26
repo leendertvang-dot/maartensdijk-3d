@@ -180,14 +180,15 @@ export class BuitenVerkeer {
     const buiten = this.M.buitenRand(oog.x, oog.z, 60),
       rij = this.stukken.map((a) => [Math.hypot(a.x - oog.x, a.z - oog.z, oog.y), a]).sort((p, q) => p[0] - q[0]);
     rij.forEach(([d, a], i) => {
+      const ziet = this.M.blik.ziet(a.x, (a.y || 0) + 1, a.z, 4);
       a.nr = (buiten && NRS[i]) || 19;
       if (a.fiets) {
         a.fiets.U.uNr.value = a.nr;
-        a.g.visible = d < 420 * f;
+        a.g.visible = ziet && d < 420 * f;
       } else {
         a.auto.nummer(a.nr);
         a.g.visible = true;
-        a.auto.bij(d, f);
+        a.auto.bij(ziet ? d : Infinity, f);
       }
     });
     this.schaduw.zet(this.stukken, oog);

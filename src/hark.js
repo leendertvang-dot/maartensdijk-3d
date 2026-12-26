@@ -2,7 +2,6 @@
 // zoals bij de maaier, alleen klappen hier twee armen uit. Wat er met het gras gebeurt staat in land.js.
 import * as T from 'three';
 import { rondom } from './kar.js';
-import { CEL } from './land.js';
 import { groep, Maaier } from './maaier.js';
 import { Snippers } from './snippers.js';
 import { Voertuig } from './voertuig.js';
@@ -74,25 +73,17 @@ export class Hark extends Maaier {
     const k = 1 + (this.model.breed / 2 / SMAL - 1) * zacht(v);
     this.kar.omtrek = this.vorm.map(([a, b]) => [a * k, b]);
   }
-  /** in stukjes van een kwart meter, anders komen er bij trage beelden gaten in de rij */
   werk(was, nu) {
     const { land } = this,
-      mix = ([a, b], [c, d], t) => [a + (c - a) * t, b + (d - b) * t],
-      lijn = (t) => [mix(was[0], nu[0], t), mix(was[1], nu[1], t)],
-      n = Math.ceil(Math.max(...[0, 1].map((k) => Math.hypot(nu[k][0] - was[k][0], nu[k][1] - was[k][1]))) / (CEL / 2));
-    let som = 0;
-    for (let i = 0; i < n; i++) {
-      const tot = lijn((i + 1) / n),
-        [[ax, az], [bx, bz]] = tot,
-        // de rij ligt recht achter het midden van de rotors
-        achter = (this.model.rotor[0] - this.model.rij) / this.model.breed,
-        op = land.raap(lijn(i / n), tot);
-      som += op;
-      if (op || this.over)
-        this.over = land.leg(op + this.over, (ax + bx) / 2 - (bz - az) * achter, (az + bz) / 2 + (bx - ax) * achter);
+      // de rij ligt recht achter het midden van de rotors
+      achter = (this.model.rotor[0] - this.model.rij) / this.model.breed,
+      { som, over } = land.veeg(was, nu, achter, this.over);
+    this.over = over;
+    if (som) {
+      land.opWerk?.('veeg', was, nu, achter);
+      // voor de teller op het erf: vierkante meters waar echt gras lag
+      this.geharkt += this.model.breed * Math.hypot(nu[0][0] - was[0][0], nu[0][1] - was[0][1]);
     }
-    // voor de teller op het erf: vierkante meters waar echt gras lag
-    if (som) this.geharkt += this.model.breed * Math.hypot(nu[0][0] - was[0][0], nu[0][1] - was[0][1]);
     return som / 100;
   }
   plaats() {

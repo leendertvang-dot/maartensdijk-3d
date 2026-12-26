@@ -161,17 +161,23 @@ export class Maaiklus {
     this.verder(dt);
     if ((this.wacht -= dt) > 0) return;
     this.wacht = 0.4;
-    if (W.trekker || this.af) this.meet();
+    if (W.trekker || this.af || this.land.hulp) this.meet();
     if (W.trekker) $('#d_laad').classList.toggle('in', W.wil);
   }
   /** is alles gemaaid, dan groeit het gras terug */
   verder(dt) {
-    if (!this.af && this.deel > KLAAR && this.W.gemaaid) {
+    const { land, W } = this;
+    if (!this.af && this.deel > KLAAR && (W.gemaaid || land.hulp)) {
       this.af = true;
-      this.zeg('af');
+      if (W.trekker) this.zeg('af');
     }
-    if (!this.af || this.W.wil) return;
-    this.land.groei(dt * GROEI);
+    // hoort dit land bij de kamer van een ander, dan groeit het gras daar
+    if (!this.af || W.wil || land.gast) {
+      if (this.deel < 0.05) this.af = false;
+      return;
+    }
+    land.hulp = false;
+    land.groei(dt * GROEI);
     if (this.deel < 0.05) this.af = false;
   }
   /** is op deze plek nog werk? */
