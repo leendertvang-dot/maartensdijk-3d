@@ -1,0 +1,129 @@
+// De vier seizoenen: kiezen bij Instellingen, onthouden, en precies terug naar het beeld van de zomer.
+//   node test/seizoen.mjs     beelden komen in werk/seizoen_*.png
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { browser, luister, server, WERK } from './gereedschap.mjs';
+import { LOOF, SEIZOENEN, loofVan, seizoenVan } from '../src/seizoen.js';
+import { GRENS } from './zwaar.mjs';
+
+assert.equal(seizoenVan(new Date(2026, 11, 26)), 'winter');
+assert.equal(seizoenVan(new Date(2026, 1, 10)), 'winter');
+assert.equal(seizoenVan(new Date(2026, 2, 10)), 'lente');
+assert.equal(seizoenVan(new Date(2026, 6, 10)), 'zomer');
+assert.equal(seizoenVan(new Date(2026, 9, 10)), 'herfst');
+assert.equal(loofVan('laaneik eik5'), LOOF.eik);
+assert.equal(loofVan('conifeer'), LOOF.groen);
+assert.equal(loofVan('den'), LOOF.groen);
+assert.deepEqual(SEIZOENEN.zomer, [0, 0, 0, 0]);
+
+const s = await server(),
+  b = await browser(),
+  p = await (await b.newContext({ viewport: { width: 640, height: 360 } })).newPage();
+let fouten = 0;
+p.on('pageerror', () => fouten++);
+p.on('console', (m) => /THREE.WebGLProgram|INVALID_/.test(m.text()) && fouten++);
+luister(p);
+await p.addInitScript((zaad) => {
+  window.requestAnimationFrame = () => 0;
+  // elke keer hetzelfde toeval, anders rijdt het verkeer steeds ergens anders
+  Math.random = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647;
+  if (!localStorage.getItem('md_kw')) localStorage.setItem('md_kw', '"midden"');
+}, +process.env.ZAAD || 7);
+const open = async () => {
+  await p.goto(s.url + '#-20,-6,262');
+  await p.waitForFunction(() => window.__md?.M.G?.P && __md.M.compleet, null, {
+    timeout: 80000,
+    polling: 100,
+  });
+};
+await open();
+/** een beeld van deze plek: gemiddelde kleur van de onderste helft, en alle beeldpunten */
+const kijk = (naam) =>
+  p
+    .evaluate(
+      ([x, y, g]) => {
+        const { M } = __md,
+          gl = M.R.getContext();
+        M.U.uTijd.value = 5;
+        for (let i = 0; i < 6; i++) M.teken(x, 1.7, -y, (-g * Math.PI) / 180, 0, 0, { fov: 62 });
+        // kaal: zonder het verzachten van randen, want dat verschuift elk beeld een half beeldpunt
+        const BR = 320,
+          HO = 180,
+          rt = new M.B.rv.constructor(BR, HO),
+          d = new Uint8Array(BR * HO * 4),
+          som = [0, 0, 0];
+        M.cam.clearViewOffset();
+        M.cam.updateProjectionMatrix();
+        M.U.uRuis.value = 0;
+        // je ogen wennen aan sneeuw, dat telt hier niet mee
+        M.U.uBel.value.set(1, 1);
+        M.R.setRenderTarget(rt);
+        M.R.clear();
+        M.R.render(M.sc, M.cam);
+        M.R.readRenderTargetPixels(rt, 0, 0, BR, HO, d);
+        M.R.setRenderTarget(null);
+        rt.dispose();
+        // de onderste rijen komen eerst
+        for (let i = 0; i < d.length / 2; i++) if (i % 4 < 3) som[i % 4] += d[i] / (BR * HO * 0.5);
+        return { som, d: Array.from(d), foto: gl.canvas.toDataURL('image/png') };
+      },
+      [-20.5, -6, 262],
+    )
+    .then((r) => (writeFileSync(`${WERK}/seizoen_${naam}.png`, Buffer.from(r.foto.split(',')[1], 'base64')), r));
+/** kiezen zoals een speler dat doet */
+const kies = (naam) =>
+  p.evaluate((naam) => {
+    const r = document.querySelector(`[name=jaar][value=${naam}]`);
+    r.checked = true;
+    r.onchange();
+  }, naam);
+
+assert.equal(await p.evaluate(() => document.querySelector('[name=jaar]:checked').value), 'zomer');
+const beeld = { zomer: await kijk('zomer') };
+for (const naam of ['lente', 'herfst', 'winter']) {
+  await kies(naam);
+  assert.deepEqual(await p.evaluate(() => __md.M.U.uJaar.value.toArray()), SEIZOENEN[naam]);
+  beeld[naam] = await kijk(naam);
+}
+const licht = (n) => beeld[n].som.reduce((a, c) => a + c) / 3,
+  warm = (n) => beeld[n].som[0] - beeld[n].som[2];
+console.log(Object.fromEntries(Object.keys(beeld).map((n) => [n, beeld[n].som.map(Math.round).join()])));
+assert.ok(licht('winter') > licht('zomer') + 30, 'Er ligt geen sneeuw');
+assert.ok(warm('herfst') > warm('zomer') + 2, 'De herfst is niet warmer van kleur');
+
+// terug naar de zomer: hetzelfde beeld als eerst
+await kies('zomer');
+{
+  const nu = await kijk('zomer_terug');
+  let ver = 0;
+  for (let i = 0; i < nu.d.length; i++) ver = Math.max(ver, Math.abs(nu.d[i] - beeld.zomer.d[i]));
+  const gem = nu.d.reduce((a, c, i) => a + Math.abs(c - beeld.zomer.d[i]), 0) / nu.d.length;
+  console.log('verschil met de zomer van eerst', gem.toFixed(3), 'hoogstens', ver);
+  assert.ok(gem < 0.5, 'De zomer ziet er anders uit na de winter');
+}
+// de keuze blijft staan
+await kies('winter');
+await open();
+assert.deepEqual(
+  await p.evaluate(() => [document.querySelector('[name=jaar]:checked').value, __md.M.jaar, __md.M.U.uJaar.value.z]),
+  ['winter', 'winter', 1],
+);
+// de winter mag niet zwaarder zijn dan de zomer; alleen de vlokken komen erbij
+const tel = () =>
+  p.evaluate(() => {
+    const { M, V } = __md,
+      { info } = M.R;
+    for (let i = 0; i < 100; i++) V?.tik(0.05, null, [], []);
+    for (let i = 0; i < 3; i++) M.teken(-20.5, 1.68, 6, (-262 * Math.PI) / 180, 0.035, 0.03);
+    return info.render.triangles;
+  });
+const winter = await tel();
+await kies('zomer');
+const zomer = await tel();
+console.log('driehoeken in de winter', winter, 'en in de zomer', zomer);
+assert.ok(winter < GRENS && winter < zomer + 25000, 'Te veel driehoeken in de winter');
+assert.equal(fouten, 0);
+await b.close();
+s.stop();
+console.log('goed');
+process.exit(0);

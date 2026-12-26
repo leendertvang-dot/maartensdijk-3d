@@ -19,7 +19,15 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Codex, branch `codex/spelprogressie`, sinds 26-12-2026) **Spelprogressie: lopend beginnen, geld verdienen en voertuigen kopen.** Een nieuwe speler begint te voet zonder eigen voertuig. Verdien spelgeld met missies (bijvoorbeeld balen afleveren en landbouwklussen); toon beloning, saldo en voortgang. Maak een toegankelijke voertuigshop met prijzen, aankoopbevestiging en een overzicht van eigen voertuigen. Gekochte voertuigen blijven beschikbaar; voorkom dubbele missiebeloningen en bewaar saldo, bezit en voortgang. Zorg dat de eerste missies ook zonder eigen voertuig haalbaar zijn, bijvoorbeeld met een leenvoertuig. Stem af met bestaande landbouwmissies en beloningen; test mobiel en desktop.
 - `Aan het werk` (Codex, branch `codex/dag-nacht`, sinds 26-12-2026) **Dynamische dag-nachtcyclus met zon.** Voeg ochtend, middag, avond en nacht toe met een bewegende zon, geleidelijke overgangen, passende hemelkleuren, licht, schaduwen, zonsopkomst en zonsondergang. Zorg voor bruikbare nachtverlichting (straat- en voertuiglampen) en goede prestaties op mobiel en desktop.
-- `Aan het werk` (Claude, branch `claude/seizoenen`, sinds 26-12-2026) **Vier seizoenen: lente, zomer, herfst en winter.** Maak herkenbare seizoensvarianten met bloesem en fris groen, zomerse begroeiing, herfstkleuren en bladval, kale bomen en sneeuw in de winter. Pas licht, terrein en vegetatie aan; combineer met de dag-nachtcyclus zonder de speelbaarheid of prestaties te schaden. Maak seizoenen selecteerbaar en stem automatische wisseling af op de spelprogressie.
+- `Afgerond` **Vier seizoenen: lente, zomer, herfst en winter.** Kies bij Instellingen. Bloesem en fris groen in de lente,
+  gekleurd en vallend blad in de herfst, kale takken en sneeuw op daken, gras en straat in de winter. De zomer is het beeld dat er
+  al was (Claude). Bestanden: `src/seizoen.js`, `src/neerslag.js`, `src/groen.js`, `src/wereld.js`, `src/omgeving.js`,
+  `test/seizoen.mjs`.
+- `Aan het werk` (Claude, branch `claude/regen`, sinds 26-12-2026) **Regen.** Kies bij Instellingen droog of regen: een grijze
+  lucht, vallende druppels, natte straten met plassen die spiegelen, en het geluid van regen. De stand van de zon hoort bij de
+  dag-nachtcyclus en blijft zoals hij is. Bestanden: `src/regen.js`, `src/neerslag.js`, `src/glsl.js`.
+- `Nieuw` **Seizoenen vanzelf laten wisselen.** Nu kiest de speler zelf. Laat het seizoen meelopen met de spelprogressie en de
+  dag-nachtcyclus als die er zijn. Bestanden: `src/seizoen.js`, `src/app.js`.
 
 - `Afgerond` **Easter egg: op de koffie bij familie Van Ginkel (prio 1, hoogste prioriteit).** Laat de speler aanbellen bij een woning, gastvrij binnenkomen, een kop koffie en een slagroomgebakje krijgen en gezellig aan tafel zitten. Voeg een korte grappige begroeting en passende animaties toe. Laat de beheerder de locatie privé bepalen; publiceer geen echt privéadres of herleidbare locatie in de repository of speldata. Gebruik zo nodig een fictieve woning.
   Gebouwd in een verzonnen huisje in het open land ten noorden van het dorp. De gastheer heeft geen naam en het huis
@@ -368,6 +376,9 @@ een geclaimde taak eruit:
   €250 en mag daarna niets meer lenen. De trekker kost €350 en geen andere missie levert geld op, dus trekker, helikopter,
   F-35 en Chinook zijn dan voorgoed dicht. Laat elke volgende baal geld opleveren, of laat de trekker te leen. Overleg met wie
   Spelprogressie heeft. Bestanden: `src/progressie.js`, `test/progressie.mjs`.
+- `Aan het werk` (Claude, branch `claude/autos-echt`, sinds 26-12-2026) **Auto's in het dorp echter.** De spiegeling in ruiten en
+  dak is gerafeld, naden en lampranden zijn dikke zwarte lijnen, en in de schaduw van een boom lijken auto's te zweven.
+  Bestanden: `src/dingen.js`, `test/lak.mjs`.
 - `Aan het werk` (Claude, branch `claude/druk-bomen`, sinds 26-12-2026) **Druk verkeer onder de driehoekengrens.** Op de
   Dorpsweg staan er met verkeer in beeld vaak 452.000 tot 455.000 driehoeken, boven de grens van 450.000. Laat bomen dan iets
   eerder naar het lichtere model gaan. Bestanden: `src/groen.js`, `src/motor.js`.

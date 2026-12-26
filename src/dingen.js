@@ -1,6 +1,7 @@
 // Auto's, lantaarns, borden, banken, koeien; lucht, water en zonnegloed
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { JAAR } from './seizoen.js';
 import { reik, vooraan } from './groen.js';
 const RUW = (v, f, U, x = {}) =>
   new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: f, uniforms: U, ...x });
@@ -45,6 +46,7 @@ const frag =
   KOP +
   LICHT +
   VLAKTE +
+  JAAR +
   `
     in vec3 vP,vN,vK;
     in vec2 vU;
@@ -126,6 +128,13 @@ const frag =
       float zl=dot(N,uZon)>0.?zonlicht(vP,N):0.;
       float ao=(.35+.65*smoothstep(0.,.55,vP.y+max(N.y,0.)*.6));
       if(vM>14.5)ao*=vK.g;
+      // op wat stilstaat blijft sneeuw liggen; wat rijdt heeft een eigen nummer
+      else if(uJaar.z>0.&&uNr<.5){
+        float s=sneeuwdek(vP,N,.95);
+        a=mix(a,SNEEUW,s);
+        gl*=1.-s;
+        ru*=1.-s;
+      }
       vec4 l1,l2;
       plek(vP,l1,l2);
       vec3 E=EZ*max(dot(N,uZon),0.)*zl+omgevingp(N,l1,l2)*ao;

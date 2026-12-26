@@ -1,6 +1,7 @@
 // Alles buiten het gebouwde dorp: weilanden, bossen, plassen en steden tot aan de horizon, uit de open luchtfoto.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { JAAR } from './seizoen.js';
 
 // zelfde indeling als in bouw/omgeving.py: west, noord, breedte in meters
 export const NOORD = [-1250, 5826, 4096]; // langs de A27 tot in Hilversum, zie bouw/noord.py
@@ -72,6 +73,7 @@ const frag =
   KOP +
   LICHT +
   VLAKTE +
+  JAAR +
   FOTO +
   FOTON +
   STOF +
@@ -145,7 +147,7 @@ const frag =
       vec3 kaal=w.rgb;
       if(k>0.)kaal=mix(kaal,texture(tFotoB,b).rgb,k);
       if(kn>0.)kaal=mix(kaal,fn.rgb,kn);
-      float vl=mix(texture(tVlak,b).r,fn.a,kn),sl=max(fwidth(vl),.004),bz=1.,sloot=0.;
+      float vl=mix(texture(tVlak,b).r,fn.a,kn),sl=max(fwidth(vl),.004),bz=1.,sloot=0.,rijbaan=0.;
       if(uBuiten>.5&&max(k,kn)>0.){
         k=max(k,kn);
         float weg=smoothstep(.75-sl,.75+sl,vl)*k;
@@ -174,6 +176,7 @@ const frag =
         }
         a=mix(a,wg,weg);
         groen*=1.-weg;
+        rijbaan=weg;
       }
       a*=.86+.28*(n1*.6+n2*.4);
       a*=mix(1.,.80+.40*n3,smoothstep(700.,60.,ds)*.6);
@@ -181,6 +184,16 @@ const frag =
       // bos op de foto is van boven gezien donker, van opzij vang je de verlichte kronen
       float l=dot(a,vec3(.3,.6,.1)),bos=smoothstep(.085,.045,l)*groen*smoothstep(500.,1500.,ds);
       a*=1.+1.1*bos;
+      if(uJaar.x+uJaar.y+uJaar.z>0.){
+        float woud=smoothstep(.075,.035,l)*groen;
+        a=mix(a,jaargras(a,n1),groen);
+        // het bos op de foto kleurt mee
+        a=mix(a,dot(a,vec3(.3,.6,.1))*vec3(1.75,.86,.25),woud*uJaar.y*.45);
+        a=bladval(a,x,ds,rijbaan>.5?.4:ts==100.?mix(.12,.85,tuin):.12*groen);
+        float s=sneeuwdek(vP,up,mix(1.,.46,rijbaan))*(1.-.6*woud);
+        a=mix(a,SNEEUW,s);
+        groen*=1.-s;
+      }
       float zon=voerschaduw(vP,0.)*bz;
       // gras houdt licht vast tussen de sprieten en laat het door als je tegen de zon in kijkt, net als in het dorp
       vec3 K=(vP-uOog)/ds;

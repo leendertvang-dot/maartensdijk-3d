@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { KOP, LAND, LICHT, VLAKTE } from './glsl.js';
 import { CEL, RIJ } from './land.js';
+import { JAAR } from './seizoen.js';
 
 const BLOK = 20, // vakken per blok met rijen
   HOOGTE = 0.42, // meter, van een volle rij
@@ -34,6 +35,7 @@ const grondFrag =
   KOP +
   LICHT +
   VLAKTE +
+  JAAR +
   LAND +
   HALM +
   `
@@ -51,6 +53,7 @@ const grondFrag =
       vec3 g=echtgroen(t.rgb),a=g*mix(vec3(1.22,1.10,.98),vec3(.66,.76,.66),hoog);
       a=mix(a,licht(t.rgb)*vec3(2.05,1.86,.86),hooi*(1.-hoog)*.85);
       a*=mix(vec3(.80,.84,.80),vec3(1.14,1.16,1.12),g1*.55+g2*.45);
+      a=mix(jaargras(a,g1),SNEEUW,sneeuwdek(vP,vec3(0.,1.,0.),1.)*(1.-.25*hoog));
       float zl=zonlicht(vP,vec3(0.,1.,0.)),ao=textureLod(tAO,kuv(vP.xz),0.).r*1.25*voerao(vP);
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
@@ -77,6 +80,7 @@ const rijFrag =
   KOP +
   LICHT +
   VLAKTE +
+  JAAR +
   HALM +
   `
     in vec3 vP,vN;
@@ -91,6 +95,7 @@ const rijFrag =
       vec3 px=dFdx(vP),py=dFdy(vP),N=normalize(vN);
       N=normalize(N-(px*e.x/max(dot(px,px),1e-6)+py*e.y/max(dot(py,py),1e-6))*.012*fijn);
       vec3 a=licht(t.rgb)*mix(vec3(1.75,1.75,.72),vec3(2.55,2.22,1.02),smoothstep(.3,.8,mix(g3,t.a,.5)))*(.82+.36*g1);
+      a=mix(a,SNEEUW,sneeuwdek(vP,N,.8));
       float zl=zonlicht(vP,normalize(vN)),ao=(.40+.60*smoothstep(.05,.32,vP.y))*mix(1.,.35+.85*t.a,fijn);
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
