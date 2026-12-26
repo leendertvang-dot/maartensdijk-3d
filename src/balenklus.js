@@ -2,6 +2,7 @@
 // balen.js, maaien, harken, persen en kiepen doen maaiklus.js, harkklus.js, persklus.js en kipklus.js.
 import { Balen } from './balen.js';
 import { Balenploeg } from './balenploeg.js';
+import { Hooiploeg } from './hooiploeg.js';
 import { Erfklus } from './erfklus.js';
 import { Harkklus } from './harkklus.js';
 import { Kipklus } from './kipklus.js';
@@ -316,6 +317,8 @@ export class Balenklus {
         (e) => console.warn('maaier, hark, pers of kipper niet geladen', e),
       );
     for (const k of this.klussen) k.beweeg(dt);
+    if (this.ploeg && this.allemaal) this.hooi ||= new Hooiploeg(this, this.lijn.SM, this.lijn);
+    this.hooi?.tik(dt);
     this.EK.tik(dt);
     if (!this.metWagen) return;
     const kan = B.bereik && !B.laadt && !B.wagen.wilKiep ? 1 : 0,
