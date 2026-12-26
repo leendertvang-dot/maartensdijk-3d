@@ -166,6 +166,9 @@ een geclaimde taak eruit:
   detail van dichtbij. Bestanden: `bouw/buiten.py`, `src/buiten.js`.
 - `Aan het werk` (Claude, branch `claude/struiken-land`, sinds 25-12-2026) **Struiken in de tuinen buiten het dorp.** Waar `bouw/erfland.py` struiken ziet, ligt nu alleen donkergroene grond met wat
   losse planten. Zet er echte struiken neer, zoals in het dorp, zonder boven de 450.000 driehoeken te komen.
+- `Aan het werk` (Claude, branch `claude/bos-land`, sinds 26-12-2026) **Echt bos, heide en akkers in het land.** Onder de bomen ligt nu
+  een strak gazon. Geef loofbos en naaldbos een bosbodem met blad, varens en jonge struiken, en maak heide en bouwland
+  herkenbaar, op hun plek uit de BGT. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/struiken.js`.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
