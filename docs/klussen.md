@@ -48,11 +48,17 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude) **De brandweerkazerne van binnen.** Deel van gebouwen betreden. Loop door de grote witte deur, luid het
   alarm, trek je pak aan, pak de slang en blus het oefenhuis, met je snelste tijd om te verbeteren. De inrichting is verzonnen.
   Bestanden: `src/brandweer.js`, `src/brandweervorm.js`, `src/brandweerbeeld.js`, `src/brandweerbezoek.js`.
-- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal en de brandweerkazerne zijn klaar.
+- `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne en de Sint-Maartenskerk zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
-- `Aan het werk` (Claude, branch `claude/maartenskerk`, sinds 26-12-2026) **De Sint-Maartenskerk van binnen.** Deel van gebouwen
-  betreden. Gekleurd licht door glas-in-loodramen, kaarsjes aansteken en de klok luiden aan het touw. De inrichting is verzonnen.
+- `Aan het werk` (Claude, branch `claude/kantine`, sinds 26-12-2026) **De kantine bij het voetbalveld van binnen.** Deel van
+  gebouwen betreden. Loop het clubhuis binnen, kijk door de ramen naar het veld en speel tafelvoetbal. Geen clubnaam en geen
+  reclame. De inrichting is verzonnen.
+- `Afgerond` (Claude) **De Sint-Maartenskerk van binnen.** Deel van gebouwen betreden. De zon schijnt door gekleurd glas, je steekt
+  kaarsjes aan, luidt de klok door op tijd aan het touw te trekken, en met een lampion wordt het avond. De vijfhoek is echt, de deur
+  en de inrichting zijn verzonnen. Bestanden: `src/maartenskerk.js`, `src/maartenvorm.js`, `src/maartenbeeld.js`,
+  `src/maartenbezoek.js`, `src/maartendeur.js`, `test/maartenskerk.mjs`. Geluid en spelen op een echte telefoon zijn nog niet door
+  een mens geprobeerd.
 - `Afgerond` **De groene schuur in.** Deel van gebouwen betreden. Loop door de grote deuren naar binnen. Zes koeien aan het
   voerhek die je kunt voeren en aaien, een poes op een baal, een radio, en vooraan liggen de balen die je zelf uit het land
   hebt gehaald. De inrichting is verzonnen, de maten zijn van de schuur in het dorp.
@@ -357,6 +363,8 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
+- `Aan het werk` (Codex voor Wim, branch `codex/pandcontrole`, sinds 26-12-2026) **Controleer en vul ontbrekende panden aan met BAG en dakhoogtes.** Begin bij de Bantamlaan. Controleer de bestaande geometrie en handmatige correcties vóór toevoeging.
+
 - `Afgerond` **Een echte bosbodem in het land.** (Claude). In het loofbos en het naaldbos staan varens in groepen en liggen
   omgevallen stammen, stronken en dode takken. Ze kleuren mee met de seizoenen, en over een stam loop of rijd je niet heen.
   Waar precies is verzonnen. Bestanden: `src/bosbodem.js`, `src/leven.js`, `src/struiken.js`, `test/noord.mjs`.
@@ -414,7 +422,7 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
-- `Nieuw` **Maak twee gedetailleerde 3D-modellen voor boerderijmissie 2.** Gebruik de John Deere 7500 als vormreferentie voor de zelfrijdende maïshakselaar met maïsbek, hoge cabine en draaibare uitwerppijp. Maak voor achter de trekker een VGM-kipper naar Wims voorbeeldfoto. Geef de hoge bak én de opzetstukken een gele kleur, met schuine verstevigingsribben, een rood chassis met dissel en steunpoot, twee dicht bij elkaar geplaatste assen met brede banden, een hydraulische cilinder en een bewegende achterklep. Houd de modellen in het spel merkloos. Toon ze ook in de werkplaats. Stem de aansluitpunten en animaties af met `claude/missies`. Hergebruik de bestaande koppeling en laat de besturing van de missie, het vullen en lossen bij die taak.
+- `Aan het werk` (Claude, branch `claude/hakselaar`, sinds 26-12-2026) **Maak twee gedetailleerde 3D-modellen voor boerderijmissie 2.** Gebruik de John Deere 7500 als vormreferentie voor de zelfrijdende maïshakselaar met maïsbek, hoge cabine en draaibare uitwerppijp. Maak voor achter de trekker een VGM-kipper naar Wims voorbeeldfoto. Geef de hoge bak én de opzetstukken een gele kleur, met schuine verstevigingsribben, een rood chassis met dissel en steunpoot, twee dicht bij elkaar geplaatste assen met brede banden, een hydraulische cilinder en een bewegende achterklep. Houd de modellen in het spel merkloos. Toon ze ook in de werkplaats. Stem de aansluitpunten en animaties af met `claude/missies`. Hergebruik de bestaande koppeling en laat de besturing van de missie, het vullen en lossen bij die taak.
 
 - `Afgerond` **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
 - `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
@@ -441,9 +449,9 @@ een geclaimde taak eruit:
 
 ## Leven in het dorp
 
-- `Aan het werk` (Claude, branch `claude/weidevee`, sinds 26-12-2026) **Koeien en schapen in de weilanden rond het dorp.** Het
-  land is nu leeg. Zet er kuddes neer die grazen, liggen en rustig rondlopen, alleen dichtbij getekend. Welke wei is verzonnen.
-  Bestanden: nieuw `src/weidevee.js`, `src/leven.js`, `test/noord.mjs`.
+- `Afgerond` **Koeien en schapen in de weilanden rond het dorp.** (Claude). Zo'n 150 kuddes die grazen en liggen, en een paar
+  dieren kuieren heen en weer. Sta je in de weg, dan wachten ze. In de winter staan de koeien op stal. Welke wei het is, is
+  verzonnen. Bestanden: `src/weidevee.js`, `src/leven.js`, `test/noord.mjs`.
 - `Aan het werk` (Claude, branch `claude/orgeltest`, sinds 26-12-2026) **De orgeltest valt soms om door toeval.** Elke pijp staat
   willekeurig iets vals, dus het hardste punt is elke keer anders en komt soms boven de grens. Bestanden: `test/orgel.mjs`.
 - `Afgerond` **Rijdende auto's en fietsers** over de Dorpsweg, hooguit tien tegelijk. Ze rijden rechts, stoppen voor je en halen
@@ -517,6 +525,9 @@ een geclaimde taak eruit:
 
 ## Kloppend maken
 
+- `Aan het werk` (Claude, branch `claude/grasrand`, sinds 26-12-2026) **Een kring in het gras om je heen.** Het gras met sprieten
+  stopt een meter of twintig van je af en heeft een andere kleur dan het land erachter. Je ziet die rand in elke wei met je
+  meelopen. Laat het overlopen. Bestanden: `src/groen.js`, `test/noord.mjs`.
 - `Aan het werk` (Claude, branch `claude/bomen-water`, sinds 26-12-2026) **Bomen buiten het dorp staan in het water.** Ongeveer
   1.400 bomen staan in een sloot of vijver, 415 daarvan er middenin. Zet ze op de kant of haal ze weg. Bestanden:
   `bouw/buiten.py`, `bouw/omgeving.py`, `test/noord.mjs`, en de kaarten die daaruit komen.
