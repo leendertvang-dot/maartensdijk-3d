@@ -164,9 +164,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Scherpe tuinen en erven in het land.** (Claude). Waar een tuin of plantsoen ligt komt uit de BGT, wat erin ligt uit
   de luchtfoto en infrarood: gazon, struiken, aarde, tegels en klinkers, met rechte randen langs het huis. Bestanden:
   `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/groen.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/bos-land`, sinds 26-12-2026) **Echt bos, heide en akkers in het land.** Onder de bomen ligt nu
-  een strak gazon. Geef loofbos en naaldbos een bosbodem met blad, varens en jonge struiken, en maak heide en bouwland
-  herkenbaar, op hun plek uit de BGT. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/struiken.js`.
+- `Afgerond` **Echt bos, heide en akkers in het land.** (Claude). Waar loofbos, naaldbos, heide en bouwland ligt komt uit de BGT.
+  In het bos ligt blad en mos met jonge struiken, in het naaldbos staan grove dennen, op de heide staat struikheide en op een
+  akker lopen rijen. De den is in code gemaakt. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `bouw/naald.py`, `src/den.js`,
+  `src/omgeving.js`, `src/groen.js`, `src/struiken.js`, `test/noord.mjs`.
 - `Afgerond` **Mooiere huizen buiten het dorp.** (Claude). Pannendaken met overstek en goot, schoorstenen op de nok, en per huis
   eigen kozijnen, ramen met roedes, luiken of gordijnen en een voordeur. Goten en schoorstenen worden alleen dichtbij getekend. De
   huizen zelf hebben hun echte vorm, de ramen en deuren zijn verzonnen. Bestanden: `bouw/buiten.py`, `src/buiten.js`.

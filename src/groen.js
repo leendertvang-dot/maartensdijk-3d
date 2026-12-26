@@ -1,4 +1,5 @@
 // Bomen (3 niveaus), struiken, heggenrand en gras
+import { DEN, MAAT as DENMAAT, den } from './den.js';
 import { dunner } from './dunner.js';
 import * as T from 'three';
 import { linde } from './dorpswegje.js';
@@ -203,7 +204,8 @@ export const houtFrag =
       vec2 uu=vec2(vU.x*1.,vU.y*.4167);
       vec4 tt=texture(tLaag,vec3(uu,29.),LB);
       vec3 a=tt.rgb*mix(.80,1.25,vL.w);
-      if(uBerk>.5){ // witte bast met donkere strepen, onderaan ruw, dunne takken bruin
+      if(uBerk>1.5)a=mix(a*vec3(1.1,.92,.85),vec3(.30,.135,.060)*(.55+.9*tt.g/.12*.5),smoothstep(4.5,8.5,vP.y)); // den: boven oranje
+      else if(uBerk>.5){ // witte bast met donkere strepen, onderaan ruw, dunne takken bruin
         float m=texture(tRuis,vec2(vU.x*.35+vL.w,vU.y*.8)).r,st=smoothstep(.56,.68,texture(tRuis,vec2(vU.x*.16+vL.w*3.,vU.y*1.9)).r);
         a=mix(vec3(.60,.58,.53)*(.75+.45*m),vec3(.050,.042,.036),max(st*.85,(1.-smoothstep(.2,1.1,vP.y))*smoothstep(.25,.6,m)));
         a=mix(a,vec3(.085,.055,.042),smoothstep(4.,8.5,vP.y));
@@ -333,6 +335,8 @@ const grasVert =
       if(uStof>.5&&v<.74&&v>.26){
         float s=stof(noord(x)>.5?foton(x):u,noord(x)>.5,true);
         // gazon, losse planten in een border of onder struiken, en niets op steen
+        // in het bos hier en daar een pol, op de heide lage struikjes, op een akker niets
+        if(s>99.)return s==100.?12.:s==101.?13.:s==102.?7.:1.;
         if(s>0.)return s==22.?3.:s==23.?8.:s==24.?6.:1.;
       }
       return v>.74?1.:v<.26?9.:a.g>max(a.r,a.b)*1.04?(v>.52?2.:4.):1.;
@@ -384,6 +388,18 @@ const grasVert =
       // op het land van de boerderij: hoog, gemaaid, of een rij die ligt te drogen
       float op=0.,plat=0.;
       vec3 tint=vec3(1.);
+      if(g>11.5){
+        // groepjes: smal en rechtop, met kale plekken ertussen
+        float ja=step(g>12.5?.74:.56,r2)*step(.42,rand(floor(b*.45)));
+        w0=mix(.20,.36,r)*ja;
+        h0=.5*mix(.40,.78,r)*ja;
+        tint=mix(vec3(2.4,1.8,1.35),vec3(3.1,2.1,1.6),r3);
+      }
+      if(g==7.){
+        w0=mix(.6,.95,r);
+        h0=.5*mix(.30,.62,r);
+        tint=r3>.72?vec3(1.9,1.35,1.2):mix(vec3(1.35,.62,1.5),vec3(1.15,.72,.95),r);
+      }
       if(uLandM.x>0.&&g==4.){
         vec2 u=landuv(b),e=min(u,1.-u);
         if(min(e.x,e.y)>0.){
@@ -679,6 +695,23 @@ export class Groen {
       if (!hout) raak(g);
       geo[n] = g;
     }
+    {
+      const u = geo.b7_0_blad.attributes.a_u,
+        X = [0, 1, 2, 3].map((i) => u.array[i * 2]),
+        Y = [0, 1, 2, 3].map((i) => u.array[i * 2 + 1]),
+        D = den([Math.min(...X), Math.max(...X), Y[0], Y[3]]);
+      for (const n in D) {
+        const hout = n.endsWith('hout'),
+          g = new T.BufferGeometry();
+        g.setAttribute('position', new T.BufferAttribute(D[n].p, 3));
+        g.setAttribute('a_n', new T.BufferAttribute(D[n].n, 4, true));
+        g.setAttribute('a_u', new T.BufferAttribute(D[n].u, 2, !hout));
+        g.setIndex(new T.BufferAttribute(D[n].I, 1));
+        if (!hout) raak(g);
+        geo[n] = g;
+      }
+      info.boom[DEN] = DENMAAT;
+    }
     this.geo = geo;
     const lees = (n, f) => {
       const [o, c, sc] = dmeta[n],
@@ -740,7 +773,7 @@ export class Groen {
           uFijn: { value: l ? 0 : 1 },
           uDoor: { value: 1 },
           uKant: { value: 0.42 },
-          uBerk: { value: b.naam === 'berk' ? 1 : 0 },
+          uBerk: { value: b.naam === 'berk' ? 1 : k === DEN ? 2 : 0 },
         });
         UL.uDicht.value = 0.17;
         const blad = new Bos(geo[`b${k}_${l}_blad`], RUW(bladVert, bladFrag, UL, { side: T.DoubleSide }), l ? 300 : 40),
@@ -831,11 +864,12 @@ export class Groen {
   // bosjes, houtwallen en bossen buiten het dorp, herkend op de luchtfoto
   /** per = vakjes per meter; een tweede keer komen ze erbij */
   omgeving(buf, per) {
-    const // per soort op de foto: struikje, loofboom, donker bos
+    const // per soort op de foto: struikje, loofboom, donker bos, naaldbos
       keus = [
         [9, 3, 9, 4],
         [2, 10, 2, 3],
         [10, 2],
+        [DEN, DEN, DEN, DEN, 7],
       ],
       bij = [];
     for (let i = 0, d = new DataView(buf); i < d.byteLength / 8; i++) {
@@ -853,8 +887,17 @@ export class Groen {
           t: (t * 37) % 250,
           t2: (t * 91) & 255,
           f: (t * 13) & 255,
-          donker: s === 2 ? 170 + (t % 85) : d.getUint8(o + 6) > 84 ? 105 + (t % 95) : 30 + (t % 80),
+          donker:
+            s === 3
+              ? 40 + (t % 70)
+              : s === 2
+                ? 170 + (t % 85)
+                : d.getUint8(o + 6) > 84
+                  ? 105 + (t % 95)
+                  : 30 + (t % 80),
         };
+      // ver weg staan minder en bredere bomen, maar een den van dertig meter bestaat hier niet
+      if (s === 3) b.s = Math.min(b.s, (k === DEN ? 21 : 17) / B.H);
       b.h = b.s * B.H;
       this.plant(b);
       bij.push(b);
@@ -1065,6 +1108,7 @@ export class Groen {
           uLod: { value: new T.Vector4(0, 99999, 0, 1) },
           uDicht: L.UL.uDicht,
           uPlaatje: { value: 1 },
+          uBerk: L.UL.uBerk,
           uFijn: { value: 0 },
           uDoor: { value: 1 },
           uKant: { value: 0.36 },
