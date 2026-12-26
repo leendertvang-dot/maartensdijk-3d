@@ -112,10 +112,10 @@ een geclaimde taak eruit:
 - `Afgerond` **De auto stuurt goed door de bocht (hoge prioriteit).** Wens van Wim. Meer grip, het stuur reageert vlotter en te
   hard insturen kost vaart. In de race is er rijhulp, met een vinkje om hem uit te zetten (Claude). Bestanden: `src/auto.js`,
   `src/race.js`, `src/rit.js`, `test/coureur.mjs`.
-- `Aan het werk` (Claude, branch `claude/kinderstand`, sinds 26-12-2026) **Race: kinderstand met alleen gas (hoge prioriteit).**
-  Wens van Wim. Een kind drukt alleen op de spatiebalk en rijdt dan. Sturen, remmen en inhalen gaan vanzelf. Bestanden: nieuw
-  `src/kinderstand.js`, `src/app.js` (alleen de race), `src/racescherm.js`, `public/index.html`, `src/engels.js`,
-  `test/kinderstand.mjs`.
+- `Afgerond` **Race: kinderstand met alleen gas (hoge prioriteit).** Wens van Wim. Een kind houdt alleen de spatiebalk ingedrukt, of
+  op de telefoon een vinger op het scherm. Sturen, remmen en inhalen gaan vanzelf, met elk voertuig. Tegenstanders wachten een
+  beetje en alle parcoursen zijn open. Aan te zetten in het venster van de race (Claude). Bestanden: `src/kinderstand.js`,
+  `src/racescherm.js`, `src/race.js`, `src/luchtrace.js`, `src/rit.js`, `test/kinderstand.mjs`.
 - `Afgerond` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim. Knop Race, toets Z in de auto of vanaf het
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,
@@ -252,9 +252,13 @@ een geclaimde taak eruit:
   laten bijna overal 4,2 meter weg vrij. Goten, straatkolken, putdeksels en slijtage in de straat, en verkleuring in de
   gevels (Claude). Je eigen auto is even groot gebleven. Bestanden: `bouw/straatwerk.py`, `bouw/ding.py`, `bouw/bodem.py`,
   `src/dingen.js`, `src/verkeer.js`, `src/wereld.js`.
-- `Aan het werk` (Claude, branch `claude/putdeksel`, sinds 26-12-2026) **Putdeksels en straatkolken heel.** Ring en deksel liggen op
-  dezelfde hoogte en schijnen door elkaar heen. Trek ze uit elkaar en geef het deksel een patroon. Bestanden: `src/wereld.js`,
-  `test/scherp.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **Putdeksels en straatkolken heel.** Ring en deksel lagen op dezelfde hoogte en schenen door elkaar
+  heen. Nu ligt het deksel boven, met noppen en twee gaten voor de haak, en de spijlen van een kolk ook. De betonnen rand is niet
+  meer groen. In `src/wereld.js` en `test/scherp.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
+  scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
+- `Afgerond` (Claude, 26-12-2026) **Race: een tegenstander rijdt door de camera.** Komt een andere auto tussen de camera en jouw auto, dan
+  vervaagt hij, met zijn schaduw. Vanaf je stoel zie je iedereen gewoon. In `src/racebeeld.js`, `src/dingen.js` en `test/race.mjs`.
 - `Afgerond` **Grote gebouwen kloppen.** Een stuk of tien stallen, loodsen en een rij woningen stonden als school of flat in het
   dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
   hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
@@ -406,11 +410,10 @@ een geclaimde taak eruit:
   struiken. Dat stuk laadt nu eerst, en de waas blijft staan tot het er is, hooguit negen tellen (Claude). In `npm run beeld`
   zie je het nog wel bij de tweede plek; gebruik daar `ALLES=1`. Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`.
 - `Aan het werk` (Codex, branch `codex/terrein`, sinds 26-12-2026) **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
-- `Aan het werk` (Claude, branch `claude/geld`, sinds 26-12-2026, met akkoord van Wim) **Je speelt je vast na de eerste missie
-  (hoge prioriteit).** Hoort bij Spelprogressie. Wie 8 balen aflevert krijgt
-  €250 en mag daarna niets meer lenen. De trekker kost €350 en geen andere missie levert geld op, dus trekker, helikopter,
-  F-35 en Chinook zijn dan voorgoed dicht. Laat elke volgende baal geld opleveren, of laat de trekker te leen. Overleg met wie
-  Spelprogressie heeft. Bestanden: `src/progressie.js`, `test/progressie.mjs`.
+- `Afgerond` (Claude, met akkoord van Wim) **Je speelt je niet meer vast na de eerste missie.** De trekker blijft altijd te leen.
+  Na de eerste acht balen levert elke baal €25 op, en €40 met je eigen trekker. Races en het ringenspel betalen ook, en de eerste
+  keer winnen of een level halen telt extra. Wie al vastzat, kan meteen verder. De bedragen staan bovenaan `src/progressie.js`.
+  Bestanden: `src/progressie.js`, `src/app.js`, `src/racescherm.js`, `src/ringscherm.js`, `test/progressie.mjs`.
 - `Afgerond` **Auto's in het dorp echter.** De spiegeling in dak en ruiten is glad, naden en lampranden zijn dunne lijnen, en
   onder elke auto is het donker, zodat hij op de straat staat (Claude). Bestanden: `src/dingen.js`, `src/autovlek.js`,
   `test/lak.mjs`.
@@ -434,6 +437,11 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
   korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
   `test/seizoen.mjs`.
+- `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes
+  meer. Op heggen buiten het dorp blijft sneeuw liggen, en ze zijn in de zomer minder fel. Bestanden: `src/groen.js`,
+  `src/buiten.js`, `test/seizoen.mjs`.
+- `Aan het werk` (Claude, branch `claude/riet`, sinds 26-12-2026) **Riet langs de sloten.** Het riet lijkt op losse gele stippen.
+  Maak er stengels met blad en pluimen van, dicht op elkaar langs de waterkant. Bestanden: `src/groen.js`, `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
@@ -448,6 +456,9 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
+- `Aan het werk` (Claude, branch `claude/machinist`, sinds 26-12-2026) **Zelf de trein rijden.** Stap in de cabine van een trein op
+  het spoor naast de A27. Met gas geven, remmen en fluiten, de overweg die voor je dichtgaat, en een opdracht: op tijd en precies op
+  de goede plek stilstaan. Bestanden: nieuw `src/machinist*.js`, en kleine haken in `src/trein.js` en `src/app.js`.
 - `Afgerond` **Maak twee gedetailleerde 3D-modellen voor boerderijmissie 2.** Een zelfrijdende maïshakselaar met maïsbek,
   draaiende trommels, hoge cabine en een uitwerppijp die draait en een klep heeft, en een hoge gele kipper met opzetstukken,
   schuine ribben, rood chassis, dissel, steunpoot, twee assen, cilinder en achterklep. Allebei zonder merk (Claude). De kipper
@@ -565,18 +576,17 @@ een geclaimde taak eruit:
 
 ## Kloppend maken
 
-- `Aan het werk` (Claude, branch `claude/a27-seizoen`, sinds 26-12-2026) **De A27 kent geen seizoenen.** In de winter ligt overal
-  sneeuw, maar de dijken en bermen van de snelweg blijven groen. In de herfst en bij regen verandert er ook niets. Bestanden:
-  `src/rijdekbeeld.js`, `test/seizoen.mjs`.
-- `Aan het werk` (Claude, branch `claude/grasrand`, sinds 26-12-2026) **Een kring in het gras om je heen.** Het gras met sprieten
-  stopt een meter of twintig van je af en heeft een andere kleur dan het land erachter. Je ziet die rand in elke wei met je
-  meelopen. Laat het overlopen. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Afgerond` **De A27 in de vier seizoenen.** (Claude). In de winter ligt er sneeuw op de bermen, dijken en vluchtstroken; de
+  rijstroken zijn bijna schoon. In de herfst kleurt het gras en ligt er wat blad. Bestanden: `src/rijdekbeeld.js`,
+  `test/seizoen.mjs`.
+- `Afgerond` **Geen kring meer in het gras om je heen.** (Claude). Verder van je af krijgt het gras de kleur en het licht van de
+  grond eronder, dus je ziet niet meer waar de sprieten ophouden. Ook in de schaduw, in de herfst en in de sneeuw. Bestanden:
+  `src/groen.js`, `test/noord.mjs`.
 - `Afgerond` **Bomen buiten het dorp staan niet meer in het water.** (Claude). Bomen in een sloot of vlak bij de oever staan nu op
   de kant, en 236 bomen midden in het water zijn weg. Bestanden: `bouw/buiten.py`, `test/noord.mjs`, `buiten_grond.bin`,
   `buiten_kaart.webp`, `buiten_zon.webp` en `omg_bomen.bin`.
-- `Aan het werk` (Claude, branch `claude/verkeertest`, sinds 26-12-2026) **De test van het verkeer buiten het dorp valt soms om
-  door toeval.** De auto staat dan nog niet stil als de test stopt, terwijl er niemand wordt aangereden. Bestanden:
-  `test/meer.mjs`.
+- `Afgerond` **De test van het verkeer buiten het dorp viel soms om door toeval.** (Claude). Hij wacht nu tot de auto bij je
+  stilstaat, ook als die onderweg eerst voor ander verkeer moest wachten. Bestanden: `test/meer.mjs`.
 - `Afgerond` (Claude) **De test van de sprong valt niet meer om op een drukke computer.** Het spel wacht hooguit negen seconden
   op een stuk dorp. In de test mag dat nu langer duren, zodat alleen de volgorde telt. En elke test wacht nu tot twee minuten op
   een knop, want zonder videokaart staat de pagina bij de start zo'n twintig seconden stil. Bestanden: `test/sprong.mjs`,

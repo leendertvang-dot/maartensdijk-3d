@@ -63,6 +63,13 @@ KAPPEN = riet.leg(PN, FA, TR, E, NB, L, drop, gp.values())
 
 uoff = lambda x, y, u: float((x * u[0] + y * u[1]) % 50)
 DKP = {}
+# waar het raam van een dakkapel met een scheve onderkant begint, voor zijn zijwangen
+DREMPEL = {}
+for i in np.where(isw & SAME & (NB >= 0))[0]:
+    fa, dak = FA[int(E[i, 6])], FA[NB[i]]
+    if L[i] > 1 and abs(WZ[i][0] - WZ[i][1]) >= 0.25 and min(ZT[i]) - max(WZ[i]) > 0.73:
+        if dak.n[:2] @ NO[i] > 0.8 * np.hypot(*dak.n[:2]):
+            DREMPEL[fa] = max(DREMPEL.get(fa, 0), max(WZ[i]) + 0.04)
 for i in np.where(isw)[0]:
     fa = FA[int(E[i, 6])]
     if getattr(fa, "eigen", False):  # deze muren tekent kerk.py
@@ -101,6 +108,26 @@ for i in np.where(isw)[0]:
     else:
         m, t = p.m, p.mt
     m, t = getattr(fa, "steen", None) or (m, t)
+    voor = NB[i] >= 0 and (FA[NB[i]].n[:2] @ NO[i] > 0 or (opbouw and abs(NO[i] @ p.front) > 0.7))
+    # ligt de onderkant van een dakkapel scheef in de open data, dan staat het raam boven het hoogste punt, met pannen eronder
+    scheef = abs(z1 - z0) >= 0.25
+    recht = NB[i] >= 0 and FA[NB[i]].n[:2] @ NO[i] > 0.8 * np.hypot(*FA[NB[i]].n[:2])
+    kapel = dk and l > 1.0 and voor and (not scheef or recht)
+    # onder het raam loopt het dak door, ook aan de zijkant van de dakkapel
+    zs = (
+        max(z0, z1) + 0.04 if kapel and scheef and min(t0, t1) - max(z0, z1) > 0.73 else DREMPEL.get(fa, 0) if dk else 0
+    )
+    if not fa.riet and zs - 0.05 > min(z0, z1) and min(t0, t1) > zs:
+        o0, o1 = max(z0, zs), max(z1, zs)
+        BK.quad(
+            ((*a, z0), (*b, z1), (*b, o1), (*a, o0)),
+            ((s0, z0), (s0 + l, z1), (s0 + l, o1), (s0, o0)),
+            LI[p.pan],
+            p.pt,
+            n=n,
+            k=k,
+        )
+        z0, z1 = o0, o1
     for (f0, u0), (f1, u1) in zip(stuk[:-1], stuk[1:]):
         c0, c1, v0, v1 = a + (b - a) * f0, a + (b - a) * f1, z0 + (z1 - z0) * f0, z0 + (z1 - z0) * f1
         BK.quad(
@@ -112,8 +139,7 @@ for i in np.where(isw)[0]:
             k=k,
             ao=(0.8, 0.8, 1, 1) if z0 < 0.1 else (0.85, 0.85, 1, 1),
         )
-    voor = FA[NB[i]].n[:2] @ NO[i] > 0 or (opbouw and abs(NO[i] @ p.front) > 0.7)
-    if dk and l > 1.0 and abs(z1 - z0) < 0.25 and voor:  # dakkapel-voorkant
+    if kapel:  # dakkapel-voorkant
         p.dakkapel = True
         h = min(t0, t1) - max(z0, z1) - 0.28
         if h > 0.45:

@@ -1056,6 +1056,29 @@ button {
   background: var(--bord);
   color: var(--wit);
 }
+/* kinderstand: een grote aanwijzing, en geen knoppen die je niet nodig hebt */
+#ck_gas {
+  position: fixed;
+  left: 50%;
+  bottom: max(13vh, 88px);
+  translate: -50%;
+  margin: 0;
+  padding: 16px 28px 13px;
+  border-radius: 14px;
+  background: var(--bord);
+  color: var(--wit);
+  font-size: clamp(20px, 3.4vw, 34px);
+  font-weight: 750;
+  text-align: center;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+  box-shadow: 0 5px 16px #0c1f2e4d;
+}
+#ck_gas[hidden],
+.kindrace :is(#duim, #pedalen, #joy, #d_op, #d_neer, #k_race) {
+  display: none !important;
+}
 /* de turbo: een balk naast de snelheid */
 #meter #m_turbovak {
   align-items: center;

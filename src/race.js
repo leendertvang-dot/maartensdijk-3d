@@ -40,6 +40,7 @@ export class Race {
     Object.assign(this, { op, vast, beeld, dek, verkeer });
     this.V = []; // het verkeer waar de tegenstanders omheen moeten
     this.fase = 'uit'; // uit, aftellen, race
+    this.mild = false; // kinderstand: wie voor je ligt, wacht een beetje op je
     this.banen = [];
     this.L = [];
   }
@@ -358,7 +359,7 @@ export class Race {
       q = B.op(a.s);
     // wie ver voor ligt doet het rustiger aan, wie achterop raakt zet aan
     const gat = a.s - jij.s,
-      band = klem(1 - gat / 900, 0.86, 1.12);
+      band = this.mild ? klem(0.92 - gat / 200, 0.6, 1) : klem(1 - gat / 900, 0.86, 1.12);
     let wil = q.v * a.kunde * band,
       o = q.o + a.baan;
     if (a.klaar) wil = B.rond ? 14 : klem((B.lang - 8 - a.s) * 0.6, 0, 20);

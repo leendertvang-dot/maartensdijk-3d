@@ -71,8 +71,8 @@ export class SamenScherm {
   toon(code) {
     if (code) $('#sm_code').value = code;
     this.fout('');
-    this.bij();
     this.open(this.d);
+    this.bij(); // na het openen: een dicht venster houdt zijn oude lijst
     if (code) $('#sm_mee').focus();
   }
   /** waarom je eruit ligt */

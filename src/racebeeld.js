@@ -203,14 +203,25 @@ export class RaceBeeld {
   bij(oog, f) {
     if (!this.race) return;
     const { elements: e } = this.M.cam.matrixWorld,
-      grond = [];
+      grond = [],
+      // van buitenaf mag niemand tussen de camera en jouw auto het beeld vullen; vanaf je stoel zie je iedereen gewoon
+      { jij } = this.race,
+      achter = Math.hypot(jij.x - oog.x, jij.z - oog.z);
     for (const { a, auto, wie } of this.L) {
       const dx = a.x - oog.x,
         dz = a.z - oog.z,
         ver = Math.hypot(dx, dz, a.y - oog.y);
-      if (auto) auto.bij(ver, f);
-      else wie.detail(ver < ZICHT && dx * -e[8] + dz * -e[10] > -25, ver);
-      if (!this.race.lucht) grond.push(wie ? { ...a, v: 0, fiets: this.soort === 'fiets' } : a);
+      let weg = 0;
+      if (auto) {
+        // hoe ver de camera van zijn hartlijn is, van voor- tot achterkant
+        const l = -dx * -Math.sin(a.kijk) - dz * -Math.cos(a.kijk),
+          m = Math.max(-1.7, Math.min(1.7, l)),
+          los = Math.hypot(dx - Math.sin(a.kijk) * m, dz - Math.cos(a.kijk) * m);
+        auto.bij(ver, f);
+        if (achter > 3) weg = Math.max(0, Math.min(1, (0.62 - los / achter) / 0.24));
+        auto.dicht(weg);
+      } else wie.detail(ver < ZICHT && dx * -e[8] + dz * -e[10] > -25, ver);
+      if (!this.race.lucht && weg < 1) grond.push(wie ? { ...a, v: 0, fiets: this.soort === 'fiets' } : a);
     }
     this.schaduw.zet(grond, oog);
   }
