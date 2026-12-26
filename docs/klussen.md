@@ -362,6 +362,13 @@ een geclaimde taak eruit:
   struiken. Dat stuk laadt nu eerst, en de waas blijft staan tot het er is, hooguit negen tellen (Claude). In `npm run beeld`
   zie je het nog wel bij de tweede plek; gebruik daar `ALLES=1`. Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`.
 - `Aan het werk` (Codex, branch `codex/terrein`, sinds 26-12-2026) **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
+- `Nieuw` **Je speelt je vast na de eerste missie (hoge prioriteit).** Hoort bij Spelprogressie. Wie 8 balen aflevert krijgt
+  €250 en mag daarna niets meer lenen. De trekker kost €350 en geen andere missie levert geld op, dus trekker, helikopter,
+  F-35 en Chinook zijn dan voorgoed dicht. Laat elke volgende baal geld opleveren, of laat de trekker te leen. Overleg met wie
+  Spelprogressie heeft. Bestanden: `src/progressie.js`, `test/progressie.mjs`.
+- `Aan het werk` (Claude, branch `claude/druk-bomen`, sinds 26-12-2026) **Druk verkeer onder de driehoekengrens.** Op de
+  Dorpsweg staan er met verkeer in beeld vaak 452.000 tot 455.000 driehoeken, boven de grens van 450.000. Laat bomen dan iets
+  eerder naar het lichtere model gaan. Bestanden: `src/groen.js`, `src/motor.js`.
 - `Aan het werk` (Claude, branch `claude/app-kaart`, sinds 26-12-2026) **App opsplitsen: de kaart.** Haal de grote kaart uit
   `src/app.js` naar een eigen bestand. Het spel verandert niet.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
