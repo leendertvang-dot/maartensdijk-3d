@@ -1,7 +1,7 @@
 // Treinen op het spoor naast de A27: treinstellen, bovenleiding, en de overweg in de Dorpsweg met slagbomen.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
-import { inStukken } from './inbeeld.js';
+import { JAAR } from './seizoen.js';
 import { Lijn } from './weg.js';
 import { Vorm, VAST_F } from './vorm.js';
 import { Bovenleiding } from './bovenleiding.js';
@@ -22,6 +22,27 @@ const LAGE = 6.6, // vlakke stuk van de overweg, meters uit het midden
   WEG = 3.75, // halve breedte van de weg, met de rode stroken
   ROOD = 2.2; // hier begint de rode strook
 
+// ---- het spoor buiten het dorp: [opzij, hoogte] van het bed, en [opzij, hoogte, soort] van een rail ----
+const BED = [
+    [-2.9, 0.02],
+    [-1.9, 0.19],
+    [1.9, 0.19],
+    [2.9, 0.02],
+  ],
+  STAAF = [
+    [-0.036, 0.19, 1],
+    [-0.036, SPOOR, 1],
+    [-0.036, SPOOR, 2],
+    [0.036, SPOOR, 2],
+    [0.036, SPOOR, 1],
+    [0.036, 0.19, 1],
+  ],
+  RIJ = BED.length + 2 * STAAF.length,
+  // welke punten in een rij samen een vlak maken met hun rechterbuur
+  NAAST = [0, 1, 2, 4, 6, 8, 10, 12, 14],
+  STUK = 128, // meter per stuk
+  STAP = 8,
+  RAILVER = 160; // verder weg is een rail dunner dan een beeldpunt: dan een plat bed, met de rails erop getekend
 // ---- de bak: doorsnede [opzij, hoogte boven de rails], van onder naar het midden van het dak ----
 const SNEDE = [
   [1.24, 0.42],
@@ -320,34 +341,51 @@ export class Trein {
       return { g, A, B, o };
     });
   }
-  /** buiten het dorp ligt er nog geen spoor: ballast, bielzen en rails op een vlakke strook */
+  /** buiten het dorp ligt er nog geen spoor: een bed van ballast met schouders, bielzen in de shader en twee echte rails */
   maakVer() {
     const [x0, y0, x1, y1] = this.M.I.rand,
       P = [],
       Q = [],
-      I = [],
-      u = {};
-    for (const l of this.lijn) {
-      let vorig = false;
-      for (let s = 0; s <= l.lang; s += 8) {
-        l.op(s, 0, u);
-        if (u.x > x0 && u.x < x1 && -u.z > y0 && -u.z < y1) {
-          vorig = false;
-          continue;
+      stuk = [],
+      u = {},
+      dorp = (l, s) => l.op(s, 0, u) && u.x > x0 && u.x < x1 && -u.z > y0 && -u.z < y1;
+    for (const l of this.lijn)
+      for (let s0 = 0; s0 < l.lang; s0 += STUK) {
+        // van dichtbij alles, verderop alleen de bovenkant met grotere stappen
+        const dicht = [],
+          ver = [];
+        let vorig = false;
+        for (let k = 0; k <= STUK / STAP; k++) {
+          const s = s0 + k * STAP,
+            n = P.length / 3;
+          if (s > l.lang || dorp(l, s)) {
+            vorig = false;
+            continue;
+          }
+          for (const [x, y] of BED) {
+            P.push(u.x - u.dz * x, y, u.z + u.dx * x);
+            Q.push(x, s, 0);
+          }
+          // per rail: buitenkant, bovenkant, binnenkant; soort 1 is opzij en 2 is bovenop
+          for (const kant of [-0.75, 0.75])
+            for (const [x, y, wat] of STAAF) {
+              P.push(u.x - u.dz * (kant + x), y, u.z + u.dx * (kant + x));
+              Q.push(kant + x, s, wat);
+            }
+          const m = n - RIJ;
+          if (vorig) {
+            for (const k of NAAST) dicht.push(m + k, m + k + 1, n + k, n + k, m + k + 1, n + k + 1);
+            // twee stappen achter elkaar worden een vlak
+            const L = ver.length;
+            if (k % 2 === 0 && L && ver[L - 1] === m + 2) ver.splice(L - 4, 4, n + 1, n + 1, ver[L - 5], n + 2);
+            else ver.push(m + 1, m + 2, n + 1, n + 1, m + 2, n + 2);
+          }
+          vorig = true;
         }
-        const n = P.length / 3;
-        for (const k of [-1, 1]) {
-          P.push(u.x - u.dz * 2.3 * k, 0.12, u.z + u.dx * 2.3 * k);
-          Q.push(2.3 * k, s);
-        }
-        if (vorig) I.push(n - 2, n - 1, n, n, n - 1, n + 1);
-        vorig = true;
+        if (dicht.length) stuk.push([dicht, ver]);
       }
-    }
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
-    g.setAttribute('a_q', new T.BufferAttribute(new Float32Array(Q), 2));
-    g.setIndex(I);
+    const pos = new T.BufferAttribute(new Float32Array(P), 3),
+      a_q = new T.BufferAttribute(new Float32Array(Q), 3);
     const mat = new T.RawShaderMaterial({
       glslVersion: T.GLSL3,
       uniforms: this.M.U,
@@ -356,10 +394,10 @@ export class Trein {
         KOP +
         `
             in vec3 position;
-            in vec2 a_q;
+            in vec3 a_q;
             uniform mat4 viewMatrix,projectionMatrix;
             out vec3 vP;
-            out vec2 vQ;
+            out vec3 vQ;
             void main(){
               vP=position;
               vQ=a_q;
@@ -370,29 +408,58 @@ export class Trein {
       fragmentShader:
         KOP +
         LICHT +
+        JAAR +
         `
             in vec3 vP;
-            in vec2 vQ;
+            in vec3 vQ;
             out vec4 o;
             void main(){
               float f=fwidth(vQ.x)+.003,fs=fwidth(vQ.y)/.65,q=abs(vQ.x);
               vec4 r=texture(tRuis,vP.xz*.9);
-              vec3 a=vec3(.125,.105,.092)*(.6+.8*r.g);
+              // steenslag: grijsbruin, van dichtbij losse stenen
+              float ds=distance(vP,uOog),kei=texture(tRuis,vP.xz*.17+vP.y).b;
+              vec3 a=vec3(.125,.108,.094)*(.6+.8*r.g)*(1.+smoothstep(50.,6.,ds)*(smoothstep(.5,.75,kei)*.9-.35));
               float b=mix(smoothstep(.20+fs,.20-fs,abs(fract(vQ.y/.65)-.5)),.4,smoothstep(.2,.7,fs))*smoothstep(1.25+f,1.25-f,q);
               a=mix(a,vec3(.25,.245,.235),b);
-              float rail=smoothstep(.06+f,.0,abs(q-.75));
-              a=mix(a,vec3(.075,.050,.038),rail);
-              vec3 up=vec3(0.,1.,0.);
-              vec3 c=a*(EZ*uZon.y+omgeving(up))*PI1;
+              a=mix(a,vec3(.075,.050,.038),smoothstep(.06+f,.0,abs(q-.75)));
+              // naast de rail ligt roest en remstof
+              a=mix(a,vec3(.085,.056,.040),.75*smoothstep(.16+f,.03,abs(q-.75)));
+              vec3 N=vec3(0.,1.,0.);
+              float glim=0.;
+              if(vQ.z<.5)a=mix(a,SNEEUW,sneeuwdek(vP,N,mix(.78,.62,b)));
+              if(vQ.z>.5){
+                bool boven=vQ.z>1.5;
+                a=boven?vec3(.22,.21,.20):vec3(.070,.042,.028);
+                glim=boven?.5:0.;
+                if(!boven)N=normalize(cross(dFdx(vP),dFdy(vP)));
+                if(dot(N,vP-uOog)>0.)N=-N;
+              }
+              vec3 c=a*(EZ*max(dot(N,uZon),0.)+omgeving(N))*PI1;
+              if(glim>0.){
+                vec3 R=reflect(normalize(vP-uOog),N);
+                R.y=max(R.y,.02);
+                c=mix(c,lin(lucht(R,3.)),glim);
+              }
               o=vec4(klaar(c,vP),1.);
             }
           `,
     });
-    for (const q of inStukken(g, 400, 1)) {
-      const o = new T.Mesh(q, mat);
-      o.renderOrder = 5;
-      this.g.add(o);
-    }
+    this.bed = stuk.map((L) =>
+      L.map((I) => {
+        const g = new T.BufferGeometry(),
+          doos = new T.Box3(),
+          punt = new T.Vector3();
+        g.setAttribute('position', pos);
+        g.setAttribute('a_q', a_q);
+        g.setIndex(I);
+        for (const i of I) doos.expandByPoint(punt.fromBufferAttribute(pos, i));
+        g.boundingSphere = doos.getBoundingSphere(new T.Sphere());
+        const o = new T.Mesh(g, mat);
+        o.renderOrder = 5;
+        this.g.add(o);
+        return o;
+      }),
+    );
   }
   /** jij en stil zoals in leven.js; verkeer om te zien of er nog iemand op de overweg staat */
   tik(dt, jij, stil = [], verkeer) {
@@ -474,6 +541,11 @@ export class Trein {
   bij(oog, f) {
     this.oog.copy(oog);
     if (!this.aan) return;
+    for (const [dicht, ver] of this.bed) {
+      const { center: c, radius: r } = dicht.geometry.boundingSphere;
+      dicht.visible = Math.hypot(c.x - oog.x, c.z - oog.z, oog.y) < RAILVER + r;
+      ver.visible = !dicht.visible;
+    }
     const { blik } = this.M,
       n = [0, 0],
       dicht = [];
