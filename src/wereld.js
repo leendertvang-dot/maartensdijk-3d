@@ -2,6 +2,7 @@ import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { FOTO } from './omgeving.js';
 import { JAAR } from './seizoen.js';
+import { NAT } from './regen.js';
 export const wereldVert =
   KOP +
   `
@@ -40,6 +41,7 @@ export const wereldFrag =
   LICHT +
   VLAKTE +
   JAAR +
+  NAT +
   FOTO +
   `
     in vec3 vP,vN,vK;
@@ -59,7 +61,7 @@ export const wereldFrag =
       float ds=length(V);
       V/=ds;
       vec3 alb;
-      float glas=0.,schijn=0.,binnen=0.,zl=1.,hol=1.,door=0.;
+      float glas=0.,schijn=0.,binnen=0.,zl=1.,hol=1.,door=0.,water=-1.;
       vec2 nm;
       vec3 px=dFdx(vP),py=dFdy(vP);
       vec2 ux=dFdx(vU),uy=dFdy(vU);
@@ -135,6 +137,16 @@ export const wereldFrag =
           nm*=1.-.8*s;
           door*=1.-s;
           schijn*=1.-s;
+        }
+        if(uNat>0.){
+          // steen en tegels zuigen water op; op een straat blijft het ook staan
+          bool straat=N.y>.9&&li>15&&li<21&&vP.y<1.;
+          alb*=1.-uNat*(1.-door)*(straat?.42:N.y>.2?.26:.10);
+          if(straat){
+            water=plas(vP.xz)*(1.-uJaar.z);
+            alb*=1.-.35*water;
+            nm=mix(nm,kringen(vP.xz,ds)*.16,water);
+          }
         }
       } else{
         float cel=vL-64.,lg=32.+cel;
@@ -266,6 +278,15 @@ export const wereldFrag =
         te*=te;
         c+=(EZ*li_*hol*.010+om*ao*(.3+.7*hol)*.012)*door*PI1;
         if(vL<22.5)c+=alb*vec3(2.5,2.3,1.)*EZ*li_*(.03+te*te*.24)*(.4+.6*hol)*PI1;
+      }
+      if(water>=0.){
+        // een natte straat spiegelt de lucht en, onderaan, de donkere huizen en bomen; een plas doet dat scherp
+        vec3 Nn=normalize(mix(N+Nb*.6,Nb,water)),R=reflect(-V,Nn),q=R*R;
+        float fr=(.02+.98*pow(1.-max(dot(V,Nn),0.),5.))*uNat*mix(.62,1.,water);
+        float vis=(q.x*(R.x>0.?l1.x:l1.z)+q.z*(R.z>0.?l1.w:l1.y))/(q.x+q.z+1e-3);
+        vec3 h=lin(lucht(vec3(R.x,max(R.y,.03),R.z),mix(4.,1.5,water)));
+        h=mix(h,vec3(.075,.075,.065),smoothstep(.75,.25,vis+max(R.y,0.)*.9)*.85)*min(l2.x*1.2,1.);
+        c=mix(c,h,fr);
       }
       if(binnen>0.)c+=vec3(1.15,.62,.24)*glas*(.05+alb*1.9)*.55;
       if(glas>0.02){

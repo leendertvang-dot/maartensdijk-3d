@@ -167,6 +167,7 @@ const frag =
         a=mix(a,SNEEUW,s);
         groen*=1.-s;
       }
+      a*=1.-.24*uNat;
       float zon=voerschaduw(vP,0.)*bz;
       // gras houdt licht vast tussen de sprieten en laat het door als je tegen de zon in kijkt, net als in het dorp
       vec3 K=(vP-uOog)/ds;
