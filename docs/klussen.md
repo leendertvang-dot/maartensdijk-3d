@@ -459,6 +459,8 @@ een geclaimde taak eruit:
 
 ## Vliegen en rijden
 
+- `Aan het werk` (Claude, branch `claude/overweg`, sinds 26-12-2026) **Overweg bij station Hollandsche Rading.** Auto's rijden daar nu
+  door de trein heen, en de rails snijden de weg door. Bestanden: `src/trein.js`, `src/buitenverkeer.js`, `src/leven.js`.
 - `Afgerond` (Claude) **Zelf de trein rijden.** Kies in Meer "Zelf de trein rijden", of druk op E op het perron. Je rijdt langs het
   dorp of vanuit Hilversum naar station Hollandsche Rading, met gas, rem, fluit en een kijkje van buiten. De overweg gaat voor je
   dicht. Je verdient sterren met goed stoppen, precies stoppen en op tijd zijn. Het station heeft nu de twee echte perrons, waar je
