@@ -19,7 +19,7 @@ een geclaimde taak eruit:
 
 - `Aan het werk` (Codex, branch `codex/spelprogressie`, sinds 26-12-2026) **Spelprogressie: lopend beginnen, geld verdienen en voertuigen kopen.** Een nieuwe speler begint te voet zonder eigen voertuig. Verdien spelgeld met missies (bijvoorbeeld balen afleveren en landbouwklussen); toon beloning, saldo en voortgang. Maak een toegankelijke voertuigshop met prijzen, aankoopbevestiging en een overzicht van eigen voertuigen. Gekochte voertuigen blijven beschikbaar; voorkom dubbele missiebeloningen en bewaar saldo, bezit en voortgang. Zorg dat de eerste missies ook zonder eigen voertuig haalbaar zijn, bijvoorbeeld met een leenvoertuig. Stem af met bestaande landbouwmissies en beloningen; test mobiel en desktop.
 - `Aan het werk` (Codex, branch `codex/dag-nacht`, sinds 26-12-2026) **Dynamische dag-nachtcyclus met zon.** Voeg ochtend, middag, avond en nacht toe met een bewegende zon, geleidelijke overgangen, passende hemelkleuren, licht, schaduwen, zonsopkomst en zonsondergang. Zorg voor bruikbare nachtverlichting (straat- en voertuiglampen) en goede prestaties op mobiel en desktop.
-- `Nieuw` **Vier seizoenen: lente, zomer, herfst en winter.** Maak herkenbare seizoensvarianten met bloesem en fris groen, zomerse begroeiing, herfstkleuren en bladval, kale bomen en sneeuw in de winter. Pas licht, terrein en vegetatie aan; combineer met de dag-nachtcyclus zonder de speelbaarheid of prestaties te schaden. Maak seizoenen selecteerbaar en stem automatische wisseling af op de spelprogressie.
+- `Aan het werk` (Claude, branch `claude/seizoenen`, sinds 26-12-2026) **Vier seizoenen: lente, zomer, herfst en winter.** Maak herkenbare seizoensvarianten met bloesem en fris groen, zomerse begroeiing, herfstkleuren en bladval, kale bomen en sneeuw in de winter. Pas licht, terrein en vegetatie aan; combineer met de dag-nachtcyclus zonder de speelbaarheid of prestaties te schaden. Maak seizoenen selecteerbaar en stem automatische wisseling af op de spelprogressie.
 
 - `Afgerond` **Easter egg: op de koffie bij familie Van Ginkel (prio 1, hoogste prioriteit).** Laat de speler aanbellen bij een woning, gastvrij binnenkomen, een kop koffie en een slagroomgebakje krijgen en gezellig aan tafel zitten. Voeg een korte grappige begroeting en passende animaties toe. Laat de beheerder de locatie privé bepalen; publiceer geen echt privéadres of herleidbare locatie in de repository of speldata. Gebruik zo nodig een fictieve woning.
   Gebouwd in een verzonnen huisje in het open land ten noorden van het dorp. De gastheer heeft geen naam en het huis
@@ -28,6 +28,12 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/klas`, sinds 25-12-2026) **Een klaslokaal in de Kingschool.** Deel van gebouwen betreden.
   Loop vanaf het plein naar binnen, met dingen om te doen. De inrichting wordt verzonnen. Bestanden: nieuw, plus een regel in de
   lijst `HZ` in `src/app.js`.
+- `Aan het werk` (Claude, branch `claude/sporthal`, sinds 26-12-2026) **De sporthal van De Vierstee van binnen.** Deel van
+  gebouwen betreden. Loop naar binnen en gooi ballen in de basket. De inrichting wordt verzonnen. Bestanden: nieuw, plus een
+  regel in de lijst `HZ` in `src/app.js`.
+- `Aan het werk` (Claude, branch `claude/brandweer`, sinds 26-12-2026) **De brandweerkazerne van binnen.** Deel van gebouwen
+  betreden. Luid het alarm, pak je spullen en blus het oefenhuis. De inrichting wordt verzonnen. Bestanden: nieuw, plus een
+  regel in de lijst `HZ` in `src/app.js`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje en de groene schuur zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
@@ -75,8 +81,10 @@ een geclaimde taak eruit:
   ander in zijn eigen kleur, met de kraan, de vloer en de balen erop, en iedereen kan elke baal pakken. Wie erbij komt ziet de
   balen van de kamer (Claude). Bestanden: `src/samenbalen.js`, `src/balenploeg.js`, `src/gastwagen.js`, `src/balen.js`,
   `src/verbinding.js`, `test/samenbalen.mjs`. Nog niet door mensen samen gespeeld.
-- `Aan het werk` (Claude, branch `claude/samen-hooiland`, sinds 25-12-2026) **Samen op het hooiland.** De maaier, hark, balenpers en kipper van een ander zie je nog niet, en het gemaaide gras is
-  bij ieder anders. Bestanden: `src/balenploeg.js`, `src/gastwagen.js`, `src/weiland.js`.
+- `Afgerond` **Samen op het hooiland.** In een kamer zie je de maaier, hark, balenpers en kipper van een ander, en het gras is bij
+  iedereen gelijk: wat de een maait, kan de ander harken en persen. Wie later binnenkomt krijgt het land van de kamer (Claude).
+  Bestanden: `src/samenland.js`, `src/hooiploeg.js`, `src/gastwerktuig.js`, `src/land.js`, `src/verbinding.js`,
+  `test/samenland.mjs`. Nog niet door mensen samen gespeeld.
 - `Afgerond` **De auto stuurt goed door de bocht (hoge prioriteit).** Wens van Wim. Meer grip, het stuur reageert vlotter en te
   hard insturen kost vaart. In de race is er rijhulp, met een vinkje om hem uit te zetten (Claude). Bestanden: `src/auto.js`,
   `src/race.js`, `src/rit.js`, `test/coureur.mjs`.
@@ -164,6 +172,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Struiken in de tuinen buiten het dorp.** (Claude). Waar de luchtfoto struiken en borders ziet, staan nu dezelfde
   struiken als in het dorp. Ze worden pas neergezet als je in de buurt bent, zonder extra bestand. Bestanden: `src/struiken.js`,
   `src/groen.js`, `src/motor.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/bos-land`, sinds 26-12-2026) **Echt bos, heide en akkers in het land.** Onder de bomen ligt nu
+  een strak gazon. Geef loofbos en naaldbos een bosbodem met blad, varens en jonge struiken, en maak heide en bouwland
+  herkenbaar, op hun plek uit de BGT. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/struiken.js`.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -291,10 +302,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Overal onder de grens voor driehoeken.** Op stand Normaal mogen er 450.000 in beeld zijn. Bij 22 van de 420
   gemeten blikken waren het er meer. Bomen die niet in beeld vallen worden niet meer getekend, het beeld is gelijk (Claude).
   Bestanden: `src/groen.js`, `test/driehoeken.mjs`.
-- `Aan het werk` (Claude, branch `claude/leven-lichter`, sinds 25-12-2026) **Ook met verkeer onder de grens (hoge
-  prioriteit).** De meting telt niet mee wat leeft. In het echte spel staan er op stand Normaal op drukke plekken 512.000 tot
-  567.000 driehoeken in beeld. Zoek uit wat het zwaarst is, maak dat in de verte grover zonder dat je het ziet, en laat de test
-  alles meetellen. Bestanden: `src/verkeer.js`, `src/leven.js`, `test/driehoeken.mjs`.
+- `Afgerond` **Ook met verkeer onder de grens (hoge prioriteit).** In het echte spel stonden er op stand Normaal tot 550.000
+  driehoeken in beeld, want auto's, treinen, eenden en de A27 werden ook getekend als ze achter je waren. Dat gebeurt niet meer,
+  en trekker, eenden, wandelaars en vrachtwagens zijn in de verte grover. Nu blijft het onder de 450.000 en het beeld is gelijk
+  (Claude). Bestanden: `src/inbeeld.js`, `src/verkeer.js`, `src/snelweg.js`, `src/trein.js`, `src/voertuig.js`, `test/leven.mjs`.
 - `Afgerond` **Spiegeling op geparkeerde auto's.** Op de motorkap en de ruiten zat een gerafelde lichte rand, alsof er sneeuw op
   lag. De lak is nu glad en de horizon erin loopt vloeiend door, ook bij het verkeer (Claude). Bestanden: `src/dingen.js`,
   `test/lak.mjs`.

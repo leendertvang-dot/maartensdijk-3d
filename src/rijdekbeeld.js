@@ -183,10 +183,12 @@ export class RijdekBeeld {
       });
     this.vakken = null;
   }
-  /** voor het tekenen: details alleen dichtbij */
+  /** voor het tekenen: details alleen dichtbij, en vanaf de grond ook het wegdek niet tot de horizon */
   bij(oog) {
     for (const { o, fijn, bol } of this.L)
-      o.visible = !fijn || Math.hypot(bol.center.x - oog.x, oog.y, bol.center.z - oog.z) < DICHTBIJ;
+      o.visible = fijn
+        ? Math.hypot(bol.center.x - oog.x, oog.y, bol.center.z - oog.z) < DICHTBIJ
+        : !this.M.blik.teVer(bol.center.x, bol.center.z, bol.radius);
   }
   vak(x, z) {
     const k = `${Math.floor(x / VAK)},${Math.floor(z / VAK)}`;

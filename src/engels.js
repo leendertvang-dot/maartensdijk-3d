@@ -1,6 +1,17 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  // voortgang en voertuigshop
+  Voertuigshop: 'Vehicle shop',
+  'Verdien geld met missies. Je voertuigen blijven op dit apparaat bewaard.':
+    'Earn money with missions. Your vehicles are saved on this device.',
+  'Dit voertuig staat nog in de shop. Verdien geld met missies en koop het daar.':
+    'This vehicle is still in the shop. Earn money with missions and buy it there.',
+  'In bezit': 'Owned',
+  '{0} gekocht.': '{0} purchased.',
+  'Saldo: €{0}': 'Balance: €{0}',
+  'Fiets kopen in de shop': 'Buy the bicycle in the shop',
+  'Missie voltooid: balen afgeleverd. Je krijgt €250.': 'Mission complete: bales delivered. You receive €250.',
   // startscherm
   'Loop, fiets of rijd door het dorp, of stap in de helikopter en bekijk het van boven. Alle straten en huizen staan op hun echte plek.':
     'Walk, cycle or drive through the village, or take the helicopter and see it from above. Every street and house is where it really stands.',
