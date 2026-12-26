@@ -384,6 +384,24 @@ assert.ok(
   kring.every((v) => v > 0.86 && v < 1.08),
   'Je ziet een kring in het gras: ' + kring,
 );
+// een witgeschilderde muur is wit, ook de voegen: de tekening van rode steen maakte die blauwgroen
+const wit = await p.evaluate(() => {
+  for (let i = 0; i < 30; i++) M.teken(-791, 1.7, -5795, (-226 * Math.PI) / 180, 0, 0, { fov: 62 });
+  const gl = M.R.getContext(),
+    [b, h] = [Math.floor(M.b * 0.3), Math.floor(M.h * 0.14)],
+    A = new Uint8Array(b * h * 4);
+  // het stuk muur boven de ramen
+  gl.readPixels(Math.floor(M.b * 0.05), Math.floor(M.h * 0.7), b, h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+  let blauw = 0,
+    licht = 0;
+  for (let i = 0; i < A.length; i += 4) {
+    if (A[i + 1] - A[i] > 12) blauw++;
+    licht += A[i + 1];
+  }
+  return [+((4 * blauw) / A.length).toFixed(3), Math.round((4 * licht) / A.length)];
+});
+console.log('blauwe voegen en licht in een witte muur', wit.join());
+assert.ok(wit[0] < 0.02 && wit[1] > 90, 'Een witte muur is niet wit: ' + wit);
 // het riet langs een sloot: in de winter staat het er nog, strogeel en zo dicht dat je er amper doorheen kijkt
 const riet = await p.evaluate(() => {
   const gl = M.R.getContext(),
