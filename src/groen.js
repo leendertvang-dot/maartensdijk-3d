@@ -376,6 +376,8 @@ const grasVert =
         if(s>99.)return s==100.?12.:s==101.?13.:s==102.?7.:1.;
         if(s>0.)return s==22.?3.:s==23.?8.:s==24.?6.:1.;
       }
+      // riet langs het water, in stroken met gaten ertussen
+      if(v>.26&&v<.45&&textureLod(tRuis,x*.021,0.).r>.44)return 14.;
       return v>.74?1.:v<.26?9.:a.g>max(a.r,a.b)*1.04?(v>.52?2.:4.):1.;
     }
     float gs(vec2 x){
@@ -425,7 +427,13 @@ const grasVert =
       // op het land van de boerderij: hoog, gemaaid, of een rij die ligt te drogen
       float op=0.,plat=0.;
       vec3 tint=vec3(1.);
-      if(g>11.5){
+      if(g>13.5){
+        cel=4.;
+        w0=mix(.32,.55,r);
+        h0=mix(.55,1.,r);
+        tint=mix(vec3(1.1,1.02,.8),vec3(1.75,1.42,1.15),smoothstep(.4,.9,r2));
+        dicht=1.;
+      } else if(g>11.5){
         // groepjes: smal en rechtop, met kale plekken ertussen
         float ja=step(g>12.5?.74:.56,r2)*step(.42,rand(floor(b*.45)))*(1.-uJaar.z); // onder de sneeuw niet te zien
         w0=mix(.20,.36,r)*ja;
