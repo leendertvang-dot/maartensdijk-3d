@@ -25,12 +25,12 @@ een geclaimde taak eruit:
   Gebouwd in een verzonnen huisje in het open land ten noorden van het dorp. De gastheer heeft geen naam en het huis
   bestaat niet echt. Bel aan met E, de knop in beeld of A op de controller.
 
-- `Aan het werk` (Claude, branch `claude/klas`, sinds 25-12-2026) **Een klaslokaal in de Kingschool.** Deel van gebouwen betreden.
-  Loop vanaf het plein naar binnen, met dingen om te doen. De inrichting wordt verzonnen. Bestanden: nieuw, plus een regel in de
-  lijst `HZ` in `src/app.js`.
-- `Aan het werk` (Claude, branch `claude/sporthal`, sinds 26-12-2026) **De sporthal van De Vierstee van binnen.** Deel van
-  gebouwen betreden. Loop naar binnen en gooi ballen in de basket. De inrichting wordt verzonnen. Bestanden: nieuw, plus een
-  regel in de lijst `HZ` in `src/app.js`.
+- `Afgerond` (Claude) **Een klaslokaal in de Kingschool.** Deel van gebouwen betreden. Aan het plein zit een deur: maak de
+  rekenles op het digibord, luid de bel, draai aan de wereldbol of voer de vissen. De deur en de inrichting zijn verzonnen.
+  Bestanden: `src/klas.js`, `src/klasvorm.js`, `src/klasplaat.js`, `src/klasbeeld.js`, `src/klasdeur.js`, `src/klasbezoek.js`.
+- `Afgerond` (Claude) **De sporthal van De Vierstee van binnen.** Deel van gebouwen betreden. Loop door de glazen deuren en
+  gooi een minuut lang ballen in de basket, met een record om te verbeteren. De inrichting is verzonnen. Bestanden:
+  `src/sporthal.js`, `src/sporthalvorm.js`, `src/sporthalbeeld.js`, `src/sporthalbezoek.js`.
 - `Aan het werk` (Claude, branch `claude/brandweer`, sinds 26-12-2026) **De brandweerkazerne van binnen.** Deel van gebouwen
   betreden. Luid het alarm, pak je spullen en blus het oefenhuis. De inrichting wordt verzonnen. Bestanden: nieuw, plus een
   regel in de lijst `HZ` in `src/app.js`.
@@ -335,7 +335,7 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Aan het werk` (Claude, branch `claude/grapjes`, sinds 25-12-2026) **Verborgen grapjes en Easter eggs.** Verstop enkele originele, vriendelijke verrassingen in Maartensdijk die spelers zelf kunnen ontdekken, bijvoorbeeld een geheime interactie met een koe, een grappig bord op een afgelegen erf of een verborgen mini-uitdaging met een onverwachte beloning. Houd de locaties en triggers geheim voor spelers, behoud de realistische sfeer en zorg dat de verrassingen ook op mobiel werken.
+- `Afgerond` (Claude) **Verborgen grapjes en Easter eggs.** Er zitten er een paar in het dorp, met een beloning voor wie doorzoekt. Waar en hoe staat hier met opzet niet. De koeien in de wei loeien nu ook weer; door een fout deden ze dat nooit. Bestanden: `src/grapjes.js`, `src/grapbeeld.js`, `src/grapbezoek.js`, `src/dingen.js`, `src/leven.js`.
 
 - `Afgerond` **Controller in elk scherm.** Hij werkt nu ook op het startscherm en op de kaart: met het kruisje en A kies
   je een knop of een plek, B sluit de kaart (Claude). Bestand: `src/app.js`. Alleen nagebootst getest.

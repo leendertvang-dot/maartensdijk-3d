@@ -9,6 +9,7 @@ import { Torenklok } from './torenklok.js';
 import { Dingen, lucht, water } from './dingen.js';
 import { Omgeving } from './omgeving.js';
 import { verhard } from './erfvloer.js';
+import { padVerhard } from './klasdeur.js';
 import { Buiten, HUIS, WATER, WEG } from './buiten.js';
 import { Noord } from './noord.js';
 import { Kubus } from './voertuig.js';
@@ -391,6 +392,7 @@ export class Motor {
     }
     this.grond = new Uint8Array(await p.gr);
     verhard(this.grond, I.rand, Math.round((x1 - x0) * 2));
+    padVerhard(this.grond, I.rand, Math.round((x1 - x0) * 2));
     {
       // twee beelden van vier auto's naast elkaar; in elk beeld staan de vier kanalen onder en naast elkaar
       const B = [await p.au, await p.au2],
