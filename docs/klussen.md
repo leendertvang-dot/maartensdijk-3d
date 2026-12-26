@@ -176,10 +176,10 @@ een geclaimde taak eruit:
   In het bos ligt blad en mos met jonge struiken, in het naaldbos staan grove dennen, op de heide staat struikheide en op een
   akker lopen rijen. De den is in code gemaakt. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `bouw/naald.py`, `src/den.js`,
   `src/omgeving.js`, `src/groen.js`, `src/struiken.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/spoor-riet`, sinds 26-12-2026) **Een echte spoorbaan en riet langs de sloten in het land.**
-  Buiten het dorp zijn de rails plat en groeit er gras doorheen, en hebben de sloten kale kanten. Geef het spoor rails met hoogte
-  en ballast zonder gras, zet riet langs het water en laat bloeiende struiken alleen bij huizen staan. Bestanden: `src/trein.js`,
-  `src/groen.js`, `src/struiken.js`, `bouw/wegsoort.py`.
+- `Afgerond` **Een echte spoorbaan en riet langs de sloten in het land.** (Claude). Buiten het dorp ligt het spoor op een bed van
+  ballast, met bielzen en rails met hoogte, en groeit er geen gras meer doorheen. Langs het water staat op veel plekken riet, en
+  bloeiende struiken staan alleen nog bij huizen. Waar het riet staat is verzonnen. Bestanden: `src/trein.js`, `src/groen.js`,
+  `src/struiken.js`, `bouw/wegsoort.py`, `test/noord.mjs`.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
