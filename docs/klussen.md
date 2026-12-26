@@ -406,9 +406,11 @@ een geclaimde taak eruit:
   en later langzaam terug (Claude). Bestanden: `src/groen.js`, `src/motor.js`, `test/drukte.mjs`.
 - `Afgerond` **App opsplitsen: de kaart.** De grote kaart heeft een eigen bestand en `src/app.js` is ruim 220 regels korter. Het
   spel verandert niet (Claude). Bestanden: `src/kaart.js`, `src/app.js`, `test/kaart.mjs`.
-- `Aan het werk` (Claude, branch `claude/licht-rijden`, sinds 26-12-2026) **Rijden en racen onder de driehoekengrens.** Zit je in
-  een auto, dan staan er op Normaal 650.000 tot 895.000 driehoeken in beeld; de grens is 450.000. De spiegeling in de lak en de
-  schaduw van je eigen auto tekenen veel te fijn. Bestanden: `src/voertuig.js`, `src/wereld.js`, `test/rijlicht.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **Rijden en racen onder de driehoekengrens.** In de race stonden er op Normaal 650.000 tot 895.000
+  driehoeken in beeld, nu gewoonlijk 400.000 tot 450.000. De schaduw van je eigen auto en de spiegeling in de lak tekenen veel minder, balen
+  tellen alleen mee in de schaduw als ze dichtbij liggen, en bij drukte worden huizen en losse dingen in de verte eerder
+  eenvoudiger. Op het moment dat de schaduwkaart opnieuw wordt getekend zijn het er nog wel meer. In `src/voertuig.js`,
+  `src/wereld.js`, `src/groen.js`, `src/motor.js`, `src/baalbeeld.js` en `test/rijlicht.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.

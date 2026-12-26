@@ -137,19 +137,26 @@ for (const [i, [blokken, n]] of verte.entries()) {
   assert.ok(n <= 10, `${plekken[i]}: ${n} beeldpunten anders doordat huizen ver weg zuiniger zijn`);
 }
 console.log(`huizen ver weg zuiniger: hooguit ${Math.max(...verte.map((q) => q[1]))} beeldpunten anders`);
-// de spiegeling op een auto kijkt alle kanten op en heeft dus alle bomen nodig
+// de spiegeling op een auto kijkt alle kanten op en heeft dus rondom alle bomen nodig, tot zo ver als je ze in de lak ziet
 const spiegel = await p.evaluate(() => {
-  M.laatst[0] = 1e9;
-  straatbeeld([-706.6, -19.1, 0, 0, 1.68], 1);
+  const [x, z] = [-706.6, 19.1],
+    ver = 260;
+  M.G.spiegel(x, z, ver);
   return M.G.soorten.map((k) => {
-    const q = M.G.P[k];
-    q.o.onBeforeRender(null, null, { parent: { type: 'CubeCamera' } });
-    const r = [q.g.instanceCount, q.vol];
-    q.o.onBeforeRender(null, null, M.cam);
-    return [...r, q.g.instanceCount];
+    const q = M.G.P[k],
+      stand = (cam) => {
+        for (const b of [q, q.zicht, q.spiegel]) b.o.onBeforeRender(null, null, cam);
+        return [q.spiegel.g.instanceCount, q.g.instanceCount + q.zicht.g.instanceCount];
+      },
+      hoort = [...M.G.bomen, ...(M.G.buitenbomen || [])].filter(
+        (b) => b.k === k && Math.abs(b.x - x) < ver && Math.abs(b.z - z) < ver,
+      ).length,
+      lak = stand({ parent: { type: 'CubeCamera' } });
+    return [hoort, lak, stand(M.cam)[0]];
   });
 });
-for (const [n, vol, gewoon] of spiegel) assert.deepEqual([n, gewoon], [vol, 0]);
-console.log('de spiegeling heeft alle bomen');
+assert.ok(spiegel.some(([hoort]) => hoort > 5));
+for (const [hoort, lak, gewoon] of spiegel) assert.deepEqual([lak, gewoon], [[hoort, 0], 0]);
+console.log('de spiegeling heeft rondom alle bomen');
 await b.close();
 s.stop();
