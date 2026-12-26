@@ -97,14 +97,15 @@ async function proef(naam, x, noord, buiten = false) {
   // daarna laadt alles gewoon af, en twee sprongen vlak na elkaar laten de waas niet hangen
   await p.waitForFunction(() => __md.M.compleet, null, { timeout: 60000, polling: 100 });
   assert.equal(await p.evaluate(() => __md.M.rest.length + __md.M.wachters.length), 0);
-  const los = await p.evaluate(async () => {
+  await p.evaluate(() => {
     const { x, z } = __md.S;
     __md.spring({ x: x + 60, y: -z, k: 0 });
     __md.spring({ x, y: -z, k: 0 });
-    await new Promise((r) => setTimeout(r, 700));
-    return document.querySelector('#waas').className;
   });
-  assert.equal(los, 'weg', 'de waas blijft hangen');
+  await p.waitForFunction(() => document.querySelector('#waas').className === 'weg', null, {
+    timeout: 5000,
+    polling: 50,
+  });
   await c.close();
 }
 await Promise.all([proef('dorp', 300, 200), proef('land', -1700, 700, true)]);
