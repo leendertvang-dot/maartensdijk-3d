@@ -100,6 +100,7 @@ export class Rit {
     this.wegen = null;
     this.pad = null; // spelcontroller
     this.duim = { op: 0, neer: 0, hand: 0, turbo: 0, gas: 0, rem: 0 }; // knoppen en pedalen op het scherm
+    this.zelf = null; // kinderstand in een race: geeft de invoer in plaats van je toetsen
     this.tempo = null; // snelheidsregeling voor de auto; zonder rij je vrij
   }
   /** modellen alvast ophalen, zodat instappen meteen gaat */
@@ -353,8 +354,13 @@ export class Rit {
   invoer(dt) {
     const { v, S, pad: p, duim: d } = this,
       t = S.t,
-      i = v.in,
-      as = (a, b) => (t[a] || 0) - (t[b] || 0),
+      i = v.in;
+    if (this.zelf) {
+      Object.assign(i, this.zelf(v), { tempo: null });
+      if (this.wachten) Object.assign(i, { gas: 0, turbo: 0, hand: 1 });
+      return;
+    }
+    const as = (a, b) => (t[a] || 0) - (t[b] || 0),
       x = klem(as('r', 'l') + as('dr', 'dl') + S.joy[0] + (p?.lx || 0), -1, 1),
       y = klem(as('v', 'a') - S.joy[1] - (p?.ly || 0), -1, 1);
     if (v.lucht) {

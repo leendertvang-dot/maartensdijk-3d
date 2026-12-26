@@ -181,6 +181,25 @@ assert.deepEqual(rook.straks, [0, false], 'De rook of het spoor blijft hangen');
 await p.evaluate(() => door((r) => r.jij.s > 122));
 await stap(6);
 await foto('bocht');
+// een tegenstander die in de camera komt vult het beeld niet, maar vanaf je stoel zie je hem gewoon
+const zicht = await p.evaluate(() => {
+  const RB = __md.RC.beeld,
+    { a, auto } = RB.L.find((q) => q.auto),
+    { jij } = RB.race,
+    oud = [a.x, a.z],
+    zie = (achter, naast) => {
+      const y = a.y + 1.8,
+        oog = { x: jij.x + achter, y, z: jij.z };
+      Object.assign(a, { x: oog.x, z: oog.z + naast });
+      RB.bij(oog, 1);
+      return auto.g.children.some((o) => o.visible);
+    },
+    uit = { inCamera: zie(6, 0), ernaast: zie(6, 6), stoel: zie(0.5, 2) };
+  [a.x, a.z] = oud;
+  RB.bij(__md.M.cam.position, 1);
+  return uit;
+});
+assert.deepEqual(zicht, { inCamera: false, ernaast: true, stoel: true }, 'Zicht in de race');
 
 // ---- over de schans ----
 await p.evaluate(() => {
@@ -240,6 +259,7 @@ if (MOB) {
   await p.waitForSelector('#raceuit[open]');
   await stap(2);
   await foto('uitslag');
+  assert.match(await p.textContent('#cu_uitleg'), /Je verdient €\d+\./);
   const bewaard = await p.evaluate(() => JSON.parse(localStorage.getItem('md_race')));
   assert.ok(bewaard[0].plaats >= 1 && bewaard[0].tijd > 60, JSON.stringify(bewaard));
   assert.ok(await p.evaluate(() => __md.V.verkeer.aan), 'Het verkeer komt niet terug');
