@@ -41,7 +41,7 @@ jobs:
             tests: node test/rijden.mjs && node test/tempo.mjs && MOB=1 node test/tempo.mjs && node test/a27.mjs && node test/noord.mjs && node test/autogeluid.mjs && node test/andermotor.mjs && node test/race.mjs && MOB=1 node test/race.mjs && BEELD=0 node test/samen.mjs
           - naam: Race met alle voertuigen
             bestand: race2
-            tests: node test/race2.mjs && node test/grapjes.mjs && node test/brandweer.mjs
+            tests: node test/race2.mjs && node test/grapjes.mjs && node test/brandweer.mjs && node test/maartenskerk.mjs
           - naam: Tegen elkaar racen
             bestand: samenrace
             tests: node test/samenrace.mjs && MOB=1 node test/samenrace.mjs && node test/samenringen.mjs && MOB=1 node test/samenringen.mjs && node test/samenbal.mjs && MOB=1 node test/samenbal.mjs
