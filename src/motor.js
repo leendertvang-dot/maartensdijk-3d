@@ -685,12 +685,18 @@ export class Motor {
     U.uNabij.value.multiplyMatrices(scm.projectionMatrix, inv);
     for (const [m, b] of this.sl) m.visible = b.n > 0;
     const F = new T.Frustum().setFromProjectionMatrix(U.uNabij.value);
-    for (const m of this.sch.children) if (m.userData.bol) m.visible = F.intersectsBox(m.userData.bol);
+    for (const m of this.sch.children)
+      if (m.userData.bol) m.visible = F.intersectsBox(m.userData.bol);
+      else m.userData.kies?.(F);
     const R = this.R;
     R.setRenderTarget(this.rtS);
     R.setClearColor(0xffffff, 1);
     R.clear();
+    // de kleinste randjes geven geen schaduw die je ziet, en als het druk is zijn de grote vlakken genoeg
+    const druk = this.G.krap < 1,
+      terug = this.W.even(p, (u, d) => (druk && d > 25 ? u.nl : u.ng));
     R.render(this.sch, scm);
+    terug();
     R.setRenderTarget(null);
     this.schp = [cx, cz];
     this.laatst[0] = 1e9;
@@ -847,8 +853,9 @@ export class Motor {
       // van boven gezien ligt ook wat achter je voeten staat in beeld
       const alles = Math.abs(hoogte) > 0.9 || (hoogte < -0.25 && y > 12);
       this.G.bij(x, z, kx, kz, c, alles, hh);
-      this.D.bij(x, z, kx, kz, c, this.s.kr, alles, hh);
-      this.W.zicht(cam.position, this.verBlok, this.s.fijn, this.s.grof);
+      this.D.bij(x, z, kx, kz, c, this.s.kr * (0.5 + 0.5 * this.G.krap), alles, hh);
+      // is het druk, dan gaan ook huizen eerder naar het lichtere model, zie telling() in groen.js
+      this.W.zicht(cam.position, this.verBlok, this.s.fijn * this.G.krap, this.s.grof * this.G.krap);
       this.laatst = [x, z, kijk, y];
     }
     const zs = Math.max(

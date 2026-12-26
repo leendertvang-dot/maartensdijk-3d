@@ -322,9 +322,15 @@ export class Baalbeeld {
   }
   /** de vaste schaduwkaart opnieuw, alleen als er een baal is opgepakt of neergelegd */
   schaduw(L) {
-    this.stil.n = this.los.n = 0;
-    for (const b of L) if (!b.beweegt) this.bijL(this.stil, b);
-    this.klaar(this.stil);
+    this.los.n = 0;
+    const ligt = L.filter((b) => !b.beweegt),
+      bol = new T.Sphere(new T.Vector3(), 1.5);
+    // alleen de balen die in de schaduwkaart vallen, zie motor.js
+    this.stil.o.userData.kies = (F) => {
+      this.stil.n = 0;
+      for (const b of ligt) if (F.intersectsSphere(bol.set(b.p, 1.5))) this.bijL(this.stil, b);
+      this.klaar(this.stil);
+    };
     this.M.schp = null;
   }
   /**
