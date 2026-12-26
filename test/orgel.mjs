@@ -240,6 +240,9 @@ if (!mob) {
     G.uit.gain.value = 0.8;
     G.aan = true;
     G.buiten.gain.value = 0;
+    // elke pijp staat willekeurig iets vals; hier steeds hetzelfde toeval, anders is het hardste punt elke keer anders
+    let zaad = 7;
+    Math.random = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647;
     // het volle werk met een vol akkoord: het hardste wat kan
     for (const n of [48, 55, 60, 64, 67, 72]) G.orgelAan('t' + n, 440 * 2 ** ((n - 69) / 12), REG);
     const d = (await c.startRendering()).getChannelData(0);

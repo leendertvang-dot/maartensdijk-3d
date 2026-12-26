@@ -151,6 +151,9 @@ een geclaimde taak eruit:
   voorbij Hilversum. Bij afslag Bilthoven (32) en Hilversum (33) kun je eraf, over het viaduct en weer terug. Met rotonde,
   natuurbrug, bos, vangrails, borden en verkeer dat voor je remt. Op de kaart staat Oprit A27 in de lijst (Claude). Bestanden:
   `bouw/a27.py`, `src/rijdek.js`, `src/rijdekbeeld.js`, `src/snelweg.js`, `test/a27.mjs`.
+- `Aan het werk` (Claude, branch `claude/a27-asfalt`, sinds 26-12-2026) **Het wegdek van de A27 echter.** Van dichtbij is het asfalt
+  wazig met kringen erin. Geef het korrel, naden tussen de stroken, reparaties en strepen met slijtage. Bestanden:
+  `src/rijdekbeeld.js`, `test/a27.mjs`.
 - `Aan het werk` (Claude, branch `claude/a27-verkeer`, sinds 25-12-2026) **Verkeer op de A27 wisselt van strook en neemt afslagen.** Hoort bij De A27 groot. Ook het geluid van de
   snelweg over de hele lengte. Bestanden: `src/snelweg.js`, `test/a27.mjs`; in `src/app.js` alleen de afstand voor het geluid.
 - `Afgerond` **Het land langs de A27 ten noorden.** Hoort bij De A27 groot. Tussen Hollandsche Rading en Hilversum ligt nu
@@ -452,8 +455,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Koeien en schapen in de weilanden rond het dorp.** (Claude). Zo'n 150 kuddes die grazen en liggen, en een paar
   dieren kuieren heen en weer. Sta je in de weg, dan wachten ze. In de winter staan de koeien op stal. Welke wei het is, is
   verzonnen. Bestanden: `src/weidevee.js`, `src/leven.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/orgeltest`, sinds 26-12-2026) **De orgeltest valt soms om door toeval.** Elke pijp staat
-  willekeurig iets vals, dus het hardste punt is elke keer anders en komt soms boven de grens. Bestanden: `test/orgel.mjs`.
+- `Afgerond` **De orgeltest viel soms om door toeval.** (Claude). Elke pijp staat willekeurig iets vals. De test gebruikt nu elke
+  keer hetzelfde toeval, dus de uitkomst is altijd gelijk. Bestanden: `test/orgel.mjs`.
 - `Afgerond` **Rijdende auto's en fietsers** over de Dorpsweg, hooguit tien tegelijk. Ze rijden rechts, stoppen voor je en halen
   in als het kan. Ook de A27 rijdt (Claude). Bestanden: `src/verkeer.js`, `src/snelweg.js`.
 - `Afgerond` **Vogels in de lucht** en eenden op de Wetering (Claude). Bestand: `src/vogels.js`.
