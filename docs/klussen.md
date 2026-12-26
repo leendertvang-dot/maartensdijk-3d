@@ -445,6 +445,9 @@ een geclaimde taak eruit:
   `src/buiten.js`, `test/seizoen.mjs`.
 - `Afgerond` **Riet langs de sloten.** (Claude). Stengels met afhangend blad en pluimen, dicht op elkaar langs de waterkant. In de
   herfst en winter wordt het strogeel en blijft het staan. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/grasboven`, sinds 26-12-2026) **Gras van bovenaf.** Vanuit de trekker, de camera achter de
+  auto en de helikopter lijkt het gras op donkere takjes, en verderop zie je steeds hetzelfde stukje grond terug. Bestanden:
+  `src/groen.js`, `src/omgeving.js`, `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
