@@ -1277,6 +1277,7 @@ button {
 }
 /* in de kerk: geen voertuigen, en aan het orgel alleen het klavier */
 .kerk #vervoer,
+.toren #vervoer,
 .kerk #k_foto,
 .orgelt :is(#straat, #mini, #gids, #joy) {
   display: none !important;
@@ -1285,6 +1286,7 @@ button {
 #k_schuur,
 #k_klas,
 #k_sporthal,
+#k_toren,
 #k_brandweer,
 #k_maarten,
 #k_kantine,
@@ -1306,6 +1308,7 @@ button {
 #k_schuur kbd,
 #k_klas kbd,
 #k_sporthal kbd,
+#k_toren kbd,
 #k_brandweer kbd,
 #k_maarten kbd,
 #k_kantine kbd,
@@ -1425,7 +1428,19 @@ button {
   font-weight: 650;
 }
 @media (pointer: coarse) {
-  :is(#k_orgel, #k_koffie, #k_schuur, #k_klas, #k_sporthal, #k_brandweer, #k_maarten, #k_kantine, #k_grap, .klavier)
+  :is(
+      #k_orgel,
+      #k_koffie,
+      #k_schuur,
+      #k_klas,
+      #k_sporthal,
+      #k_toren,
+      #k_brandweer,
+      #k_maarten,
+      #k_kantine,
+      #k_grap,
+      .klavier
+    )
     kbd {
     display: none;
   }
@@ -1446,6 +1461,7 @@ button {
 #k_schuur,
 #k_klas,
 #k_sporthal,
+#k_toren,
 #k_brandweer,
 #k_maarten,
 #k_kantine,
@@ -1518,7 +1534,7 @@ button {
 }
 /* op de telefoon staat de tekst boven, en mag de knop niet over de antwoorden op het bord liggen */
 @media (pointer: coarse) {
-  :is(#k_klas, #k_sporthal, #k_brandweer, #k_maarten, #k_kantine) {
+  :is(#k_klas, #k_sporthal, #k_toren, #k_brandweer, #k_maarten, #k_kantine) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
   }
   #worpmeter {
@@ -1532,6 +1548,7 @@ button {
   #k_schuur,
   #k_klas,
   #k_sporthal,
+  #k_toren,
   #k_brandweer,
   #k_maarten,
   #k_kantine,
