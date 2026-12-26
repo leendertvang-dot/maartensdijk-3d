@@ -98,6 +98,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `ringbeeld.js`              | De ringen in beeld                                                                                                 |
 | `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                                          |
 | `race.js`                   | De race: tegenstanders, ronden, plaats, tijd en schansen; weet niets van beeld                                     |
+| `kinderstand.js`            | Kinderstand van de race: je geeft alleen gas, sturen en remmen gaan vanzelf; weet niets van beeld of knoppen       |
 | `raceauto.js`               | Soepel rijden in een race: sturen, driften, zachte rail langs de baan en langs een muur glijden                    |
 | `bandenrook.js`             | Rook en zwarte sporen van de banden bij het driften, en stof in de berm                                            |
 | `voorladen.js`              | Zet tijdens het aftellen het dorp langs het parcours alvast op de videokaart, tegen schokjes                       |
@@ -398,6 +399,8 @@ Een huis aanpassen gaat zo:
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
   `MOB=1` als telefoon. Beelden in `werk/race_*.png`.
+- `node test/kinderstand.mjs` racet in de kinderstand met alleen de spatiebalk, met elk voertuig, en `MOB=1` met een vinger op het
+  scherm. `BEELD=0` rekent alleen. Beelden in `werk/kind_*.png`.
 - `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
   Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
 - `node test/driehoeken.mjs` kijkt of er op stand Normaal nergens te veel driehoeken in beeld zijn, en of het beeld gelijk is
