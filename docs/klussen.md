@@ -81,8 +81,10 @@ een geclaimde taak eruit:
   ander in zijn eigen kleur, met de kraan, de vloer en de balen erop, en iedereen kan elke baal pakken. Wie erbij komt ziet de
   balen van de kamer (Claude). Bestanden: `src/samenbalen.js`, `src/balenploeg.js`, `src/gastwagen.js`, `src/balen.js`,
   `src/verbinding.js`, `test/samenbalen.mjs`. Nog niet door mensen samen gespeeld.
-- `Aan het werk` (Claude, branch `claude/samen-hooiland`, sinds 25-12-2026) **Samen op het hooiland.** De maaier, hark, balenpers en kipper van een ander zie je nog niet, en het gemaaide gras is
-  bij ieder anders. Bestanden: `src/balenploeg.js`, `src/gastwagen.js`, `src/weiland.js`.
+- `Afgerond` **Samen op het hooiland.** In een kamer zie je de maaier, hark, balenpers en kipper van een ander, en het gras is bij
+  iedereen gelijk: wat de een maait, kan de ander harken en persen. Wie later binnenkomt krijgt het land van de kamer (Claude).
+  Bestanden: `src/samenland.js`, `src/hooiploeg.js`, `src/gastwerktuig.js`, `src/land.js`, `src/verbinding.js`,
+  `test/samenland.mjs`. Nog niet door mensen samen gespeeld.
 - `Afgerond` **De auto stuurt goed door de bocht (hoge prioriteit).** Wens van Wim. Meer grip, het stuur reageert vlotter en te
   hard insturen kost vaart. In de race is er rijhulp, met een vinkje om hem uit te zetten (Claude). Bestanden: `src/auto.js`,
   `src/race.js`, `src/rit.js`, `test/coureur.mjs`.
@@ -164,16 +166,16 @@ een geclaimde taak eruit:
 - `Afgerond` **Scherpe tuinen en erven in het land.** (Claude). Waar een tuin of plantsoen ligt komt uit de BGT, wat erin ligt uit
   de luchtfoto en infrarood: gazon, struiken, aarde, tegels en klinkers, met rechte randen langs het huis. Bestanden:
   `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/groen.js`, `test/noord.mjs`.
-- `Afgerond` **Echt bos, heide en akkers in het land.** (Claude). Waar loofbos, naaldbos, heide en bouwland ligt komt uit de BGT.
-  In het bos ligt blad en mos met jonge struiken, in het naaldbos staan grove dennen, op de heide staat struikheide en op een
-  akker lopen rijen. De den is in code gemaakt. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `bouw/naald.py`, `src/den.js`,
-  `src/omgeving.js`, `src/groen.js`, `src/struiken.js`, `test/noord.mjs`.
 - `Afgerond` **Mooiere huizen buiten het dorp.** (Claude). Pannendaken met overstek en goot, schoorstenen op de nok, en per huis
   eigen kozijnen, ramen met roedes, luiken of gordijnen en een voordeur. Goten en schoorstenen worden alleen dichtbij getekend. De
   huizen zelf hebben hun echte vorm, de ramen en deuren zijn verzonnen. Bestanden: `bouw/buiten.py`, `src/buiten.js`.
 - `Afgerond` **Struiken in de tuinen buiten het dorp.** (Claude). Waar de luchtfoto struiken en borders ziet, staan nu dezelfde
   struiken als in het dorp. Ze worden pas neergezet als je in de buurt bent, zonder extra bestand. Bestanden: `src/struiken.js`,
   `src/groen.js`, `src/motor.js`, `test/noord.mjs`.
+- `Afgerond` **Echt bos, heide en akkers in het land.** (Claude). Waar loofbos, naaldbos, heide en bouwland ligt komt uit de BGT.
+  In het bos ligt blad en mos met jonge struiken, in het naaldbos staan grove dennen, op de heide staat struikheide en op een
+  akker lopen rijen. De den is in code gemaakt. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `bouw/naald.py`, `src/den.js`,
+  `src/omgeving.js`, `src/groen.js`, `src/struiken.js`, `test/noord.mjs`.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).

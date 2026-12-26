@@ -153,6 +153,7 @@ export class Pers extends Maaier {
   werk(was, nu) {
     const op = this.land.raap(was, nu);
     this.inhoud += op;
+    if (op) this.land.opWerk?.('raap', was, nu);
     return op / 100;
   }
   plaats() {

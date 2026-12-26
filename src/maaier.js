@@ -220,7 +220,9 @@ export class Maaier {
   }
   /** van de vorige plek naar deze; geeft hoeveel er te doen was */
   werk(was, nu) {
-    return this.land.maai(was, nu);
+    const m2 = this.land.maai(was, nu);
+    if (m2) this.land.opWerk?.('maai', was, nu);
+    return m2;
   }
   tik(dt) {
     if (!this.zichtbaar) return;
