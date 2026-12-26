@@ -1,6 +1,7 @@
 // Huizen en schuren rond het dorp, met hun echte vorm, en de kaarten met wegen, sloten en schaduwen voor omgeving.js.
 import * as T from 'three';
 import { KOP, LICHT } from './glsl.js';
+import { JAAR } from './seizoen.js';
 
 // zelfde indeling als in bouw/buiten.py: west, noord, breedte en vak in meters
 export const WEST = -2324,
@@ -46,6 +47,7 @@ const vert =
 const frag =
   KOP +
   LICHT +
+  JAAR +
   `
     in vec3 vP,vN,vK;
     in vec2 vU;
@@ -171,6 +173,8 @@ const frag =
           if(vM.x>7.&&vM.y>2.7&&vZ>.35)a=mix(a,a*.42+.012,blok(vU-vec2(vM.x*.5,.0),vec2(1.9,min(3.3,vM.y-.4)),w));
         }
       }
+      if(vS>4.5&&vS<5.5)a=jaargras(a,vlek);
+      if(vS<5.5)a=mix(a,SNEEUW,sneeuwdek(vP,N,1.));
       vec3 c=a*(EZ*max(dot(N,uZon),0.)+omgeving(N)*ao)*PI1;
       if(glas>0.){
         vec3 R=reflect(-V,N);

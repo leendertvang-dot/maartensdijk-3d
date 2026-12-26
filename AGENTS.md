@@ -59,6 +59,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                                           |
 | `torenklok.js`              | De wijzers op de Dorpskerk, op de echte tijd                                                                       |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                                      |
+| `seizoen.js`                | Lente, zomer, herfst en winter: vier getallen, en de kleur van gras, blad en sneeuw                                |
+| `neerslag.js`               | Vlokken, vallend blad en bloesem rond de kijker                                                                    |
 | `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                                            |
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                                                |
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                                             |
@@ -334,6 +336,7 @@ Een huis aanpassen gaat zo:
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
 - `node test/leven.mjs` telt in het echte spel, met al het verkeer erbij, of er niet te veel driehoeken in beeld staan, en
+- `node test/seizoen.mjs` kiest elk seizoen, telt de driehoeken in de winter en kijkt of de zomer daarna precies terugkomt.
   vergelijkt het beeld met en zonder het overslaan van wat je niet ziet.
 - `node test/mensen.mjs` laat in vijf straten mensen lopen: blijven ze op de stoep, wachten ze voor auto's en gaan ze voor je
   opzij? Met `beeld` erachter komen er plaatjes in `werk/`.

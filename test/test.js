@@ -14,6 +14,7 @@ window.M = M;
 window.klaar = (async () => {
   const t = performance.now();
   await M.laadBasis([+(q.get('x') || 0), +(q.get('z') || 0)]);
+  M.seizoen('zomer'); // net als het spel, vóór de plaatjes: anders staan de bomen kaal
   M.G.plaatjes(M.R, 192);
   M.kwaliteit(q.get('k') || 'hoog');
   M.maat(+(q.get('b') || 1280), +(q.get('h') || 720), +(q.get('dpr') || 1));
