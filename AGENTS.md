@@ -62,6 +62,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `neerslag.js`               | Vlokken, vallend blad en bloesem rond de kijker                                                                    |
 | `dunner.js`                 | Maakt een model bij het laden lichter, voor het hout van bomen verderop                                            |
 | `dingen.js`                 | Geparkeerde auto's, lantaarns, borden, banken, koeien, lucht, water                                                |
+| `autovlek.js`               | De donkere plek onder geparkeerde en rijdende auto's                                                               |
 | `rit.js`                    | Instappen, rijden of vliegen, uitstappen; houdt auto en helikopter bij                                             |
 | `samenspel.js`              | Samen spelen via internet: jouw plek de lijn op, de anderen in beeld                                               |
 | `samen.js`                  | Kamercodes, berichten nakijken en vloeiend volgen; weet niets van internet of beeld                                |
