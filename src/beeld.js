@@ -123,7 +123,7 @@ export class Beeld {
         in vec2 u;
         uniform sampler2D tC,tD,tH;
         uniform vec4 uIn,uUit;
-        uniform vec2 uJ;
+        uniform vec2 uJ; // hoeveel dit beeld verschoven is getekend, in beeldpunten
         uniform mat4 uTerug,uDing[${DINGEN}];
         uniform float uNieuw,uMax,uKlem;
         out vec4 o;
@@ -455,7 +455,7 @@ export class Beeld {
     P.tH.value = a.texture;
     P.uIn.value.set(w, h, 1 / this.ib, 1 / this.ih);
     P.uUit.value.set(b, H, 1 / b, 1 / H);
-    P.uJ.value.set(-this.jx, -this.jy);
+    P.uJ.value.set(this.jx, this.jy);
     P.uTerug.value.multiplyMatrices(this.vorig, V);
     // bewegende dingen: eerst terug naar waar ze vorig beeld stonden
     for (const [i, nu, toen] of this.dingen || [])
