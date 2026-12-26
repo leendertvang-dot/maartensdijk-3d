@@ -44,7 +44,12 @@ async function proef(naam, x, noord, buiten = false) {
     return beurt.then(() => r.continue());
   });
   await p.goto(s.url);
-  await p.waitForFunction(() => window.__md?.M.rest, null, { timeout: 90000, polling: 20 });
+  // Eerst de startwaas laten verdwijnen; diens timer mag de waas van onze sprong niet weghalen.
+  await p.waitForFunction(
+    () => window.__md?.M.rest && document.querySelector('#waas').classList.contains('weg'),
+    null,
+    { timeout: 90000, polling: 20 },
+  );
   traag = true;
   const ver = await p.evaluate(
     ([x, z]) => __md.M.rest.filter((q) => __md.M.verVan(q, x, z) < 260).map((q) => q[1] + '.bin'),
@@ -56,12 +61,14 @@ async function proef(naam, x, noord, buiten = false) {
       const { M } = __md;
       // hetzelfde als een plek op de kaart kiezen
       __md.spring({ x, y, k: 0 });
+      const begin = performance.now();
       window.__sprong = new Promise((klaar) => {
         const kijk = () => {
           const w = document.querySelector('#waas');
           if (Math.hypot(__md.S.x - x, __md.S.z + y) < 60 && w.classList.contains('weg'))
             klaar({
               er: M.staatEr(x, -y),
+              ms: Math.round(performance.now() - begin),
               over: M.rest.length,
               buiten: !!M.buiten && !!M.U.uFoto.value,
               compleet: !!M.compleet,
