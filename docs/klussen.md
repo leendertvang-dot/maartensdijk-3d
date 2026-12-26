@@ -255,8 +255,8 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Putdeksels en straatkolken heel.** Ring en deksel lagen op dezelfde hoogte en schenen door elkaar
   heen. Nu ligt het deksel boven, met noppen en twee gaten voor de haak, en de spijlen van een kolk ook. De betonnen rand is niet
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
-- `Aan het werk` (Claude, branch `claude/dakkapellen`, sinds 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen zijn een
-  kaal wit vlak, omdat hun onderkant in de open data scheef ligt. Geef ze ramen. Bestanden: `bouw/huis.py`, `public/data`.
+- `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
+  scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
 - `Afgerond` (Claude, 26-12-2026) **Race: een tegenstander rijdt door de camera.** Komt een andere auto tussen de camera en jouw auto, dan
   vervaagt hij, met zijn schaduw. Vanaf je stoel zie je iedereen gewoon. In `src/racebeeld.js`, `src/dingen.js` en `test/race.mjs`.
 - `Afgerond` **Grote gebouwen kloppen.** Een stuk of tien stallen, loodsen en een rij woningen stonden als school of flat in het

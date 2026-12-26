@@ -303,9 +303,14 @@ for (const eind = Date.now() + 90000; ;) {
   if (g && Math.hypot(g.x - daar.x, g.z - daar.z) < 5) break;
   assert.ok(Date.now() < eind, 'B ziet niet dat de ander verplaatst is');
 }
-await B.p.evaluate(() => document.querySelector('#k_samen').click());
+// de lijst klopt meteen bij het openen, niet pas als er een nieuw bericht komt
+const inLijst = await B.p.evaluate(() => {
+  document.querySelector('#sm_wie').replaceChildren();
+  document.querySelector('#k_samen').click();
+  return document.querySelectorAll('#sm_wie li').length;
+});
+assert.equal(inLijst, 2, 'De spelerslijst is oud bij het openen');
 await samen(1300);
-assert.equal(await B.p.locator('#sm_wie li').count(), 2);
 await B.foto('lijst');
 await B.p.locator('#sm_wie button:visible').click();
 let d;
