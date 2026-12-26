@@ -1,3 +1,5 @@
+import { verbeterpunten } from './punten.js';
+import { werktuigen, toonbank } from './werktuigen.js';
 import { Speler } from '../src/speler.js';
 import { CAMERA } from '../src/rit.js';
 import { VORMEN } from '../src/boer.js';
@@ -19,7 +21,7 @@ export async function start(Motor, Rit, EigenFiets) {
   await M.laadBasis([plekken[0].x, -plekken[0].y]);
   M.seizoen(jaar.value);
   M.G.plaatjes(M.R, 192);
-  M.kwaliteit('hoog');
+  M.kwaliteit(new URLSearchParams(location.search).get('kwaliteit') === 'laag' ? 'laag' : 'midden');
   const maat = () => M.maat(doek.clientWidth, doek.clientHeight, Math.min(devicePixelRatio, 1.5));
   maat();
   new ResizeObserver(maat).observe(doek.parentElement);
@@ -29,6 +31,7 @@ export async function start(Motor, Rit, EigenFiets) {
   kaart.src = '/data/kaart.webp';
   await kaart.decode();
   const R = new Rit({ M, S, kaart, naam: (x, z) => M.naam(x, z) });
+  const bank = toonbank(M);
   let fiets,
     vrij = false,
     y = 30,
@@ -48,6 +51,11 @@ export async function start(Motor, Rit, EigenFiets) {
     M.belVers = true;
   };
   S.opKijk = (a, b) => {
+    if (bank.actief) {
+      draai(false);
+      bank.draai(a, b);
+      return true;
+    }
     if (!R.v) return false;
     draai(false);
     R.R.draai(a, b);
@@ -71,15 +79,18 @@ export async function start(Motor, Rit, EigenFiets) {
   };
   vind('#camera').onclick = () => camera();
   vind('#rij').onclick = () => camera('achter');
-  vind('#plus').onclick = () => R.R.schuif(0.85);
-  vind('#min').onclick = () => R.R.schuif(1 / 0.85);
+  const zoom = (f) => (bank.actief ? bank.zoom(f) : R.R.schuif(f));
+  vind('#speel').onclick = (e) =>
+    e.target.setAttribute('aria-pressed', String(e.target.getAttribute('aria-pressed') !== 'true'));
+  vind('#plus').onclick = () => zoom(0.85);
+  vind('#min').onclick = () => zoom(1 / 0.85);
   doek.onwheel = (e) => {
-    if (R.v) {
+    if (R.v || bank.actief) {
       e.preventDefault();
-      R.R.schuif(Math.exp(0.001 * e.deltaY));
+      zoom(Math.exp(0.001 * e.deltaY));
     }
   };
-  async function kies(item) {
+  async function kies(item, punt) {
     if (veld.disabled) return;
     veld.disabled = true;
     S.aan = false;
@@ -88,7 +99,11 @@ export async function start(Motor, Rit, EigenFiets) {
     vind('#knoppen').style.display = 'none';
     bericht = 'Laden…';
     keuze = item;
-    for (const knop of veld.querySelectorAll('button')) knop.setAttribute('aria-pressed', 'false');
+    bank.weg();
+    for (const id of ['rij', 'camera', 'rond']) vind('#' + id).hidden = item.soort === 'werktuig';
+    vind('#speel').hidden = item.soort !== 'werktuig';
+    vind('#speel').setAttribute('aria-pressed', 'false');
+    for (const knop of veld.querySelectorAll('#lijst button')) knop.setAttribute('aria-pressed', 'false');
     try {
       if (R.v) {
         const oud = R.v;
@@ -106,7 +121,14 @@ export async function start(Motor, Rit, EigenFiets) {
       vrij = item.soort === 'vrij';
       y = 32;
       if (vrij) S.hoogte = -0.5;
-      if (item.soort === 'fiets') {
+      if (punt) {
+        Object.assign(S, { x: punt.x, z: punt.z, kijk: punt.kijk, hoogte: punt.hoogte });
+        y = punt.y;
+      }
+      if (item.soort === 'werktuig') {
+        await bank.zet(item, S);
+        vind('#knoppen').style.display = 'flex';
+      } else if (item.soort === 'fiets') {
         fiets ||= await EigenFiets.laad(M);
         S.fiets = true;
         fiets.achter = true;
@@ -143,7 +165,12 @@ export async function start(Motor, Rit, EigenFiets) {
     }
   }
   const lopen = { naam: 'Lopen', soort: 'lopen' };
-  groep('Dorp', [lopen, { naam: 'Vrij vliegen', soort: 'vrij' }, { naam: 'Fiets', soort: 'fiets' }]);
+  const vlucht = { naam: 'Vrij vliegen', soort: 'vrij' };
+  verbeterpunten(
+    () => ({ x: S.x, z: S.z, kijk: S.kijk, hoogte: vrij ? S.hoogte : -0.38, y: vrij ? y : 12 }),
+    (p) => kies(vlucht, p),
+  );
+  groep('Dorp', [lopen, vlucht, { naam: 'Fiets', soort: 'fiets' }]);
   groep(
     'Voertuigen',
     Object.keys(CAMERA)
@@ -154,6 +181,7 @@ export async function start(Motor, Rit, EigenFiets) {
     'Machines',
     Object.keys(VORMEN).map((vorm) => ({ vorm, soort: 'trekker', naam: 'Trekker ' + vorm })),
   );
+  groep('Werktuigen', werktuigen);
   plek.onchange = () => kies(keuze);
   veld.disabled = false;
   await kies(lopen);
@@ -162,7 +190,10 @@ export async function start(Motor, Rit, EigenFiets) {
     vorig = nu;
     let p;
     if (!veld.disabled) {
-      if (R.v) {
+      if (bank.actief) {
+        if (draaien) bank.draai(dt * 0.55, 0);
+        p = bank.beeld(dt, vind('#speel').getAttribute('aria-pressed') === 'true');
+      } else if (R.v) {
         if (draaien) R.R.draai(dt * 0.55, 0);
         p = R.tik(dt);
       } else if (vrij) {
