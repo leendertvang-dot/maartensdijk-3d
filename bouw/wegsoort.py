@@ -145,6 +145,12 @@ def maak(naam):
     m = m[MAAT * list(VLAK).index(naam) :][:MAAT]
     ver, (j, i) = ndimage.distance_transform_edt(m == 0, return_indices=True)
     m = np.where((ver < 3) & (d < 1.5), m[j, i], m)
+    # tussen en naast de rails ligt ballast, daar groeit geen gras
+    bed = np.zeros((MAAT, MAAT), np.uint8)
+    for l in json.load(open(SITE + "/spoor.json"))["sporen"]:
+        p = (np.cumsum(np.reshape(l, (-1, 2)), 0) / 100 - (west, noord)) * (1, -1) - 0.5
+        cv2.polylines(bed, [np.round(p * 16).astype(np.int32)], False, 1, 6, cv2.LINE_8, 4)
+    m = np.where((bed > 0) & (d > 0), TERREIN["grind"], m)
     v = tabel[v] | m << 4
     f = f"{SITE}/{naam}_soort.bin"
     open(f, "wb").write(gzip.compress(v.tobytes(), 9, mtime=0))

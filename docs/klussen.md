@@ -17,6 +17,8 @@ een geclaimde taak eruit:
 
 ## Eerst
 
+- `Aan het werk` (Codex voor Wim, branch `codex/developer-dashboard`, sinds 26-12-2026) **Ontwikkelomgeving voor voertuigen en het dorp.** Bekijk en test bestaande voertuigen, machines en vliegtuigen in 3D en verken het dorp via een aparte ingang onder /dev/.
+
 - `Aan het werk` (Codex, branch `codex/spelprogressie`, sinds 26-12-2026) **Spelprogressie: lopend beginnen, geld verdienen en voertuigen kopen.** Een nieuwe speler begint te voet zonder eigen voertuig. Verdien spelgeld met missies (bijvoorbeeld balen afleveren en landbouwklussen); toon beloning, saldo en voortgang. Maak een toegankelijke voertuigshop met prijzen, aankoopbevestiging en een overzicht van eigen voertuigen. Gekochte voertuigen blijven beschikbaar; voorkom dubbele missiebeloningen en bewaar saldo, bezit en voortgang. Zorg dat de eerste missies ook zonder eigen voertuig haalbaar zijn, bijvoorbeeld met een leenvoertuig. Stem af met bestaande landbouwmissies en beloningen; test mobiel en desktop.
 - `Aan het werk` (Codex, branch `codex/dag-nacht`, sinds 26-12-2026) **Dynamische dag-nachtcyclus met zon.** Voeg ochtend, middag, avond en nacht toe met een bewegende zon, geleidelijke overgangen, passende hemelkleuren, licht, schaduwen, zonsopkomst en zonsondergang. Zorg voor bruikbare nachtverlichting (straat- en voertuiglampen) en goede prestaties op mobiel en desktop.
 - `Afgerond` **Vier seizoenen: lente, zomer, herfst en winter.** Kies bij Instellingen. Bloesem en fris groen in de lente,
@@ -49,6 +51,8 @@ een geclaimde taak eruit:
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal en de brandweerkazerne zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
+- `Aan het werk` (Claude, branch `claude/maartenskerk`, sinds 26-12-2026) **De Sint-Maartenskerk van binnen.** Deel van gebouwen
+  betreden. Gekleurd licht door glas-in-loodramen, kaarsjes aansteken en de klok luiden aan het touw. De inrichting is verzonnen.
 - `Afgerond` **De groene schuur in.** Deel van gebouwen betreden. Loop door de grote deuren naar binnen. Zes koeien aan het
   voerhek die je kunt voeren en aaien, een poes op een baal, een radio, en vooraan liggen de balen die je zelf uit het land
   hebt gehaald. De inrichting is verzonnen, de maten zijn van de schuur in het dorp.
@@ -188,10 +192,10 @@ een geclaimde taak eruit:
   In het bos ligt blad en mos met jonge struiken, in het naaldbos staan grove dennen, op de heide staat struikheide en op een
   akker lopen rijen. De den is in code gemaakt. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `bouw/naald.py`, `src/den.js`,
   `src/omgeving.js`, `src/groen.js`, `src/struiken.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/spoor-riet`, sinds 26-12-2026) **Een echte spoorbaan en riet langs de sloten in het land.**
-  Buiten het dorp zijn de rails plat en groeit er gras doorheen, en hebben de sloten kale kanten. Geef het spoor rails met hoogte
-  en ballast zonder gras, zet riet langs het water en laat bloeiende struiken alleen bij huizen staan. Bestanden: `src/trein.js`,
-  `src/groen.js`, `src/struiken.js`, `bouw/wegsoort.py`.
+- `Afgerond` **Een echte spoorbaan en riet langs de sloten in het land.** (Claude). Buiten het dorp ligt het spoor op een bed van
+  ballast, met bielzen en rails met hoogte, en groeit er geen gras meer doorheen. Langs het water staat op veel plekken riet, en
+  bloeiende struiken staan alleen nog bij huizen. Waar het riet staat is verzonnen. Bestanden: `src/trein.js`, `src/groen.js`,
+  `src/struiken.js`, `bouw/wegsoort.py`, `test/noord.mjs`.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -430,6 +434,11 @@ een geclaimde taak eruit:
 
 ## Leven in het dorp
 
+- `Aan het werk` (Claude, branch `claude/weidevee`, sinds 26-12-2026) **Koeien en schapen in de weilanden rond het dorp.** Het
+  land is nu leeg. Zet er kuddes neer die grazen, liggen en rustig rondlopen, alleen dichtbij getekend. Welke wei is verzonnen.
+  Bestanden: nieuw `src/weidevee.js`, `src/leven.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/orgeltest`, sinds 26-12-2026) **De orgeltest valt soms om door toeval.** Elke pijp staat
+  willekeurig iets vals, dus het hardste punt is elke keer anders en komt soms boven de grens. Bestanden: `test/orgel.mjs`.
 - `Afgerond` **Rijdende auto's en fietsers** over de Dorpsweg, hooguit tien tegelijk. Ze rijden rechts, stoppen voor je en halen
   in als het kan. Ook de A27 rijdt (Claude). Bestanden: `src/verkeer.js`, `src/snelweg.js`.
 - `Afgerond` **Vogels in de lucht** en eenden op de Wetering (Claude). Bestand: `src/vogels.js`.

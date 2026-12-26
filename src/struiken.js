@@ -18,6 +18,12 @@ const toeval = (i, j, k) => {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
 
+/** staat er binnen een meter of twintig een huis? */
+const bijHuis = (land, x, z) => {
+  for (let a = -20; a <= 20; a += 5) for (let b = -20; b <= 20; b += 5) if (land.hoogte(x + a, z + b) > 2) return true;
+  return false;
+};
+
 /**
  * de struiken in vak i,j als [x, z, draai, hoogte, soort, tint]
  * land = de Vlakte van buiten.js, mag(x, z) = ligt deze plek buiten het dorp en is hij vrij
@@ -51,7 +57,8 @@ export function struiken(land, i, j, mag) {
         ].some(([p, q]) => land.vast(x + p, z + q) || land.soort(x + p, z + q) === WEG)
       )
         continue;
-      const lijst = wild ? GROEN : s === STRUIK ? SOORT : LAAG;
+      // bloemen staan in tuinen; langs het spoor en de snelweg groeit gewoon groen
+      const lijst = wild || !bijHuis(land, x, z) ? GROEN : s === STRUIK ? SOORT : LAAG;
       uit.push([x, z, t(4) * 6.28, hoog, lijst[Math.floor(t(5) * lijst.length)], 75 + Math.floor(t(6) * 115)]);
     }
   return uit;

@@ -196,6 +196,22 @@ const bos = await p.evaluate(() => {
 console.log('bos', JSON.stringify(bos));
 assert.ok(bos.tel[12][0] > 3 * bos.tel[12][1] && bos.tel[11][0] < bos.tel[11][1]);
 assert.deepEqual([bos.heide, bos.akker], [13, 14]);
+// op het spoor ligt ballast, en de rails liggen even hoog als waar de trein op rijdt
+const spoor = await p.evaluate(() => {
+  const land = M.buiten,
+    [x0, y0, x1, y1] = M.I.rand,
+    tel = [0, 0],
+    u = {};
+  for (const l of V.trein.lijn)
+    for (let s = 0; s < l.lang; s += 25) {
+      l.op(s, 0, u);
+      const dorp = u.x > x0 && u.x < x1 && -u.z > y0 && -u.z < y1;
+      if (!dorp && land.op(u.x, u.z) && land.soort(u.x, u.z) !== 1) tel[land.stof(u.x, u.z) >> 4 === 7 ? 0 : 1]++;
+    }
+  return tel;
+});
+console.log('ballast op het spoor', spoor.join());
+assert.ok(spoor[0] > 50 && spoor[1] === 0);
 // struiken in de tuinen: genoeg, elke keer op dezelfde plek, en niet op de weg, in een muur of in het dorp
 const groen = await p.evaluate(() => {
   const L = [],
