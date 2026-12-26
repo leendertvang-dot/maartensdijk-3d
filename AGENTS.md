@@ -115,6 +115,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                                 |
 | `wegennet.js`               | Straatnamen, kruispunten en routes buiten het dorp, zonder beeld                                                   |
 | `buitenverkeer.js`          | Auto's en fietsers buiten het dorp, altijd bij jou in de buurt                                                     |
+| `inbeeld.js`                | Zegt of iets in beeld valt, zodat wat beweegt achter je rug niet getekend wordt                                    |
 | `wandelaars.js`             | Mensen op straat: waar ze lopen, oversteken en voor je opzij gaan; weet niets van beeld                            |
 | `wandelbeeld.js`            | De wandelaars en hun honden in beeld, elk lichaamsdeel in een tekenopdracht                                        |
 | `strepen.js`                | Witte strepen op de wegen en rode fietspaden buiten het dorp                                                       |
@@ -307,6 +308,8 @@ Een huis aanpassen gaat zo:
   erachter maakt hij beelden in `werk/boerderij_*.jpg`.
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
+- `node test/leven.mjs` telt in het echte spel, met al het verkeer erbij, of er niet te veel driehoeken in beeld staan, en
+  vergelijkt het beeld met en zonder het overslaan van wat je niet ziet.
 - `node test/mensen.mjs` laat in vijf straten mensen lopen: blijven ze op de stoep, wachten ze voor auto's en gaan ze voor je
   opzij? Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.

@@ -355,11 +355,13 @@ export class Verkeer {
   /** voor het tekenen: detail naar afstand */
   bij(oog, f) {
     if (!this.aan) return;
+    const { blik } = this.M;
     for (const a of this.L) {
       const d = Math.hypot(a.x - oog.x, a.z - oog.z, oog.y);
-      if (a.trekker) a.trekker.bij(d, f);
-      else if (a.fiets) a.fiets.g.visible = d < 420 * f;
-      else a.auto.bij(d, f);
+      const ziet = blik.ziet(a.x, 1, a.z, a.trekker ? 12 : 4);
+      if (a.trekker) a.trekker.bij(ziet ? d : Infinity, f);
+      else if (a.fiets) a.fiets.g.visible = ziet && d < 420 * f;
+      else a.auto.bij(ziet ? d : Infinity, f);
     }
     this.schaduw.zet(this.stukken, oog);
   }
