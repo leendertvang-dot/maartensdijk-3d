@@ -230,6 +230,17 @@ export const houtFrag =
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
+    // liggend streepje op een willekeurige plek in elk vakje, met spitse punten; van ver vloeit het uit tot een grijze waas
+    float streepje(vec2 p,vec2 cel,float kans,float dik){
+      p.x+=cel.x*rand(vec2(floor(p.y/cel.y),1.));
+      vec2 c=floor(p/cel);
+      if(rand(c)>kans)return 0.;
+      float lang=cel.x*(.16+.32*rand(c+3.)),hoog=dik*(.5+rand(c+5.)),f=fwidth(p.y)*.8+.001;
+      vec2 d=p-(c+.5)*cel-vec2((rand(c+7.)-.5)*(cel.x-2.*lang),(rand(c+9.)-.5)*(cel.y-2.*min(hoog,cel.y*.45)));
+      d.y+=.35*hoog*sin(d.x*40.+c.y);
+      float h=hoog*(1.-pow(min(abs(d.x)/lang,1.),2.));
+      return smoothstep(h+f,h-f,abs(d.y))*step(abs(d.x),lang)*min(1.,2.*hoog/f);
+    }
     void main(){
       if(uPlaatje<.5&&overgang(vL.z))discard;
       vec2 uu=vec2(vU.x*1.,vU.y*.4167);
@@ -237,8 +248,12 @@ export const houtFrag =
       vec3 a=tt.rgb*mix(.80,1.25,vL.w);
       if(uBerk>1.5)a=mix(a*vec3(1.1,.92,.85),vec3(.30,.135,.060)*(.55+.9*tt.g/.12*.5),smoothstep(4.5,8.5,vP.y)); // den: boven oranje
       else if(uBerk>.5){ // witte bast met donkere strepen, onderaan ruw, dunne takken bruin
-        float m=texture(tRuis,vec2(vU.x*.35+vL.w,vU.y*.8)).r,st=smoothstep(.56,.68,texture(tRuis,vec2(vU.x*.16+vL.w*3.,vU.y*1.9)).r);
-        a=mix(vec3(.60,.58,.53)*(.75+.45*m),vec3(.050,.042,.036),max(st*.85,(1.-smoothstep(.2,1.1,vP.y))*smoothstep(.25,.6,m)));
+        vec2 q=vU+vL.w*vec2(3.7,9.1);
+        float m=texture(tRuis,vec2(vU.x*.35+vL.w,vU.y*.8)).r,fijn=texture(tRuis,q*vec2(1.3,5.)).g,
+          // korte streepjes in de bast, en hier en daar een donkere vlek waar een tak heeft gezeten
+          st=max(max(streepje(q,vec2(.17,.045),.40,.006),streepje(q+7.3,vec2(.31,.13),.34,.013)),streepje(q+3.1,vec2(.62,.78),.62,.055)*.95),
+          voet=.85*(1.-smoothstep(.05,.95,vP.y+(m-.5)*.9))*smoothstep(.38,.62,texture(tRuis,q*vec2(1.1,.45)).r);
+        a=mix(vec3(.62,.60,.55)*(.70+.42*m)*(.86+.28*fijn),vec3(.050,.042,.036),max(st*.88,voet));
         a=mix(a,vec3(.085,.055,.042),smoothstep(4.,8.5,vP.y));
       }
       vec3 N0=normalize(vN);
@@ -351,9 +366,11 @@ const grasVert =
     uniform mat4 projectionMatrix,viewMatrix;
     uniform sampler2D tGrond;
     uniform vec4 uVeld,uWas;
+    const float KRING=42.; // tot de helft hiervan staan er sprieten, zie maakGras
     out vec2 vU;
     out vec3 vP,vZ,vA_,vK;
     out float vH;
+    out vec4 vB; // hoe de grond hier verderop uitziet, en hoeveel het gras daar al op lijkt
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
@@ -531,6 +548,25 @@ const grasVert =
       }
       vZ=EZ*zl;
       vA_=omgeving(vec3(0.,1.,0.))*ao;
+      vB=vec4(0.);
+      if(uBuiten>.5&&buiten(kuv(b))&&g>1.5&&g<5.5){
+        // verderop zijn er geen sprieten meer: reken uit hoe omgeving.js de grond daar kleurt, dan zie je geen kring om je heen
+        bool n=noord(b)>.5;
+        vec3 f=n?textureLod(tFotoN,foton(b),0.).rgb:textureLod(tFotoB,fotob(b),0.).rgb;
+        if(g==3.)f=mix(vec3(.066,.104,.021),f,.22);
+        float gr=smoothstep(.0,.25,(f.g-max(f.r,f.b))/f.g);
+        f=mix(f,echtgroen(f)*.95,gr);
+        f=mix(f,vec3(.040,.052,.020),.75*smoothstep(.040,.016,dot(f,vec3(.3,.6,.1))));
+        f*=.86+.28*(g1*.6+g2*.4);
+        f=mix(f,jaargras(f,g1),gr);
+        float sn=sneeuwdek(o0,vec3(0.,1.,0.),1.);
+        f=mix(f,SNEEUW,sn)*(1.-.24*uRegen);
+        gr*=1.-sn;
+        float te=max(dot(normalize(o0-uOog),uZon),0.);
+        float bz=n?1.:textureLod(tZonB,fotob(b),0.).r;
+        vec3 z=EZ*bz*voerschaduw(o0,0.);
+        vB=vec4(f*(z*mix(uZon.y,.235,gr)+vA_*mix(.92,.60,gr)*(.62+.38*bz))+f*vec3(2.5,2.3,1.)*z*(.03+te*te*.20)*.7*gr,smoothstep(KRING*.12,KRING*.42,d));
+      }
       vH=min(1.,position.y*mix(1.55,1.,hoog));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
     }
@@ -545,6 +581,7 @@ const grasFrag =
     in vec2 vU;
     in vec3 vP,vZ,vA_,vK;
     in float vH;
+    in vec4 vB;
     uniform sampler2D tBlad,tRand,tVlak;
     uniform float uBuiten;
     out vec4 o;
@@ -568,6 +605,7 @@ const grasFrag =
       vec3 c=a*(vZ*(.07+vh*.20)+vA_*(.24+.82*vh));
       c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
       c+=(vZ*.006+vA_*.024)*vh;
+      c=mix(c,vB.rgb*(.75+.4*vh),vB.w);
       o=vec4(klaar(c*PI1,vP),1.);
     }
   `;

@@ -61,6 +61,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `kaartland.js`              | Het land rond het dorp op de grote kaart, met straatnamen                                                          |
 | `bakens.js`, `vorm.js`      | Hoogspanningslijn, zendmasten en Domtoren; hulpjes voor staven en draden                                           |
 | `torenklok.js`              | De wijzers op de Dorpskerk, op de echte tijd                                                                       |
+| `torenklim.js`              | De toren van de Dorpskerk op: trap, uurwerk, klok, omloop en wat je ziet liggen; geen beeld                        |
+| `torenkamer.js`             | De binnenkant van die toren in beeld (`Motor.zaal`); op de omloop zie je het gewone dorp                           |
+| `torenbezoek.js`            | Van de kerk de toren op en af, met knop, geluid en verrekijker                                                     |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                                      |
 | `seizoen.js`                | Lente, zomer, herfst en winter: vier getallen, en de kleur van gras, blad en sneeuw                                |
 | `regen.js`                  | Regen: één getal voor een grijze lucht, natte straten, plassen en kringen in het water                             |
@@ -133,6 +136,11 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `sporthalvorm.js`           | Spanten, baskets, doelen, wandrekken en gymspullen als vormen                                                      |
 | `sporthalbeeld.js`          | De hal in beeld: lampen, lijnen op de vloer, ballen en het scorebord (`Motor.zaal`)                                |
 | `sporthalbezoek.js`         | In en uit lopen, de knop, de meter en het geluid van de hal                                                        |
+| `tafelvoetbal.js`           | Tafelvoetbal: bal, stangen en de tegenstander; rekent alleen, weet niets van beeld                                 |
+| `kantine.js`                | De kantine bij het voetbalveld: waar je loopt, waar je staat aan de tafel, en de bel                               |
+| `kantinevorm.js`            | Bar, tafeltjes, prijzenkast en de voetbaltafel als vormen, zonder clubnaam of reclame                              |
+| `kantinebeeld.js`           | De kantine in beeld: lampen, zon door de ramen, uitzicht op het veld en de stangen (`Motor.zaal`)                  |
+| `kantinebezoek.js`          | In en uit lopen, schuiven en schieten, de stand en het geluid van de kantine                                       |
 | `brandweer.js`              | De brandweerkazerne: waar je loopt, het alarm, elke druppel water en het vuur; weet niets van beeld of geluid      |
 | `brandweervorm.js`          | De hal, de brandweerwagen, het oefenhuis, de pakken en de straalpijp als vormen                                    |
 | `brandweerbeeld.js`         | De kazerne in beeld: vuur, zwaailichten, water, stoom en een natte vloer (`Motor.zaal`)                            |
@@ -343,6 +351,8 @@ Een huis aanpassen gaat zo:
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
 - `node test/klas.mjs` loopt het klaslokaal in, maakt de rekenles, luidt de bel, voert de vissen en loopt weer naar buiten. Met
   `beeld` erachter komen er beelden in `werk/klas_*.jpg`.
+- `node test/kantine.mjs` loopt de kantine in, speelt tafelvoetbal en luidt de bel. Rekent ook na of de tafel eerlijk is. `MOB=1`
+  is een liggende telefoon, `MOB=2` een staande. Met `beeld` erachter komen er beelden in `werk/kantine_*.jpg`.
 - `node test/sporthal.mjs` loopt de sporthal in, gooit een ronde lang ballen in de basket en loopt weer naar buiten. Rekent ook na
   dat groen op de meter overal raak is. Met `beeld` erachter komen er beelden in `werk/sporthal_*.jpg`.
 - `node test/brandweer.mjs` loopt de brandweerkazerne in, luidt het alarm, blust het oefenhuis en loopt weer naar buiten. Met
@@ -354,6 +364,8 @@ Een huis aanpassen gaat zo:
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
+- `node test/torenklim.mjs` beklimt de toren van de Dorpskerk, loopt de omloop rond en gaat weer naar beneden. `MOB=1` is de
+  telefoon. Met `beeld` erachter komen er beelden in `werk/torenklim_*.jpg`.
 - `node test/toren.mjs` meet de toren van de Dorpskerk na en kijkt of de wijzers de goede tijd aanwijzen. Met `beeld` erachter
   maakt hij beelden in `werk/toren_*.jpg`.
 - `node test/boerderij.mjs` meet de rieten daken na: hoogte, dikte van het net, en geen muur die erdoorheen steekt. Met `beeld`

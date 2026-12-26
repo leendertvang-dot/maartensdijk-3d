@@ -193,6 +193,33 @@ export const EN = {
   Groen: 'Green',
   Paars: 'Purple',
   Oranje: 'Orange',
+  // de kantine
+  'Speel tafelvoetbal': 'Play table football',
+  Tafelvoetbal: 'Table football',
+  'Schiet!': 'Shoot!',
+  'Rondje van de zaak!': 'A round on the house!',
+  'Jij bent blauw. Schuif met je duim naar links en rechts. Wie het eerst vijf heeft, wint.':
+    'You are blue. Slide your thumb left and right. First to five wins.',
+  'Jij bent blauw. Schuif met je duim op en neer. Wie het eerst vijf heeft, wint.':
+    'You are blue. Slide your thumb up and down. First to five wins.',
+  'Jij bent blauw. Schuif met W en S of met de muis, schiet met E of spatie. Vijf punten wint.':
+    'You are blue. Slide with W and S or the mouse, shoot with E or space. Five points wins.',
+  'De kantine. Speel tafelvoetbal, of luid de bel aan de bar.':
+    'The clubhouse. Play table football, or ring the bell at the bar.',
+  'De kantine is open. Loop door de glazen deuren naar binnen.':
+    'The clubhouse is open. Walk in through the glass doors.',
+  'Nieuwe bal!': 'New ball!',
+  'Goal voor rood.': 'Goal for red.',
+  'Goal!': 'Goal!',
+  'Rood wint met {0}. Volgende keer beter!': 'Red wins {0}. Better luck next time!',
+  'Gewonnen met {0}!': 'You win {0}!',
+  Vandaag: 'Today',
+  Tosti: 'Toastie',
+  'Broodje bal': 'Meatball roll',
+  Patat: 'Chips',
+  Soep: 'Soup',
+  Thee: 'Tea',
+  Ranja: 'Squash',
   // de Sint-Maartenskerk
   'Steek een kaarsje aan': 'Light a candle',
   'Blaas de kaarsjes uit': 'Blow out the candles',
@@ -337,6 +364,19 @@ export const EN = {
   'Wijsje kiezen': 'Choose a tune',
   Klavier: 'Keyboard',
   'Loop eerst de kerk uit.': 'Walk out of the church first.',
+  'De toren op': 'Climb the tower',
+  Domtoren: 'Dom Tower',
+  'Geef de klok een zet': 'Push the bell',
+  'Wind het uurwerk op': 'Wind the clock',
+  Verrekijker: 'Binoculars',
+  'Verrekijker weg': 'Put binoculars away',
+  'Weer naar binnen': 'Back inside',
+  'Dat is hard, zo dichtbij!': 'That is loud, this close!',
+  'Het gewicht hangt weer boven.': 'The weight is back at the top.',
+  'Het uurwerk is al helemaal opgewonden.': 'The clock is already fully wound.',
+  'Loop de trap op naar boven, langs de klok.': 'Climb the stairs to the top, past the bell.',
+  'Boven! Loop rond de spits en kijk uit over het dorp.':
+    'You made it! Walk around the spire and look out over the village.',
   'De Dorpskerk van binnen. Voorin staat het orgel.': 'Inside the village church. The organ is at the far end.',
   'Loop door de groene deur de kerk in.': 'Walk through the green door into the church.',
   'Het geluid staat uit. Zet het bovenin aan om het orgel te horen.':
