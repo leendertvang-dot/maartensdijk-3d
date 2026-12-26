@@ -9,12 +9,22 @@ WASD werkt ook tijdens het bekijken. Bij vliegtuigen en helikopters gebruik je s
 Een andere startplek kiezen herstart het gekozen voertuig. Bij te weinig ruimte kun je de weilanden proberen.
 
 De keuzelijst gebruikt CAMERA en VORMEN. De parachute heeft een sprong nodig en staat daarom niet los in het menu.
-Verkeersmodellen en losse werktuigen vallen buiten deze lijst. De zonhoogte is een lichtproef, geen klok.
+Gebruik bij de maaier, hark, balenpers en kipper de knop **Animatie** om de bewegende delen te bekijken.
+Deze demonstratie bewerkt het weiland niet. De zonhoogte is een lichtproef. Voor een lichtere weergave kun je
+[de lage stand](http://127.0.0.1:8081/dev/?kwaliteit=laag) openen.
+
+## Verbeterpunten
+
+Ga naar de plek en beschrijf kort wat beter kan. Kies **Markeer huidige plek**. Klik later op de omschrijving om
+met de vrije camera terug te gaan. Vanuit de vrije camera blijft ook de kijkhoek en hoogte bewaard.
+Met × verwijder je het punt. De lijst staat alleen in deze browser op dit lokale adres.
+Gebruik geen namen, kentekens of huisnummers.
 De werkplaats gebruikt geen opgeslagen spelvoortgang.
 
 ## Controleren
 
 Installeer zo nodig Chromium met `npx playwright install chromium`.
 De opdracht `node dev/test.mjs` test de bediening met vervangers voor motor, rit en fiets.
+Met `node dev/modellen.mjs` test je per werktuig 100 animatiestappen met de echte modelbestanden.
 Start voor de echte 3D-proef eerst de werkplaats en voer in een tweede terminal `node dev/dorp.mjs` uit.
 Controleer ook zelf dat de wielen of rotors bewegen, de camera om het model draait en de seizoenen zichtbaar wisselen.
