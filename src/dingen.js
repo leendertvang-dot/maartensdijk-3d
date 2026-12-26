@@ -595,7 +595,7 @@ export function lucht(sc, U) {
           // vlak boven de horizon over in de kleur waar de verste grond in oplost: geen streep vanuit de lucht
           vec3 c=hem(mix(lucht(normalize(vec3(d.x,max(d.y,0.)+.03,d.z)),4.),lucht(d,0.),smoothstep(.018,.075,d.y)));
           float s=max(dot(d,uZon),0.);
-          c+=vec3(1.,.90,.70)*(pow(s,1400.)*2.+pow(s,90.)*.22)*(1.-uNat);
+          c+=vec3(1.,.90,.70)*(pow(s,1400.)*2.+pow(s,90.)*.22)*(1.-uRegen);
           o=vec4(c+(rand(gl_FragCoord.xy)-.5)*.008,1.);
         }
       `,

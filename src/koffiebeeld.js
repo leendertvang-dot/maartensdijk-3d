@@ -29,7 +29,7 @@ const KAMERLICHT = `
     return a.x*a.y*smoothstep(.02-w*.5,.02+w,u)*smoothstep(.022-w*.5,.022+w,h);
   }
   float zonvlek(vec3 p){
-    return (1.-.95*uNat)*min(1.,inraam(p,vec4(${RAMEN[0].slice(3).map(f)}),2.,${f(RAMEN[0][1] - 0.2)})+inraam(p,vec4(${RAMEN[1].slice(3).map(f)}),0.,-.2)+inraam(p,vec4(${RAMEN[2].slice(3).map(f)}),0.,-.2));
+    return (1.-.95*uRegen)*min(1.,inraam(p,vec4(${RAMEN[0].slice(3).map(f)}),2.,${f(RAMEN[0][1] - 0.2)})+inraam(p,vec4(${RAMEN[1].slice(3).map(f)}),0.,-.2)+inraam(p,vec4(${RAMEN[2].slice(3).map(f)}),0.,-.2));
   }
   float vak(vec2 p,vec4 v,float w){
     vec2 q=abs(p-vec2(v.x+v.y,v.z+v.w)*.5)-vec2(v.y-v.x,v.w-v.z)*.5;

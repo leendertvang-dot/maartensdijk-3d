@@ -101,8 +101,8 @@ export const LICHT = `
   vec3 nevel(vec3 c,vec3 p){
     float d=distance(p,uOog);
     float f=(1.-exp(-max(d-uNevel.z,0.)/uNevel.x))*uNevel.y*(12./max(uOog.y,12.));
-    if(uNat>0.)f=mix(f,.62*(1.-exp(-d/520.))*mix(1.,.3,smoothstep(15.,110.,uOog.y)),uNat);
-    return mix(c,mix(vec3(.97,.875,.77),vec3(.62,.66,.70),uNat),f);
+    if(uRegen>0.)f=mix(f,.62*(1.-exp(-d/520.))*mix(1.,.3,smoothstep(15.,110.,uOog.y)),uRegen);
+    return mix(c,mix(vec3(.97,.875,.77),vec3(.62,.66,.70),uRegen),f);
   }
   vec3 horizon(vec3 k,vec3 p){
     vec3 v=p-uOog;

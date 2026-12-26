@@ -1,23 +1,23 @@
-// Regen. Eén getal (uNat, 0 tot 1) dat alle materialen delen: de zon gaat weg, de lucht wordt grijs en wat nat wordt is donkerder
+// Regen. Eén getal (uRegen, 0 tot 1) dat alle materialen delen: de zon gaat weg, de lucht wordt grijs en wat nat wordt is donkerder
 // en spiegelt. Is het droog, dan staat het op nul en verandert er niets aan het beeld. De druppels zelf vallen in neerslag.js.
 const DUUR = 6; // seconden voordat het helemaal droog of nat is
 
 /** licht en lucht bij regen; staat in LICHT, voor alles wat de zon en de hemel gebruikt */
 export const WEER = `
-  uniform float uNat;
+  uniform float uRegen;
   // zon op 22 graden hoogte: warm, maar geen zonsondergang (even helder als het licht waarmee de kaarten zijn gemaakt)
-  #define EZ (vec3(9.3,7.7,5.9)*(1.-.95*uNat))
+  #define EZ (vec3(9.3,7.7,5.9)*(1.-.95*uRegen))
   /** strooilicht onder een dicht wolkendek heeft bijna geen kleur meer */
   vec3 grauw(vec3 c){
-    return uNat>0.?mix(c,dot(c,vec3(.3,.5,.2))*vec3(.95,1.,1.05),uNat*.85):c;
+    return uRegen>0.?mix(c,dot(c,vec3(.3,.5,.2))*vec3(.95,1.,1.05),uRegen*.85):c;
   }
   /** wolkendek in richting d, in beeldkleur; onderaan lichter */
   vec3 wolken(vec3 h,vec3 d){
-    if(uNat<=0.)return h;
+    if(uRegen<=0.)return h;
     vec2 q=d.xz/(abs(d.y)+.24);
     float w=textureLod(tRuis,q*.045+uTijd*.0006,1.).r*.65+textureLod(tRuis,q*.13+uTijd*.0011,2.).r*.35;
     vec3 g=mix(vec3(.78,.795,.81),vec3(.59,.615,.65),smoothstep(.30,.72,w));
-    return mix(h,mix(vec3(.79,.80,.815),g,smoothstep(.0,.30,d.y)),uNat);
+    return mix(h,mix(vec3(.79,.80,.815),g,smoothstep(.0,.30,d.y)),uRegen);
   }
 `;
 /** natte grond; hoort na LICHT */
@@ -25,7 +25,7 @@ export const NAT = `
   /** waar een plas staat: 0 = alleen nat, 1 = water */
   float plas(vec2 p){
     float r=texture(tRuis,p*.043+.17).r*.6+texture(tRuis,p*.21).r*.4;
-    return smoothstep(.54,.60,r)*smoothstep(.55,.95,uNat);
+    return smoothstep(.54,.60,r)*smoothstep(.55,.95,uRegen);
   }
   /** kringen van druppels in een plas: hoeveel het water scheef staat */
   vec2 kringen(vec2 p,float ds){
@@ -58,7 +58,7 @@ export class Regen {
     this.deel();
   }
   deel() {
-    this.M.U.uNat.value = this.nat;
+    this.M.U.uRegen.value = this.nat;
     this.M.nat = this.nat;
   }
   bij() {

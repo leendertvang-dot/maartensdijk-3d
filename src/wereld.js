@@ -138,10 +138,10 @@ export const wereldFrag =
           door*=1.-s;
           schijn*=1.-s;
         }
-        if(uNat>0.){
+        if(uRegen>0.){
           // steen en tegels zuigen water op; op een straat blijft het ook staan
           bool straat=N.y>.9&&li>15&&li<21&&vP.y<1.;
-          alb*=1.-uNat*(1.-door)*(straat?.42:N.y>.2?.26:.10);
+          alb*=1.-uRegen*(1.-door)*(straat?.42:N.y>.2?.26:.10);
           if(straat){
             water=plas(vP.xz)*(1.-uJaar.z);
             alb*=1.-.35*water;
@@ -282,7 +282,7 @@ export const wereldFrag =
       if(water>=0.){
         // een natte straat spiegelt de lucht en, onderaan, de donkere huizen en bomen; een plas doet dat scherp
         vec3 Nn=normalize(mix(N+Nb*.6,Nb,water)),R=reflect(-V,Nn),q=R*R;
-        float fr=(.02+.98*pow(1.-max(dot(V,Nn),0.),5.))*uNat*mix(.62,1.,water);
+        float fr=(.02+.98*pow(1.-max(dot(V,Nn),0.),5.))*uRegen*mix(.62,1.,water);
         float vis=(q.x*(R.x>0.?l1.x:l1.z)+q.z*(R.z>0.?l1.w:l1.y))/(q.x+q.z+1e-3);
         vec3 h=lin(lucht(vec3(R.x,max(R.y,.03),R.z),mix(4.,1.5,water)));
         h=mix(h,vec3(.075,.075,.065),smoothstep(.75,.25,vis+max(R.y,0.)*.9)*.85)*min(l2.x*1.2,1.);

@@ -8,7 +8,7 @@ import { GRENS } from './zwaar.mjs';
 
 // de overgang, zonder spel eromheen
 {
-  const M = { leven: [], tijd: 0, jaar: 'zomer', U: { uNat: { value: 0 } } },
+  const M = { leven: [], tijd: 0, jaar: 'zomer', U: { uRegen: { value: 0 } } },
     hoor = [],
     r = new Regen(M, { regen: (k) => hoor.push(k) }),
     loop = (sec) => {
@@ -19,16 +19,16 @@ import { GRENS } from './zwaar.mjs';
     };
   r.zet(true);
   loop(3);
-  assert.ok(M.U.uNat.value > 0.4 && M.U.uNat.value < 0.6, 'De regen begint niet geleidelijk');
+  assert.ok(M.U.uRegen.value > 0.4 && M.U.uRegen.value < 0.6, 'De regen begint niet geleidelijk');
   loop(4);
-  assert.equal(M.U.uNat.value, 1);
+  assert.equal(M.U.uRegen.value, 1);
   assert.equal(hoor.at(-1), 1);
   M.jaar = 'winter';
   loop(0.1);
   assert.equal(hoor.at(-1), 0, 'Sneeuw hoor je niet');
   r.zet(false);
   loop(7);
-  assert.equal(M.U.uNat.value, 0);
+  assert.equal(M.U.uRegen.value, 0);
 }
 
 const s = await server(),
@@ -97,11 +97,11 @@ const kies = (weer) =>
       M.tijd += 0.1;
       M.teken(-477, 1.7, 295, (-198 * Math.PI) / 180, 0, 0, { fov: 62 });
     }
-    return M.U.uNat.value;
+    return M.U.uRegen.value;
   }, weer);
 
 assert.equal(await p.evaluate(() => document.querySelector('[name=weer]:checked').value), 'droog');
-assert.equal(await p.evaluate(() => __md.M.U.uNat.value), 0);
+assert.equal(await p.evaluate(() => __md.M.U.uRegen.value), 0);
 // de bomen geven bij drukte ruimte; bij het vergelijken van beelden mag dat niet meespelen
 const max = await p.evaluate(() => {
   const { max } = __md.M.s;
@@ -125,7 +125,7 @@ assert.equal(await kies('droog'), 0);
 // de keuze blijft staan, en dan regent het meteen
 await kies('regen');
 await open();
-assert.deepEqual(await p.evaluate(() => [document.querySelector('[name=weer]:checked').value, __md.M.U.uNat.value]), [
+assert.deepEqual(await p.evaluate(() => [document.querySelector('[name=weer]:checked').value, __md.M.U.uRegen.value]), [
   'regen',
   1,
 ]);
