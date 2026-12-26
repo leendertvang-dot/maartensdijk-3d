@@ -567,9 +567,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/grasrand`, sinds 26-12-2026) **Een kring in het gras om je heen.** Het gras met sprieten
   stopt een meter of twintig van je af en heeft een andere kleur dan het land erachter. Je ziet die rand in elke wei met je
   meelopen. Laat het overlopen. Bestanden: `src/groen.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/bomen-water`, sinds 26-12-2026) **Bomen buiten het dorp staan in het water.** Ongeveer
-  1.400 bomen staan in een sloot of vijver, 415 daarvan er middenin. Zet ze op de kant of haal ze weg. Bestanden:
-  `bouw/buiten.py`, `bouw/omgeving.py`, `test/noord.mjs`, en de kaarten die daaruit komen.
+- `Afgerond` **Bomen buiten het dorp staan niet meer in het water.** (Claude). Bomen in een sloot of vlak bij de oever staan nu op
+  de kant, en 236 bomen midden in het water zijn weg. Bestanden: `bouw/buiten.py`, `test/noord.mjs`, `buiten_grond.bin`,
+  `buiten_kaart.webp`, `buiten_zon.webp` en `omg_bomen.bin`.
 - `Aan het werk` (Claude, branch `claude/verkeertest`, sinds 26-12-2026) **De test van het verkeer buiten het dorp valt soms om
   door toeval.** De auto staat dan nog niet stil als de test stopt, terwijl er niemand wordt aangereden. Bestanden:
   `test/meer.mjs`.
