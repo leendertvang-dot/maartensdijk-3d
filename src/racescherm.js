@@ -198,6 +198,7 @@ export class RaceScherm {
       u.gemist > 0 && t('Ringen gemist: {0}.', u.gemist),
       u.ronde && t('Snelste ronde: {0}.', tijd(u.ronde)),
       record && t('Een nieuw record!'),
+      u.geld && t('Je verdient €{0}.', u.geld),
       !verder && na !== undefined && t('Word minstens derde om verder te gaan.'),
     ]
       .filter(Boolean)
@@ -212,7 +213,12 @@ export class RaceScherm {
     $('#cu_ster').hidden = $('#cu_verder').hidden = true;
     $('#cu_samen').hidden = false;
     $('#cu_tijd').textContent = tijd(u.tijd);
-    $('#cu_uitleg').textContent = u.gemist > 0 ? t('Ringen gemist: {0}.', u.gemist) : '';
+    $('#cu_uitleg').textContent = [
+      u.gemist > 0 && t('Ringen gemist: {0}.', u.gemist),
+      u.geld && t('Je verdient €{0}.', u.geld),
+    ]
+      .filter(Boolean)
+      .join(' ');
     this.stand(u.wie());
     this.open($('#raceuit'));
     $('#cu_weer').focus();
