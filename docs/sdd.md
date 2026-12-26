@@ -90,7 +90,7 @@ Klopt een punt niet, dan is het werk nog niet klaar. Kan het echt niet anders, s
 
 Oude code hoeft niet in één keer om. **Maak het niet erger, en ruim op wat je toch al aanraakt.**
 
-- `app.js` doet te veel: ook de kaart, het menu en de beeldkwaliteit. Zet daar niets nieuws bij behalve de aanmelding.
+- `app.js` doet te veel: ook het menu en de beeldkwaliteit. Zet daar niets nieuws bij behalve de aanmelding.
 - `motor.js` tekent, maar beantwoordt ook vragen over botsen, hoogte en straatnamen. Die horen in een eigen onderdeel,
   het terrein, in Basis.
 - De nummers voor bewegende dingen (tot en met 50) zijn op. Voor iets nieuws moet `DINGEN` in `src/beeld.js` omhoog.
