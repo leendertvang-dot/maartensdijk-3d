@@ -257,6 +257,9 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
+- `Aan het werk` (Claude, branch `claude/veldpad`, sinds 26-12-2026) **Klinkers en plantvakken midden in de polder.** Elk erf buiten het dorp
+  wordt gelezen als een tuin, ook een grindpad door het land. Ver van een huis hoort daar grind of zand. Bestanden:
+  `bouw/erfland.py`, `public/data/buiten_soort.bin` en `noord_soort.bin`.
 - `Afgerond` (Claude, 26-12-2026) **Race: een tegenstander rijdt door de camera.** Komt een andere auto tussen de camera en jouw auto, dan
   vervaagt hij, met zijn schaduw. Vanaf je stoel zie je iedereen gewoon. In `src/racebeeld.js`, `src/dingen.js` en `test/race.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Race: sneller bijsturen bij drukte.** Staat er te veel in beeld, dan wordt het nu binnen een halve
@@ -445,6 +448,9 @@ een geclaimde taak eruit:
   `src/buiten.js`, `test/seizoen.mjs`.
 - `Afgerond` **Riet langs de sloten.** (Claude). Stengels met afhangend blad en pluimen, dicht op elkaar langs de waterkant. In de
   herfst en winter wordt het strogeel en blijft het staan. Bestanden: `src/groen.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/grasboven`, sinds 26-12-2026) **Gras van bovenaf.** Vanuit de trekker, de camera achter de
+  auto en de helikopter lijkt het gras op donkere takjes, en verderop zie je steeds hetzelfde stukje grond terug. Bestanden:
+  `src/groen.js`, `src/omgeving.js`, `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
