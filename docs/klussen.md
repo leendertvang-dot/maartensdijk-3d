@@ -51,6 +51,9 @@ een geclaimde taak eruit:
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje, de groene schuur, een klaslokaal, de sporthal, de brandweerkazerne en de Sint-Maartenskerk zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
+- `Aan het werk` (Claude, branch `claude/kantine`, sinds 26-12-2026) **De kantine bij het voetbalveld van binnen.** Deel van
+  gebouwen betreden. Loop het clubhuis binnen, kijk door de ramen naar het veld en speel tafelvoetbal. Geen clubnaam en geen
+  reclame. De inrichting is verzonnen.
 - `Afgerond` (Claude) **De Sint-Maartenskerk van binnen.** Deel van gebouwen betreden. De zon schijnt door gekleurd glas, je steekt
   kaarsjes aan, luidt de klok door op tijd aan het touw te trekken, en met een lampion wordt het avond. De vijfhoek is echt, de deur
   en de inrichting zijn verzonnen. Bestanden: `src/maartenskerk.js`, `src/maartenvorm.js`, `src/maartenbeeld.js`,
