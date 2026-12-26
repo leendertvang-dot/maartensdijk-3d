@@ -30,6 +30,7 @@ export class Speler {
     this.ren = false; // duim voorbij de rand van de joystick
     this.gelopen = 0;
     this.gevoel = 1;
+    this.zoom = 1; // minder dan 1 door een verrekijker: dan draait alles trager
     this.bob = true;
     this.losseMuis = false; // slepen om te kijken, de muis blijft zichtbaar
     this.bind(el);
@@ -110,6 +111,7 @@ export class Speler {
     const draai = (dx, dy, s) => {
       // in een voertuig beweegt de camera, niet het voertuig
       if (this.opKijk?.(-dx * s * this.gevoel, -dy * s * this.gevoel)) return;
+      s *= this.zoom;
       this.kijk -= dx * s * this.gevoel;
       this.hoogte = Math.max(-1.35, Math.min(1.35, this.hoogte - dy * s * this.gevoel));
     };
@@ -201,16 +203,16 @@ export class Speler {
   }
   tik(dt) {
     const t = this.t;
-    if (t.dl) this.kijk += dt * 1.9;
-    if (t.dr) this.kijk -= dt * 1.9;
+    if (t.dl) this.kijk += dt * 1.9 * this.zoom;
+    if (t.dr) this.kijk -= dt * 1.9 * this.zoom;
     let f = (t.v || 0) - (t.a || 0) - this.joy[1],
       s = (t.r || 0) - (t.l || 0) + this.joy[0];
     const p = this.pad; // spelcontroller
     if (p) {
       f -= p.ly;
       s += p.lx;
-      this.kijk -= p.rx * dt * 2.7 * this.gevoel;
-      this.hoogte = Math.max(-1.35, Math.min(1.35, this.hoogte - p.ry * dt * 1.8 * this.gevoel));
+      this.kijk -= p.rx * dt * 2.7 * this.zoom * this.gevoel;
+      this.hoogte = Math.max(-1.35, Math.min(1.35, this.hoogte - p.ry * dt * 1.8 * this.zoom * this.gevoel));
     }
     const l = Math.hypot(f, s);
     if (l > 1) {

@@ -28,6 +28,7 @@ import shapely
 import wegsoort
 from omgeving import BIN, RAND, lin
 from paden import *
+from scipy.ndimage import distance_transform_edt
 from shapely.geometry import LineString, Polygon, box
 from shapely.strtree import STRtree
 
@@ -569,6 +570,22 @@ def bomen():
     return np.frombuffer(bron, dtype=[("x", "<i2"), ("y", "<i2"), ("h", "u1"), ("s", "u1"), ("r", "u1"), ("t", "u1")])
 
 
+def uit_het_water(A, kaart, fijn, ver=4.0):
+    """een boom in een sloot of vijver hoort op de kant: vlakbij schuift hij daarheen, middenin was het een vergissing"""
+    nat = cv2.dilate(kaart["water"], np.ones((3, 3), np.uint8)) > 0
+    vrij = ~nat & (cv2.dilate(kaart["weg"], np.ones((3, 3), np.uint8)) == 0)
+    i = np.floor((A["x"] / 8 - WEST) * fijn).astype(int).clip(0, MAAT * fijn - 1)
+    j = np.floor((NOORD - A["y"] / 8) * fijn).astype(int).clip(0, MAAT * fijn - 1)
+    d, (jj, ii) = distance_transform_edt(~vrij, return_indices=True)
+    fout = nat[j, i]
+    over = fout & (d[j, i] <= ver * fijn)
+    A = A.copy()
+    A["x"][over] = np.round((WEST + (ii[j, i] + 0.5) / fijn) * 8)[over]
+    A["y"][over] = np.round((NOORD - (jj[j, i] + 0.5) / fijn) * 8)[over]
+    print("bomen uit het water: op de kant", int(over.sum()), "weg", int((fout & ~over).sum()))
+    return A[~fout | over]
+
+
 def plattegrond(D, kaart, fijn, A, per=8, naam="buiten_kaart.webp"):
     """het land op de grote kaart, twee meter per beeldpunt, in de kleuren van kaart.py"""
     im = np.full((MAAT, MAAT, 3), (214, 230, 192), np.float32)
@@ -627,7 +644,7 @@ def maak():
     raakt[STRtree(G).query(shapely.points(A["x"] / 8, A["y"] / 8), "dwithin", 0.8)[0]] = True
     i, j = ((A["x"] / 8 - WEST) * fijn).astype(int), ((NOORD - A["y"] / 8) * fijn).astype(int)
     raakt |= kaart["weg"][np.clip(j, 0, MAAT * fijn - 1), np.clip(i, 0, MAAT * fijn - 1)] > 0
-    A = A[~raakt]
+    A = uit_het_water(A[~raakt], kaart, fijn)
     open(SITE + "/omg_bomen.bin", "wb").write(gzip.compress(A.tobytes(), 9, mtime=0))
     huis = np.zeros_like(kaart["weg"])
     for p in D["pand"]:

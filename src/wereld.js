@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { KOP, LICHT, VLAKTE, BETON } from './glsl.js';
 import { FOTO } from './omgeving.js';
 import { JAAR } from './seizoen.js';
 import { NAT } from './regen.js';
@@ -43,6 +43,7 @@ export const wereldFrag =
   JAAR +
   NAT +
   FOTO +
+  BETON +
   `
     in vec3 vP,vN,vK;
     in vec2 vU;
@@ -92,6 +93,11 @@ export const wereldFrag =
           alb*=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35);
         } else if(N.y>.9&&li>15)alb*=.78+.44*(g1*.55+g2*.45);
         else alb*=.88+.24*g2;
+        if(li==10&&abs(vP.x+1120.)<70.&&abs(vP.z+22.)<45.&&vP.y<4.7){
+          // het viaduct van de A27 over de Dorpsweg: de onderkant en de landhoofden
+          if(N.y<-.9)alb*=liggers(vU);
+          else if(abs(N.y)<.1)alb*=betonmuur(vU.x,vP.y,4.65);
+        }
         vec3 los=alb;
         if(door>0.)alb=echtgroen(alb);
         // weilanden krijgen per perceel de kleur van de luchtfoto, zodat ze doorlopen in het land buiten het dorp
@@ -353,6 +359,9 @@ export const MATEN = {
   schors: [0, 0.1],
   lei: [0, 0.55],
 };
+/** zo ver zie je huizen en bomen in de lak, in meters */
+export const LAKVER = 260;
+
 export class Wereld {
   constructor(sc, U, info) {
     this.sc = sc;
@@ -393,6 +402,19 @@ export class Wereld {
       o.visible = d < ver;
       o.geometry.setDrawRange(0, d < fijn ? u.ni : d < grof ? u.ng : d < verst ? u.nl : u.nver);
     }
+  }
+  /** even minder driehoeken: deel(blok, afstand) = hoeveel er hooguit getekend worden. Geeft een functie die alles terugzet */
+  even(p, deel) {
+    const was = this.blokken.map((o) => o.geometry.drawRange.count);
+    for (const o of this.blokken) {
+      const u = o.userData;
+      o.geometry.setDrawRange(0, Math.min(o.geometry.drawRange.count, deel(u, u.bol.distanceToPoint(p))));
+    }
+    return () => this.blokken.forEach((o, i) => o.geometry.setDrawRange(0, was[i]));
+  }
+  /** voor een spiegeling van 128 beeldpunten: dichtbij de grote vlakken, verder daken en hele muren, en ver weg niets */
+  spiegel(p) {
+    return this.even(p, (u, d) => (d < 40 ? u.nl : d < LAKVER ? u.nver : 0));
   }
   voegToe(b, ng) {
     const g = new T.BufferGeometry();

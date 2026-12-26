@@ -230,6 +230,17 @@ export const houtFrag =
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
+    // liggend streepje op een willekeurige plek in elk vakje, met spitse punten; van ver vloeit het uit tot een grijze waas
+    float streepje(vec2 p,vec2 cel,float kans,float dik){
+      p.x+=cel.x*rand(vec2(floor(p.y/cel.y),1.));
+      vec2 c=floor(p/cel);
+      if(rand(c)>kans)return 0.;
+      float lang=cel.x*(.16+.32*rand(c+3.)),hoog=dik*(.5+rand(c+5.)),f=fwidth(p.y)*.8+.001;
+      vec2 d=p-(c+.5)*cel-vec2((rand(c+7.)-.5)*(cel.x-2.*lang),(rand(c+9.)-.5)*(cel.y-2.*min(hoog,cel.y*.45)));
+      d.y+=.35*hoog*sin(d.x*40.+c.y);
+      float h=hoog*(1.-pow(min(abs(d.x)/lang,1.),2.));
+      return smoothstep(h+f,h-f,abs(d.y))*step(abs(d.x),lang)*min(1.,2.*hoog/f);
+    }
     void main(){
       if(uPlaatje<.5&&overgang(vL.z))discard;
       vec2 uu=vec2(vU.x*1.,vU.y*.4167);
@@ -237,8 +248,12 @@ export const houtFrag =
       vec3 a=tt.rgb*mix(.80,1.25,vL.w);
       if(uBerk>1.5)a=mix(a*vec3(1.1,.92,.85),vec3(.30,.135,.060)*(.55+.9*tt.g/.12*.5),smoothstep(4.5,8.5,vP.y)); // den: boven oranje
       else if(uBerk>.5){ // witte bast met donkere strepen, onderaan ruw, dunne takken bruin
-        float m=texture(tRuis,vec2(vU.x*.35+vL.w,vU.y*.8)).r,st=smoothstep(.56,.68,texture(tRuis,vec2(vU.x*.16+vL.w*3.,vU.y*1.9)).r);
-        a=mix(vec3(.60,.58,.53)*(.75+.45*m),vec3(.050,.042,.036),max(st*.85,(1.-smoothstep(.2,1.1,vP.y))*smoothstep(.25,.6,m)));
+        vec2 q=vU+vL.w*vec2(3.7,9.1);
+        float m=texture(tRuis,vec2(vU.x*.35+vL.w,vU.y*.8)).r,fijn=texture(tRuis,q*vec2(1.3,5.)).g,
+          // korte streepjes in de bast, en hier en daar een donkere vlek waar een tak heeft gezeten
+          st=max(max(streepje(q,vec2(.17,.045),.40,.006),streepje(q+7.3,vec2(.31,.13),.34,.013)),streepje(q+3.1,vec2(.62,.78),.62,.055)*.95),
+          voet=.85*(1.-smoothstep(.05,.95,vP.y+(m-.5)*.9))*smoothstep(.38,.62,texture(tRuis,q*vec2(1.1,.45)).r);
+        a=mix(vec3(.62,.60,.55)*(.70+.42*m)*(.86+.28*fijn),vec3(.050,.042,.036),max(st*.88,voet));
         a=mix(a,vec3(.085,.055,.042),smoothstep(4.,8.5,vP.y));
       }
       vec3 N0=normalize(vN);
@@ -720,6 +735,7 @@ export class Groen {
     this.info = info;
     this.kr = 1;
     this.eng = 1; // korter dan 1 waar veel bomen op een kluit staan, zie druk()
+    this.krap = 1; // idem voor huizen: die komen pas aan de beurt als de bomen niet minder kunnen
     this.rem = 1; // korter dan 1 als er te veel in beeld staat, zie telling()
     this.vol = false;
     const geo = {},
@@ -967,7 +983,7 @@ export class Groen {
   // alle bomen als plaatje: een vaste lijst per soort, de videokaart laat weg wat dichtbij staat
   vulPlaatjes() {
     if (!this.P) return;
-    this.kant = null;
+    this.kant = this.sp = null;
     for (const k of this.soorten) {
       const p = this.P[k];
       p.begin();
@@ -977,6 +993,16 @@ export class Groen {
       p.eind();
     }
     this.aandeel(this.deel ?? 1);
+  }
+  /** de bomen die je in de lak ziet; pas opnieuw uitzoeken als je een eind verder bent */
+  spiegel(x, z, ver) {
+    if (!this.P || (this.sp && Math.hypot(x - this.sp[0], z - this.sp[1]) < ver * 0.15)) return;
+    this.sp = [x, z];
+    for (const k of this.soorten) this.P[k].spiegel.begin();
+    for (const b of [...this.bomen, ...(this.buitenbomen || [])])
+      if (Math.abs(b.x - x) < ver && Math.abs(b.z - z) < ver)
+        this.P[b.k].spiegel.zet(b.x, b.z, b.r, b.s, b.t, b.t2, b.f, b.donker);
+    for (const k of this.soorten) this.P[k].spiegel.eind();
   }
   // hoeveel van de bomen buiten het dorp getekend worden
   aandeel(f) {
@@ -1104,10 +1130,15 @@ export class Groen {
    * lichtere model begint per beeld een klein stukje eerder, en gaat later nog langzamer terug. Zonder max gebeurt er niets.
    */
   telling(n, max) {
-    this.vol = !!max && n > max && this.rem > 0.7;
-    if (this.vol) this.rem = Math.max(0.7, this.rem * 0.99);
-    else if (!max) this.rem = 1;
-    else if (n < max * 0.97) this.rem = Math.min(1, this.rem + 0.0005);
+    this.vol = !!max && n > max && this.krap > 0.4;
+    if (this.vol) {
+      if (this.rem > 0.7) this.rem = Math.max(0.7, this.rem * 0.99);
+      else this.krap = Math.max(0.4, this.krap * 0.98);
+    } else if (!max) this.rem = this.krap = 1;
+    else if (n < max * 0.97) {
+      if (this.krap < 1) this.krap = Math.min(1, this.krap + 0.0005);
+      else this.rem = Math.min(1, this.rem + 0.0005);
+    }
   }
   grens(H) {
     const f = this.kr * this.eng;
@@ -1140,13 +1171,16 @@ export class Groen {
       });
       const stof = RUW(plaatVert, plaatFrag, UL, { side: T.DoubleSide }),
         p = new Bos(this.plat, stof, 200),
-        z = (p.zicht = new Bos(this.plat, stof, 200));
-      p.o.renderOrder = z.o.renderOrder = 4;
-      // per beeld een van de twee: de hele lijst of alleen de kant waar je heen kijkt
-      const heel = (cam) => this.rondom !== false || cam.parent?.type === 'CubeCamera';
+        z = (p.zicht = new Bos(this.plat, stof, 200)),
+        s = (p.spiegel = new Bos(this.plat, stof, 200));
+      p.o.renderOrder = z.o.renderOrder = s.o.renderOrder = 4;
+      // per beeld een van de drie: de hele lijst, alleen de kant waar je heen kijkt, of voor de lak alleen van dichtbij
+      const lak = (cam) => cam.parent?.type === 'CubeCamera',
+        heel = (cam) => !lak(cam) && this.rondom !== false;
       p.o.onBeforeRender = (R, sc, cam) => (p.g.instanceCount = heel(cam) ? p.vol : 0);
-      z.o.onBeforeRender = (R, sc, cam) => (z.g.instanceCount = heel(cam) ? 0 : z.n);
-      this.g.add(p.o, z.o);
+      z.o.onBeforeRender = (R, sc, cam) => (z.g.instanceCount = heel(cam) || lak(cam) ? 0 : z.n);
+      s.o.onBeforeRender = (R, sc, cam) => (s.g.instanceCount = lak(cam) ? s.n : 0);
+      this.g.add(p.o, z.o, s.o);
       this.P[k] = p;
     });
     this.zetLod(this.kr);
