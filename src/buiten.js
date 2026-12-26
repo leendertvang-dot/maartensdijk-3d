@@ -125,7 +125,10 @@ const frag =
         a*=.86+.28*vlek;
         float n=floor((vM.x-.7)/2.7),x=vU.x-.5*vM.x+n*1.35,i=floor(x/2.7),e=floor(vU.y/2.75);
         if(vS<2.5||vS>3.5){
-          a*=mix(vec3(1.),stof(vU*.45,0.),.8);
+          // de tekening komt van rode steen: op een andere kleur telt alleen licht en donker, en verf vult de voegen bijna dicht
+          vec3 st=stof(vU*.45,0.);
+          float rood=smoothstep(1.15,1.7,a.r/max(a.g,.004)),verf=(1.-rood)*smoothstep(.22,.42,a.g);
+          a*=mix(vec3(1.),mix(vec3(dot(st,vec3(.5,.35,.15))),st,rood),mix(.8,.3,verf));
           // elk huis zijn eigen kozijnen: wit, creme, groen of antraciet; oude huizen met roedes en soms luiken
           float t=fract(vZ*5.7),oud=step(fract(vZ*9.3),.42),luik=oud*step(fract(vZ*15.1),.55)*step(vM.y,4.6);
           vec3 kz=t<.55?vec3(.62):t<.75?vec3(.55,.52,.42):t<.88?vec3(.035,.07,.045):vec3(.05,.055,.06);

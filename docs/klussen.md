@@ -260,8 +260,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Klinkers en plantvakken midden in de polder.** Een smal erf ver van een gebouw is nu een grindpad. Randen in
   tuinen en van paden zijn glad in plaats van een zaagtand van hele meters (`src/omgeving.js`), en onder dichte bomen wennen
   je ogen aan het donker (`src/motor.js`). Controle in `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/voegen`, sinds 26-12-2026) **Blauwe voegen in witte muren.** Buiten het dorp ligt de tekening
-  van rode baksteen ook op witte en grijze muren, en dan worden de voegen blauwgroen. Bestand: `src/buiten.js`.
+- `Afgerond` **Blauwe voegen in witte muren.** Buiten het dorp is een witte muur nu wit, ook tussen de stenen. Op grijze en gele
+  muren telt van de tekening alleen licht en donker (`src/buiten.js`). Controle in `test/noord.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Race: een tegenstander rijdt door de camera.** Komt een andere auto tussen de camera en jouw auto, dan
   vervaagt hij, met zijn schaduw. Vanaf je stoel zie je iedereen gewoon. In `src/racebeeld.js`, `src/dingen.js` en `test/race.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Race: sneller bijsturen bij drukte.** Staat er te veel in beeld, dan wordt het nu binnen een halve
