@@ -15,6 +15,8 @@ import { Trein } from './trein.js';
 import { Wandelaars, Wandelnet } from './wandelaars.js';
 import { Wandelbeeld } from './wandelbeeld.js';
 import { Vogels, Eenden } from './vogels.js';
+import { Bosbodem } from './bosbodem.js';
+import { Weidevee } from './weidevee.js';
 
 export class Leven {
   constructor(M) {
@@ -58,7 +60,15 @@ export class Leven {
       // van Python (y naar het noorden) naar de wereld, op het water van dingen.js
       model.eenden.map(([x, y, dx, dy, ruim]) => [x, -y, -0.58, dx, -dy, ruim]),
     );
-    M.leven.push(this.verkeer, this.snelweg, this.trein, this.weg, this.eenden);
+    M.leven.push(
+      this.verkeer,
+      this.snelweg,
+      this.trein,
+      this.weg,
+      this.eenden,
+      new Bosbodem(M),
+      new Weidevee(M, this.plekken.koeien),
+    );
     if (net) {
       M.wegennet = new Wegennet(net, M.I.rand);
       this.buiten = new BuitenVerkeer(M, M.wegennet, model, klein ? [4, 1] : [8, 3], this.verkeer);

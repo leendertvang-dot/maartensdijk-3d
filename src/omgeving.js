@@ -1,6 +1,7 @@
 // Alles buiten het gebouwde dorp: weilanden, bossen, plassen en steden tot aan de horizon, uit de open luchtfoto.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
+import { NAT } from './regen.js';
 import { JAAR } from './seizoen.js';
 
 // zelfde indeling als in bouw/omgeving.py: west, noord, breedte in meters
@@ -74,6 +75,7 @@ const frag =
   LICHT +
   VLAKTE +
   JAAR +
+  NAT +
   FOTO +
   FOTON +
   STOF +
@@ -194,6 +196,7 @@ const frag =
         a=mix(a,SNEEUW,s);
         groen*=1.-s;
       }
+      a*=1.-.24*uRegen;
       float zon=voerschaduw(vP,0.)*bz;
       // gras houdt licht vast tussen de sprieten en laat het door als je tegen de zon in kijkt, net als in het dorp
       vec3 K=(vP-uOog)/ds;
@@ -211,6 +214,15 @@ const frag =
         h*=.45+.55*bz;
         h+=bz*vec3(1.,.72,.42)*pow(max(dot(normalize(vec3(R.x,max(R.y,.36),R.z)),uZon),0.),900.)*(.5+n3)*9.;
         c=mix(c,mix(vec3(.010,.014,.012),h,clamp(f*1.05,0.,1.)),wat);
+      }
+      // een natte weg glimt, en in de plassen staat de lucht
+      float nat=uRegen*rijbaan*(1.-uJaar.z);
+      if(nat>0.){
+        float water=plas(x)*smoothstep(500.,150.,ds);
+        vec2 kr=kringen(x,ds)*.16*water;
+        vec3 V=normalize(uOog-vP),N=normalize(vec3(kr.x,1.,kr.y)),R=reflect(-V,N);
+        R.y=max(R.y,.03);
+        c=mix(c*(1.-.2*water),lin(lucht(normalize(R),mix(4.,1.5,water))),(.02+.98*pow(1.-max(dot(V,N),0.),5.))*nat*mix(.62,1.,water));
       }
       o=vec4(horizon(afwerking(nevel(c,vP)),vP),1.);
     }

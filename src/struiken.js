@@ -12,7 +12,7 @@ const WEG = 1, // zie buiten.js
   LAAG = [0, 1, 3, 4, 6];
 
 /** steeds hetzelfde toeval op dezelfde plek, van 0 tot 1 */
-const toeval = (i, j, k) => {
+export const toeval = (i, j, k) => {
   let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1103515245);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;

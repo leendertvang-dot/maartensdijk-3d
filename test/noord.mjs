@@ -212,6 +212,102 @@ const spoor = await p.evaluate(() => {
 });
 console.log('ballast op het spoor', spoor.join());
 assert.ok(spoor[0] > 50 && spoor[1] === 0);
+// de bosbodem: elke keer hetzelfde, in het bos en nergens op de weg of in het dorp, en je loopt niet door een stam
+const grond = await p.evaluate(() => {
+  const B = M.leven.find((q) => q.vakken && q.vak),
+    tel = { varen: 0, stam: 0, stronk: 0, tak: 0 },
+    plek = {};
+  let fout = 0,
+    anders = 0,
+    door = 0;
+  for (const [i0, j0] of [
+    [85, -140],
+    [-10, 85],
+  ])
+    for (let i = i0; i < i0 + 24; i++)
+      for (let j = j0; j < j0 + 24; j++) {
+        const v = B.vak(i, j);
+        if (!v) continue;
+        B.vakken.delete(i + ',' + j);
+        if (JSON.stringify(B.vak(i, j)) !== JSON.stringify(v)) anders++;
+        for (const n in tel)
+          for (const [x, z] of v[n]) {
+            tel[n]++;
+            plek[n] ||= [Math.round(x), Math.round(-z)];
+            if (![11, 12].includes(M.buiten.stof(x, z) >> 4) || M.bodem(x, z) === 1 || !M.buitenRand(x, z)) fout++;
+            if ((n === 'stam' || n === 'stronk') && !B.raak(x, z, 0)) door++;
+          }
+      }
+  // op de zwaarste plek: hoeveel driehoeken het kost
+  B.plek = [1e9, 1e9, 0];
+  B.bij({ x: 0, y: 1.7, z: 1500 }, 1);
+  return { tel, plek, fout, anders, door, driehoeken: B.L.reduce((a, [, s]) => a + (s.n * s.g.index.count) / 3, 0) };
+});
+console.log('bosbodem', JSON.stringify(grond));
+assert.ok(Object.values(grond.tel).every((n) => n > 40) && grond.driehoeken < 55000);
+assert.deepEqual([grond.fout, grond.anders, grond.door], [0, 0, 0]);
+// koeien en schapen: elke keer hetzelfde, op open gras, niet op de weg of in het hooiland, en je loopt er niet doorheen
+const vee = await p.evaluate(() => {
+  const W = M.leven.find((q) => q.koeien),
+    tel = { koe: 0, schaap: 0, kuier: 0 },
+    alle = [];
+  let fout = 0,
+    anders = 0;
+  for (let i = -14; i < 17; i++)
+    for (let j = -34; j < 14; j++) {
+      const vers = () => (W.vakken.delete(i + ',' + j), W.vak(i, j));
+      if (!vers()) continue;
+      const kopie = JSON.stringify(W.vak(i, j));
+      if (JSON.stringify(vers()) !== kopie) anders++;
+      alle.push(...W.vak(i, j));
+    }
+  for (const d of alle) {
+    tel[d.s.nr]++;
+    // ook waar een kuierend dier omdraait
+    for (const [x, z] of [[d.x, d.z], ...(d.van ? [d.naar] : [])])
+      if (M.vast(x, z) || M.buiten.soort(x, z) || M.buiten.stof(x, z) >> 4 || Math.hypot(x - 1, z + 263.7) < 100)
+        fout++;
+    if (d.van) tel.kuier++;
+  }
+  // naast een kuierende koe: hij loopt, wacht als je in de weg staat, en in de winter staat hij op stal
+  const d = alle.find((d) => d.van && d.s.nr === 'koe'),
+    [x0, z0] = d.van,
+    tik = (n, x) => {
+      for (let k = 0; k < n; k++) {
+        M.tijd += 0.1;
+        W.bij({ x, y: 1.7, z: d.z }, 1);
+      }
+      return [d.x, d.z];
+    };
+  d.t = 0;
+  const na = tik(50, x0 + 30),
+    ver = Math.hypot(na[0] - x0, na[1] - z0),
+    stil = tik(50, d.x + 1),
+    raak = !!W.raak(d.x, d.z, 0),
+    naast = !!W.raak(d.x + 3, d.z, 0);
+  M.jaar = 'winter';
+  W.bij({ x: x0, y: 1.7, z: z0 }, 1);
+  const stal = W.hier.filter((d) => d.s.nr === 'koe').length;
+  M.jaar = 'zomer';
+  W.bij({ x: x0, y: 1.7, z: z0 }, 1);
+  return {
+    tel,
+    fout,
+    anders,
+    ver: +ver.toFixed(2),
+    wacht: Math.hypot(stil[0] - na[0], stil[1] - na[1]) < 0.01,
+    raak,
+    naast,
+    stal,
+    geluid: W.koeien.length > W.vast,
+    loop: Object.values(W.L)[0].o.material.vertexShader.includes('been'),
+    wol: W.L.schaap0_0.o.material.fragmentShader.includes('.47,.425,.335'),
+  };
+});
+console.log('weidevee', JSON.stringify(vee));
+assert.ok(vee.tel.koe > 300 && vee.tel.schaap > 100 && vee.tel.kuier > 50 && vee.ver > 2 && vee.ver < 3);
+assert.deepEqual([vee.fout, vee.anders, vee.stal, vee.naast], [0, 0, 0, false]);
+assert.ok(vee.wacht && vee.raak && vee.geluid && vee.loop && vee.wol);
 // struiken in de tuinen: genoeg, elke keer op dezelfde plek, en niet op de weg, in een muur of in het dorp
 const groen = await p.evaluate(() => {
   const L = [],
