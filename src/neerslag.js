@@ -1,4 +1,4 @@
-// Vlokken in de winter, vallend blad in de herfst en bloesemblaadjes in de lente. Ze staan in een blok lucht rond de kijker;
+// Vlokken in de winter, vallend blad in de herfst, bloesemblaadjes in de lente en druppels als het regent. Ze staan in een blok lucht rond de kijker;
 // waar elk ding valt rekent de videokaart uit, dus de computer heeft er geen werk aan.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
@@ -6,7 +6,7 @@ import { KOP, LICHT, VLAKTE } from './glsl.js';
 const N = 1100,
   BLOK = 26, // meters breed en diep
   HOOG = 13;
-// per seizoen: aantal, soort (0 vlok, 1 blad, 2 bloesem)
+// per seizoen: aantal, soort (0 vlok, 1 blad, 2 bloesem); 3 is regen
 const VAL = { winter: [1100, 0], herfst: [130, 1], lente: [60, 2] };
 const vert =
   KOP +
@@ -35,6 +35,18 @@ const vert =
         // een blad tolt om zijn as
         k=mat2(cos(w),-sin(w),sin(w),cos(w))*vec2(k.x*(.25+.75*abs(cos(a*2.3))),k.y*.62);
       }
+      if(uSoort>2.5){
+        // een druppel valt negen meter per seconde en is een streep; ver weg niet dunner dan een beeldpunt
+        q=i_p.xyz*M;
+        q.y-=t*mix(8.,10.5,r);
+        q.x+=t*1.1;
+        p=o+mod(q-o,M);
+        V=normalize(p-uOog);
+        Y=normalize(vec3(-.12,1.,0.));
+        X=normalize(cross(Y,V));
+        k=position.xy*vec2(max(.0026,distance(p,uOog)*.0011),mix(.16,.30,fract(r*7.)));
+        s=1.;
+      }
       vU=position.xy;
       vR=r;
       vP=p;
@@ -55,6 +67,12 @@ const frag =
     out vec4 o;
     void main(){
       float d=length(vU);
+      if(uSoort>2.5){
+        // doorzichtig: maar een deel van de beeldpunten, dat vloeit over de tijd in elkaar
+        if(ign(gl_FragCoord.xy+vR*61.)>.62*(1.-vU.y*vU.y))discard;
+        o=vec4(klaar(vec3(.85,.90,.95)*vL*PI1,vP),1.-19./255.);
+        return;
+      }
       if(uSoort<.5&&d>.55+.45*ign(gl_FragCoord.xy))discard;
       // een blad loopt aan twee kanten spits toe en heeft een nerf
       float rand=.55*(1.-vU.y*vU.y)*(uSoort<1.5?.82+.18*cos(vU.y*22.):1.3),nerf=smoothstep(.10,.03,abs(vU.x));
@@ -91,7 +109,8 @@ export class Neerslag {
   }
   /** elk beeld: het seizoen en de stand van de beeldkwaliteit bepalen hoeveel er valt */
   bij(oog, f) {
-    const [n, soort] = VAL[this.M.jaar] || [0, 0];
+    const nat = this.M.nat || 0,
+      [n, soort] = nat > 0.02 && this.M.jaar !== 'winter' ? [N * nat, 3] : VAL[this.M.jaar] || [0, 0];
     this.o.visible = n > 0 && oog.y < 60;
     this.o.geometry.instanceCount = Math.round(n * Math.min(1, f));
     this.U.uSoort.value = soort;

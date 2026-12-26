@@ -99,6 +99,12 @@ const frag =
       vec3 E=EZ*max(dot(N,uZon),0.)*zl*voerschaduw(vP,0.)+omgeving(N)*ao*(.35+.65*zl)*voerao(vec3(vP.x,min(vP.y,0.),vP.z));
       if(vK>7.5)E=max(E,vec3(1.6)); // borden weerkaatsen het licht van de koplampen
       vec3 c=a*E*PI1+EZ*pow(max(normalize(V+uZon).y,0.),24.)*.035*glans*zl;
+      if(uRegen>0.&&vK<4.5&&N.y>.6){
+        // door open asfalt loopt het water weg: geen plassen, wel een donkere weg die ver vooruit glimt
+        c*=1.-uRegen*(.24+.18*glans);
+        vec3 R=reflect(-V,N);
+        c=mix(c,lin(lucht(vec3(R.x,max(R.y,.35),R.z),3.5))*.8,(.02+.98*pow(1.-max(dot(V,N),0.),5.))*uRegen*glans*(.16+.30*r2.r));
+      }
       o=vec4(klaar(c,vP),1.);
     }
   `;

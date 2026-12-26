@@ -28,9 +28,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Het beeld blijft scherp.** Stond je stil, dan werd alles in een halve seconde wazig: stenen, tegels en ramen
   smeerden uit. De verschuiving waarmee elk beeld wordt getekend werd de verkeerde kant op verrekend. Nu blijft het scherp, ook
   tijdens het lopen, zonder extra rekenwerk (Claude). Bestanden: `src/beeld.js`, `test/scherp.mjs`.
-- `Aan het werk` (Claude, branch `claude/regen`, sinds 26-12-2026) **Regen.** Kies bij Instellingen droog of regen: een grijze
-  lucht, vallende druppels, natte straten met plassen die spiegelen, en het geluid van regen. De stand van de zon hoort bij de
-  dag-nachtcyclus en blijft zoals hij is. Bestanden: `src/regen.js`, `src/neerslag.js`, `src/glsl.js`.
+- `Afgerond` **Regen.** Kies bij Instellingen droog of regen. De lucht trekt langzaam dicht, er vallen druppels, straten worden
+  donker en glimmen, in de plassen zie je kringen, en je hoort het ruisen. Binnen valt er dan geen zon meer door de ramen. In de
+  winter blijft het sneeuwen. De stand van de zon hoort bij de dag-nachtcyclus en blijft zoals hij was (Claude). Bestanden:
+  `src/regen.js`, `src/neerslag.js`, `src/glsl.js`, `src/wereld.js`, `test/regen.mjs`.
 - `Nieuw` **Seizoenen vanzelf laten wisselen.** Nu kiest de speler zelf. Laat het seizoen meelopen met de spelprogressie en de
   dag-nachtcyclus als die er zijn. Bestanden: `src/seizoen.js`, `src/app.js`.
 
@@ -359,9 +360,11 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Aan het werk` (Claude, branch `claude/bosbodem`, sinds 26-12-2026) **Een echte bosbodem in het land.** Onder de bomen is het nu
-  kaal. Zet er varens, bosbessen, dode takken en omgevallen stammen, alleen dichtbij getekend zodat het licht blijft. Waar
-  precies is verzonnen. Bestanden: nieuw `src/bosbodem.js`, `src/wereld.js`, `test/noord.mjs`.
+- `Aan het werk` (Codex voor Wim, branch `codex/pandcontrole`, sinds 26-12-2026) **Controleer en vul ontbrekende panden aan met BAG en dakhoogtes.** Begin bij de Bantamlaan. Controleer de bestaande geometrie en handmatige correcties vóór toevoeging.
+
+- `Afgerond` **Een echte bosbodem in het land.** (Claude). In het loofbos en het naaldbos staan varens in groepen en liggen
+  omgevallen stammen, stronken en dode takken. Ze kleuren mee met de seizoenen, en over een stam loop of rijd je niet heen.
+  Waar precies is verzonnen. Bestanden: `src/bosbodem.js`, `src/leven.js`, `src/struiken.js`, `test/noord.mjs`.
 - `Afgerond` (Claude) **Verborgen grapjes en Easter eggs.** Er zitten er een paar in het dorp, met een beloning voor wie doorzoekt. Waar en hoe staat hier met opzet niet. De koeien in de wei loeien nu ook weer; door een fout deden ze dat nooit. Bestanden: `src/grapjes.js`, `src/grapbeeld.js`, `src/grapbezoek.js`, `src/dingen.js`, `src/leven.js`.
 
 - `Afgerond` **Controller in elk scherm.** Hij werkt nu ook op het startscherm en op de kaart: met het kruisje en A kies
@@ -397,6 +400,9 @@ een geclaimde taak eruit:
   en later langzaam terug (Claude). Bestanden: `src/groen.js`, `src/motor.js`, `test/drukte.mjs`.
 - `Afgerond` **App opsplitsen: de kaart.** De grote kaart heeft een eigen bestand en `src/app.js` is ruim 220 regels korter. Het
   spel verandert niet (Claude). Bestanden: `src/kaart.js`, `src/app.js`, `test/kaart.mjs`.
+- `Aan het werk` (Claude, branch `claude/licht-rijden`, sinds 26-12-2026) **Rijden en racen onder de driehoekengrens.** Zit je in
+  een auto, dan staan er op Normaal 650.000 tot 895.000 driehoeken in beeld; de grens is 450.000. De spiegeling in de lak en de
+  schaduw van je eigen auto tekenen veel te fijn. Bestanden: `src/voertuig.js`, `src/wereld.js`, `test/rijlicht.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
@@ -410,6 +416,8 @@ een geclaimde taak eruit:
   `docs/klussen.md`.
 
 ## Vliegen en rijden
+
+- `Aan het werk` (Claude, branch `claude/hakselaar`, sinds 26-12-2026) **Maak twee gedetailleerde 3D-modellen voor boerderijmissie 2.** Gebruik de John Deere 7500 als vormreferentie voor de zelfrijdende maïshakselaar met maïsbek, hoge cabine en draaibare uitwerppijp. Maak voor achter de trekker een VGM-kipper naar Wims voorbeeldfoto. Geef de hoge bak én de opzetstukken een gele kleur, met schuine verstevigingsribben, een rood chassis met dissel en steunpoot, twee dicht bij elkaar geplaatste assen met brede banden, een hydraulische cilinder en een bewegende achterklep. Houd de modellen in het spel merkloos. Toon ze ook in de werkplaats. Stem de aansluitpunten en animaties af met `claude/missies`. Hergebruik de bestaande koppeling en laat de besturing van de missie, het vullen en lossen bij die taak.
 
 - `Afgerond` **Helikopter** met zeven camerastanden, zelf landen en een cockpit met werkende klokken (Claude).
 - `Afgerond` **Auto** met zeven camerastanden, interieur, versnellingen en botsen (Claude).
@@ -512,6 +520,12 @@ een geclaimde taak eruit:
 
 ## Kloppend maken
 
+- `Aan het werk` (Claude, branch `claude/bomen-water`, sinds 26-12-2026) **Bomen buiten het dorp staan in het water.** Ongeveer
+  1.400 bomen staan in een sloot of vijver, 415 daarvan er middenin. Zet ze op de kant of haal ze weg. Bestanden:
+  `bouw/buiten.py`, `bouw/omgeving.py`, `test/noord.mjs`, en de kaarten die daaruit komen.
+- `Aan het werk` (Claude, branch `claude/verkeertest`, sinds 26-12-2026) **De test van het verkeer buiten het dorp valt soms om
+  door toeval.** De auto staat dan nog niet stil als de test stopt, terwijl er niemand wordt aangereden. Bestanden:
+  `test/meer.mjs`.
 - `Afgerond` **Tolakkerweg netjes.** Het dorp loopt nu 158 meter verder naar het westen, met open data van PDOK en 3D BAG: de hele weg
   met rotonde, zebra's, fietspad, bushaltes, het oude raadhuis, twee woongebouwen en ruim zestig huizen en schuren (Claude).
   Bestanden: `bouw/uitbreiden.py`, `bouw/tolweg.py`, `bouw/basis.py`, `bouw/bijzonder.py`, `bouw/tabel_straten.py`.

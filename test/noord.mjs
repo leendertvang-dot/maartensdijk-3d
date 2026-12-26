@@ -212,6 +212,40 @@ const spoor = await p.evaluate(() => {
 });
 console.log('ballast op het spoor', spoor.join());
 assert.ok(spoor[0] > 50 && spoor[1] === 0);
+// de bosbodem: elke keer hetzelfde, in het bos en nergens op de weg of in het dorp, en je loopt niet door een stam
+const grond = await p.evaluate(() => {
+  const B = M.leven.find((q) => q.vakken && q.vak),
+    tel = { varen: 0, stam: 0, stronk: 0, tak: 0 },
+    plek = {};
+  let fout = 0,
+    anders = 0,
+    door = 0;
+  for (const [i0, j0] of [
+    [85, -140],
+    [-10, 85],
+  ])
+    for (let i = i0; i < i0 + 24; i++)
+      for (let j = j0; j < j0 + 24; j++) {
+        const v = B.vak(i, j);
+        if (!v) continue;
+        B.vakken.delete(i + ',' + j);
+        if (JSON.stringify(B.vak(i, j)) !== JSON.stringify(v)) anders++;
+        for (const n in tel)
+          for (const [x, z] of v[n]) {
+            tel[n]++;
+            plek[n] ||= [Math.round(x), Math.round(-z)];
+            if (![11, 12].includes(M.buiten.stof(x, z) >> 4) || M.bodem(x, z) === 1 || !M.buitenRand(x, z)) fout++;
+            if ((n === 'stam' || n === 'stronk') && !B.raak(x, z, 0)) door++;
+          }
+      }
+  // op de zwaarste plek: hoeveel driehoeken het kost
+  B.plek = [1e9, 1e9, 0];
+  B.bij({ x: 0, y: 1.7, z: 1500 }, 1);
+  return { tel, plek, fout, anders, door, driehoeken: B.L.reduce((a, [, s]) => a + (s.n * s.g.index.count) / 3, 0) };
+});
+console.log('bosbodem', JSON.stringify(grond));
+assert.ok(Object.values(grond.tel).every((n) => n > 40) && grond.driehoeken < 55000);
+assert.deepEqual([grond.fout, grond.anders, grond.door], [0, 0, 0]);
 // struiken in de tuinen: genoeg, elke keer op dezelfde plek, en niet op de weg, in een muur of in het dorp
 const groen = await p.evaluate(() => {
   const L = [],

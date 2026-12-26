@@ -1,4 +1,6 @@
 // Gedeelde GLSL: licht, schaduw, nevel en kleurafwerking (zelfde kleurtabel als de Blender-beelden)
+import { WEER } from './regen.js';
+
 export const KOP = `precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler3D;precision highp sampler2DShadow;`;
 export const LICHT = `
   uniform sampler2D tS,tAO,tB,tRuis,tHemel;
@@ -22,8 +24,7 @@ export const LICHT = `
   float ign(vec2 p){
     return fract(52.9829189*fract(dot(floor(p),vec2(.06711056,.00583715)))+uRuis*.61803399);
   }
-  // zon op 22 graden hoogte: warm, maar geen zonsondergang (even helder als het licht waarmee de kaarten zijn gemaakt)
-  const vec3 EZ=vec3(9.3,7.7,5.9);
+  ${WEER}
   // blad en gras zijn grijzer dan je denkt: gemeten op de luchtfoto is er veel meer blauw in het groen
   vec3 echtgroen(vec3 c){
     return mix(vec3(dot(c,vec3(.30,.60,.10))),c,vec3(.72,.72,.80))*vec3(.98,1.,1.02);
@@ -39,7 +40,7 @@ export const LICHT = `
   }
   vec3 omgeving(vec3 n){
     vec3 q=n*n;
-    return q.x*(n.x>0.?vec3(1.18,1.35,1.50):vec3(2.30,2.30,2.20))+q.y*(n.y>0.?vec3(1.92,2.17,2.70):vec3(1.12,1.12,.72))+q.z*(n.z>0.?vec3(1.68,1.81,1.80):vec3(1.15,1.32,1.50));
+    return grauw(q.x*(n.x>0.?vec3(1.18,1.35,1.50):vec3(2.30,2.30,2.20))+q.y*(n.y>0.?vec3(1.92,2.17,2.70):vec3(1.12,1.12,.72))+q.z*(n.z>0.?vec3(1.68,1.81,1.80):vec3(1.15,1.32,1.50)));
   }
   // strooilicht op een plek: aandeel per richting (O N W Z, op, neer) ten opzichte van open veld, met kleur
   void plek(vec3 p,out vec4 a,out vec4 b){
@@ -56,7 +57,7 @@ export const LICHT = `
   }
   vec3 omgevingp(vec3 n,vec4 a,vec4 b){
     vec3 q=n*n;
-    return (q.x*(n.x>0.?vec3(1.18,1.35,1.50)*a.x:vec3(2.30,2.30,2.20)*a.z)+q.y*(n.y>0.?vec3(1.92,2.17,2.70)*b.x:vec3(1.12,1.12,.72)*b.y)+q.z*(n.z>0.?vec3(1.68,1.81,1.80)*a.w:vec3(1.15,1.32,1.50)*a.y))*vec3(mix(1.,b.z,.65),1.,mix(1.,b.w,.65));
+    return grauw((q.x*(n.x>0.?vec3(1.18,1.35,1.50)*a.x:vec3(2.30,2.30,2.20)*a.z)+q.y*(n.y>0.?vec3(1.92,2.17,2.70)*b.x:vec3(1.12,1.12,.72)*b.y)+q.z*(n.z>0.?vec3(1.68,1.81,1.80)*a.w:vec3(1.15,1.32,1.50)*a.y))*vec3(mix(1.,b.z,.65),1.,mix(1.,b.w,.65)));
   }
   float gebouwschaduw(vec3 p,vec3 n){
     vec3 q=p+n*.5;
@@ -78,7 +79,7 @@ export const LICHT = `
   vec3 lucht(vec3 d,float lod){
     float el=asin(clamp(d.y,-1.,1.));
     vec2 u=vec2(.5-atan(-d.z,d.x)*.1591549,(.5-el*PI1)*1.861818);
-    return textureLod(tHemel,u,lod).rgb;
+    return wolken(textureLod(tHemel,u,lod).rgb,d);
   }
   // uBel: belichting (x) en dezelfde stap voor de lucht, die al in beeldkleur staat (y)
   vec3 hem(vec3 c){
@@ -100,7 +101,8 @@ export const LICHT = `
   vec3 nevel(vec3 c,vec3 p){
     float d=distance(p,uOog);
     float f=(1.-exp(-max(d-uNevel.z,0.)/uNevel.x))*uNevel.y*(12./max(uOog.y,12.));
-    return mix(c,vec3(.97,.875,.77),f);
+    if(uRegen>0.)f=mix(f,.62*(1.-exp(-d/520.))*mix(1.,.3,smoothstep(15.,110.,uOog.y)),uRegen);
+    return mix(c,mix(vec3(.97,.875,.77),vec3(.62,.66,.70),uRegen),f);
   }
   vec3 horizon(vec3 k,vec3 p){
     vec3 v=p-uOog;

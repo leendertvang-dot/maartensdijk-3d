@@ -49,6 +49,7 @@ import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
 import { FASE, RINGEN } from './samenrace.js';
 import { Neerslag } from './neerslag.js';
+import { Regen } from './regen.js';
 import { Meekijker, Spil, VOETBAL, ploegen } from './samenbal.js';
 import { SamenScherm } from './samenscherm.js';
 import { geheugen, klaar, kleiner, terug } from './soepel.js';
@@ -2021,6 +2022,14 @@ for (const r of document.querySelectorAll('[name=jaar]')) {
     M?.seizoen(r.value);
   };
 }
+let weer; // regen of droog
+for (const r of document.querySelectorAll('[name=weer]')) {
+  r.checked = r.value === bewaar.lees('weer', 'droog');
+  r.onchange = () => {
+    bewaar.zet('weer', r.value);
+    weer?.zet(r.value === 'regen');
+  };
+}
 $('#gevoel').value = bewaar.lees('gevoel', 1);
 $('#gevoel').oninput = (e) => {
   S.gevoel = +e.target.value;
@@ -2794,6 +2803,8 @@ function leef(dt) {
     };
     M.seizoen(bewaar.lees('jaar', 'zomer'));
     new Neerslag(M);
+    weer = new Regen(M, G);
+    weer.zet(bewaar.lees('weer', 'droog') === 'regen', true);
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
     stand(beginStand());
     addEventListener('resize', maat);

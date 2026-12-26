@@ -31,7 +31,7 @@ const LICHTIN = `
       vec3 e=p+uZonK*d;
       a+=smoothstep(.03,-.03,abs(e.z)-${f(MAAT.deur)})*smoothstep(.03,-.03,e.y-${f(MAAT.deurhoog)});
     }
-    return min(a,1.);
+    return min(a,1.)*(1.-.95*uRegen);
   }
   float vak(vec2 p,vec4 v,float w){
     vec2 q=abs(p-vec2(v.x+v.y,v.z+v.w)*.5)-vec2(v.y-v.x,v.w-v.z)*.5;
