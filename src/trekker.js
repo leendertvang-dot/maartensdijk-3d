@@ -141,5 +141,6 @@ export class Trekker {
   bij(d, f) {
     this.g.visible = d < 700 * f;
     this.mens.g.visible = d < 60 * f;
+    for (const s of this.stukken) s.ver(d > 70 * f, 0.13);
   }
 }

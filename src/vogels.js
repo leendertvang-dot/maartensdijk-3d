@@ -307,8 +307,7 @@ export class Eenden {
         z = e.z + e.dz * e.s + e.dx * e.o,
         ver = Math.hypot(x - o.x, z - o.z, o.y);
       e.ver = ver;
-      e.v.g.visible = ver < 110;
-      if (!e.v.g.visible) continue;
+      if (ver >= 110) continue;
       const af = jij ? Math.hypot(x - jij.x, z - jij.z) : 99;
       if ((e.t -= dt) < 0 || (af < 3.5 && e.t > 1.2)) {
         // even stilliggen, dan weer een stukje; schrikken van iemand op de kant
@@ -332,5 +331,12 @@ export class Eenden {
       );
     }
   }
-  bij() {}
+  /** alleen de eenden die in beeld zwemmen */
+  bij(oog, f) {
+    for (const e of this.L) {
+      const { x, y, z } = e.v.g.position;
+      e.v.ver(e.ver > 22 * f, 0.035);
+      e.v.g.visible = e.ver < 110 && this.M.blik.ziet(x, y, z, 0.6);
+    }
+  }
 }
