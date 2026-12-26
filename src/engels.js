@@ -3,15 +3,22 @@
 export const EN = {
   // voortgang en voertuigshop
   Voertuigshop: 'Vehicle shop',
-  'Verdien geld met missies. Je voertuigen blijven op dit apparaat bewaard.':
-    'Earn money with missions. Your vehicles are saved on this device.',
-  'Dit voertuig staat nog in de shop. Verdien geld met missies en koop het daar.':
-    'This vehicle is still in the shop. Earn money with missions and buy it there.',
+  'Races en het ringenspel leveren ook geld op. Daar is het voertuig altijd te leen. Wat je koopt, blijft op dit apparaat bewaard.':
+    'Races and the ring game also earn money. You can always borrow the vehicle there. What you buy is saved on this device.',
+  'Dit voertuig staat nog in de shop. Verdien geld met balen, races of ringen en koop het daar.':
+    'This vehicle is still in the shop. Earn money with bales, races or rings and buy it there.',
+  '€{0}, nu te leen': '€{0}, free to borrow now',
+  'Elke baal die je thuisbrengt is €{0} waard, met je eigen trekker €{1}.':
+    'Every bale you bring home is worth €{0}, or €{1} with your own tractor.',
+  'Je eerste missie: breng acht balen naar het erf. De trekker is te leen.':
+    'Your first mission: bring eight bales to the farmyard. You can borrow the tractor.',
+  'Je verdient €{0}. Saldo: €{1}': 'You earn €{0}. Balance: €{1}',
+  'Je verdient €{0}.': 'You earn €{0}.',
   'In bezit': 'Owned',
   '{0} gekocht.': '{0} purchased.',
   'Saldo: €{0}': 'Balance: €{0}',
   'Fiets kopen in de shop': 'Buy the bicycle in the shop',
-  'Missie voltooid: balen afgeleverd. Je krijgt €250.': 'Mission complete: bales delivered. You receive €250.',
+  'Missie voltooid: balen afgeleverd. Je krijgt €{0}.': 'Mission complete: bales delivered. You receive €{0}.',
   // zelf de trein rijden
   Fluit: 'Horn',
   Uitstappen: 'Get off',
@@ -78,6 +85,13 @@ export const EN = {
   'andere trekker': 'other tractor',
   'Andere trekker': 'Other tractor',
   Pijltjes: 'Arrows',
+  'Kinderstand: alleen gas geven, sturen gaat vanzelf': 'Kids mode: just hold the gas, it steers itself',
+  'Houd de spatiebalk ingedrukt': 'Hold down the space bar',
+  'Houd je vinger op het scherm': 'Keep your finger on the screen',
+  'Houd de spatiebalk ingedrukt om gas te geven. Laat je los, dan rol je uit. Sturen en remmen gaan vanzelf, en alle parcoursen zijn open.':
+    'Hold down the space bar to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
+  'Houd je vinger op het scherm om gas te geven. Laat je los, dan rol je uit. Sturen en remmen gaan vanzelf, en alle parcoursen zijn open.':
+    'Keep your finger on the screen to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
   'Rijhulp: remt voor de bocht en stuurt een beetje mee': 'Driving aid: brakes for corners and helps you steer',
   'Samen met iedereen in de kamer': 'With everyone in the room',
   Uitnodiging: 'Invitation',

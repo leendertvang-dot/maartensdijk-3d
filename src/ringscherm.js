@@ -115,6 +115,7 @@ export class RingScherm {
       t('{0} van {1} ringen geraakt.', u.goed, u.aantal),
       u.bonus && t('{0} seconden over: {1} punten erbij.', u.over, u.bonus),
       record && oud && t('Een nieuw record!'),
+      u.geld && t('Je verdient €{0}.', u.geld),
       !u.sterren && t('Raak er minstens {0} om verder te gaan.', Math.ceil(u.aantal * 0.6)),
     ]
       .filter(Boolean)
@@ -131,6 +132,7 @@ export class RingScherm {
     $('#ru_uitleg').textContent = [
       t('{0} van {1} ringen geraakt.', u.goed, u.aantal),
       u.bonus && t('{0} seconden over: {1} punten erbij.', u.over, u.bonus),
+      u.geld && t('Je verdient €{0}.', u.geld),
     ]
       .filter(Boolean)
       .join(' ');

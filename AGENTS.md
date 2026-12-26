@@ -98,6 +98,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `ringbeeld.js`              | De ringen in beeld                                                                                                 |
 | `ringscherm.js`             | Vensters van het ringenspel: level kiezen, stand, uitslag en beste scores                                          |
 | `race.js`                   | De race: tegenstanders, ronden, plaats, tijd en schansen; weet niets van beeld                                     |
+| `kinderstand.js`            | Kinderstand van de race: je geeft alleen gas, sturen en remmen gaan vanzelf; weet niets van beeld of knoppen       |
 | `raceauto.js`               | Soepel rijden in een race: sturen, driften, zachte rail langs de baan en langs een muur glijden                    |
 | `bandenrook.js`             | Rook en zwarte sporen van de banden bij het driften, en stof in de berm                                            |
 | `voorladen.js`              | Zet tijdens het aftellen het dorp langs het parcours alvast op de videokaart, tegen schokjes                       |
@@ -105,6 +106,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `racebaan.js`               | De parcoursen over echte straten: vrije ruimte, snelste lijn en hoe hard het kan                                   |
 | `racebeeld.js`              | Tegenstanders, startboog, bochtschilden, schansen en de vlammen van de turbo                                       |
 | `racescherm.js`             | Vensters van de race: parcours kiezen, stand, uitslag en beste tijden                                              |
+| `progressie.js`             | Geld, missies en eigen voertuigen; de bedragen staan bovenaan                                                      |
 | `chinook.js`                | De Chinook: vliegt als de helikopter maar zwaarder, met twee rotoren door elkaar                                   |
 | `parachute.js`              | Springen uit de Chinook: vallen, zweven, sturen, remmen en landen                                                  |
 | `valscherm.js`              | Het doek en de lijnen van de parachute, in code gemaakt                                                            |
@@ -187,6 +189,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rijdek.js`                 | De A27 met afslagen: hoogte, vangrails en waar je rijdt; vraag altijd met je hoogte erbij                          |
 | `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                                           |
 | `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                                                 |
+| `perron.js`                 | Station Hollandsche Rading: perrons, schuilhok, borden en wie er staat te wachten                                  |
+| `machinist.js`              | Zelf de trein rijden: hendel, dienstregeling en sterren; geen beeld                                                |
+| `cabine.js`                 | De cabine van binnen, met het scherm op het dashboard                                                              |
+| `machinistbezoek.js`        | Instappen, besturen, vensters en uitstappen; telt in `app.js` mee als een gebouw waar je in zit                    |
 | `bovenleiding.js`           | De betonnen spitsbogen over het spoor, met draagkabel, rijdraad en hangers                                         |
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                                                 |
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is                                 |
@@ -363,6 +369,8 @@ Een huis aanpassen gaat zo:
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
+- `node test/machinist.mjs` rijdt beide treinritten, stopt bij het perron, loopt daar rond en schiet er ook een keer voorbij.
+  `MOB=1` is de telefoon. Met `beeld` erachter komen er beelden in `werk/machinist_*.jpg`.
 - `node test/torenklim.mjs` beklimt de toren van de Dorpskerk, loopt de omloop rond en gaat weer naar beneden. `MOB=1` is de
   telefoon. Met `beeld` erachter komen er beelden in `werk/torenklim_*.jpg`.
 - `node test/toren.mjs` meet de toren van de Dorpskerk na en kijkt of de wijzers de goede tijd aanwijzen. Met `beeld` erachter
@@ -397,6 +405,8 @@ Een huis aanpassen gaat zo:
 - `node test/race.mjs` rijdt alle parcoursen met een automatische coureur (`test/coureur.mjs`) en loopt een race door als
   bezoeker. `BEELD=0` rekent alleen, dat duurt drie tellen: doe dat altijd als je het rijgedrag van de auto verandert.
   `MOB=1` als telefoon. Beelden in `werk/race_*.png`.
+- `node test/kinderstand.mjs` racet in de kinderstand met alleen de spatiebalk, met elk voertuig, en `MOB=1` met een vinger op het
+  scherm. `BEELD=0` rekent alleen. Beelden in `werk/kind_*.png`.
 - `node test/ringen.mjs` laat een automatische piloot alle levels van het ringenspel vliegen, met `MOB=1` als telefoon.
   Verander je de F-35, dan zie je hier of de levels nog te halen zijn. Beelden in `werk/ringen_*.png`.
 - `node test/driehoeken.mjs` kijkt of er op stand Normaal nergens te veel driehoeken in beeld zijn, en of het beeld gelijk is

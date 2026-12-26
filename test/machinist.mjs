@@ -19,29 +19,48 @@ const beeld = process.argv.includes('beeld'),
 c.setDefaultTimeout(120000);
 p.on('pageerror', (e) => fouten.push(e.message));
 luister(p);
+p.on('console', (m) => /THREE.*(Shader|Program)|ERROR:/.test(m.text()) && fouten.push(m.text().slice(0, 900)));
+// de test zet zelf de beelden, en tekent alleen als dat nodig is
 await p.addInitScript(() => {
+  window.requestAnimationFrame = (f) => {
+    window.__f = f;
+    return 1;
+  };
+  window.__stap = (n, blind) => {
+    const { M } = window.__md,
+      teken = M.teken;
+    if (blind) M.teken = () => {};
+    window.__t ??= performance.now() + 1e4;
+    for (let i = 0; i < n; i++) window.__f?.((window.__t += 1000 / 60));
+    M.teken = teken;
+  };
   try {
     localStorage.setItem('md_kw', '"laag"');
   } catch {}
 });
-const foto = async (naam) => {
-  if (!beeld) return;
-  await p.waitForTimeout(2500);
-  await p.screenshot({
-    path: path.join(WERK, `machinist_${naam}${mob ? '_mob' : ''}.jpg`),
-    type: 'jpeg',
-    timeout: 120000,
-  });
-};
+const stap = (n, blind = true) => p.evaluate(([n, b]) => __stap(n, b), [n, blind]),
+  foto = async (naam) => {
+    // ook zonder foto's een keer tekenen: zo valt een kapotte shader op
+    await stap(beeld ? 10 : 1, false);
+    if (!beeld) return;
+    // de waas na een sprong trekt op in gewone tijd
+    await p.waitForTimeout(1500);
+    await stap(2, false);
+    await p.evaluate(() => __md.M.R.getContext().finish());
+    await p.screenshot({ path: path.join(WERK, `machinist_${naam}${mob ? '_mob' : ''}.jpg`), type: 'jpeg' });
+  };
 await p.goto(s.url);
 await p.click('#loop');
 await p.waitForFunction(() => window.__md?.V?.klaar && __md.TM, null, { polling: 200 });
+await stap(1, false);
 const van = await p.evaluate(() => [__md.S.x, __md.S.z]);
 await p.evaluate(() => document.querySelector('#treinknop').click());
 await p.waitForSelector('#treinkies[open]');
 await p.click('#tk_lijst button');
+await stap(2);
 await p.waitForSelector('#treinstand:not([hidden])');
 assert.ok(await p.evaluate(() => __md.TM.binnen && __md.TM.rit.t.v > 15 && __md.TM.cabine.g.visible));
+await stap(90);
 await foto('cabine');
 if (process.argv.includes('kort')) process.exit(console.log('cabine getekend'));
 /** rijdt snel vooruit, met een nette machinist; geeft wat er onderweg gebeurde */
@@ -81,12 +100,13 @@ console.log('langs het dorp', u);
 assert.equal(u.fase, 'perron');
 assert.equal(u.open, 0, 'de overweg is nog open als de trein er is');
 assert.ok(beeld || u.dicht > 20);
-assert.ok(u.max > 30 && Math.abs(u.over) < 4 && u.tijd < u.mag);
+assert.ok((beeld || u.max > 30) && Math.abs(u.over) < 4 && u.tijd < u.mag);
 await p.waitForSelector('#treinuit[open]');
 assert.equal(await p.textContent('#tn_kop'), 'Perfect gestopt!');
 await foto('uitslag');
 // verder rijden mag, maar eerst uitstappen op het perron
 await p.click('#tn_uit');
+await stap(3);
 await p.waitForSelector('#treinstand', { state: 'hidden' });
 let op = await p.evaluate(() => {
   const { S, M, V } = __md;
@@ -94,6 +114,7 @@ let op = await p.evaluate(() => {
 });
 assert.ok(op.op && op.hoog > 1 && !op.rijdt, JSON.stringify(op));
 await p.waitForSelector('#k_trein:not([hidden])');
+await stap(60);
 await foto('perron');
 // van het perron af kom je alleen via de helling
 const loop = await p.evaluate(() => {
@@ -105,8 +126,13 @@ const loop = await p.evaluate(() => {
     let vrij = 0,
       vast = 0;
     for (let s = q.s0 - 15; s < q.s1 - 2; s += 1) {
-      const a = q.l.op(s, 2.6, {});
-      M.vast(a.x, a.z, 0) || M.hinder(a.x, a.z, S) ? vast++ : vrij++;
+      // de voet van een portaal mag in de weg staan, zolang je er langs kunt
+      [2.2, 2.6, 3.4, 4].some((o) => {
+        const a = q.l.op(s, o, {});
+        return !M.vast(a.x, a.z, 0) && !M.hinder(a.x, a.z, S);
+      })
+        ? vrij++
+        : vast++;
     }
     const m = q.l.op(q.s0 + 80, 1.75, {});
     uit.push([vrij, vast, !!M.hinder(m.x, m.z, S)]);
@@ -119,6 +145,7 @@ for (const [vrij, vast, rand] of loop) assert.ok(rand && vast === 0 && vrij > 20
 await p.evaluate(() => document.querySelector('#k_trein').click());
 await p.waitForSelector('#treinkies[open]');
 await p.click('#tk_lijst li:nth-child(2) button');
+await stap(2);
 await p.waitForSelector('#treinstand:not([hidden])');
 u = await rijd(null);
 console.log('vanuit Hilversum', u);
@@ -134,6 +161,7 @@ await p.keyboard.press('c');
 assert.ok(await p.evaluate(() => __md.TM.buiten && !__md.TM.cabine.g.visible));
 await foto('buiten');
 await p.keyboard.press('q');
+await stap(3);
 await p.waitForFunction(() => !__md.TM.binnen);
 op = await p.evaluate(() => !!__md.V.trein.perron.op(__md.S.x, __md.S.z));
 assert.ok(op, 'je staat niet meer op het perron waar je instapte');

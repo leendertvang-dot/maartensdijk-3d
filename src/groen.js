@@ -366,9 +366,11 @@ const grasVert =
     uniform mat4 projectionMatrix,viewMatrix;
     uniform sampler2D tGrond;
     uniform vec4 uVeld,uWas;
+    const float KRING=42.; // tot de helft hiervan staan er sprieten, zie maakGras
     out vec2 vU;
     out vec3 vP,vZ,vA_,vK;
     out float vH;
+    out vec4 vB; // hoe de grond hier verderop uitziet, en hoeveel het gras daar al op lijkt
     float rand(vec2 p){
       return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
     }
@@ -546,6 +548,25 @@ const grasVert =
       }
       vZ=EZ*zl;
       vA_=omgeving(vec3(0.,1.,0.))*ao;
+      vB=vec4(0.);
+      if(uBuiten>.5&&buiten(kuv(b))&&g>1.5&&g<5.5){
+        // verderop zijn er geen sprieten meer: reken uit hoe omgeving.js de grond daar kleurt, dan zie je geen kring om je heen
+        bool n=noord(b)>.5;
+        vec3 f=n?textureLod(tFotoN,foton(b),0.).rgb:textureLod(tFotoB,fotob(b),0.).rgb;
+        if(g==3.)f=mix(vec3(.066,.104,.021),f,.22);
+        float gr=smoothstep(.0,.25,(f.g-max(f.r,f.b))/f.g);
+        f=mix(f,echtgroen(f)*.95,gr);
+        f=mix(f,vec3(.040,.052,.020),.75*smoothstep(.040,.016,dot(f,vec3(.3,.6,.1))));
+        f*=.86+.28*(g1*.6+g2*.4);
+        f=mix(f,jaargras(f,g1),gr);
+        float sn=sneeuwdek(o0,vec3(0.,1.,0.),1.);
+        f=mix(f,SNEEUW,sn)*(1.-.24*uRegen);
+        gr*=1.-sn;
+        float te=max(dot(normalize(o0-uOog),uZon),0.);
+        float bz=n?1.:textureLod(tZonB,fotob(b),0.).r;
+        vec3 z=EZ*bz*voerschaduw(o0,0.);
+        vB=vec4(f*(z*mix(uZon.y,.235,gr)+vA_*mix(.92,.60,gr)*(.62+.38*bz))+f*vec3(2.5,2.3,1.)*z*(.03+te*te*.20)*.7*gr,smoothstep(KRING*.12,KRING*.42,d));
+      }
       vH=min(1.,position.y*mix(1.55,1.,hoog));
       gl_Position=projectionMatrix*(viewMatrix*vec4(p,1.));
     }
@@ -560,6 +581,7 @@ const grasFrag =
     in vec2 vU;
     in vec3 vP,vZ,vA_,vK;
     in float vH;
+    in vec4 vB;
     uniform sampler2D tBlad,tRand,tVlak;
     uniform float uBuiten;
     out vec4 o;
@@ -583,6 +605,7 @@ const grasFrag =
       vec3 c=a*(vZ*(.07+vh*.20)+vA_*(.24+.82*vh));
       c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
       c+=(vZ*.006+vA_*.024)*vh;
+      c=mix(c,vB.rgb*(.75+.4*vh),vB.w);
       o=vec4(klaar(c*PI1,vP),1.);
     }
   `;

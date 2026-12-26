@@ -45,16 +45,17 @@ function vorm() {
   plaat([10.3, 1.62], [10.72, 1.74], -1.3, 1.3, 0.03, GRIJS);
   plaat([10.72, 1.75], [11.6, 1.8], -1.3, 1.3, 0.03, DONKER);
   V.doos(10.3, 10.36, y + 1, y + 1.62, -1.3, 1.3, GRIJS);
-  plaat([10.66, 1.73], [10.8, 2.02], -0.46, 0.46, 0.02, ZWART);
-  V.doos(10.8, 11.05, y + 1.76, y + 1.96, -0.44, 0.44, ZWART);
+  plaat([10.96, 1.75], [11.1, 2.04], -0.46, 0.46, 0.02, ZWART);
+  V.doos(11.1, 11.3, y + 1.78, y + 1.98, -0.44, 0.44, ZWART);
   // knoppen
   for (let i = 0; i < 6; i++)
     V.rol([10.5, y + 1.7, 0.62 + i * 0.085], 1, 0.022, 0.018, i === 5 ? ROOD : i % 2 ? BLAUW : LICHTGRIJS, 10);
   V.rol([10.5, y + 1.715, -0.95], 1, 0.05, 0.03, ROOD, 14);
   // telefoon aan de haak
   V.doos(10.45, 10.6, y + 1.7, y + 1.76, 1.18, 1.24, ZWART);
-  // ruitenwisser, buiten voor het raam
-  plaat([11.42, 1.93], [10.98, 2.62], 0.3, 0.33, 0.012, ZWART);
+  // ruitenwisser, in rust onder aan het raam
+  V.doos(11.38, 11.39, y + 1.9, y + 1.915, -0.98, -0.06, ZWART);
+  V.doos(11.38, 11.39, y + 1.88, y + 1.895, -0.2, 0.5, ZWART);
   return V;
 }
 
@@ -124,7 +125,7 @@ export class Cabine {
     this.mat = prent(M, this.doek, 0.8, nr);
     const s = new T.Mesh(new T.PlaneGeometry(0.84, 0.2625), this.mat);
     // evenwijdig aan de schuine bak, met de goede kant naar je ogen
-    s.position.set(10.705, SPOOR + 1.885, 0);
+    s.position.set(11.005, SPOOR + 1.905, 0);
     s.rotation.set(0, -Math.PI / 2, 0);
     s.rotateX(-Math.atan2(0.14, 0.29));
     s.frustumCulled = false;

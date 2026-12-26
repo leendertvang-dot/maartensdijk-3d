@@ -355,9 +355,12 @@ const drukte = await p.evaluate(() => {
   let gat = 1e9;
   // de camera is waar jij bent; anders kan de auto te ver weg raken en ergens anders opnieuw beginnen
   oog.set(q.x, 2, q.z);
-  for (let i = 0; i < 300; i++) {
+  // onderweg kan hij eerst voor ander verkeer moeten wachten, dus kijk tot hij bij jou stilstaat, en dan nog even door
+  for (let i = 0, stil = 0; i < 1200 && stil < 60; i++) {
     B.tik(0.05, jij, []);
-    gat = Math.min(gat, Math.hypot(a.x - q.x, a.z - q.z) - a.maat[0] / 2);
+    const ver = Math.hypot(a.x - q.x, a.z - q.z) - a.maat[0] / 2;
+    gat = Math.min(gat, ver);
+    stil = a.v < 0.05 && ver < 12 ? stil + 1 : 0;
   }
   Object.assign(r, { gat, stil: a.v });
   oog.copy(was);

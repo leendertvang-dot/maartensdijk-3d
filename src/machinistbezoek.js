@@ -5,7 +5,8 @@ import { Machinist, RITTEN } from './machinist.js';
 import { t } from './taal.js';
 
 const $ = (s) => document.querySelector(s),
-  BUITEN = [-9, 6.5, -6.5], // camera buiten: achter de neus, boven het andere spoor
+  BUITEN = [-34, 13.5, 0], // camera buiten: achter de neus, boven de portalen
+  BLIK = [-0.11, -0.26], // zo ver kijk je omlaag, binnen en buiten
   ster = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
 
 export class Machinistbezoek {
@@ -90,7 +91,6 @@ export class Machinistbezoek {
     T.tik(0);
     const k = this.rit.t.bak[0];
     op.deur({ x: k.x, z: k.z, kijk: k.kijk }, false);
-    S.hoogte = -0.04;
     this.kijk = k.kijk;
     document.body.classList.add('treint');
     $('#treinstand').hidden = false;
@@ -112,6 +112,7 @@ export class Machinistbezoek {
     const { t: trein } = this.rit;
     trein.binnen = !this.buiten;
     if (this.cabine) this.cabine.g.visible = !this.buiten;
+    this.S.hoogte = BLIK[+this.buiten];
     this.M.belVers = true;
   }
   camera() {
@@ -158,7 +159,7 @@ export class Machinistbezoek {
       bij = trein.v < 0.5 && s > p.s0 && s < p.s1 - 1,
       u = bij && p.l.op(s, 3.2, {});
     this.uit();
-    this.op.deur(bij ? { x: u.x, z: u.z, kijk: Math.atan2(u.dz, -u.dx) + Math.PI } : this.terug, false);
+    this.op.deur(bij ? { x: u.x, z: u.z, kijk: Math.atan2(u.dx, u.dz) } : this.terug, false);
   }
   /** wat je met de hendel doet: toetsen, duim of controller */
   invoer() {
@@ -224,7 +225,7 @@ export class Machinistbezoek {
       zet = (q, w) => q.textContent !== w && (q.textContent = w),
       ver = $('#tr_ver'),
       over = Math.max(0, rit.over),
-      haast = doel && rit.nodig > 0.62 && rit.over < 1400 && rit.t.v > 1;
+      haast = doel && rit.nodig > 0.8 && rit.over < 1400 && rit.t.v > 1;
     zet($('#tr_snel'), t('{0} km/u', Math.round(rit.t.v * 3.6)));
     ver.hidden = $('#tr_tijd').hidden = !doel;
     if (!doel) return;

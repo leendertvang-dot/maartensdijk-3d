@@ -371,6 +371,7 @@
         <b id="ck_tijd"></b>
         <button id="ck_stop">Stoppen</button>
       </section>
+      <p id="ck_gas" hidden></p>
       <p id="roep" aria-live="assertive" hidden></p>
       <section id="treinstand" aria-label="Trein" hidden>
         <b id="tr_snel"></b>
@@ -597,6 +598,9 @@
       <label id="ck_samen" class="metkamer" hidden
         ><input type="checkbox" checked /> Samen met iedereen in de kamer</label
       >
+      <label id="ck_kind" class="metkamer"
+        ><input type="checkbox" /> Kinderstand: alleen gas geven, sturen gaat vanzelf</label
+      >
       <label id="ck_hulp" class="metkamer"
         ><input type="checkbox" checked /> Rijhulp: remt voor de bocht en stuurt een beetje mee</label
       >
@@ -689,7 +693,11 @@
         </button>
       </header>
       <p id="shopgeld" role="status"></p>
-      <p>Verdien geld met missies. Je voertuigen blijven op dit apparaat bewaard.</p>
+      <p id="shoptip"></p>
+      <p>
+        Races en het ringenspel leveren ook geld op. Daar is het voertuig altijd te leen. Wat je koopt, blijft op dit
+        apparaat bewaard.
+      </p>
       <div id="shoplijst" role="list"></div>
     </dialog>
     <dialog id="meet" aria-label="Snelheid meten">

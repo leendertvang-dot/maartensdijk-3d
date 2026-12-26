@@ -306,6 +306,9 @@ export class Trein {
     const P = (this.perron = new Perron(M, this.lijn)),
       grond = M.ophoging;
     M.ophoging = (x, z, h) => grond(x, z, h) + P.hoogte(x, z);
+    // het perron ligt over struiken en bermen heen die op de kaart dicht zijn
+    const vast = M.vast.bind(M);
+    M.vast = (x, z, h) => !P.op(x, z, 0, 4) && vast(x, z, h);
     this.g.add(P.g);
     this.maakVer();
     this.schaduw = new Schaduwen(M, 12, 0.215);

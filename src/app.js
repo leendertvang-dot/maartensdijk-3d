@@ -17,6 +17,7 @@ import { RingBeeld } from './ringbeeld.js';
 import { RingScherm } from './ringscherm.js';
 import { Race, RACEAUTO, RACETREKKER } from './race.js';
 import { VORMEN } from './boer.js';
+import { drukt, doorDeLucht, fietsStap, overDeWeg } from './kinderstand.js';
 import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
@@ -60,7 +61,7 @@ import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
-import { Progressie, VOERTUIGEN } from './progressie.js';
+import { BAAL, Progressie, VOERTUIGEN } from './progressie.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -147,7 +148,7 @@ function maat() {
 }
 function magVoertuig(soort) {
   if (!PR || PR.eigen(soort) || PR.leenbaar(soort)) return true;
-  melding(t('Dit voertuig staat nog in de shop. Verdien geld met missies en koop het daar.'), 4200);
+  melding(t('Dit voertuig staat nog in de shop. Verdien geld met balen, races of ringen en koop het daar.'), 4200);
   toonShop();
   if (!$('dialog[open]')) openVenster($('#shop'));
   return false;
@@ -160,10 +161,10 @@ function toonShop() {
     const b = document.createElement('button');
     b.className = 'shopitem';
     b.disabled = PR.eigen(soort) || PR.geld < v.prijs;
-    b.innerHTML = `<b>${t(v.naam)}</b><span>${PR.eigen(soort) ? t('In bezit') : t('€{0}', v.prijs)}</span>`;
+    b.innerHTML = `<b>${t(v.naam)}</b><span>${PR.eigen(soort) ? t('In bezit') : PR.leenbaar(soort) ? t('€{0}, nu te leen', v.prijs) : t('€{0}', v.prijs)}</span>`;
     b.onclick = () => {
       if (PR.koop(soort)) {
-        melding(t('{0} gekocht.', v.naam), 2600);
+        melding(t('{0} gekocht.', t(v.naam)), 2600);
         toonShop();
         voertuigKnoppen();
       }
@@ -171,6 +172,17 @@ function toonShop() {
     vak.append(b);
   }
   $('#shopgeld').textContent = t('Saldo: €{0}', PR.geld);
+  $('#shoptip').textContent = PR.voltooid('balen')
+    ? t('Elke baal die je thuisbrengt is €{0} waard, met je eigen trekker €{1}.', BAAL.geleend, BAAL.eigen)
+    : t('Je eerste missie: breng acht balen naar het erf. De trekker is te leen.');
+}
+/** telt de balen die je thuisbracht, en betaalt */
+function balenGeld() {
+  const u = PR?.balen(BK?.B?.gebracht || 0);
+  if (!u) return;
+  if (u.missie) melding(t('Missie voltooid: balen afgeleverd. Je krijgt €{0}.', u.geld), 4200);
+  // eerst even laten lezen hoeveel er binnen zijn
+  else setTimeout(() => melding(t('Je verdient €{0}. Saldo: €{1}', u.geld, PR.geld), 2800), 2400);
 }
 function voertuigKnoppen() {
   const fiets = $('#k_fiets');
@@ -1096,7 +1108,7 @@ function huizenAan() {
       trein: () => (V.klaar ? V.trein : null),
       open: openVenster,
       bewaar,
-      verdien: () => 0,
+      verdien: (u) => PR?.trein(u.n, u.sterren),
       uitVoertuig,
       deur(p, binnen) {
         waas();
@@ -1314,6 +1326,7 @@ async function raceNaar(n, samen = null) {
     $('#melding').classList.remove('aan');
   }
   RC = lucht ? RACE.lucht : RACE.weg;
+  RC.mild = RZ.kind;
   const { v } = R,
     p = lucht ? RC.begin(n, wat, 3, samen) : RC.begin(n, R.wegen, soort === 'trekker' ? 4 : 5, samen);
   R.uit = false;
@@ -1324,7 +1337,7 @@ async function raceNaar(n, samen = null) {
     if (soort === 'trekker') v.wat = { ...v.eigen, ...RACETREKKER };
     if (v) {
       v.turbo = 0.5;
-      v.hulp = $('#ck_hulp input').checked ? (a) => RC.hulp(a) : null;
+      v.hulp = $('#ck_hulp input').checked && !RZ.kind ? (a) => RC.hulp(a) : null;
       v.leid = () => RC.leid();
       v.neerzetten(p.x, p.z, p.kijk, p.y);
     } else S.zet(p.x, p.z, p.kijk, p.y);
@@ -1332,6 +1345,7 @@ async function raceNaar(n, samen = null) {
     M.schans = (x, z) => RC.schans(x, z);
     (VO ||= new Voorladen(M)).begin(RC.B.Q);
   }
+  if (RZ.kind) R.zelf = (v) => (lucht ? doorDeLucht : overDeWeg)(v, RC, kindGas());
   if (v) R.R.begin(v);
   if (V.klaar) V.verkeer.toon(false);
   S.stop();
@@ -1342,9 +1356,12 @@ async function raceNaar(n, samen = null) {
   RZ.toon(RC);
   doek.focus();
 }
+/** drukt het kind in de kinderstand nu op gas */
+const kindGas = () => drukt(S, S.pad, R.duim);
 /** ruimt het parcours op en geeft de straten terug aan het verkeer */
 function raceOp() {
   R.wachten = S.wachten = false;
+  R.zelf = null;
   S.zuig = 1;
   RZ.eind();
   M.schans = null;
@@ -1388,7 +1405,7 @@ function raceBij(dt) {
   if (v?.wat?.soepel && RC.aan && !rustig)
     M.B.vaart(Math.min(0.55, Math.max(0, (v.snelheid - 22) / 60)) + v.druk * 0.45);
   if (RC.aan && RC.samen) SM.race.ver(RC.ver);
-  if (RC.aan) RZ.toon(RC);
+  if (RC.aan) RZ.toon(RC, dt, RZ.kind && kindGas());
 }
 // ---- kaart ----
 const K = new GroteKaart({
@@ -2441,7 +2458,7 @@ function lus(nu) {
   raceBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   BK.beweeg(dt);
-  PR?.balen(BK?.B?.gebracht || 0);
+  balenGeld();
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
   else if (OS.open) {
     kerkBij(dt);
@@ -2451,7 +2468,9 @@ function lus(nu) {
     const q = huis().K.opStoel();
     M.teken(q.x, q.y, q.z, S.kijk, S.hoogte, dt);
   } else {
-    S.tik(dt);
+    if (S.fiets && RC?.aan && RZ.kind)
+      fietsStap(S, overDeWeg({ x: S.x, z: S.z, kijk: S.koers, v: S.vaart }, RC, kindGas()), dt);
+    else S.tik(dt);
     S.h = huis()?.h ?? (M.ophoging?.(S.x, S.z, S.h) || 0);
     kerkBij(dt);
     const c = Math.cos(S.kijk),
@@ -2568,7 +2587,7 @@ function leef(dt) {
       jo.firstElementChild.style.translate = `${dx * 33}px ${dy * 33}px`;
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
-    PR = new Progressie({ bewaar, melding });
+    PR = new Progressie({ bewaar });
     if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
     BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
     TS = new TempoScherm({
@@ -2619,6 +2638,7 @@ function leef(dt) {
             SM.race.binnen(uitslag.duur, uitslag.punten);
             uitslag.wie = raceRijen;
           }
+          uitslag.geld = PR?.ringen(uitslag.n, uitslag.sterren, uitslag.samen);
           RS.uitslag(uitslag);
         },
       },
@@ -2673,6 +2693,7 @@ function leef(dt) {
           SM.race.binnen(uitslag.tijd);
           uitslag.wie = raceRijen;
         }
+        uitslag.geld = PR?.race(uitslag.n, uitslag.plaats, uitslag.samen);
         RZ.uitslag(uitslag);
         if (uitslag.plaats <= 3) G.doelpunt();
       },
@@ -2691,6 +2712,7 @@ function leef(dt) {
       kies: raceBegin,
       stop: raceStop,
       kamer: inKamer,
+      tik,
     });
     $('#un_ja').onclick = () => uitnodiging(true);
     $('#un_nee').onclick = () => uitnodiging(false);
@@ -2809,7 +2831,7 @@ function leef(dt) {
         F.draai(dk, dh);
         return true;
       }
-      if (W || OS.open) return true;
+      if (W || OS.open || (RC?.aan && RZ.kind)) return true;
       if (!R.v) return false;
       R.R.draai(dk, dh);
       return true;
@@ -2910,6 +2932,9 @@ function leef(dt) {
       },
       get TM() {
         return machinist();
+      },
+      get PR() {
+        return PR;
       },
       get KN() {
         return HZ.find((h) => h instanceof Kantinebezoek);

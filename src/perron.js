@@ -274,12 +274,12 @@ export class Perron {
   hoog(p, s) {
     return HOOG * klem((s - p.s0 + LOOP) / LOOP, 0, 1);
   }
-  /** plek op een perron: [perron, afstand, opzij], of null */
-  op(x, z, ruim = 0) {
+  /** plek op een perron: [perron, afstand, opzij], of null; ruim = meters eromheen, voor = extra voor de helling */
+  op(x, z, ruim = 0, voor = ruim) {
     for (const p of this.L) {
-      if (Math.hypot(x - p.x, z - p.z) > p.r + LOOP + 8) continue;
+      if (Math.hypot(x - p.x, z - p.z) > p.r + LOOP + 10) continue;
       const [s, o] = p.l.bij(x, z);
-      if (s > p.s0 - LOOP - ruim && s < p.s1 + ruim && o > RAND - ruim && o < BREED + ruim) return [p, s, o];
+      if (s > p.s0 - LOOP - voor && s < p.s1 + ruim && o > RAND - ruim && o < BREED + ruim) return [p, s, o];
     }
     return null;
   }
