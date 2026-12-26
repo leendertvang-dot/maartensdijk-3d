@@ -148,12 +148,76 @@
     #status {
       font-size: 13px;
     }
+    #openkaart {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    dialog {
+      background: #111b20;
+      color: white;
+      width: min(94vw, 110vh, 1150px);
+      border: 1px solid #354950;
+      border-radius: 14px;
+    }
+    dialog::backdrop {
+      background: #081116ce;
+    }
+    dialog header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    #dorp {
+      position: relative;
+      cursor: crosshair;
+    }
+    #dorp img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 8/5;
+    }
+    #dorp button,
+    #hier {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 1px 5px #0009;
+    }
+    #dorp button {
+      background: #ffbf48;
+      color: #171c20;
+      font: bold 14px system-ui;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 4px;
+    }
+    #dorp button:hover,
+    #dorp button:focus {
+      z-index: 2;
+      outline: 3px solid #101820;
+    }
+    #hier {
+      width: 17px;
+      height: 17px;
+      background: #0474fb;
+      pointer-events: none;
+    }
+    #vindplek {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    #vindplek button {
+      overflow-wrap: anywhere;
+    }
   </style>
   <aside>
     <small>Maartensdijk 3D / dev</small>
     <h1>Werkplaats</h1>
     <fieldset disabled>
-      <label for="plek">Startplek</label>
+      <button id="openkaart">Dorpskaart openen</button><label for="plek">Startplek</label>
       <select id="plek"></select>
       <div id="lijst"></div>
       <h2>Verbeterpunten</h2>
@@ -181,5 +245,13 @@
       ><button id="rij">Besturen</button>
     </footer>
   </main>
+  <dialog aria-labelledby="kaartkop" id="kaartvenster">
+    <header>
+      <strong id="kaartkop">Maartensdijk · verbeterpunten</strong><button id="sluitkaart">Sluiten</button>
+    </header>
+    <div id="dorp"><img alt="Dorpskaart van Maartensdijk" src="/data/kaart.webp" /><span id="hier"></span></div>
+    <p id="uitleg"></p>
+    <div id="vindplek"></div>
+  </dialog>
   <script type="module" src="./werkplaats.js"></script>
 </html>
