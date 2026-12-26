@@ -45,6 +45,15 @@ jobs:
           - naam: Tegen elkaar racen
             bestand: samenrace
             tests: node test/samenrace.mjs && MOB=1 node test/samenrace.mjs && node test/samenringen.mjs && MOB=1 node test/samenringen.mjs && node test/samenbal.mjs && MOB=1 node test/samenbal.mjs
+          - naam: Terrein, gebouwen en fietsen
+            bestand: terrein
+            tests: node test/terrein.mjs && node test/fiets.mjs && node test/boerderij.mjs && node test/toren.mjs && node test/dorpsweg.mjs && node test/koffie.mjs && node test/schuur.mjs
+          - naam: Landbouw en samen balen
+            bestand: landbouw
+            tests: node test/balen.mjs && VORM=groot node test/balen.mjs && node test/maaien.mjs && node test/harken.mjs && node test/persen.mjs && node test/kiepen.mjs && node test/erf.mjs && node test/samenbalen.mjs
+          - naam: Wandelen en obstakels
+            bestand: obstakels
+            tests: node test/mensen.mjs && node test/sprong.mjs && node test/rotonde.mjs && node test/soepelrace.mjs
     steps:
       - name: Code ophalen
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
