@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="nl">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Werkplaats · Maartensdijk 3D</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #111b20;
+      color: #eff8f6;
+      font: 15px system-ui;
+      display: grid;
+      grid-template-columns: 292px 1fr;
+      height: 100dvh;
+    }
+    aside {
+      overflow: auto;
+      padding: 22px;
+    }
+    small,
+    h2 {
+      color: #8edfc3;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      font: bold 12px monospace;
+    }
+    h1 {
+      margin: 4px 0 24px;
+      font-size: 26px;
+    }
+    h2 {
+      margin: 20px 0 8px;
+    }
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+    section,
+    nav {
+      display: grid;
+      gap: 6px;
+      grid-template-columns: 1fr 1fr;
+    }
+    button,
+    select {
+      background: #203139;
+      color: inherit;
+      border: 1px solid #354950;
+      border-radius: 9px;
+      font: inherit;
+      padding: 10px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    button:hover,
+    select:hover {
+      border-color: #8edfc3;
+    }
+    [aria-pressed='true'] {
+      color: #102520;
+      background: #8edfc3;
+      font-weight: bold;
+    }
+    select {
+      width: 100%;
+      margin-bottom: 6px;
+    }
+    main {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: #263a42;
+    }
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
+    footer,
+    output {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      padding: 12px;
+      background: #0b161de8;
+      border-radius: 12px;
+    }
+    footer {
+      bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: fit-content;
+    }
+    output {
+      top: 16px;
+      pointer-events: none;
+      width: fit-content;
+      max-width: 90%;
+      font: 14px/1.6 monospace;
+      white-space: pre-line;
+    }
+    p {
+      color: #bdd0d3;
+      line-height: 1.55;
+    }
+    @media (max-width: 720px) {
+      body {
+        grid-template-columns: 1fr;
+        grid-template-rows: 58dvh 42dvh;
+      }
+      main {
+        grid-row: 1;
+      }
+      aside {
+        padding: 14px;
+      }
+      footer {
+        padding: 5px;
+        bottom: 6px;
+      }
+      button {
+        padding: 8px;
+      }
+    }
+  </style>
+  <aside>
+    <small>Maartensdijk 3D / dev</small>
+    <h1>Werkplaats</h1>
+    <fieldset disabled>
+      <label for="plek">Startplek</label>
+      <select id="plek"></select>
+      <div id="lijst"></div>
+      <h2>Omgeving</h2>
+      <select id="jaar" aria-label="Seizoen"></select>
+      <label>Zonhoogte <input id="zon" type="range" min="5" max="75" value="23" /></label>
+    </fieldset>
+    <p>
+      Sleep om te kijken. Gebruik WASD om te bewegen en spatie of Shift om te stijgen of dalen in de lucht. Kies een
+      model opnieuw om terug te gaan naar de startplek.
+    </p>
+  </aside>
+  <main>
+    <canvas tabindex="0" aria-label="3D-beeld"></canvas>
+    <output>Het dorp laden…</output>
+    <footer id="knoppen" style="display: none">
+      <button id="rond">Rondom</button><button id="draai" aria-pressed="false">Draaien</button>
+      <button id="min" aria-label="Uitzoomen">−</button><button id="plus" aria-label="Inzoomen">+</button>
+      <button id="camera">Camera</button><button id="rij">Besturen</button>
+    </footer>
+  </main>
+  <script type="module" src="./werkplaats.js"></script>
+</html>
