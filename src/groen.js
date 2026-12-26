@@ -601,10 +601,12 @@ const grasFrag =
       vec3 V=normalize(vP-uOog);
       float te=max(dot(V,uZon),0.);
       te*=te;
-      vec3 a=mix(jaargras(echtgroen(t.rgb)*vK,sp),SNEEUW,uJaar.z*smoothstep(-.1,.5,vh+.3*sp)*.94);
+      vec3 a=mix(jaargras(echtgroen(t.rgb)*vK,sp),SNEEUW,uJaar.z*(.30+.45*sp));
       vec3 c=a*(vZ*(.07+vh*.20)+vA_*(.24+.82*vh));
       c+=a*vec3(2.5,2.3,1.)*vZ*(.06+.94*vh)*(.07+te*te*.42)+a*vec3(1.3,1.35,.6)*vA_*vh*.16;
       c+=(vZ*.006+vA_*.024)*vh;
+      // een pol steekt uit de sneeuw: onderin is hij zo wit als de grond, naar boven zie je de bevroren sprieten
+      c=mix(c,SNEEUW*(vZ*uZon.y+vA_*.92),uJaar.z*mix(1.,.40,smoothstep(.15,.95,vh)));
       c=mix(c,vB.rgb*(.75+.4*vh),vB.w);
       o=vec4(klaar(c*PI1,vP),1.);
     }

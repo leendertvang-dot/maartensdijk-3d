@@ -28,6 +28,11 @@ export const wereldVert =
       vK=a_k.rgb*2.;
       vL=floor(a_k.a*255.+.5);
       gl_Position=projectionMatrix*(viewMatrix*vec4(vP,1.));
+      if(abs(vL-10.)<.5&&abs(vP.y-.02)<.004&&vN.y>.9){
+        // putdeksel in zijn ring, spijlen op een kolk: hoogtes zijn hele centimeters, dus ze liggen gelijk; het lichtste ligt boven
+        vec4 q=projectionMatrix*(viewMatrix*vec4(mix(vP,uOog,min(.03*vK.r/max(distance(vP,uOog),.1),.3)),1.));
+        gl_Position.z=q.z/q.w*gl_Position.w;
+      }
       if(vL>63.5&&abs(vL-84.)>.5){
         // wat op een muur ligt een stukje naar je toe halen, maar nooit zo ver dat het door een heg of boom schijnt
         float a=distance(vP,uOog);
@@ -93,6 +98,15 @@ export const wereldFrag =
           alb*=mix(vec3(.74,.80,.76),vec3(1.14,1.18,1.12),g1*.65+g2*.35);
         } else if(N.y>.9&&li>15)alb*=.78+.44*(g1*.55+g2*.45);
         else alb*=.88+.24*g2;
+        bool ijzer=li==10&&N.y>.9&&abs(vP.y-.02)<.004;
+        if(ijzer&&abs(vK.r-.42)<.03&&length(vU)<.41){
+          // gietijzeren putdeksel: noppen in ringen, een gladde rand en twee gaten voor de haak
+          float ro=length(vU),ring=floor(ro/.05),hk=atan(vU.y,vU.x)/6.2832*max(1.,floor(ring*6.2832)),f=fwidth(ro)+.002,
+            nop=smoothstep(.019+f,.019-f,length(vec2(fract(hk)-.5,fract(ro/.05)-.5)*.05))*step(.05,ro)*step(ro,.35),
+            gat=smoothstep(.022+f,.022-f,length(vec2(abs(vU.x)-.30,vU.y)));
+          alb=vec3(.225,.222,.218)*mix(.30+.75*mix(nop,.35,smoothstep(.015,.05,f)),.06,gat)*(.8+.4*g2);
+          nm*=.3;
+        }
         if(li==10&&abs(vP.x+1120.)<70.&&abs(vP.z+22.)<45.&&vP.y<4.7){
           // het viaduct van de A27 over de Dorpsweg: de onderkant en de landhoofden
           if(N.y<-.9)alb*=liggers(vU);
@@ -124,7 +138,7 @@ export const wereldFrag =
           alb=los/vec3(.100,.150,.029)*mix(perceel,echtgroen(perceel)*.95,gr);
         } else{
           vec3 kl=vK;
-          if((li==10||li==25)&&uFoto>.5&&N.y>.9&&vP.y<.1){
+          if((li==10||li==25)&&!ijzer&&!(li==10&&abs(vP.y-.01)<.004&&abs(vK.r-.72)<.02)&&uFoto>.5&&N.y>.9&&vP.y<.1){
             // een breed erf is nooit egaal: lichte en donkere plekken, zand en sporen komen van de luchtfoto
             vec3 gem=li==10?vec3(.229,.223,.187):vec3(.300,.271,.223),f=textureLod(tFotoB,fotob(vP.xz),1.).rgb;
             kl=mix(vK,clamp(f/(gem*vK),.62,1.45)*vK,.85);

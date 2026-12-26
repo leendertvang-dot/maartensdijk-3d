@@ -252,13 +252,13 @@ een geclaimde taak eruit:
   laten bijna overal 4,2 meter weg vrij. Goten, straatkolken, putdeksels en slijtage in de straat, en verkleuring in de
   gevels (Claude). Je eigen auto is even groot gebleven. Bestanden: `bouw/straatwerk.py`, `bouw/ding.py`, `bouw/bodem.py`,
   `src/dingen.js`, `src/verkeer.js`, `src/wereld.js`.
-- `Aan het werk` (Claude, branch `claude/putdeksel`, sinds 26-12-2026) **Putdeksels en straatkolken heel.** Ring en deksel liggen op
-  dezelfde hoogte en schijnen door elkaar heen. Trek ze uit elkaar en geef het deksel een patroon. Bestanden: `src/wereld.js`,
-  `test/scherp.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **Putdeksels en straatkolken heel.** Ring en deksel lagen op dezelfde hoogte en schenen door elkaar
+  heen. Nu ligt het deksel boven, met noppen en twee gaten voor de haak, en de spijlen van een kolk ook. De betonnen rand is niet
+  meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Aan het werk` (Claude, branch `claude/dakkapellen`, sinds 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen zijn een
   kaal wit vlak, omdat hun onderkant in de open data scheef ligt. Geef ze ramen. Bestanden: `bouw/huis.py`, `public/data`.
-- `Aan het werk` (Claude, branch `claude/race-zicht`, sinds 26-12-2026) **Race: een tegenstander rijdt door de camera.** Hij vult dan
-  het halve beeld. Laat hem vervagen als hij tussen de camera en jouw auto komt. Bestanden: `src/racebeeld.js`, `src/dingen.js`.
+- `Afgerond` (Claude, 26-12-2026) **Race: een tegenstander rijdt door de camera.** Komt een andere auto tussen de camera en jouw auto, dan
+  vervaagt hij, met zijn schaduw. Vanaf je stoel zie je iedereen gewoon. In `src/racebeeld.js`, `src/dingen.js` en `test/race.mjs`.
 - `Afgerond` **Grote gebouwen kloppen.** Een stuk of tien stallen, loodsen en een rij woningen stonden als school of flat in het
   dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
   hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
@@ -434,9 +434,11 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
   korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
   `test/seizoen.mjs`.
-- `Aan het werk` (Claude, branch `claude/winterland`, sinds 26-12-2026) **Gras en heggen in de winter.** Het gras voor je voeten
-  lijkt in de sneeuw op donkere takjes, en heggen buiten het dorp blijven felgroen zonder sneeuw. Ook in de zomer zijn die heggen
-  te fel. Bestanden: `src/groen.js`, `src/buiten.js`, `test/seizoen.mjs`.
+- `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes
+  meer. Op heggen buiten het dorp blijft sneeuw liggen, en ze zijn in de zomer minder fel. Bestanden: `src/groen.js`,
+  `src/buiten.js`, `test/seizoen.mjs`.
+- `Aan het werk` (Claude, branch `claude/riet`, sinds 26-12-2026) **Riet langs de sloten.** Het riet lijkt op losse gele stippen.
+  Maak er stengels met blad en pluimen van, dicht op elkaar langs de waterkant. Bestanden: `src/groen.js`, `test/noord.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
