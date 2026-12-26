@@ -2129,32 +2129,92 @@ h3 {
   font-size: 19px;
   font-weight: 700;
 }
+#shopbericht:empty {
+  display: none;
+}
+#shopbericht {
+  font-weight: 650;
+}
 #shoplijst {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 202px), 1fr));
   gap: 8px;
 }
 .shopitem {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   width: 100%;
   padding: 12px 14px;
   border-radius: 8px;
-  background: #e0e6e9;
+  background: var(--bord);
+  color: var(--wit);
   text-align: left;
 }
 .shopitem:not(:disabled):hover {
-  color: var(--wit);
-  background: var(--bord);
+  background: var(--diep);
 }
 .shopitem:disabled {
-  opacity: 0.62;
+  color: var(--grijs);
+  background: #e0e6e9;
+  opacity: 1;
   cursor: default;
 }
 .shopitem span {
   font-weight: 650;
-  white-space: nowrap;
+  text-align: right;
+}
+.shopitem.eigen {
+  color: #15583b;
+  background: #d7ecdf;
+  opacity: 1;
+}
+#shopinhoud > * + *,
+#shopvraag .rij {
+  margin-top: 12px;
+}
+#shopinhoud p {
+  color: var(--grijs);
+}
+#shopmissies {
+  padding: 0;
+  list-style: none;
+}
+#shopmissies li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--lijn);
+}
+#shopmissies b {
+  color: var(--bord);
+  font-variant-numeric: tabular-nums;
+}
+#shopvraag button {
+  min-height: 44px;
+  background: #e0e6e9;
+}
+#shopvraag #shopja {
+  color: var(--wit);
+  background: var(--bord);
+}
+.tekoop {
+  position: relative;
+}
+.tekoop::after {
+  content: '€';
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 15px;
+  line-height: 16px;
+  font-size: 13px;
+  border-radius: 50%;
+  color: var(--wit);
+  background: var(--bord);
 }
 #menu > * + * {
   margin-top: 18px;

@@ -34,6 +34,10 @@ await p.addInitScript(() => {
   window.__pad = null;
   navigator.getGamepads = () => [window.__pad];
   try {
+    localStorage.setItem(
+      'md_progressie',
+      JSON.stringify({ voertuigen: ['auto', 'trekker', 'heli', 'f35', 'chinook', 'fiets'] }),
+    );
     localStorage.setItem('md_kw', '"laag"');
     localStorage.setItem('md_geluid', 'true');
   } catch {}

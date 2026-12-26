@@ -267,6 +267,7 @@ await p.addInitScript(() => {
       window.__md?.M.R.getContext().finish();
     }
   };
+  localStorage.setItem('md_progressie', JSON.stringify({ voertuigen: ['auto'] }));
   localStorage.setItem('md_kw', '"laag"');
   localStorage.setItem('md_leven', 'false');
 });
