@@ -421,8 +421,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/viaduct-beton`, sinds 26-12-2026) **Het beton van de viaducten echter.** Onder de A27 bij de
   Dorpsweg is het beton een wazig vlak. Geef het naden, korrel en vochtplekken. Bestanden: `src/rijdekbeeld.js`,
   `test/a27.mjs`.
-- `Aan het werk` (Claude, branch `claude/berkenbast`, sinds 26-12-2026) **Berken met echte bast.** De stam heeft nu strakke zwarte en
-  witte ringen, als een slagboom. Maak er korte, onregelmatige streepjes van. Bestanden: `src/groen.js`, `test/seizoen.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
+  korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
+  `test/seizoen.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
