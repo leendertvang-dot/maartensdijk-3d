@@ -455,8 +455,8 @@ een geclaimde taak eruit:
 - `Afgerond` **Koeien en schapen in de weilanden rond het dorp.** (Claude). Zo'n 150 kuddes die grazen en liggen, en een paar
   dieren kuieren heen en weer. Sta je in de weg, dan wachten ze. In de winter staan de koeien op stal. Welke wei het is, is
   verzonnen. Bestanden: `src/weidevee.js`, `src/leven.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/orgeltest`, sinds 26-12-2026) **De orgeltest valt soms om door toeval.** Elke pijp staat
-  willekeurig iets vals, dus het hardste punt is elke keer anders en komt soms boven de grens. Bestanden: `test/orgel.mjs`.
+- `Afgerond` **De orgeltest viel soms om door toeval.** (Claude). Elke pijp staat willekeurig iets vals. De test gebruikt nu elke
+  keer hetzelfde toeval, dus de uitkomst is altijd gelijk. Bestanden: `test/orgel.mjs`.
 - `Afgerond` **Rijdende auto's en fietsers** over de Dorpsweg, hooguit tien tegelijk. Ze rijden rechts, stoppen voor je en halen
   in als het kan. Ook de A27 rijdt (Claude). Bestanden: `src/verkeer.js`, `src/snelweg.js`.
 - `Afgerond` **Vogels in de lucht** en eenden op de Wetering (Claude). Bestand: `src/vogels.js`.
@@ -528,6 +528,9 @@ een geclaimde taak eruit:
 
 ## Kloppend maken
 
+- `Aan het werk` (Claude, branch `claude/a27-seizoen`, sinds 26-12-2026) **De A27 kent geen seizoenen.** In de winter ligt overal
+  sneeuw, maar de dijken en bermen van de snelweg blijven groen. In de herfst en bij regen verandert er ook niets. Bestanden:
+  `src/rijdekbeeld.js`, `test/seizoen.mjs`.
 - `Aan het werk` (Claude, branch `claude/grasrand`, sinds 26-12-2026) **Een kring in het gras om je heen.** Het gras met sprieten
   stopt een meter of twintig van je af en heeft een andere kleur dan het land erachter. Je ziet die rand in elke wei met je
   meelopen. Laat het overlopen. Bestanden: `src/groen.js`, `test/noord.mjs`.
