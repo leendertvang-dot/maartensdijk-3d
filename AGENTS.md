@@ -69,6 +69,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `samenrace.js`              | Tegen elkaar racen of ringen vliegen: uitnodigen, tegelijk starten en de uitslag; weet niets van internet of beeld |
 | `samenlijst.js`             | De spelers in de uitslag van een race of ringenspel via internet                                                   |
 | `samenbal.js`               | Voetballen via internet: de een rekent de wedstrijd, de ander volgt de beelden; weet niets van internet of beeld   |
+| `samenbalen.js`             | Samen balen halen: van wie is een baal en waar ligt hij; weet niets van internet of beeld                          |
+| `balenploeg.js`             | Knoopt samen balen halen aan de lijn van samen spelen                                                              |
+| `gastwagen.js`              | De balenwagens van de andere spelers in beeld                                                                      |
 | `auto.js`, `heli.js`        | Rij- en vlieggedrag, botsen, wielen, rotor, landen en de rondvlucht op automaat                                    |
 | `tempo.js`                  | Snelheidsregeling van de auto: stapvoets, dorp of vrij; weet niets van beeld of knoppen                            |
 | `temposcherm.js`            | Het bord met de doelsnelheid, de toetsen erbij, en gas en rem onder je duim                                        |
@@ -115,7 +118,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                                 |
 | `wegennet.js`               | Straatnamen, kruispunten en routes buiten het dorp, zonder beeld                                                   |
 | `buitenverkeer.js`          | Auto's en fietsers buiten het dorp, altijd bij jou in de buurt                                                     |
-| `strepen.js`                | Witte strepen op de wegen buiten het dorp                                                                          |
+| `wandelaars.js`             | Mensen op straat: waar ze lopen, oversteken en voor je opzij gaan; weet niets van beeld                            |
+| `wandelbeeld.js`            | De wandelaars en hun honden in beeld, elk lichaamsdeel in een tekenopdracht                                        |
+| `strepen.js`                | Witte strepen op de wegen en rode fietspaden buiten het dorp                                                       |
 | `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad                           |
 | `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is                                 |
 | `boer.js`                   | De trekkers waar je zelf mee rijdt, een oude en een grote; `VORMEN` zegt welke er zijn                             |
@@ -202,6 +207,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `klank.py`                           | Soort ondergrond per meter en plekken met een eigen geluid                                    |
 | `omgeving.py`                        | Kleur en bomen buiten het dorp, uit de open luchtfoto                                         |
 | `buiten.py`                          | Huizen, wegen, sloten en schaduwen buiten het dorp, uit TOP10NL en 3D BAG                     |
+| `wegsoort.py`                        | Ligging en materiaal van elke weg en elk pad buiten het dorp, uit de BGT; voor `buiten.py`    |
+| `erfland.py`                         | Gras, struiken en bestrating in tuinen buiten het dorp, uit luchtfoto en infrarood            |
 | `buitennamen.py`                     | Straatnaamborden en komborden buiten het dorp: eerst `buiten.py`, dan `model.py`              |
 | `a27.py`                             | De A27 van Utrecht tot Hilversum met afslagen en hoogte, uit NWB, TOP10NL en AHN              |
 | `noord.py`                           | Het land tot Hilversum: grond, bos, huizen, wegen en kaart: na `a27.py` en `spoor.py`         |
@@ -209,6 +216,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                  |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)             |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                        |
+| `mensen.py`                          | Wandelaars en een hond, in losse delen; ook scikit-image nodig                                |
+| `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                           |
 | `trekker.py`                         | De trekker en de kipper                                                                       |
 | `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                   |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                          |
@@ -303,12 +312,16 @@ Een huis aanpassen gaat zo:
   erachter maakt hij beelden in `werk/boerderij_*.jpg`.
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
+- `node test/mensen.mjs` laat in vijf straten mensen lopen: blijven ze op de stoep, wachten ze voor auto's en gaan ze voor je
+  opzij? Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.
   `MOB=1` geeft de tweede een telefoon, `BEELD=0` slaat de beelden over. Beelden in `werk/samen_*.png`.
 - `node test/samenrace.mjs` laat twee bezoekers tegen elkaar racen, op trekkers of met `MOB=1` in de helikopter. Eerst rekent
   hij het uitnodigen en starten na met een slechte lijn. De bezoekers zelf staan in `test/bezoekers.mjs`.
 - `node test/andermotor.mjs` laat elk voertuig langskomen en meet hoe hard, van welke kant en met welke toon je het hoort.
 - `node test/samenringen.mjs` doet hetzelfde met het ringenspel. Ook hier geeft `MOB=1` de tweede een telefoon.
+- `node test/samenbalen.mjs` laat drie spelers op een slechte lijn dezelfde balen halen, en dan twee bezoekers elkaars wagen zien.
+  `REKEN=1` doet alleen het rekenwerk.
 - `node test/samenbal.mjs` speelt een hele voetbalwedstrijd na over een slechte lijn, en dan een stukje met twee bezoekers.
   `BEELD=0` rekent alleen.
 - `node test/sprong.mjs` springt met een trage verbinding meteen na de start ver weg en kijkt of dat stuk er eerst staat.
