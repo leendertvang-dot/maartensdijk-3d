@@ -186,6 +186,26 @@ export const EN = {
   Groen: 'Green',
   Paars: 'Purple',
   Oranje: 'Orange',
+  // de Sint-Maartenskerk
+  'Steek een kaarsje aan': 'Light a candle',
+  'Blaas de kaarsjes uit': 'Blow out the candles',
+  'Trek aan het touw': 'Pull the rope',
+  'Trek nu!': 'Pull now!',
+  'Pak een lampion': 'Take a lantern',
+  'Hang de lampion terug': 'Hang the lantern back',
+  'Bekijk het glas': 'Look at the glass',
+  'Alle kaarsjes branden.': 'All the candles are lit.',
+  'Het wordt avond. Op 11 november lopen kinderen met een lampion langs de deuren.':
+    'Evening falls. On 11 November children go from door to door with a lantern.',
+  'Sint Maarten sneed zijn mantel doormidden en gaf de helft aan een bedelaar die het koud had.':
+    'Saint Martin cut his cloak in two and gave half to a beggar who was cold.',
+  'Trek steeds als het touw naar beneden gaat.': 'Pull each time the rope goes down.',
+  'Te vroeg! Wacht tot het touw naar beneden gaat.': 'Too early! Wait until the rope goes down.',
+  'De Sint-Maartenskerk. Steek een kaarsje aan, luid de klok of pak een lampion.':
+    'Saint Martin’s church. Light a candle, ring the bell or take a lantern.',
+  'Het hele dorp hoort de klok!': 'The whole village can hear the bell!',
+  'De deur van de Sint-Maartenskerk is open. Loop maar naar binnen.':
+    'The door of Saint Martin’s church is open. Walk right in.',
   // de brandweerkazerne
   'Luid het alarm': 'Sound the alarm',
   'Trek je pak aan': 'Put on your suit',
