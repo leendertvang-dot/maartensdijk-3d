@@ -32,7 +32,8 @@ export const FOTON = `
 `;
 /** welke textuur bij WEG en TERREIN uit bouw/wegsoort.py hoort; 0 = daar blijft de foto liggen */
 export const WEGLAAG = [16, 17, 18, 19, 20, 24, 25, 10],
-  TERREINLAAG = [0, 22, 23, 24, 20, 18, 19, 25, 16, 10, 24];
+  // vanaf 100 geen textuur maar een eigen grond, zie natuur(): loofbos, naaldbos, heide, bouwland
+  TERREINLAAG = [0, 22, 23, 24, 20, 18, 19, 25, 16, 10, 24, 100, 101, 102, 103];
 const tabel = (naam, L) => `const float ${naam}[${L.length}]=float[](${L.map((v) => v + '.').join()});`;
 /** waar de weg van gemaakt is en wat er in een tuin ligt, zie bouw/wegsoort.py: per meter een nummer van een textuur */
 export const STOF = `
@@ -49,7 +50,7 @@ export const STOF = `
     for(int i=0;i<4;i++){
       ivec2 j=clamp(p+ivec2(i&1,i>>1),ivec2(0),maat-1);
       int w=int((n?texelFetch(tStofN,j,0).r:texelFetch(tStof,j,0).r)*255.+.5);
-      s[i]=tuin?TERL[min(w>>4,10)]:WEGL[w&7];
+      s[i]=tuin?TERL[min(w>>4,14)]:WEGL[w&7];
     }
     vec4 w=vec4(0.);
     for(int i=0;i<4;i++)w[i]=dot(g,vec4(equal(s,vec4(s[i]))));
@@ -85,6 +86,31 @@ const frag =
     // de stenen, tegels, het grind of het zand van het dorp
     vec3 steen(vec2 x,float s){
       return texture(tLaag,vec3(x*vec2(.45,-.45),s),LB).rgb*(s==24.?vec3(2.1,2.3,2.3):s==25.?vec3(1.,.96,.88):s==17.?vec3(1.15):vec3(.8));
+    }
+    // de grond in het bos, op de heide en op een akker; w = hoe groen hij is
+    vec3 natuur(vec2 x,float s,vec3 foto,float n1,float n2,float n3,float ds,out float w){
+      vec3 e=texture(tLaag,vec3(x*vec2(.45,-.45),24.),LB).rgb/vec3(.099,.075,.048),g=texture(tLaag,vec3(x*vec2(.5,-.5),22.),LB).rgb/vec3(.100,.150,.025);
+      float mos=smoothstep(.45,.66,n2*.6+n1*.4);
+      if(s<101.5){
+        // dood blad in het loofbos, naalden en meer mos onder de dennen
+        bool naald=s>100.5;
+        float bl=texture(tRuis,x*.11).b,b2=texture(tRuis,x.yx*.17+.37).b,fijn=smoothstep(60.,8.,ds);
+        vec3 a=naald?mix(vec3(.050,.041,.028),vec3(.074,.057,.036),n3):mix(vec3(.050,.042,.028),vec3(.088,.069,.040),n3*.6+n2*.4);
+        // van dichtbij losse blaadjes: lichte en donkere
+        a*=1.+fijn*(naald?.35:.75)*(smoothstep(.55,.72,bl)-.7*smoothstep(.55,.72,b2));
+        w=mos*(naald?.75:.5);
+        return mix(a*mix(vec3(1.),e,.7),(naald?vec3(.050,.078,.020):vec3(.050,.082,.018))*g,w);
+      }
+      if(s<102.5){
+        w=.35+.35*mos;
+        // struikheide met pollen pijpenstrootje ertussen
+        return mix(mix(vec3(.052,.046,.036),vec3(.080,.060,.062),n3)*e,vec3(.112,.108,.040)*g,mos*.8);
+      }
+      // rijen van drie kwart meter, in de richting van de meeste akkers hier
+      float r=dot(x,vec2(.951,.309))/.75,br=fwidth(r),kiem=smoothstep(.02,.20,(foto.g-foto.r)/foto.g);
+      float rij=mix(.5+.5*cos(r*6.2832),.5,smoothstep(.25,.7,br));
+      w=kiem*(.25+.6*rij);
+      return mix(vec3(.084,.069,.049)*e*(.72+.4*rij),vec3(.060,.098,.022)*g,w);
     }
     void main(){
       vec2 x=vP.xz,b=fotob(x),v=vec2(x.x-FV.x,FV.y+x.y)*FV.z;
@@ -143,9 +169,10 @@ const frag =
           }
         }
         if(tuin>0.&&ts!=22.){
-          vec3 t=ts==23.?texture(tLaag,vec3(x*vec2(.4,-.4),23.),LB).rgb*(.17+.2*n2)*vec3(1.3,1.,1.7):ts==24.?texture(tLaag,vec3(x*vec2(.45,-.45),24.),LB).rgb*(.42+.36*n2)*vec3(.92,1.,1.05):steen(x,ts)*mix(1.,clamp(dot(foto,vec3(.3,.6,.1)),.06,.2)/.115,.4);
+          float gr=ts==23.?.3:0.;
+          vec3 t=ts>99.?natuur(x,ts,foto,n1,n2,n3,ds,gr):ts==23.?texture(tLaag,vec3(x*vec2(.4,-.4),23.),LB).rgb*(.17+.2*n2)*vec3(1.3,1.,1.7):ts==24.?texture(tLaag,vec3(x*vec2(.45,-.45),24.),LB).rgb*(.42+.36*n2)*vec3(.92,1.,1.05):steen(x,ts)*mix(1.,clamp(dot(foto,vec3(.3,.6,.1)),.06,.2)/.115,.4);
           a=mix(a,t,tuin);
-          groen=mix(groen,ts==23.?.3:0.,tuin);
+          groen=mix(groen,gr,tuin);
         }
         a=mix(a,wg,weg);
         groen*=1.-weg;
@@ -162,7 +189,7 @@ const frag =
         a=mix(a,jaargras(a,n1),groen);
         // het bos op de foto kleurt mee
         a=mix(a,dot(a,vec3(.3,.6,.1))*vec3(1.75,.86,.25),woud*uJaar.y*.45);
-        a=bladval(a,x,ds,rijbaan>.5?.4:.12*groen);
+        a=bladval(a,x,ds,rijbaan>.5?.4:ts==100.?mix(.12,.85,tuin):.12*groen);
         float s=sneeuwdek(vP,up,mix(1.,.46,rijbaan))*(1.-.6*woud);
         a=mix(a,SNEEUW,s);
         groen*=1.-s;

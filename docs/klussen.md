@@ -180,9 +180,10 @@ een geclaimde taak eruit:
 - `Afgerond` **Struiken in de tuinen buiten het dorp.** (Claude). Waar de luchtfoto struiken en borders ziet, staan nu dezelfde
   struiken als in het dorp. Ze worden pas neergezet als je in de buurt bent, zonder extra bestand. Bestanden: `src/struiken.js`,
   `src/groen.js`, `src/motor.js`, `test/noord.mjs`.
-- `Aan het werk` (Claude, branch `claude/bos-land`, sinds 26-12-2026) **Echt bos, heide en akkers in het land.** Onder de bomen ligt nu
-  een strak gazon. Geef loofbos en naaldbos een bosbodem met blad, varens en jonge struiken, en maak heide en bouwland
-  herkenbaar, op hun plek uit de BGT. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/struiken.js`.
+- `Afgerond` **Echt bos, heide en akkers in het land.** (Claude). Waar loofbos, naaldbos, heide en bouwland ligt komt uit de BGT.
+  In het bos ligt blad en mos met jonge struiken, in het naaldbos staan grove dennen, op de heide staat struikheide en op een
+  akker lopen rijen. De den is in code gemaakt. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `bouw/naald.py`, `src/den.js`,
+  `src/omgeving.js`, `src/groen.js`, `src/struiken.js`, `test/noord.mjs`.
 - `Aan het werk` (Claude, branch `claude/spoor-riet`, sinds 26-12-2026) **Een echte spoorbaan en riet langs de sloten in het land.**
   Buiten het dorp zijn de rails plat en groeit er gras doorheen, en hebben de sloten kale kanten. Geef het spoor rails met hoogte
   en ballast zonder gras, zet riet langs het water en laat bloeiende struiken alleen bij huizen staan. Bestanden: `src/trein.js`,

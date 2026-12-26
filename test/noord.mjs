@@ -169,9 +169,9 @@ assert.equal(
 );
 assert.equal(
   TERREINLAAG.slice(1)
-    .map((k) => LAAG[k])
+    .map((k) => LAAG[k] || k)
     .join(),
-  'weide,haag,aarde,tegels,klinkers_rood,klinkers_grijs,grind,asfalt,beton,aarde',
+  'weide,haag,aarde,tegels,klinkers_rood,klinkers_grijs,grind,asfalt,beton,aarde,100,101,102,103',
 );
 // goten en schoorstenen: van dichtbij wel, van ver niet
 const fijn = await p.evaluate(() => {
@@ -183,6 +183,19 @@ const fijn = await p.evaluate(() => {
 });
 console.log('goten en schoorstenen', fijn.join());
 assert.ok(fijn[0] > 0 && fijn[0] < 12 && fijn[1] === 0 && fijn[2] > 20);
+// bos: in het naaldbos staan vooral dennen, daarbuiten niet, en op de heide ligt heide
+const bos = await p.evaluate(() => {
+  const land = M.buiten,
+    tel = { 11: [0, 0], 12: [0, 0], 13: [0, 0] };
+  for (const b of M.G.buitenbomen) {
+    const q = tel[land.stof(b.x, b.z) >> 4];
+    if (q) q[b.k === 15 || b.k === 7 ? 0 : 1]++;
+  }
+  return { tel, heide: land.stof(-995, -4691) >> 4, akker: land.stof(-1329, -1476) >> 4 };
+});
+console.log('bos', JSON.stringify(bos));
+assert.ok(bos.tel[12][0] > 3 * bos.tel[12][1] && bos.tel[11][0] < bos.tel[11][1]);
+assert.deepEqual([bos.heide, bos.akker], [13, 14]);
 // struiken in de tuinen: genoeg, elke keer op dezelfde plek, en niet op de weg, in een muur of in het dorp
 const groen = await p.evaluate(() => {
   const L = [],
