@@ -262,6 +262,9 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Race: sneller bijsturen bij drukte.** Staat er te veel in beeld, dan wordt het nu binnen een halve
   seconde lichter in plaats van na twee seconden. De spiegeling in de lak en een stuk schaduw komen dan om de beurt. In
   `src/groen.js`, `src/motor.js` en `test/rijlicht.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **Samen racen: echt tegelijk starten.** Na een hapering bij het laden startte een speler soms een halve
+  seconde later dan de ander. Tijdens het aftellen wordt de start nu bijgesteld. In `src/samenrace.js`, `src/samenspel.js` en
+  `test/samenrace.mjs`.
 - `Afgerond` **Grote gebouwen kloppen.** Een stuk of tien stallen, loodsen en een rij woningen stonden als school of flat in het
   dorp. De soort is nu per gebouw afgelezen van de luchtfoto. Bedrijfshallen, stallen, scholen, clubhuizen en woongebouwen
   hebben elk hun eigen gevel, en stallen hebben lichtplaten in het dak (Claude). Bestanden: `bouw/groot.py`,
