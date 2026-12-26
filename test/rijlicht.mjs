@@ -101,8 +101,31 @@ for (const d of [60, 330]) {
   });
   console.log('race na', d, 'meter:', n, 'op zijn hoogst', top);
   assert.ok(n <= GRENS, `Te veel driehoeken in de race na ${d} meter: ${n}`);
-  assert.ok(top <= GRENS * 1.12, `Uitschieter in de race na ${d} meter: ${top}`);
+  assert.ok(top <= GRENS * 1.06, `Uitschieter in de race na ${d} meter: ${top}`);
 }
+// ver boven de grens stuurt hij binnen een halve seconde bij, en de spiegeling in de lak blijft meelopen
+const bij = await p.evaluate(() => {
+  const { M } = __md,
+    { G, kubus } = M,
+    { rem, krap, vol } = G;
+  G.rem = G.krap = 1;
+  let n = 0;
+  while (G.krap > 0.6 && n < 200) (G.telling(M.s.max * 1.25, M.s.max), n++);
+  G.krap = 0.6;
+  let zijden = 0;
+  const teken = kubus.teken;
+  kubus.teken = function (...a) {
+    zijden++;
+    return teken.apply(this, a);
+  };
+  __frame(24);
+  delete kubus.teken;
+  Object.assign(G, { rem, krap, vol });
+  return [n, zijden];
+});
+console.log('bijsturen in', bij[0], 'beelden, spiegeling in', bij[1], 'van de 24');
+assert.ok(bij[0] <= 30, 'Bij drukte duurt het te lang voordat het lichter wordt');
+assert.ok(bij[1] >= 6, 'De spiegeling in de lak staat stil');
 // een schaduwkaart die in stukjes is opgebouwd, is gelijk aan een die in een keer is getekend
 const anders = await p.evaluate(() => {
   const { M } = __md,

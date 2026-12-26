@@ -675,6 +675,7 @@ export class Motor {
       this.schN = this.volgendeSchaduw(cx, cz);
     }
     const N = this.schN;
+    this.schBezig = true;
     do this.schaduwDeel(N, meteen);
     while (meteen && N.deel < N.delen.length);
     if (N.deel < N.delen.length) return;
@@ -818,7 +819,8 @@ export class Motor {
     if (this.s.kub && v.spiegelt !== false) {
       this.kubus ||= new Kubus(this, this.s.kub > 1 ? 256 : 128);
       U.tKubus.value = null;
-      this.kubus.teken(p, this.s.kub);
+      // is het druk, dan niet in hetzelfde beeld als een stuk schaduw; de spiegeling loopt dan heel even achter
+      if (!this.kubus.klaar || !this.schBezig || this.G.krap === 1) this.kubus.teken(p, this.s.kub);
       U.tKubus.value = this.kubus.rt.texture;
       v.U.uKubus.value = 1;
     }
@@ -873,6 +875,7 @@ export class Motor {
     cam.updateProjectionMatrix();
     U.uOog.value.copy(cam.position);
     this.R.info.reset();
+    this.schBezig = false;
     if (this.s.sch) {
       U.uNab.value.w = y < 45 ? 1 : 0;
       if (y < 45) this.tekenSchaduw();

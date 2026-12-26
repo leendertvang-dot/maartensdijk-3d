@@ -1155,8 +1155,10 @@ export class Groen {
   telling(n, max) {
     this.vol = !!max && n > max && this.krap > 0.4;
     if (this.vol) {
-      if (this.rem > 0.7) this.rem = Math.max(0.7, this.rem * 0.99);
-      else this.krap = Math.max(0.4, this.krap * 0.98);
+      // ver erboven gaat het harder: wie hard rijdt is anders al voorbij voordat het lichter wordt
+      const stap = 0.01 + Math.min(0.05, (n / max - 1) * 0.2);
+      if (this.rem > 0.7) this.rem = Math.max(0.7, this.rem * (1 - stap));
+      else this.krap = Math.max(0.4, this.krap * (0.99 - stap));
     } else if (!max) this.rem = this.krap = 1;
     else if (n < max * 0.97) {
       if (this.krap < 1) this.krap = Math.min(1, this.krap + 0.0005);
