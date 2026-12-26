@@ -1,5 +1,6 @@
 // Rendert het dorp: laadt alles, houdt detailniveaus, schaduw en beeldkwaliteit bij.
 import * as T from 'three';
+import { SEIZOENEN } from './seizoen.js';
 import { struiken, VAK } from './struiken.js';
 import { InBeeld } from './inbeeld.js';
 import { Lader, pixels } from './laad.js';
@@ -135,6 +136,7 @@ export class Motor {
       uVs: { value: new T.Vector4() },
       uRuis: { value: 0 },
       uBel: { value: new T.Vector2(1, 1) },
+      uJaar: { value: new T.Vector4() }, // het seizoen, zie seizoen.js
       uVlieg: { value: new T.Vector4() },
       tVoer: { value: null },
       uVoer: { value: new T.Matrix4() },
@@ -766,6 +768,17 @@ export class Motor {
       U.tKubus.value = this.kubus.rt.texture;
       v.U.uKubus.value = 1;
     }
+  }
+  /** lente, zomer, herfst of winter, zie seizoen.js; de plaatjes van verre bomen horen daarbij */
+  seizoen(naam) {
+    const S = SEIZOENEN[naam];
+    if (!S || naam === this.jaar) return;
+    const was = this.jaar;
+    this.jaar = naam;
+    this.U.uJaar.value.set(...S);
+    if (this.G?.rt && (was || naam !== 'zomer')) this.G.tekenPlaatjes(this.R);
+    this.laatst[0] = 1e9;
+    this.belVers = true;
   }
   /** binnen in een gebouw met een eigen wereld: alleen die tekenen. zaal = { sc, bij(oog) } */
   tekenZaal(x, y, z, kijk, hoogte, dt, o) {

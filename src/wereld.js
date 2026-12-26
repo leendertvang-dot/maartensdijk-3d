@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { FOTO } from './omgeving.js';
+import { JAAR } from './seizoen.js';
 export const wereldVert =
   KOP +
   `
@@ -38,6 +39,7 @@ export const wereldFrag =
   KOP +
   LICHT +
   VLAKTE +
+  JAAR +
   FOTO +
   `
     in vec3 vP,vN,vK;
@@ -121,6 +123,18 @@ export const wereldFrag =
             alb=mix(gem,alb,.6);
           }
           alb*=kl;
+        }
+        if(uJaar.x+uJaar.y+uJaar.z>0.){
+          bool grond=N.y>.9&&li>15&&vP.y<1.;
+          if(li>20&&li<24||li==26)alb=jaargras(alb,g1);
+          if(grond)alb=bladval(alb,vP.xz,ds,li<18?.45:li==22?.12:1.);
+          // op de rijbaan is gereden, op de stoep gelopen
+          float s=sneeuwdek(vP,N,!grond?1.:li<18?.40:li<21?.58:1.);
+          alb=mix(alb,SNEEUW,s);
+          hol=mix(hol,.92,s);
+          nm*=1.-.8*s;
+          door*=1.-s;
+          schijn*=1.-s;
         }
       } else{
         float cel=vL-64.,lg=32.+cel;
