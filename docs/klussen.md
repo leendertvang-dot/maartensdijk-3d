@@ -434,9 +434,9 @@ een geclaimde taak eruit:
 - `Afgerond` (Claude, 26-12-2026) **Berken met echte bast.** De stam had strakke zwarte en witte ringen, als een slagboom. Nu zijn het
   korte streepjes op willekeurige plekken, donkere vlekken waar een tak zat en een ruwe, donkere voet. In `src/groen.js` en
   `test/seizoen.mjs`.
-- `Aan het werk` (Claude, branch `claude/winterland`, sinds 26-12-2026) **Gras en heggen in de winter.** Het gras voor je voeten
-  lijkt in de sneeuw op donkere takjes, en heggen buiten het dorp blijven felgroen zonder sneeuw. Ook in de zomer zijn die heggen
-  te fel. Bestanden: `src/groen.js`, `src/buiten.js`, `test/seizoen.mjs`.
+- `Afgerond` **Gras en heggen in de winter.** (Claude). In de sneeuw zie je alleen nog vaag het gras eronder, geen donkere takjes
+  meer. Op heggen buiten het dorp blijft sneeuw liggen, en ze zijn in de zomer minder fel. Bestanden: `src/groen.js`,
+  `src/buiten.js`, `test/seizoen.mjs`.
 - `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
