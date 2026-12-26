@@ -446,5 +446,7 @@ Werk nooit op `main` van de fork zelf. Die blijft gelijk aan die van Leendert.
   overschrijven.
 - Een voertuig dat even niet beweegt, moet toch elk beeld `zet()` krijgen. Anders blijft de vorige beweging staan en
   vervaagt het.
+- Een browser zonder venster die de muis vastzet, stuurt zichzelf tienduizenden muisbewegingen per seconde en legt de machine
+  plat. `browser()` in `test/gereedschap.mjs` zet daarom een nagemaakt slot klaar. Start in een test nooit zelf een browser.
 - Mensen vergrendelen de muis pas na een klik. Test toetsen en menu ook met alleen het toetsenbord.
 - Opslag in de browser (`localStorage`) kan leeg zijn of een fout geven. Zet elke toegang in try/catch.
