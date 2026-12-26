@@ -905,7 +905,7 @@ button {
 :is(.ringspel, .racet) :is(#straat, #boven, #gids, #d_kar, #d_vorm) {
   display: none !important;
 }
-:is(#ringstand, #racestand) {
+:is(#ringstand, #racestand, #treinstand) {
   position: fixed;
   top: max(16px, env(safe-area-inset-top));
   left: 50%;
@@ -920,13 +920,13 @@ button {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-:is(#ringstand, #racestand)[hidden] {
+:is(#ringstand, #racestand, #treinstand)[hidden] {
   display: none;
 }
-:is(#ringstand, #racestand) > * {
+:is(#ringstand, #racestand, #treinstand) > * {
   padding: 10px 14px 7px;
 }
-:is(#ringstand, #racestand) .haast {
+:is(#ringstand, #racestand, #treinstand) .haast {
   background: var(--rood);
   color: var(--wit);
 }
@@ -936,7 +936,7 @@ button {
   font-weight: 650;
 }
 @media (max-width: 480px) {
-  :is(#ringstand, #racestand) > * {
+  :is(#ringstand, #racestand, #treinstand) > * {
     padding-inline: 9px;
     font-size: 15px;
   }
@@ -973,7 +973,7 @@ button {
   background: var(--bord);
   color: var(--wit);
 }
-:is(#rk_lijst, #ck_lijst) {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) {
   list-style: none;
   margin: 14px 0 0;
   padding: 0;
@@ -981,7 +981,7 @@ button {
   grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   gap: 10px;
 }
-:is(#rk_lijst, #ck_lijst) button {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) button {
   width: 100%;
   height: 100%;
   min-height: 66px;
@@ -994,37 +994,37 @@ button {
   border-radius: 8px;
   padding: 10px 12px 7px;
 }
-:is(#rk_lijst, #ck_lijst) button:hover:enabled {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) button:hover:enabled {
   background: #dfeaf3;
 }
-:is(#rk_lijst, #ck_lijst) button:disabled {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) button:disabled {
   background: #e4e9eb;
   color: var(--grijs);
   cursor: default;
 }
-:is(#rk_lijst, #ck_lijst) b {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) b {
   grid-row: span 3;
   align-self: center;
   font-size: 25px;
   color: var(--bord);
 }
-:is(#rk_lijst, #ck_lijst) :disabled b {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) :disabled b {
   color: var(--grijs);
 }
-:is(#rk_lijst, #ck_lijst) .naam {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) .naam {
   font-weight: 700;
 }
-:is(#rk_lijst, #ck_lijst) :is(small, .slot) {
+:is(#rk_lijst, #ck_lijst, #tk_lijst) :is(small, .slot) {
   font-size: 14.5px;
   color: var(--grijs);
 }
-:is(#ringuit, #raceuit) {
+:is(#ringuit, #raceuit, #treinuit) {
   text-align: center;
 }
-:is(#ringuit, #raceuit)[open] {
+:is(#ringuit, #raceuit, #treinuit)[open] {
   width: min(440px, calc(100vw - 24px));
 }
-:is(#ru_ster, #cu_ster) {
+:is(#ru_ster, #cu_ster, #tn_ster) {
   font-size: 46px;
   line-height: 1;
 }
@@ -1032,27 +1032,29 @@ button {
   font-size: 25px;
   font-weight: 750;
 }
-:is(#ringuit, #raceuit) .rij {
+:is(#ringuit, #raceuit, #treinuit) .rij {
   justify-content: center;
   margin-top: 18px;
 }
-:is(#ringuit, #raceuit) .rij button {
+:is(#ringuit, #raceuit, #treinuit) .rij button {
   border-radius: 8px;
   padding: 12px 16px 9px;
   font-weight: 650;
   background: #e0e6e9;
 }
-:is(#ringuit, #raceuit) .rij :is(#ru_verder, #ru_verder[hidden] + #ru_weer, #cu_verder, #cu_verder[hidden] + #cu_weer) {
+:is(#ringuit, #raceuit, #treinuit)
+  .rij
+  :is(#tn_ander, #ru_verder, #ru_verder[hidden] + #ru_weer, #cu_verder, #cu_verder[hidden] + #cu_weer) {
   background: var(--bord);
   color: var(--wit);
 }
-:is(#ringuit, #raceuit) [hidden] {
+:is(#ringuit, #raceuit, #treinuit) [hidden] {
   display: none;
 }
-:is(#racestand, #ringstand) [hidden] {
+:is(#racestand, #ringstand, #treinstand) [hidden] {
   display: none;
 }
-:is(#ck_plaats, #rg_plaats) {
+:is(#ck_plaats, #rg_plaats, #tr_snel) {
   background: var(--bord);
   color: var(--wit);
 }
@@ -1301,6 +1303,7 @@ button {
 /* in de kerk: geen voertuigen, en aan het orgel alleen het klavier */
 .kerk #vervoer,
 .toren #vervoer,
+.treint :is(#vervoer, #k_foto, #straat, #schop),
 .kerk #k_foto,
 .orgelt :is(#straat, #mini, #gids, #joy) {
   display: none !important;
@@ -1314,6 +1317,7 @@ button {
 #k_maarten,
 #k_kantine,
 #k_grap,
+#k_trein,
 #k_orgel {
   position: fixed;
   left: 50%;
@@ -1336,6 +1340,7 @@ button {
 #k_maarten kbd,
 #k_kantine kbd,
 #k_grap kbd,
+#k_trein kbd,
 #k_orgel kbd {
   font: inherit;
   opacity: 0.75;
@@ -1462,6 +1467,7 @@ button {
       #k_maarten,
       #k_kantine,
       #k_grap,
+      #k_trein,
       .klavier
     )
     kbd {
@@ -1576,6 +1582,7 @@ button {
   #k_maarten,
   #k_kantine,
   #k_grap,
+  #k_trein,
   #worpmeter,
   #tafelstand
 )[hidden] {
@@ -2747,4 +2754,33 @@ summary {
 }
 #samen [hidden] {
   display: none;
+}
+/* de trein: snelheid, afstand, tijd en drie knoppen op een rij */
+#treinstand {
+  left: max(16px, env(safe-area-inset-left));
+  translate: none;
+}
+#treinstand button {
+  border-left: 1px solid #0c1f2e24;
+  font-weight: 650;
+}
+#treinstand #tr_stop {
+  background: var(--bord);
+  color: var(--wit);
+}
+#treinstand :is(b, span) {
+  min-width: 74px;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  #treinstand {
+    top: calc(max(16px, env(safe-area-inset-top)) + 62px);
+  }
+  #treinstand > * {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  #treinstand :is(b, span) {
+    min-width: 54px;
+  }
 }

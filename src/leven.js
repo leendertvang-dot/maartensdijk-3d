@@ -77,6 +77,7 @@ export class Leven {
     }
     if (stoepen && mensen) {
       this.mensen = new Wandelaars(new Wandelnet(stoepen), klein ? 8 : 18, (x, z) => M.vast(x, z));
+      this.mensen.wacht = this.trein.perron.wachtend(60);
       this.stoet = new Wandelbeeld(M, this.mensen, mensen);
       M.leven.push(this.stoet);
     }

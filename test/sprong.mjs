@@ -24,7 +24,9 @@ async function proef(naam, x, noord, buiten = false) {
     window.requestAnimationFrame = (f) => rij.push(f);
     // het spel wacht hooguit negen seconden op een stuk dorp; hier telt de volgorde, niet hoe druk deze computer het heeft
     const later = window.setTimeout;
-    window.setTimeout = (f, ms, ...a) => later(f, ms === 9000 ? 80000 : ms, ...a);
+    // en de waas van het openen (120 ms) trekt pas op tijdens de sprong, zoals op een trage computer: dat mag niets uitmaken
+    window.setTimeout = (f, ms, ...a) =>
+      ms === 120 && String(f).includes('waas') ? (window.__laat = f) : later(f, ms === 9000 ? 80000 : ms, ...a);
     window.__frame = (n = 1) => {
       for (let i = 0; i < n; i++) {
         t += 33;
@@ -61,6 +63,7 @@ async function proef(naam, x, noord, buiten = false) {
       const { M } = __md;
       // hetzelfde als een plek op de kaart kiezen
       __md.spring({ x, y, k: 0 });
+      setTimeout(window.__laat, 700);
       window.__sprong = new Promise((klaar) => {
         const kijk = () => {
           const w = document.querySelector('#waas');

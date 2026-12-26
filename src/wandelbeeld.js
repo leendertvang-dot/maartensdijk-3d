@@ -130,7 +130,8 @@ export class Wandelbeeld {
   /** W = Wandelaars, model = mensen.bin */
   constructor(M, W, model) {
     Object.assign(this, { M, W, model });
-    const mensen = W.G.reduce((n, g) => n + g.L.length, 0),
+    this.G = [...W.G, ...(W.wacht || [])]; // wie loopt, en wie op het perron staat
+    const mensen = this.G.reduce((n, g) => n + g.L.length, 0),
       honden = W.G.filter((g) => g.hond).length;
     this.g = new T.Group();
     this.mat = new T.RawShaderMaterial({
@@ -167,7 +168,7 @@ export class Wandelbeeld {
     this.g.add(this.schaduw.o);
     M.voertuigen.add(this.g);
     this.R = Array.from({ length: 8 }, M4);
-    for (const g of W.G) g.L.forEach((p) => (p.kleren = this.kleed(p.nr)));
+    for (const g of this.G) g.L.forEach((p) => (p.kleren = this.kleed(p.nr)));
     W.G.filter((g) => g.hond).forEach(
       (g, i) => (g.hond.k = [VAN.jas, VAN.broek, VAN.vacht + (i % VACHT.length), VAN.huid]),
     );
@@ -347,7 +348,7 @@ export class Wandelbeeld {
       schaduw = [],
       tijd = performance.now() / 1000;
     for (const n in this.delen) for (const d of this.delen[n]) d.n = 0;
-    for (const g of this.W.G) {
+    for (const g of this.G) {
       if (g.weg) continue;
       g.L.forEach((p, i) => {
         const dx = p.x - oog.x,
