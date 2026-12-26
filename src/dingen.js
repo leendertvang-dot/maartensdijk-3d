@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { JAAR } from './seizoen.js';
+import { autovlek } from './autovlek.js';
 import { reik, vooraan } from './groen.js';
 const RUW = (v, f, U, x = {}) =>
   new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: f, uniforms: U, ...x });
@@ -96,10 +97,12 @@ const frag =
         // naden, rubber en grille zijn donker, ook op een zwarte auto; alleen velgen en kentekens blijven licht
         float velg=step(800.,q.x)*step(600.,q.y);
         float naad=(1.-smoothstep(0.,.05,t.a))*(1.-smoothstep(.30,.60,t.g))*(1.-velg);
-        a=mix(hk*t.b*t.b*mix(1.,.12,naad),vT*vT*t.b*1.25,t.r);
+        // de tekening loopt een beeldpunt uit; de lak begint daarom eerder, dan blijft een naad een dunne lijn
+        float lak=smoothstep(.0,.5,t.r);
+        a=mix(hk*t.b*t.b*mix(1.,.12,naad),vT*vT*t.b*1.25,lak);
         float gs=smoothstep(.70,.95,t.g);
-        gl=mix(t.g*t.g*.8+gs*.4,.9,t.r);
-        ru=mix(smoothstep(.1,.6,t.g),1.,t.r);
+        gl=mix(t.g*t.g*.8+gs*.4,.9,lak);
+        ru=mix(smoothstep(.1,.6,t.g),1.,lak);
         fg=mix(.046,.082,gs);
         klr=(.05+uRem*1.8)*smoothstep(.8,1.,t.a)*t.b*gs;
       }
@@ -149,7 +152,9 @@ const frag =
         // rondom een vloeiende rij van daken en kronen, die langzaam verandert als je verder rijdt; de ruis sluit rond, dus geen naad
         float az=atan(R.z,R.x)*.15915494,rij=dot(vP.xz,vec2(.004,.0027));
         float r1=textureLod(tRuis,vec2(az,rij),5.).r,r2=textureLod(tRuis,vec2(az*2.,rij+.5),4.).r;
-        float sk=.17+.55*(r1-.5)+.16*(r2-.5),zacht=.05+fwidth(R.y);
+        // op een vlak dak ligt die rij heel uitgerekt; dan is alleen een zachte, bijna rechte rand nog geloofwaardig
+        float plat=smoothstep(.55,.95,N.y);
+        float sk=.13+(.26*(r1-.5)+.07*(r2-.5))*(1.-.8*plat),zacht=.09+.10*plat+fwidth(R.y);
         vec3 h=lin(lucht(vec3(R.x,max(R.y,.03),R.z),2.5));
         h=mix(h,mix(vec3(.055,.070,.030),vec3(.15,.10,.070),smoothstep(.40,.60,r2)),smoothstep(sk+zacht,sk-zacht,R.y));
         h=mix(h,vec3(.105,.095,.085)*(.35+.65*l2.x),smoothstep(.0,-.05,R.y));
@@ -415,6 +420,7 @@ export class Dingen {
         o.matrixAutoUpdate = false;
         o.renderOrder = 0;
         this.g.add(o);
+        if (n === 'auto' && lod < 3) autovlek(o, geo[gn], IA);
         const V = VER[n],
           meer = !!geo[`${n}${k}_${lod + 1}`];
         this.L.push({
@@ -447,6 +453,7 @@ export class Dingen {
     const o = new T.Mesh(g, mat);
     o.frustumCulled = false;
     o.matrixAutoUpdate = false;
+    if (/^auto\d_[0-2]$/.test(naam)) autovlek(o, m, IA, AUTO_MAAT);
     return { o, g, IA, IB, n: 0 };
   }
   rijMat(nr) {
