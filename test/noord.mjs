@@ -173,6 +173,16 @@ assert.equal(
     .join(),
   'weide,haag,aarde,tegels,klinkers_rood,klinkers_grijs,grind,asfalt,beton,aarde',
 );
+// goten en schoorstenen: van dichtbij wel, van ver niet
+const fijn = await p.evaluate(() => {
+  const tel = (y) => {
+    M.noord.tik({ x: 2580, y, z: -2380 }, 900);
+    return M.noord.g.children.filter((m) => m.userData.detail && m.visible).length;
+  };
+  return [tel(2), tel(600), M.noord.g.children.filter((m) => m.userData.detail).length];
+});
+console.log('goten en schoorstenen', fijn.join());
+assert.ok(fijn[0] > 0 && fijn[0] < 12 && fijn[1] === 0 && fijn[2] > 20);
 // struiken in de tuinen: genoeg, elke keer op dezelfde plek, en niet op de weg, in een muur of in het dorp
 const groen = await p.evaluate(() => {
   const L = [],

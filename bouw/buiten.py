@@ -40,6 +40,9 @@ ZON = np.array([-0.844, -0.3758, 0.3827])  # x oost, y noord, z omhoog, als in l
 FOUT = {"Rykswg": "Rijksweg A27", "Bilthoven 32": "", "Hilversum 33": ""}  # geen echte straatnamen in het NWB
 BREED = {"0,5 - 3 meter": 1.7, "3 - 6 meter": 4.2, "6 - 12 meter": 8.0}
 DAK, PLAT, MUUR, SCHUUR, GEVEL, HEG = range(6)
+GLAD = 9  # hout of zink zonder tekening; 6 tot 8 zijn de hekken
+DETAIL, DETAILVAK = 1000, 256  # goten en schoorstenen staan in eigen vakken, die buiten.js alleen dichtbij tekent
+OVER = 0.35  # zover steekt een dak over de muur
 STEEN = ((0.185, 0.092, 0.062), (0.15, 0.08, 0.058), (0.21, 0.135, 0.09), (0.135, 0.085, 0.066), (0.50, 0.485, 0.45))
 STAAL = (0.32, 0.33, 0.33)
 BLAD = (0.056, 0.112, 0.012)  # van een heg, zoals in lagen.json
@@ -197,6 +200,52 @@ def huizen(P, foto, heggen, hekken):
     rng = np.random.default_rng(11)
     vakken = {}
 
+    def vlak4(k, zaad, hoek, n, soort, kleur, maat=(0, 0)):
+        """een vierhoek; hoek = vier keer (plek, a, b)"""
+        i = [punt(k, zaad, p, n, soort, kleur, a, b, *maat) for p, a, b in hoek]
+        k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
+
+    def overstek(k, zaad, a, b, n, tint, goot, u, v, maat):
+        """het dak loopt door tot over de muur van a naar b, met een goot eronder"""
+        l = np.hypot(*(b - a)[:2])
+        m = np.array([(b - a)[1], -(b - a)[0], 0]) / l
+        zak = OVER * np.hypot(*n[:2]) / n[2]
+        uit = m * OVER - (0, 0, zak)
+        schuin = np.hypot(OVER, zak)
+        onder, diep = np.array([0, 0, 0.15]), m * 0.02
+        vlak4(
+            k,
+            zaad,
+            ((a + uit, u[0], v - schuin), (b + uit, u[1], v - schuin), (b, u[1], v), (a, u[0], v)),
+            n,
+            DAK,
+            tint,
+            maat,
+        )
+        c, d = a + uit + diep + (0, 0, 0.03), b + uit + diep + (0, 0, 0.03)
+        vlak4(k, zaad, ((c - onder, 0, 0), (d - onder, l, 0), (d, l, 0), (c, 0, 0)), m, GLAD, goot)
+        e, g = a - (0, 0, zak + 0.12), b - (0, 0, zak + 0.12)
+        vlak4(k, zaad, ((e, 0, 0), (g, l, 0), (d - onder, l, 0), (c - onder, 0, 0)), (0, 0, -1), GLAD, goot)
+
+    def schoorsteen(k, zaad, p, u, steen):
+        """een gemetselde schoorsteen op de nok; u = de richting van de nok"""
+        w = np.array([-u[1], u[0], 0])
+        P = [p + u * x * 0.34 + w * y * 0.26 for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        z0, z1 = np.array([0, 0, -0.7]), np.array([0, 0, 0.85])
+        for a, b in zip(P, P[1:] + P[:1]):
+            l = np.linalg.norm(b - a)
+            n = np.array([(b - a)[1], -(b - a)[0], 0]) / l
+            vlak4(
+                k,
+                zaad,
+                ((a + z0, 0, 0), (b + z0, l, 0), (b + z1, l, 1.55), (a + z1, 0, 1.55)),
+                n,
+                GEVEL,
+                steen,
+                (l, 1.55),
+            )
+        vlak4(k, zaad, [(q + z1, 0, 0) for q in P], (0, 0, 1), GLAD, (0.05, 0.045, 0.04))
+
     def punt(k, zaad, p, n, soort, kleur, a, b, l, h):
         K = np.clip(np.sqrt(np.clip(kleur, 0, 1)) * 255, 0, 255).astype(int)
         k[0].append(
@@ -255,13 +304,17 @@ def huizen(P, foto, heggen, hekken):
         licht = dakkleur(max(vlak, key=lambda q: q[2].sum() * (1 if q[3] > 8 else 0.5))[2])
         k = vakken.setdefault((int((c[0] - WEST) // VAK), int((NOORD - c[1]) // VAK)), ([], []))
         zaad = int(rng.integers(256))
+        fijn = vakken.setdefault((DETAIL + int((c[0] - WEST) // DETAILVAK), int((NOORD - c[1]) // DETAILVAK)), ([], []))
+        goot = ((0.5, 0.5, 0.48), (0.5, 0.5, 0.48), (0.42, 0.4, 0.34), (0.07, 0.075, 0.07))[zaad % 4]
+        nok = None
 
         for f, n, kleur, _ in vlak:
             schuin = n[2] < 0.97
             e = np.array([-n[1], n[0], 0]) / max(1e-6, np.hypot(n[0], n[1])) if schuin else np.array([1.0, 0, 0])
             g = np.cross(n, e)
             p2 = [np.stack([(r - f[0][0]) @ e, (r - f[0][0]) @ g], 1) for r in f]
-            laag = [min(q[:, i].min() for q in p2) for i in (0, 1)]
+            laag = [min(q[:, i].min() for q in p2) - i for i in (0, 1)]  # een meter speling voor het overstek
+            maat = [max(q[:, i].max() for q in p2) - laag[i] for i in (0, 1)] if schuin and not schuur else (0, 0)
             pol = shapely.make_valid(Polygon(p2[0], p2[1:]))
             tint = licht if schuin else dakkleur(kleur) * 0.8
             for t in shapely.constrained_delaunay_triangles(pol).geoms if pol.area > 0.05 else ():
@@ -276,8 +329,7 @@ def huizen(P, foto, heggen, hekken):
                         tint,
                         a - laag[0],
                         b - laag[1],
-                        0,
-                        0,
+                        *maat,
                     )
                     for a, b in d
                 ]
@@ -286,6 +338,20 @@ def huizen(P, foto, heggen, hekken):
             for r in f:
                 for a, b in zip(r, np.roll(r, -1, 0)):
                     l = np.hypot(*(b - a)[:2])
+                    vlakke = schuin and not schuur and abs(a[2] - b[2]) < 0.12
+                    samen = tuple(np.round(np.concatenate([b, a]) * 20).astype(int)) in deel
+                    if vlakke and samen and l > 2.5 and a[2] > top - 0.4 and top > 5 and (nok is None or l > nok[0]):
+                        nok = (l, a, b)
+                    if (
+                        vlakke
+                        and not samen
+                        and l > 1
+                        and n[2] > 0.5
+                        and a[2] > 2
+                        and (np.cross(b - a, (0, 0, 1)) @ n) > 0
+                    ):
+                        q = np.array([(a - f[0][0]) @ e, (b - f[0][0]) @ e]) - laag[0]
+                        overstek(fijn, zaad, a, b, n, tint, goot, q, (a - f[0][0]) @ g - laag[1], maat)
                     if l < 0.15 or tuple(np.round(np.concatenate([b, a]) * 20).astype(int)) in deel:
                         continue
                     m = np.array([(b - a)[1], -(b - a)[0], 0]) / l
@@ -296,6 +362,11 @@ def huizen(P, foto, heggen, hekken):
                         for q, z, u in ((a, 0, 0), (b, 0, l), (b, b[2], l), (a, a[2], 0))
                     ]
                     k[1].extend((i[0], i[1], i[2], i[0], i[2], i[3]))
+        if nok:
+            l, a, b = nok
+            u = (b - a) / np.linalg.norm(b - a)
+            schoorsteen(fijn, zaad, a + (b - a) * (0.5 + (0.5 - min(0.9 / l, 0.3)) * (1 if zaad & 4 else -1)), u, steen)
+    vakken = {k: q for k, q in vakken.items() if q[0]}
     for x0, y0, x1, y1, h, dik in heggen:
         k = vakken.setdefault((int(((x0 + x1) / 2 - WEST) // VAK), int((NOORD - (y0 + y1) / 2) // VAK)), ([], []))
         zaad = int(rng.integers(256))
