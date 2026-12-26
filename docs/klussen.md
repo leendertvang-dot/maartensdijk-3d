@@ -257,6 +257,8 @@ een geclaimde taak eruit:
   meer groen. In `src/wereld.js` en `test/scherp.mjs`.
 - `Afgerond` (Claude, 26-12-2026) **Dakkapellen zonder raam.** 274 dakkapellen waren een kaal vlak, omdat hun onderkant in de open data
   scheef ligt. Ze hebben nu ramen, met een rechte onderkant en pannen eronder. In `bouw/huis.py` en `public/data`.
+- `Aan het werk` (Claude, branch `claude/voegen`, sinds 26-12-2026) **Blauwe voegen in witte muren.** Buiten het dorp ligt de tekening
+  van rode baksteen ook op witte en grijze muren, en dan worden de voegen blauwgroen. Bestand: `src/buiten.js`.
 - `Aan het werk` (Claude, branch `claude/veldpad`, sinds 26-12-2026) **Klinkers en plantvakken midden in de polder.** Elk erf buiten het dorp
   wordt gelezen als een tuin, ook een grindpad door het land. Ver van een huis hoort daar grind of zand. Bestanden:
   `bouw/erfland.py`, `public/data/buiten_soort.bin` en `noord_soort.bin`.
