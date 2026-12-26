@@ -1285,6 +1285,7 @@ button {
 #k_schuur,
 #k_klas,
 #k_sporthal,
+#k_brandweer,
 #k_grap,
 #k_orgel {
   position: fixed;
@@ -1303,6 +1304,7 @@ button {
 #k_schuur kbd,
 #k_klas kbd,
 #k_sporthal kbd,
+#k_brandweer kbd,
 #k_grap kbd,
 #k_orgel kbd {
   font: inherit;
@@ -1419,7 +1421,7 @@ button {
   font-weight: 650;
 }
 @media (pointer: coarse) {
-  :is(#k_orgel, #k_koffie, #k_schuur, #k_klas, #k_sporthal, #k_grap, .klavier) kbd {
+  :is(#k_orgel, #k_koffie, #k_schuur, #k_klas, #k_sporthal, #k_brandweer, #k_grap, .klavier) kbd {
     display: none;
   }
 }
@@ -1439,6 +1441,7 @@ button {
 #k_schuur,
 #k_klas,
 #k_sporthal,
+#k_brandweer,
 #k_grap {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px);
 }
@@ -1467,14 +1470,14 @@ button {
 }
 /* op de telefoon staat de tekst boven, en mag de knop niet over de antwoorden op het bord liggen */
 @media (pointer: coarse) {
-  :is(#k_klas, #k_sporthal) {
+  :is(#k_klas, #k_sporthal, #k_brandweer) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
   }
   #worpmeter {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 76px);
   }
 }
-:is(#orgel, #k_orgel, #k_koffie, #k_schuur, #k_klas, #k_sporthal, #k_grap, #worpmeter)[hidden] {
+:is(#orgel, #k_orgel, #k_koffie, #k_schuur, #k_klas, #k_sporthal, #k_brandweer, #k_grap, #worpmeter)[hidden] {
   display: none;
 }
 /* de film vanaf het startscherm */

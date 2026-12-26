@@ -61,7 +61,39 @@ export async function browser() {
   const vlaggen = process.env.GPU
     ? ['--ignore-gpu-blocklist', '--enable-gpu']
     : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
-  return chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: vlaggen });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: vlaggen });
+  // elke pagina krijgt de nagemaakte muisvergrendeling; newPage gaat ook langs newContext
+  const nieuw = b.newContext.bind(b);
+  b.newContext = async (opties) => {
+    const c = await nieuw(opties);
+    await c.addInitScript(muisslot);
+    return c;
+  };
+  return b;
+}
+
+/**
+ * Een browser zonder venster die de muis echt vastzet, stuurt zichzelf daarna tienduizenden muisbewegingen per seconde. Dat kost
+ * twee kernen, en een toets van de test komt achteraan in de rij: op GitHub liep de machine er op vast. Dit slot doet voor de
+ * pagina hetzelfde, zonder die stroom.
+ */
+function muisslot() {
+  let vast = null;
+  const zet = (el) =>
+    new Promise((klaar) =>
+      setTimeout(() => {
+        if (vast !== el) {
+          vast = el;
+          document.dispatchEvent(new Event('pointerlockchange', { bubbles: true }));
+        }
+        klaar();
+      }),
+    );
+  Object.defineProperty(Document.prototype, 'pointerLockElement', { configurable: true, get: () => vast });
+  Element.prototype.requestPointerLock = function () {
+    return zet(this);
+  };
+  Document.prototype.exitPointerLock = () => void zet(null);
 }
 
 export function luister(p) {
