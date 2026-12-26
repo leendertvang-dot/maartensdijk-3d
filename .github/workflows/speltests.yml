@@ -47,7 +47,13 @@ jobs:
             tests: node test/kinderstand.mjs && MOB=1 node test/kinderstand.mjs
           - naam: Tegen elkaar racen
             bestand: samenrace
-            tests: node test/samenrace.mjs && MOB=1 node test/samenrace.mjs && node test/samenringen.mjs && MOB=1 node test/samenringen.mjs && node test/samenbal.mjs && MOB=1 node test/samenbal.mjs
+            tests: node test/samenrace.mjs && MOB=1 node test/samenrace.mjs
+          - naam: Samen door ringen vliegen
+            bestand: samenringen
+            tests: node test/samenringen.mjs && MOB=1 node test/samenringen.mjs
+          - naam: Samen voetballen
+            bestand: samenvoetbal
+            tests: node test/samenbal.mjs && MOB=1 node test/samenbal.mjs
           - naam: Terrein, gebouwen en fietsen
             bestand: terrein
             tests: node test/terrein.mjs && node test/fiets.mjs && node test/boerderij.mjs && node test/toren.mjs && node test/dorpsweg.mjs && node test/koffie.mjs && node test/schuur.mjs

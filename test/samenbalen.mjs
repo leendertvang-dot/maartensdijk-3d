@@ -171,8 +171,8 @@ const A = await bezoeker('A'),
     for (const eind = Date.now() + ms; Date.now() < eind;) await Promise.all([A.stap(), B.stap()]);
   };
 /** wachten terwijl allebei de pagina's doorlopen */
-const tot = async (q, f, wat, a) => {
-  for (const eind = Date.now() + 70000; Date.now() < eind;) {
+const tot = async (q, f, wat, a, wacht = 70000) => {
+  for (const eind = Date.now() + wacht; Date.now() < eind;) {
     if (await q.p.evaluate(f, a)) return;
     await Promise.all([A.stap(), B.stap()]);
   }
@@ -225,8 +225,13 @@ await B.foto('balen_wagen');
 await A.p.evaluate(() => __md.BK.laden());
 await tot(B, () => Math.abs(__md.BK.ploeg.W.wagen(0).kraan.p.om - Math.PI / 2) > 0.4, 'de kraan beweegt');
 await tot(B, () => __md.BK.B.L.some((b) => b.waar === 'ver'), 'de baal in de klauw');
+// Deze proef laadt één baal. Stop na deze baal; anders kan de kraan meteen de volgende pakken
+// en is de korte pauze ertussen op een traag getekend beeld niet te zien.
+await A.p.evaluate(() => __md.BK.laden());
+assert.equal(await A.p.evaluate(() => __md.BK.B.laadt), false, 'De kraan stopt na deze baal');
 await B.foto('balen_kraan');
-await tot(A, () => __md.BK.B.aantal > 0 && !__md.BK.B.bezig, 'laden');
+// De animatie moet ook met weinig beelden per seconde helemaal af kunnen lopen.
+await tot(A, () => __md.BK.B.aantal > 0 && !__md.BK.B.bezig, 'laden', undefined, 180000);
 await samen(1500);
 const op = await B.p.evaluate(() => {
   const w = __md.BK.ploeg.W.wagen(0);
