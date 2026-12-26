@@ -44,6 +44,13 @@ export const EN = {
   'andere trekker': 'other tractor',
   'Andere trekker': 'Other tractor',
   Pijltjes: 'Arrows',
+  'Kinderstand: alleen gas geven, sturen gaat vanzelf': 'Kids mode: just hold the gas, it steers itself',
+  'Houd de spatiebalk ingedrukt': 'Hold down the space bar',
+  'Houd je vinger op het scherm': 'Keep your finger on the screen',
+  'Houd de spatiebalk ingedrukt om gas te geven. Laat je los, dan rol je uit. Sturen en remmen gaan vanzelf, en alle parcoursen zijn open.':
+    'Hold down the space bar to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
+  'Houd je vinger op het scherm om gas te geven. Laat je los, dan rol je uit. Sturen en remmen gaan vanzelf, en alle parcoursen zijn open.':
+    'Keep your finger on the screen to go. Let go and you roll to a stop. Steering and braking happen by themselves, and every track is open.',
   'Rijhulp: remt voor de bocht en stuurt een beetje mee': 'Driving aid: brakes for corners and helps you steer',
   'Samen met iedereen in de kamer': 'With everyone in the room',
   Uitnodiging: 'Invitation',

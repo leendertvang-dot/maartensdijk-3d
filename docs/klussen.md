@@ -110,10 +110,10 @@ een geclaimde taak eruit:
 - `Afgerond` **De auto stuurt goed door de bocht (hoge prioriteit).** Wens van Wim. Meer grip, het stuur reageert vlotter en te
   hard insturen kost vaart. In de race is er rijhulp, met een vinkje om hem uit te zetten (Claude). Bestanden: `src/auto.js`,
   `src/race.js`, `src/rit.js`, `test/coureur.mjs`.
-- `Aan het werk` (Claude, branch `claude/kinderstand`, sinds 26-12-2026) **Race: kinderstand met alleen gas (hoge prioriteit).**
-  Wens van Wim. Een kind drukt alleen op de spatiebalk en rijdt dan. Sturen, remmen en inhalen gaan vanzelf. Bestanden: nieuw
-  `src/kinderstand.js`, `src/app.js` (alleen de race), `src/racescherm.js`, `public/index.html`, `src/engels.js`,
-  `test/kinderstand.mjs`.
+- `Afgerond` **Race: kinderstand met alleen gas (hoge prioriteit).** Wens van Wim. Een kind houdt alleen de spatiebalk ingedrukt, of
+  op de telefoon een vinger op het scherm. Sturen, remmen en inhalen gaan vanzelf, met elk voertuig. Tegenstanders wachten een
+  beetje en alle parcoursen zijn open. Aan te zetten in het venster van de race (Claude). Bestanden: `src/kinderstand.js`,
+  `src/racescherm.js`, `src/race.js`, `src/luchtrace.js`, `src/rit.js`, `test/kinderstand.mjs`.
 - `Afgerond` **Race 1: racen met de auto (hoge prioriteit).** Wens van Wim. Knop Race, toets Z in de auto of vanaf het
   startscherm. Vier parcoursen door het dorp tegen vijf tegenstanders, met aftelling, plaats, rondetijd, turbo (Shift),
   driften met de handrem en springen over schansen. De turbo werkt ook buiten de race (Claude). Bestanden: `src/race.js`,

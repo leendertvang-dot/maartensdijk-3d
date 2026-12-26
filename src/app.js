@@ -17,6 +17,7 @@ import { RingBeeld } from './ringbeeld.js';
 import { RingScherm } from './ringscherm.js';
 import { Race, RACEAUTO, RACETREKKER } from './race.js';
 import { VORMEN } from './boer.js';
+import { drukt, doorDeLucht, fietsStap, overDeWeg } from './kinderstand.js';
 import { LUCHTBANEN, Luchtrace } from './luchtrace.js';
 import { BANEN } from './racebaan.js';
 import { RaceBeeld, Vlam } from './racebeeld.js';
@@ -1272,6 +1273,7 @@ async function raceNaar(n, samen = null) {
     $('#melding').classList.remove('aan');
   }
   RC = lucht ? RACE.lucht : RACE.weg;
+  RC.mild = RZ.kind;
   const { v } = R,
     p = lucht ? RC.begin(n, wat, 3, samen) : RC.begin(n, R.wegen, soort === 'trekker' ? 4 : 5, samen);
   R.uit = false;
@@ -1282,7 +1284,7 @@ async function raceNaar(n, samen = null) {
     if (soort === 'trekker') v.wat = { ...v.eigen, ...RACETREKKER };
     if (v) {
       v.turbo = 0.5;
-      v.hulp = $('#ck_hulp input').checked ? (a) => RC.hulp(a) : null;
+      v.hulp = $('#ck_hulp input').checked && !RZ.kind ? (a) => RC.hulp(a) : null;
       v.leid = () => RC.leid();
       v.neerzetten(p.x, p.z, p.kijk, p.y);
     } else S.zet(p.x, p.z, p.kijk, p.y);
@@ -1290,6 +1292,7 @@ async function raceNaar(n, samen = null) {
     M.schans = (x, z) => RC.schans(x, z);
     (VO ||= new Voorladen(M)).begin(RC.B.Q);
   }
+  if (RZ.kind) R.zelf = (v) => (lucht ? doorDeLucht : overDeWeg)(v, RC, kindGas());
   if (v) R.R.begin(v);
   if (V.klaar) V.verkeer.toon(false);
   S.stop();
@@ -1300,9 +1303,12 @@ async function raceNaar(n, samen = null) {
   RZ.toon(RC);
   doek.focus();
 }
+/** drukt het kind in de kinderstand nu op gas */
+const kindGas = () => drukt(S, S.pad, R.duim);
 /** ruimt het parcours op en geeft de straten terug aan het verkeer */
 function raceOp() {
   R.wachten = S.wachten = false;
+  R.zelf = null;
   S.zuig = 1;
   RZ.eind();
   M.schans = null;
@@ -1346,7 +1352,7 @@ function raceBij(dt) {
   if (v?.wat?.soepel && RC.aan && !rustig)
     M.B.vaart(Math.min(0.55, Math.max(0, (v.snelheid - 22) / 60)) + v.druk * 0.45);
   if (RC.aan && RC.samen) SM.race.ver(RC.ver);
-  if (RC.aan) RZ.toon(RC);
+  if (RC.aan) RZ.toon(RC, dt, RZ.kind && kindGas());
 }
 // ---- kaart ----
 const K = new GroteKaart({
@@ -2408,7 +2414,9 @@ function lus(nu) {
     const q = huis().K.opStoel();
     M.teken(q.x, q.y, q.z, S.kijk, S.hoogte, dt);
   } else {
-    S.tik(dt);
+    if (S.fiets && RC?.aan && RZ.kind)
+      fietsStap(S, overDeWeg({ x: S.x, z: S.z, kijk: S.koers, v: S.vaart }, RC, kindGas()), dt);
+    else S.tik(dt);
     S.h = M.ophoging?.(S.x, S.z, S.h) || 0;
     kerkBij(dt);
     const c = Math.cos(S.kijk),
@@ -2648,6 +2656,7 @@ function leef(dt) {
       kies: raceBegin,
       stop: raceStop,
       kamer: inKamer,
+      tik,
     });
     $('#un_ja').onclick = () => uitnodiging(true);
     $('#un_nee').onclick = () => uitnodiging(false);
@@ -2766,7 +2775,7 @@ function leef(dt) {
         F.draai(dk, dh);
         return true;
       }
-      if (W || OS.open) return true;
+      if (W || OS.open || (RC?.aan && RZ.kind)) return true;
       if (!R.v) return false;
       R.R.draai(dk, dh);
       return true;
