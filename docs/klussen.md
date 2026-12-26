@@ -426,6 +426,11 @@ een geclaimde taak eruit:
 
 ## Leven in het dorp
 
+- `Aan het werk` (Claude, branch `claude/weidevee`, sinds 26-12-2026) **Koeien en schapen in de weilanden rond het dorp.** Het
+  land is nu leeg. Zet er kuddes neer die grazen, liggen en rustig rondlopen, alleen dichtbij getekend. Welke wei is verzonnen.
+  Bestanden: nieuw `src/weidevee.js`, `src/leven.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/orgeltest`, sinds 26-12-2026) **De orgeltest valt soms om door toeval.** Elke pijp staat
+  willekeurig iets vals, dus het hardste punt is elke keer anders en komt soms boven de grens. Bestanden: `test/orgel.mjs`.
 - `Afgerond` **Rijdende auto's en fietsers** over de Dorpsweg, hooguit tien tegelijk. Ze rijden rechts, stoppen voor je en halen
   in als het kan. Ook de A27 rijdt (Claude). Bestanden: `src/verkeer.js`, `src/snelweg.js`.
 - `Afgerond` **Vogels in de lucht** en eenden op de Wetering (Claude). Bestand: `src/vogels.js`.
