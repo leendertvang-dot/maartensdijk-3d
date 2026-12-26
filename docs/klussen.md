@@ -25,12 +25,12 @@ een geclaimde taak eruit:
   Gebouwd in een verzonnen huisje in het open land ten noorden van het dorp. De gastheer heeft geen naam en het huis
   bestaat niet echt. Bel aan met E, de knop in beeld of A op de controller.
 
-- `Aan het werk` (Claude, branch `claude/klas`, sinds 25-12-2026) **Een klaslokaal in de Kingschool.** Deel van gebouwen betreden.
-  Loop vanaf het plein naar binnen, met dingen om te doen. De inrichting wordt verzonnen. Bestanden: nieuw, plus een regel in de
-  lijst `HZ` in `src/app.js`.
-- `Aan het werk` (Claude, branch `claude/sporthal`, sinds 26-12-2026) **De sporthal van De Vierstee van binnen.** Deel van
-  gebouwen betreden. Loop naar binnen en gooi ballen in de basket. De inrichting wordt verzonnen. Bestanden: nieuw, plus een
-  regel in de lijst `HZ` in `src/app.js`.
+- `Afgerond` (Claude) **Een klaslokaal in de Kingschool.** Deel van gebouwen betreden. Aan het plein zit een deur: maak de
+  rekenles op het digibord, luid de bel, draai aan de wereldbol of voer de vissen. De deur en de inrichting zijn verzonnen.
+  Bestanden: `src/klas.js`, `src/klasvorm.js`, `src/klasplaat.js`, `src/klasbeeld.js`, `src/klasdeur.js`, `src/klasbezoek.js`.
+- `Afgerond` (Claude) **De sporthal van De Vierstee van binnen.** Deel van gebouwen betreden. Loop door de glazen deuren en
+  gooi een minuut lang ballen in de basket, met een record om te verbeteren. De inrichting is verzonnen. Bestanden:
+  `src/sporthal.js`, `src/sporthalvorm.js`, `src/sporthalbeeld.js`, `src/sporthalbezoek.js`.
 - `Aan het werk` (Claude, branch `claude/brandweer`, sinds 26-12-2026) **De brandweerkazerne van binnen.** Deel van gebouwen
   betreden. Luid het alarm, pak je spullen en blus het oefenhuis. De inrichting wordt verzonnen. Bestanden: nieuw, plus een
   regel in de lijst `HZ` in `src/app.js`.
@@ -176,6 +176,10 @@ een geclaimde taak eruit:
   In het bos ligt blad en mos met jonge struiken, in het naaldbos staan grove dennen, op de heide staat struikheide en op een
   akker lopen rijen. De den is in code gemaakt. Bestanden: `bouw/erfland.py`, `bouw/wegsoort.py`, `bouw/naald.py`, `src/den.js`,
   `src/omgeving.js`, `src/groen.js`, `src/struiken.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/spoor-riet`, sinds 26-12-2026) **Een echte spoorbaan en riet langs de sloten in het land.**
+  Buiten het dorp zijn de rails plat en groeit er gras doorheen, en hebben de sloten kale kanten. Geef het spoor rails met hoogte
+  en ballast zonder gras, zet riet langs het water en laat bloeiende struiken alleen bij huizen staan. Bestanden: `src/trein.js`,
+  `src/groen.js`, `src/struiken.js`, `bouw/wegsoort.py`.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
   zat op slot, ook de Tolakkerweg. Die grens ligt nu aan de rand van het dorp. De rails zelf zijn dicht, behalve in de
   Dorpsweg, en een dichte slagboom houdt je tegen. Getest te voet, op de fiets, met de auto en met de trekker (Claude).
@@ -337,7 +341,7 @@ een geclaimde taak eruit:
 
 ## Verbeteren
 
-- `Aan het werk` (Claude, branch `claude/grapjes`, sinds 25-12-2026) **Verborgen grapjes en Easter eggs.** Verstop enkele originele, vriendelijke verrassingen in Maartensdijk die spelers zelf kunnen ontdekken, bijvoorbeeld een geheime interactie met een koe, een grappig bord op een afgelegen erf of een verborgen mini-uitdaging met een onverwachte beloning. Houd de locaties en triggers geheim voor spelers, behoud de realistische sfeer en zorg dat de verrassingen ook op mobiel werken.
+- `Afgerond` (Claude) **Verborgen grapjes en Easter eggs.** Er zitten er een paar in het dorp, met een beloning voor wie doorzoekt. Waar en hoe staat hier met opzet niet. De koeien in de wei loeien nu ook weer; door een fout deden ze dat nooit. Bestanden: `src/grapjes.js`, `src/grapbeeld.js`, `src/grapbezoek.js`, `src/dingen.js`, `src/leven.js`.
 
 - `Afgerond` **Controller in elk scherm.** Hij werkt nu ook op het startscherm en op de kaart: met het kruisje en A kies
   je een knop of een plek, B sluit de kaart (Claude). Bestand: `src/app.js`. Alleen nagebootst getest.
@@ -360,7 +364,9 @@ een geclaimde taak eruit:
   struiken. Dat stuk laadt nu eerst, en de waas blijft staan tot het er is, hooguit negen tellen (Claude). In `npm run beeld`
   zie je het nog wel bij de tweede plek; gebruik daar `ALLES=1`. Bestanden: `src/motor.js`, `src/app.js`, `test/sprong.mjs`.
 - `Aan het werk` (Codex, branch `codex/terrein`, sinds 26-12-2026) **Terrein als eigen onderdeel.** Haal botsen, hoogte en straatnamen uit `src/motor.js`.
-- `Nieuw` **App opsplitsen.** Haal kaart, menu en beeldkwaliteit uit `src/app.js`.
+- `Aan het werk` (Claude, branch `claude/app-kaart`, sinds 26-12-2026) **App opsplitsen: de kaart.** Haal de grote kaart uit
+  `src/app.js` naar een eigen bestand. Het spel verandert niet.
+- `Nieuw` **App opsplitsen: menu en beeldkwaliteit.** Haal die ook uit `src/app.js`.
 - `Afgerond` **Speltests automatisch op GitHub.** Draaien bij elke pull request die de site of de tests raakt (Claude).
   De langste ronde liep tegen de grens van twintig minuten en is daarom in tweeën gesplitst; elke test draait nog.
   Bestand: `.github/workflows/speltests.yml`.

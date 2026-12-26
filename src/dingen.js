@@ -374,6 +374,10 @@ export class Dingen {
           lees(n, (x, z, r, s, k, t) => [x, z, r, s, k, t]),
         );
   }
+  /** alles van een soort dat er staat, elk een keer */
+  alle(naam) {
+    return [...new Set(this.L.filter((q) => q.naam === naam).flatMap((q) => q.l))];
+  }
   /** een lijst dingen van een soort neerzetten: [x, z, draaiing, schaal, uitvoering, kleur] */
   erbij(n, it) {
     const { geo } = this;
@@ -405,7 +409,7 @@ export class Dingen {
         const V = VER[n],
           meer = !!geo[`${n}${k}_${lod + 1}`];
         this.L.push({
-          n,
+          naam: n,
           l,
           o,
           g,
@@ -502,6 +506,16 @@ export class Dingen {
       q.g.instanceCount = v;
       if (anders) this.stuur(q);
     }
+  }
+  /** een ding uit de lijst staat een andere kant op: meteen bijwerken, zonder de hele lijst opnieuw te kiezen */
+  draai(i) {
+    for (const q of this.L)
+      if (q.n && q.l.includes(i))
+        for (let j = 0; j < q.n * 4; j += 4)
+          if (q.A[j] === Math.fround(i[0]) && q.A[j + 1] === Math.fround(i[1])) {
+            q.A[j + 2] = i[2];
+            this.stuur(q);
+          }
   }
   stuur(q) {
     for (const a of [q.IA, q.IB]) {
