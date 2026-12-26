@@ -86,21 +86,57 @@ await p.evaluate(() => {
 });
 await p.evaluate(() => door((r) => r.jij.s > 40));
 
-// een beeld waarin de schaduwkaart opnieuw wordt getekend telt meer; het gaat om wat er gewoonlijk staat
+// een beeld waarin een deel van de schaduwkaart wordt getekend telt iets meer, maar er mag geen uitschieter tussen zitten
 for (const d of [60, 330]) {
   await p.evaluate((d) => door((r) => r.jij.s > d), d);
   await stap(60);
-  const n = await p.evaluate(() => {
+  const [n, top] = await p.evaluate(() => {
     const uit = [];
     for (let i = 0; i < 21; i++) {
       __frame();
       uit.push(__md.M.R.info.render.triangles);
     }
-    return uit.sort((a, b) => a - b)[10];
+    uit.sort((a, b) => a - b);
+    return [uit[10], uit[20]];
   });
-  console.log('race na', d, 'meter:', n);
+  console.log('race na', d, 'meter:', n, 'op zijn hoogst', top);
   assert.ok(n <= GRENS, `Te veel driehoeken in de race na ${d} meter: ${n}`);
+  assert.ok(top <= GRENS * 1.12, `Uitschieter in de race na ${d} meter: ${top}`);
 }
+// een schaduwkaart die in stukjes is opgebouwd, is gelijk aan een die in een keer is getekend
+const anders = await p.evaluate(() => {
+  const { M } = __md,
+    gl = M.R.getContext(),
+    foto = () => {
+      const A = new Uint8Array(M.b * M.h * 4);
+      M.teken(-477, 1.7, 295, 0.4, -0.2, 0, { fov: 60 });
+      gl.readPixels(0, 0, M.b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+      return A;
+    },
+    rust = () => {
+      for (let i = 0; i < 40; i++) M.teken(-477, 1.7, 295, 0.4, -0.2, 0, { fov: 60 });
+      M.B.leeg = true;
+      M.B.n = 0;
+      return foto();
+    };
+  M.schp = null;
+  const heel = rust(),
+    deel = M.schaduwDeel;
+  let stukjes = 0;
+  M.schaduwDeel = function (N, meteen) {
+    if (!meteen) stukjes++;
+    deel.call(this, N, meteen);
+  };
+  M.schp = [M.schp[0] + M.bereik * 0.2, M.schp[1]];
+  const los = rust();
+  delete M.schaduwDeel;
+  let n = 0;
+  for (let i = 0; i < heel.length; i++) if (Math.abs(heel[i] - los[i]) > 12) n++;
+  return [stukjes, n / heel.length];
+});
+console.log('schaduw in stukjes:', anders);
+assert.equal(anders[0], 5);
+assert.ok(anders[1] < 0.002, 'De schaduw in stukjes is anders: ' + anders[1]);
 // na de spiegeling en de schaduw staan de huizen weer op hun eigen model
 assert.ok(
   await p.evaluate(() =>

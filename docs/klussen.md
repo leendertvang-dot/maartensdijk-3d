@@ -415,9 +415,9 @@ een geclaimde taak eruit:
   tellen alleen mee in de schaduw als ze dichtbij liggen, en bij drukte worden huizen en losse dingen in de verte eerder
   eenvoudiger. Op het moment dat de schaduwkaart opnieuw wordt getekend zijn het er nog wel meer. In `src/voertuig.js`,
   `src/wereld.js`, `src/groen.js`, `src/motor.js`, `src/baalbeeld.js` en `test/rijlicht.mjs`.
-- `Aan het werk` (Claude, branch `claude/schaduw-spreiden`, sinds 26-12-2026) **De schaduwkaart verversen zonder hikje.** Rijd je
-  hard, dan wordt de schaduwkaart een paar keer per seconde in een keer opnieuw getekend. Dat beeld kost tot 610.000
-  driehoeken. Verdeel het over meer beelden. Bestanden: `src/motor.js`, `test/rijlicht.mjs`.
+- `Afgerond` (Claude, 26-12-2026) **De schaduwkaart verversen zonder hikje.** Rijd je hard, dan werd de schaduwkaart een paar keer
+  per seconde in een keer opnieuw getekend, met tot 610.000 driehoeken in dat ene beeld. Nu groeit de volgende kaart in vijf
+  beelden, eerst de huizen en dan de bomen, en wordt hij pas gebruikt als hij af is. In de gemeten stukken race is het hoogste beeld nu 477.000. In `src/motor.js` en `test/rijlicht.mjs`.
 - `Aan het werk` (Claude, branch `claude/viaduct-beton`, sinds 26-12-2026) **Het beton van de viaducten echter.** Onder de A27 bij de
   Dorpsweg is het beton een wazig vlak. Geef het naden, korrel en vochtplekken. Bestanden: `src/rijdekbeeld.js`,
   `test/a27.mjs`.

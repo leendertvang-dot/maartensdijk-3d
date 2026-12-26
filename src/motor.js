@@ -562,11 +562,19 @@ export class Motor {
       return o;
     };
     this.sl = [];
+    // het laatste getal is het deel van de schaduwkaart waarin het komt, zie volgendeSchaduw()
+    const bij = (g, m, lijst, deel) => {
+      const o = zet(g, m);
+      o.userData.deel = deel;
+      this.sl.push([o, lijst]);
+    };
     for (const k of this.G.soorten)
-      for (const l of this.G.V[k].l)
-        this.sl.push([zet(l.blad.g, this.G.diep), l.blad], [zet(l.hout.g, this.G.diepH), l.hout]);
-    for (const l of this.G.S) this.sl.push([zet(l[0].b.g, this.G.diep), l[0].b]);
-    for (const q of this.D.L) if (q.d0 === 0) this.sl.push([zet(q.g, this.D.diep), q]);
+      this.G.V[k].l.forEach((l, i) => {
+        bij(l.blad.g, this.G.diep, l.blad, i ? 2 : 0);
+        bij(l.hout.g, this.G.diepH, l.hout, i ? 2 : 1);
+      });
+    for (const l of this.G.S) bij(l[0].b.g, this.G.diep, l[0].b, 3);
+    for (const q of this.D.L) if (q.d0 === 0) bij(q.g, this.D.diep, q, 3);
   }
   maakVer() {
     // grondvlak tot de horizon
@@ -621,8 +629,9 @@ export class Motor {
   }
   schaduw(px) {
     this.rtS?.dispose();
-    this.rtS = null;
-    this.schp = null;
+    this.rtN?.dispose();
+    this.rtS = this.rtN = null;
+    this.schp = this.schN = null;
     // Een schaduwkaart moet bestaan voordat er iets mee getekend wordt, ook als hij nog leeg is.
     this.nulS ||= this.schaduwkaart(2, 2);
     this.U.tVoer.value ||= this.nulS.depthTexture;
@@ -634,6 +643,7 @@ export class Motor {
     const w = px,
       h = Math.round(px * 0.62);
     this.rtS = this.schaduwkaart(w, h);
+    this.rtN = this.schaduwkaart(w, h); // hierin groeit de volgende, zie tekenSchaduw()
     this.U.tNabij.value = this.rtS.depthTexture;
     this.U.uNab.value.set(1 / w, 1 / h, 0.05, 1);
     this.bereik = px > 1800 ? 46 : px > 1200 ? 40 : 32;
@@ -648,18 +658,37 @@ export class Motor {
     this.R.setRenderTarget(null);
     return r;
   }
+  /**
+   * De schaduwkaart rond de camera. Rijd je een eind verder, dan wordt de volgende in een paar beelden opgebouwd en pas
+   * gebruikt als hij af is. Met schp = null komt hij in een keer: dan is er iets veranderd dat je meteen moet zien.
+   */
   tekenSchaduw() {
-    const { U, cam, scm } = this,
+    const { cam } = this,
       p = cam.position,
       B = this.bereik,
-      vx = -Math.sin(this.kijk),
-      vz = -Math.cos(this.kijk),
-      cx = p.x + vx * B * 0.45,
-      cz = p.z + vz * B * 0.45;
-    if (this.schp && Math.hypot(cx - this.schp[0], cz - this.schp[1]) < B * 0.16) return false;
-    this.G.bij(cx, cz, 0, 0, 0, true);
-    this.D.bij(cx, cz, 0, 0, 0, 1, true);
-    const h = B * 0.6;
+      cx = p.x - Math.sin(this.kijk) * B * 0.45,
+      cz = p.z - Math.cos(this.kijk) * B * 0.45,
+      weg = this.schp ? Math.hypot(cx - this.schp[0], cz - this.schp[1]) : Infinity,
+      meteen = weg > B * 0.4;
+    if (meteen || !this.schN) {
+      if (weg < B * 0.13) return;
+      this.schN = this.volgendeSchaduw(cx, cz);
+    }
+    const N = this.schN;
+    do this.schaduwDeel(N, meteen);
+    while (meteen && N.deel < N.delen.length);
+    if (N.deel < N.delen.length) return;
+    [this.rtS, this.rtN] = [this.rtN, this.rtS];
+    this.U.tNabij.value = this.rtS.depthTexture;
+    this.U.uNabij.value.copy(N.kijk);
+    this.schp = N.plek;
+    this.schN = null;
+  }
+  /** wat er in de volgende schaduwkaart komt, verdeeld in delen van ongeveer evenveel driehoeken */
+  volgendeSchaduw(cx, cz) {
+    const { scm } = this,
+      B = this.bereik,
+      h = B * 0.6;
     scm.left = -B;
     scm.right = B;
     scm.bottom = -B * 0.39 - 1;
@@ -682,25 +711,42 @@ export class Motor {
     scm.top += oy;
     scm.bottom += oy;
     scm.updateProjectionMatrix();
-    U.uNabij.value.multiplyMatrices(scm.projectionMatrix, inv);
-    for (const [m, b] of this.sl) m.visible = b.n > 0;
-    const F = new T.Frustum().setFromProjectionMatrix(U.uNabij.value);
-    for (const m of this.sch.children)
-      if (m.userData.bol) m.visible = F.intersectsBox(m.userData.bol);
-      else m.userData.kies?.(F);
-    const R = this.R;
-    R.setRenderTarget(this.rtS);
-    R.setClearColor(0xffffff, 1);
-    R.clear();
+    const kijk = new T.Matrix4().multiplyMatrices(scm.projectionMatrix, inv),
+      F = new T.Frustum().setFromProjectionMatrix(kijk),
+      sl = this.sl.map((q) => q[0]),
+      // eerst huizen en al het andere, dan per beeld een deel van de bomen; daar zitten verreweg de meeste driehoeken in
+      vast = this.sch.children.filter((m) => !sl.includes(m) && (!m.userData.bol || F.intersectsBox(m.userData.bol))),
+      delen = [vast, ...[0, 1, 2, 3].map((d) => sl.filter((m) => m.userData.deel === d))];
+    return { plek: [cx, cz], kijk, F, deel: 0, delen: delen.map((d) => new Set(d)) };
+  }
+  schaduwDeel(N, meteen) {
+    const { R, scm, sch } = this,
+      wat = N.delen[N.deel];
+    if (meteen ? N.deel === 1 : N.deel) {
+      // bomen en losse dingen delen hun lijst met het gewone beeld, dat hem daarna dus opnieuw vult
+      this.G.bij(...N.plek, 0, 0, 0, true);
+      this.D.bij(...N.plek, 0, 0, 0, 1, true);
+      for (const [m, b] of this.sl) m.visible = b.n > 0;
+      this.laatst[0] = 1e9;
+    }
+    const was = sch.children.map((m) => m.visible);
+    for (const m of sch.children) {
+      if (!wat.has(m)) m.visible = false;
+      else m.userData.kies?.(N.F);
+    }
+    R.setRenderTarget(this.rtN);
+    if (!N.deel) {
+      R.setClearColor(0xffffff, 1);
+      R.clear();
+    }
     // de kleinste randjes geven geen schaduw die je ziet, en als het druk is zijn de grote vlakken genoeg
     const druk = this.G.krap < 1,
-      terug = this.W.even(p, (u, d) => (druk && d > 25 ? u.nl : u.ng));
-    R.render(this.sch, scm);
+      terug = this.W.even(this.cam.position, (u, d) => (druk && d > 25 ? u.nl : u.ng));
+    R.render(sch, scm);
     terug();
     R.setRenderTarget(null);
-    this.schp = [cx, cz];
-    this.laatst[0] = 1e9;
-    return true;
+    sch.children.forEach((m, i) => (m.visible = was[i]));
+    N.deel++;
   }
   /** vast: precies zoveel beeldpunten per punt, voor een foto */
   maat(b, h, dpr, vast) {
