@@ -7,6 +7,7 @@ import { build } from 'esbuild';
 const vervangers = `
 import {start} from './werkplaats.js';
 class Motor {
+ I={rand:[-100,-60,100,60]};
  L={json:async()=>({plekken:[{naam:'A',x:10,y:2},{naam:'B',x:50,y:5}]})};
  R={info:{render:{triangles:100}}}; G={plaatjes(){}};
  async laadBasis(){} async laadRest(){} kwaliteit(){} maat(){} seizoen(){} teken(){} vast(){return false}
@@ -68,6 +69,13 @@ try {
   await p.reload();
   await p.selectOption('#plek', '1');
   await p.waitForFunction(() => document.querySelector('output').textContent.includes('X 50.0'));
+  await p.click('#openkaart');
+  assert.equal(await p.locator('#dorp button').count(), 1);
+  await p.click('#dorp button');
+  await p.waitForFunction(() => document.querySelector('output').textContent.includes('X 10.0'));
+  await p.click('#openkaart');
+  await p.locator('#dorp img').click({ position: { x: 0, y: 0 } });
+  await p.waitForFunction(() => document.querySelector('output').textContent.includes('X -100.0'));
   await p.click('#punten button:first-child');
   await p.waitForFunction(() => document.querySelector('output').textContent.includes('X 10.0'));
   await p.click('#punten button:last-child');
