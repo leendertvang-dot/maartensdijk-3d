@@ -28,6 +28,9 @@ een geclaimde taak eruit:
 - `Aan het werk` (Claude, branch `claude/klas`, sinds 25-12-2026) **Een klaslokaal in de Kingschool.** Deel van gebouwen betreden.
   Loop vanaf het plein naar binnen, met dingen om te doen. De inrichting wordt verzonnen. Bestanden: nieuw, plus een regel in de
   lijst `HZ` in `src/app.js`.
+- `Aan het werk` (Claude, branch `claude/sporthal`, sinds 26-12-2026) **De sporthal van De Vierstee van binnen.** Deel van
+  gebouwen betreden. Loop naar binnen en gooi ballen in de basket. De inrichting wordt verzonnen. Bestanden: nieuw, plus een
+  regel in de lijst `HZ` in `src/app.js`.
 - `Nieuw` **Gebouwen daadwerkelijk betreden (hoge prioriteit).** Maak deuren interactief en voeg betreedbare, gedetailleerde interieurs toe met meubels, verlichting, vloeren, muren en waar passend trappen en verdiepingen. Begin met herkenbare gebouwen zoals de Dorpskerk, winkels, boerenschuren en landhuizen Eyckenstein en Rustenhoven. Gebruik betrouwbare referenties voor interieurs waar beschikbaar; maak anders een plausibel fictief interieur zonder het als authentiek te presenteren. Zorg dat spelers vrij naar binnen en buiten kunnen, met correcte botsingen en mobiele bediening. Laad interieurs efficiënt en verstop eventueel Easter eggs binnen. Stem af met de bestaande gebouwen- en landbouwmissies. De Dorpskerk, het koffiehuisje en de groene schuur zijn klaar.
   Open: winkels, de landhuizen (wacht op `claude/landhuizen`) en andere gebouwen. Een nieuw gebouw is een klasse in de lijst
   `HZ` in `src/app.js`, met dezelfde functies als `src/schuurbezoek.js`.
@@ -158,6 +161,9 @@ een geclaimde taak eruit:
 - `Afgerond` **Scherpe tuinen en erven in het land.** (Claude). Waar een tuin of plantsoen ligt komt uit de BGT, wat erin ligt uit
   de luchtfoto en infrarood: gazon, struiken, aarde, tegels en klinkers, met rechte randen langs het huis. Bestanden:
   `bouw/erfland.py`, `bouw/wegsoort.py`, `src/omgeving.js`, `src/groen.js`, `test/noord.mjs`.
+- `Aan het werk` (Claude, branch `claude/huizen-land`, sinds 26-12-2026) **Mooiere huizen buiten het dorp.** De huizen in het land
+  zijn kale dozen met een dak: geen schoorsteen, goot of dakraam, en overal dezelfde ramen. Geef ze meer verschil en meer
+  detail van dichtbij. Bestanden: `bouw/buiten.py`, `src/buiten.js`.
 - `Aan het werk` (Claude, branch `claude/struiken-land`, sinds 25-12-2026) **Struiken in de tuinen buiten het dorp.** Waar `bouw/erfland.py` struiken ziet, ligt nu alleen donkergroene grond met wat
   losse planten. Zet er echte struiken neer, zoals in het dorp, zonder boven de 450.000 driehoeken te komen.
 - `Afgerond` **Spoorwegovergang passeerbaar.** De grens van het speelveld lag precies op de rails, dus alles ten westen van het spoor
