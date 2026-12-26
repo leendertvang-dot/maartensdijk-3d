@@ -367,6 +367,9 @@ een geclaimde taak eruit:
   €250 en mag daarna niets meer lenen. De trekker kost €350 en geen andere missie levert geld op, dus trekker, helikopter,
   F-35 en Chinook zijn dan voorgoed dicht. Laat elke volgende baal geld opleveren, of laat de trekker te leen. Overleg met wie
   Spelprogressie heeft. Bestanden: `src/progressie.js`, `test/progressie.mjs`.
+- `Aan het werk` (Claude, branch `claude/autos-echt`, sinds 26-12-2026) **Auto's in het dorp echter.** De spiegeling in ruiten en
+  dak is gerafeld, naden en lampranden zijn dikke zwarte lijnen, en in de schaduw van een boom lijken auto's te zweven.
+  Bestanden: `src/dingen.js`, `test/lak.mjs`.
 - `Aan het werk` (Claude, branch `claude/druk-bomen`, sinds 26-12-2026) **Druk verkeer onder de driehoekengrens.** Op de
   Dorpsweg staan er met verkeer in beeld vaak 452.000 tot 455.000 driehoeken, boven de grens van 450.000. Laat bomen dan iets
   eerder naar het lichtere model gaan. Bestanden: `src/groen.js`, `src/motor.js`.
