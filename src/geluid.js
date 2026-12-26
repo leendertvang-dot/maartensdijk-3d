@@ -550,6 +550,25 @@ export class Geluid {
       this.tikje(520 + 900 * vol + Math.random() * 260, 0.11, 0.07, 3.5, this.uit, w);
     }
   }
+  /** wat je in het klaslokaal hoort: bel, goed, fout, rapport, bol, vis of begin */
+  klas(wat) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'bel')
+      for (let i = 0; i < 9; i++)
+        for (const [m, g] of [
+          [1, 0.07],
+          [2.41, 0.045],
+          [4.1, 0.02],
+        ])
+          this.toon(1480 * m, g * (i % 2 ? 0.75 : 1), 0.5 / m, 'sine', this.uit, 0.12 + i * 0.19);
+    else if (wat === 'goed') [784, 1175].forEach((f, i) => this.toon(f, 0.09, 0.28, 'sine', this.uit, i * 0.1));
+    else if (wat === 'fout') [330, 262].forEach((f, i) => this.toon(f, 0.09, 0.26, 'triangle', this.uit, i * 0.16));
+    else if (wat === 'rapport')
+      [523, 659, 784, 1047].forEach((f, i) => this.toon(f, 0.09, 0.45, 'sine', this.uit, i * 0.13));
+    else if (wat === 'bol') this.tikje(700, 0.12, 0.3, 0.8);
+    else if (wat === 'vis') for (let i = 0; i < 5; i++) this.tikje(2300 + i * 300, 0.09, 0.05, 1.2, this.uit, i * 0.07);
+    else this.tikje(1200, 0.15, 0.05, 1.5);
+  }
   /** een armvol hooi neergooien */
   hooi() {
     if (!this.c || !this.aan) return;

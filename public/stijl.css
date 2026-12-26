@@ -1283,6 +1283,7 @@ button {
 }
 #k_koffie,
 #k_schuur,
+#k_klas,
 #k_orgel {
   position: fixed;
   left: 50%;
@@ -1298,6 +1299,7 @@ button {
 }
 #k_koffie kbd,
 #k_schuur kbd,
+#k_klas kbd,
 #k_orgel kbd {
   font: inherit;
   opacity: 0.75;
@@ -1413,7 +1415,7 @@ button {
   font-weight: 650;
 }
 @media (pointer: coarse) {
-  :is(#k_orgel, #k_koffie, #k_schuur, .klavier) kbd {
+  :is(#k_orgel, #k_koffie, #k_schuur, #k_klas, .klavier) kbd {
     display: none;
   }
 }
@@ -1430,10 +1432,11 @@ button {
 }
 /* boven de tekst */
 #k_koffie,
-#k_schuur {
+#k_schuur,
+#k_klas {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px);
 }
-:is(#orgel, #k_orgel, #k_koffie, #k_schuur)[hidden] {
+:is(#orgel, #k_orgel, #k_koffie, #k_schuur, #k_klas)[hidden] {
   display: none;
 }
 /* de film vanaf het startscherm */
