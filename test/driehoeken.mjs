@@ -28,7 +28,10 @@ assert.ok(meest <= GRENS, `te veel driehoeken: ${meest}`);
 
 // Eerst kijk je ergens heen, dan verandert er net te weinig om de lijsten te verversen. Zo is er het minst speling. Daarna
 // wordt hetzelfde ogenblik twee keer getekend: met en zonder weglaten.
+// De rem bij drukte (zie telling() in groen.js) staat hier stil: die mag tussen twee beelden niets verschuiven.
 const uitslag = await p.evaluate(async (zwaar) => {
+  M.s.max = 0;
+  M.G.rem = 1;
   const G = M.G,
     R = M.R,
     BR = 480,

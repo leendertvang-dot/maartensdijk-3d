@@ -696,6 +696,8 @@ export class Groen {
     this.info = info;
     this.kr = 1;
     this.eng = 1; // korter dan 1 waar veel bomen op een kluit staan, zie druk()
+    this.rem = 1; // korter dan 1 als er te veel in beeld staat, zie telling()
+    this.vol = false;
     const geo = {},
       V = new Uint8Array(buf);
     for (const n in info.mesh) {
@@ -1044,7 +1046,17 @@ export class Groen {
         for (const b of this.rb.get((i + 500) * 1000 + j + 500) || [])
           w += Math.max(0, 1 - Math.hypot(b.x - cx, b.z - cz) / 90);
     const eng = Math.min(1, Math.max(0.7, Math.sqrt(65 / Math.max(w, 1))));
-    return 1 - (1 - eng) * Math.max(0, 1 - hh / 10);
+    return (1 - (1 - eng) * Math.max(0, 1 - hh / 10)) * this.rem;
+  }
+  /**
+   * n = driehoeken in het laatste beeld, max = hoeveel er hooguit in mogen. Bij veel verkeer geeft het groen ruimte: het
+   * lichtere model begint per beeld een klein stukje eerder, en gaat later nog langzamer terug. Zonder max gebeurt er niets.
+   */
+  telling(n, max) {
+    this.vol = !!max && n > max && this.rem > 0.7;
+    if (this.vol) this.rem = Math.max(0.7, this.rem * 0.99);
+    else if (!max) this.rem = 1;
+    else if (n < max * 0.97) this.rem = Math.min(1, this.rem + 0.0005);
   }
   grens(H) {
     const f = this.kr * this.eng;
@@ -1452,7 +1464,7 @@ export class Groen {
       });
     for (const l of this.S) l.forEach((q) => q.b.begin());
     const D = 100 * Math.min(1, this.kr),
-      D0 = 24 * this.kr;
+      D0 = 24 * this.kr * this.rem;
     for (const l of this.S) {
       l[0].UL.uLod.value.y = l[1].UL.uLod.value.x = D0;
       l[1].UL.uLod.value.y = D;
