@@ -53,6 +53,7 @@ import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
 import { FASE, RINGEN } from './samenrace.js';
 import { Neerslag } from './neerslag.js';
+import { Dagkeuze } from './dagkeuze.js';
 import { Regen } from './regen.js';
 import { Meekijker, Spil, VOETBAL, ploegen } from './samenbal.js';
 import { SamenScherm } from './samenscherm.js';
@@ -2048,7 +2049,7 @@ for (const r of document.querySelectorAll('[name=jaar]')) {
     M?.seizoen(r.value);
   };
 }
-let weer; // regen of droog
+let tijdstip, weer; // daglicht en neerslag
 for (const r of document.querySelectorAll('[name=weer]')) {
   r.checked = r.value === bewaar.lees('weer', 'droog');
   r.onchange = () => {
@@ -2413,6 +2414,7 @@ function lus(nu) {
     }
     return;
   }
+  tijdstip?.tik(dt);
   // Wedstrijden en rondvluchten kunnen ook met een geleend voertuig.
   // Geef het na afloop terug, zodra de uitslag of de keuze voor een volgende rit dicht is.
   if (PR && (R.v || S.fiets) && !RC.aan && !RG.aan && !RL.aan && !R.wacht && !$('dialog[open]')) {
@@ -2852,6 +2854,7 @@ function leef(dt) {
     weer = new Regen(M, G);
     weer.zet(bewaar.lees('weer', 'droog') === 'regen', true);
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
+    tijdstip = new Dagkeuze(M, bewaar);
     stand(beginStand());
     addEventListener('resize', maat);
     S.zet(plek.x, -plek.y, -plek.k * graad);

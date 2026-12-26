@@ -65,6 +65,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `torenkamer.js`             | De binnenkant van die toren in beeld (`Motor.zaal`); op de omloop zie je het gewone dorp                           |
 | `torenbezoek.js`            | Van de kerk de toren op en af, met knop, geluid en verrekijker                                                     |
 | `groen.js`                  | Bomen, struiken, heggen, gras                                                                                      |
+| `daglicht.js`               | De spelklok en de stand van de zon, zonder beeld of knoppen                                                       |
+| `zon.js`                    | Lichtkleur, schaduwrichting en de dichtstbijzijnde lantaarns                                                      |
+| `dagkeuze.js`               | Tijdkeuze en klok in het menu, koppeling met het licht in de wereld                                               |
 | `seizoen.js`                | Lente, zomer, herfst en winter: vier getallen, en de kleur van gras, blad en sneeuw                                |
 | `regen.js`                  | Regen: één getal voor een grijze lucht, natte straten, plassen en kringen in het water                             |
 | `neerslag.js`               | Vlokken, vallend blad en bloesem rond de kijker                                                                    |
@@ -290,7 +293,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 - three.js: `X` = oost, `Y` = omhoog, `Z` = min noord.
 - Het dorp loopt van x -1378 tot 670 en van y -920 tot 360.
 - Kijkrichting in de hulpmiddelen: graden, 0 = noord, 90 = oost.
-- De zon staat vast op azimut 246 en hoogte 22,5 graden. Licht en schaduw zijn daarvoor vooraf berekend.
+- De oorspronkelijke lichtkaarten horen bij 16 uur (azimut 246 en hoogte 22,5 graden). Als de zon draait vervaagt het
+  aandeel van die vaste schaduwen. De schaduwkaart dichtbij volgt de zon. Houd de basisplaatjes van verre bomen op 16 uur.
 
 ## De wereld opnieuw bouwen
 
@@ -385,6 +389,7 @@ Een huis aanpassen gaat zo:
   vergelijkt het beeld met en zonder het overslaan van wat je niet ziet.
 - `node test/kaart.mjs` zoomt, sleept en knijpt op de grote kaart, en gaat met een tik en een bord ergens heen.
 - `node test/seizoen.mjs` kiest elk seizoen, telt de driehoeken in de winter en kijkt of de zomer daarna precies terugkomt.
+- `node test/daglicht.mjs` controleert de daggrenzen, de lichtbronnen en vier tijdkeuzes op een telefoonscherm.
 - `node test/regen.mjs` laat het regenen en weer droog worden, en kijkt of het droge beeld precies terugkomt.
 - `node test/scherp.mjs` kijkt of het beeld scherp blijft als je stilstaat.
 - `node test/rijlicht.mjs` rijdt een stuk van de race en telt of het beeld op Normaal onder de driehoekengrens blijft.

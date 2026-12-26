@@ -30,6 +30,9 @@ jobs:
           - naam: Lopen, kaart, telefoon en treinen
             bestand: lopen
             tests: node test/taal.mjs && node test/klas.mjs && node test/torenklim.mjs && node test/sporthal.mjs && node test/trein.mjs && node test/ui.mjs && MOB=1 node test/ui.mjs
+          - naam: Zon, schemering en nachtverlichting
+            bestand: daglicht
+            tests: node test/daglicht.mjs
           - naam: Film, weiland en beeld
             bestand: beeld
             tests: node test/trailer.mjs && node test/progressie.mjs && node test/machinist.mjs && node test/land.mjs && node test/driehoeken.mjs && node test/lak.mjs && node test/oogstmachines.mjs

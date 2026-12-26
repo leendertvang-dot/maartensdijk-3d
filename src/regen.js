@@ -5,8 +5,9 @@ const DUUR = 6; // seconden voordat het helemaal droog of nat is
 /** licht en lucht bij regen; staat in LICHT, voor alles wat de zon en de hemel gebruikt */
 export const WEER = `
   uniform float uRegen;
-  // zon op 22 graden hoogte: warm, maar geen zonsondergang (even helder als het licht waarmee de kaarten zijn gemaakt)
-  #define EZ (vec3(9.3,7.7,5.9)*(1.-.95*uRegen))
+  uniform vec3 uZonkleur,uStrooi;
+  uniform vec4 uDaglicht,uSchijf;
+  #define EZ (uZonkleur*(1.-.95*uRegen))
   /** strooilicht onder een dicht wolkendek heeft bijna geen kleur meer */
   vec3 grauw(vec3 c){
     return uRegen>0.?mix(c,dot(c,vec3(.3,.5,.2))*vec3(.95,1.,1.05),uRegen*.85):c;

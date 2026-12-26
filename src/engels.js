@@ -1,6 +1,11 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  'Tijd van de dag': 'Time of day',
+  Ochtend: 'Morning',
+  Middag: 'Afternoon',
+  Avond: 'Evening',
+  Nacht: 'Night',
   // voortgang en voertuigshop
   Voertuigshop: 'Vehicle shop',
   'Voertuigshop · €{0}': 'Vehicle shop · €{0}',
