@@ -10,6 +10,7 @@ const LANG = 7,
   AFTEL = 3500, // zoveel ms na het startsein begint de race
   GEDULD = 25000, // zo lang wacht wie uitnodigt op de anderen
   ALLEEN = 60000,
+  VAST = 1000, // zoveel ms voor de start ligt het moment vast
   BEURT = 200,
   RUSTIG = 1000;
 
@@ -132,6 +133,9 @@ export class SamenRace {
     const { ik } = this;
     if (!ik) return null;
     if (ik[STAAT] < FASE.rijdt) this.wacht(nu, kamer);
+    // een bericht is altijd even onderweg, dus een schatting valt hooguit te laat uit: bijstellen kan alleen naar eerder
+    else if (ik[STAAT] === FASE.rijdt && this.begint - nu > VAST && this.klok(ik[VAN]) !== undefined)
+      this.begint = Math.max(nu + VAST, Math.min(this.begint, this.moment));
     if (nu - this.T < (this.bezig ? BEURT : RUSTIG)) return null;
     this.T = nu;
     return [...ik];
@@ -191,7 +195,7 @@ export class SamenRace {
       if (b[START] && !ik[START]) ik[START] = b[START];
     }
     if (!ik[START] || this.begint !== null) return;
-    const begint = ik[START] + (baas ? 0 : this.klok(ik[VAN]) || 0);
+    const begint = this.moment;
     if (ik[STAAT] === FASE.laadt) {
       // de anderen wachten niet eindeloos
       if (nu > begint) this.af('telaat');
@@ -201,6 +205,11 @@ export class SamenRace {
     this.begint = Math.max(nu, Math.min(nu + AFTEL, begint));
     this.zet(FASE.rijdt);
     this.op.start?.();
+  }
+  /** de start op onze eigen klok, zo goed als we het verschil met de ander nu kennen */
+  get moment() {
+    const { ik } = this;
+    return ik[START] + (ik[VAN] === this.id ? 0 : this.klok(ik[VAN]) || 0);
   }
   af(reden) {
     this.zet(FASE.weg);

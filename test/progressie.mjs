@@ -65,7 +65,9 @@ const opslag = () => {
   assert.equal(p.ringen(3, 0), 0);
   assert.equal(p.ringen(3, 2), 2 * STER + EERSTE);
   assert.equal(p.ringen(3, 3), 3 * STER);
-  assert.equal(p.geld, 2 * RACE[0] + 2 * EERSTE + RACE[2] + RACE[3] + SAMEN + 5 * STER);
+  assert.equal(p.trein(0, 1), STER + EERSTE);
+  assert.equal(p.trein(0, 3), 3 * STER);
+  assert.equal(p.geld, 4 * STER + EERSTE + 2 * RACE[0] + 2 * EERSTE + RACE[2] + RACE[3] + SAMEN + 5 * STER);
 }
 console.log('rekenen goed');
 

@@ -189,6 +189,10 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `rijdek.js`                 | De A27 met afslagen: hoogte, vangrails en waar je rijdt; vraag altijd met je hoogte erbij                          |
 | `rijdekbeeld.js`            | Tekent wegdek, dijken, viaducten, vangrails, masten en borden van de A27                                           |
 | `trein.js`                  | Treinen en de overweg met slagbomen in de Dorpsweg                                                                 |
+| `perron.js`                 | Station Hollandsche Rading: perrons, schuilhok, borden en wie er staat te wachten                                  |
+| `machinist.js`              | Zelf de trein rijden: hendel, dienstregeling en sterren; geen beeld                                                |
+| `cabine.js`                 | De cabine van binnen, met het scherm op het dashboard                                                              |
+| `machinistbezoek.js`        | Instappen, besturen, vensters en uitstappen; telt in `app.js` mee als een gebouw waar je in zit                    |
 | `bovenleiding.js`           | De betonnen spitsbogen over het spoor, met draagkabel, rijdraad en hangers                                         |
 | `vogels.js`                 | Kauwen, buizerds, ganzen en eenden                                                                                 |
 | `leven.js`                  | Zet verkeer en dieren aan en uit, weet waar je op loopt en wat er waar te horen is                                 |
@@ -365,6 +369,8 @@ Een huis aanpassen gaat zo:
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.
+- `node test/machinist.mjs` rijdt beide treinritten, stopt bij het perron, loopt daar rond en schiet er ook een keer voorbij.
+  `MOB=1` is de telefoon. Met `beeld` erachter komen er beelden in `werk/machinist_*.jpg`.
 - `node test/torenklim.mjs` beklimt de toren van de Dorpskerk, loopt de omloop rond en gaat weer naar beneden. `MOB=1` is de
   telefoon. Met `beeld` erachter komen er beelden in `werk/torenklim_*.jpg`.
 - `node test/toren.mjs` meet de toren van de Dorpskerk na en kijkt of de wijzers de goede tijd aanwijzen. Met `beeld` erachter

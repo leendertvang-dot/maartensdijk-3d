@@ -45,6 +45,7 @@ import { Sporthalbezoek } from './sporthalbezoek.js';
 import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Kantinebezoek } from './kantinebezoek.js';
 import { Maartenbezoek } from './maartenbezoek.js';
+import { Machinistbezoek } from './machinistbezoek.js';
 import { Torenbezoek } from './torenbezoek.js';
 import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
@@ -1104,6 +1105,11 @@ function huizenAan() {
       rustig: () => staat === 'lopen' && !OS.open,
       kerk: { binnen: () => KB.binnen, in: kerkIn, uit: kerkUit },
       plekken: uitzicht,
+      trein: () => (V.klaar ? V.trein : null),
+      open: openVenster,
+      bewaar,
+      verdien: (u) => PR?.trein(u.n, u.sterren),
+      uitVoertuig,
       deur(p, binnen) {
         waas();
         M.B.leeg = true;
@@ -1127,7 +1133,24 @@ function huizenAan() {
   erbij(Kantinebezoek, $('#k_kantine'));
   erbij(Grapbezoek, $('#k_grap'));
   erbij(Torenbezoek, $('#k_toren'));
+  erbij(Machinistbezoek, $('#k_trein'));
+  $('#treinknop').onclick = () => {
+    $('#menu').close();
+    if (staat === 'lopen' && !R.wacht && !W && !RC.aan && !RG.aan && !kerkEerst()) machinist().kiezen();
+  };
 }
+/** voor je in de trein stapt: het voertuig blijft staan waar je was */
+function uitVoertuig() {
+  if (R.v?.lucht && !R.v.staat) return void melding(t('Land eerst, dan kun je in de trein stappen.'), 3000);
+  RL.stop();
+  if (S.fiets) fiets(false);
+  if (R.v) {
+    R.klaar();
+    toonRit();
+  }
+  return true;
+}
+const machinist = () => HZ.find((h) => h instanceof Machinistbezoek);
 function huisUit() {
   if (!huis()) return;
   huis().uit();
@@ -1523,6 +1546,7 @@ addEventListener('keydown', (e) => {
   if (!$('#uitnodiging').hidden && (e.code === 'KeyN' || (e.code === 'Enter' && e.target.tagName !== 'BUTTON')))
     return uitnodiging(e.code === 'Enter');
   if (!RC.aan && BK?.toets(e.code)) return;
+  if (!$('dialog[open]') && machinist()?.toets(e.code)) return;
   if (e.code === 'KeyE' && (orgelBegin() || HZ.some((h) => h.doe()))) return;
   if (TS?.toets(e.code)) return;
   if (RG.aan) {
@@ -2503,7 +2527,7 @@ function leef(dt) {
       .concat(BK.klaar ? BK.B.hindernis() : []);
   V.tik(
     dt,
-    vliegt
+    vliegt || (!v && huis()?.trein)
       ? null
       : v
         ? { x: v.x, z: v.z, vx: -Math.sin(k) * vaart, vz: -Math.cos(k) * vaart, maat: maat(v), h: v.h }
@@ -2860,7 +2884,8 @@ function leef(dt) {
     b.disabled = false;
     b.onclick = (e) => begin(plek, e.detail > 0);
     $('#anders').hidden = false;
-    setTimeout(() => $('#waas').classList.add('weg'), 120);
+    // ben je intussen al ergens heen gesprongen, dan haalt spring() de waas weg
+    setTimeout(() => sprong || $('#waas').classList.add('weg'), 120);
     const kamer = /kamer=/.test(location.hash) && leesCode(location.hash);
     if (kamer) SV.toon(kamer);
     rest = M.laadRest().then(
@@ -2905,6 +2930,9 @@ function leef(dt) {
       },
       get TB() {
         return HZ.find((h) => h instanceof Torenbezoek);
+      },
+      get TM() {
+        return machinist();
       },
       get PR() {
         return PR;

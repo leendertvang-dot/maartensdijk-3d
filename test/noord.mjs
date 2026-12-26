@@ -384,6 +384,37 @@ assert.ok(
   kring.every((v) => v > 0.86 && v < 1.08),
   'Je ziet een kring in het gras: ' + kring,
 );
+// het riet langs een sloot: in de winter staat het er nog, strogeel en zo dicht dat je er amper doorheen kijkt
+const riet = await p.evaluate(() => {
+  const gl = M.R.getContext(),
+    meet = (jaar) => {
+      M.seizoen(jaar);
+      M.B.leeg = true;
+      for (let i = 0; i < 30; i++) M.teken(-1600, 1.7, 300, -Math.PI / 2, -0.17, 0, { fov: 45 });
+      const b = M.b,
+        A = new Uint8Array(b * M.h * 4);
+      gl.readPixels(0, 0, b, M.h, gl.RGBA, gl.UNSIGNED_BYTE, A);
+      const kleur = [0, 0, 0];
+      let geel = 0,
+        n = 0;
+      for (let y = Math.floor(M.h * 0.05); y < M.h * 0.6; y++)
+        for (let x = Math.floor(b * 0.35); x < b * 0.95; x++, n++) {
+          const i = (y * b + x) * 4;
+          geel += A[i] > A[i + 2] * 1.3 && A[i] > A[i + 1];
+          for (let j = 0; j < 3; j++) kleur[j] += A[i + j];
+        }
+      return { geel: +(geel / n).toFixed(2), kleur: kleur.map((k) => Math.round(k / n)) };
+    },
+    uit = { winter: meet('winter'), zomer: meet('zomer') };
+  return uit;
+});
+console.log('riet', JSON.stringify(riet));
+assert.ok(
+  riet.winter.geel > 0.6 &&
+    riet.winter.kleur[0] > riet.winter.kleur[1] * 1.1 &&
+    riet.zomer.kleur[0] < riet.zomer.kleur[1] * 1.06,
+  'Het riet klopt niet: ' + JSON.stringify(riet),
+);
 // lukt het ophalen niet, dan blijft de grove foto liggen
 const kapot = await p.evaluate(async () => {
   const N = new M.noord.constructor({
