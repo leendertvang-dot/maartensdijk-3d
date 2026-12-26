@@ -129,6 +129,25 @@
         padding: 8px;
       }
     }
+    #punten div {
+      display: grid;
+      grid-template-columns: 1fr 40px;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    #punten button {
+      overflow-wrap: anywhere;
+    }
+    #notitie {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 6px 0;
+      font: inherit;
+    }
+    #status {
+      font-size: 13px;
+    }
   </style>
   <aside>
     <small>Maartensdijk 3D / dev</small>
@@ -137,6 +156,12 @@
       <label for="plek">Startplek</label>
       <select id="plek"></select>
       <div id="lijst"></div>
+      <h2>Verbeterpunten</h2>
+      <label for="notitie">Wat kan hier beter?</label>
+      <input id="notitie" maxlength="90" placeholder="Bijv. zwevende boom" />
+      <button id="markeer">Markeer huidige plek</button>
+      <div role="status" id="status"></div>
+      <div id="punten"></div>
       <h2>Omgeving</h2>
       <select id="jaar" aria-label="Seizoen"></select>
       <label>Zonhoogte <input id="zon" type="range" min="5" max="75" value="23" /></label>
@@ -150,9 +175,10 @@
     <canvas tabindex="0" aria-label="3D-beeld"></canvas>
     <output>Het dorp laden…</output>
     <footer id="knoppen" style="display: none">
-      <button id="rond">Rondom</button><button id="draai" aria-pressed="false">Draaien</button>
-      <button id="min" aria-label="Uitzoomen">−</button><button id="plus" aria-label="Inzoomen">+</button>
-      <button id="camera">Camera</button><button id="rij">Besturen</button>
+      <button id="speel" hidden>Animatie</button><button id="rond">Rondom</button
+      ><button id="draai" aria-pressed="false">Draaien</button> <button id="min" aria-label="Uitzoomen">−</button
+      ><button id="plus" aria-label="Inzoomen">+</button> <button id="camera">Camera</button
+      ><button id="rij">Besturen</button>
     </footer>
   </main>
   <script type="module" src="./werkplaats.js"></script>
