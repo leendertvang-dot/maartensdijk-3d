@@ -761,6 +761,9 @@ export class Groen {
       (s) => !linde(s[0], s[1]) && !beton(s[0], s[1]),
     );
     this.rst = new Map();
+    /** wild(i, j) geeft de struiken buiten het dorp in dat vak, of null als het land er nog niet is; zie motor.js */
+    this.wild = null;
+    this.gevuld = new Set();
     for (const s of this.st) {
       const k = (Math.floor(s[0] / 20) + 500) * 1000 + Math.floor(s[1] / 20) + 500;
       let q = this.rst.get(k);
@@ -1392,12 +1395,18 @@ export class Groen {
       e1 = Math.floor((cz + D) / 20);
     for (let i = hh < D ? c0 : c1 + 1; i <= c1; i++)
       for (let j = e0; j <= e1; j++) {
-        const q = this.rst.get((i + 500) * 1000 + j + 500);
-        if (!q) continue;
         const mx = i * 20 + 10 - cx,
           mz = j * 20 + 10 - cz,
           md = Math.hypot(mx, mz);
         if (!alles && md > 24 && mx * kx + mz * kz < md * hoek - 16) continue;
+        const w = (i + 500) * 1000 + j + 500,
+          wild = this.gevuld.has(w) ? null : this.wild?.(i, j);
+        if (wild) {
+          this.gevuld.add(w);
+          this.rst.set(w, [...(this.rst.get(w) || []), ...wild]);
+        }
+        const q = this.rst.get(w);
+        if (!q) continue;
         for (const s of q) {
           const d = Math.hypot(s[0] - cx, s[1] - cz, hh);
           if (d > D + 3) continue;
