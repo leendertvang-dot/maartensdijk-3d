@@ -171,6 +171,26 @@ assert.ok(ringen[0] < 0.1, 'Er lopen donkere ringen om de berk: ' + ringen[0]);
   console.log('groen tegen blauw op de A27: zomer', zomer.toFixed(2), 'winter', winter.toFixed(2));
   assert.ok(zomer > 1.2 && winter < 1.1, 'De A27 verandert niet mee met de seizoenen');
 }
+// in een wei: het gras voor je voeten is bijna zo licht als de sneeuw verderop, en de heg achteraan is niet groen meer
+{
+  await kies('winter');
+  const { d } = await kijk('wei_winter', [-1300, -1100, 40, 1.7, -0.07]),
+    rijen = (van, tot) => {
+      let som = 0,
+        groen = 0;
+      for (let i = van * 320 * 4; i < tot * 320 * 4; i += 4) {
+        som += d[i] + d[i + 1] + d[i + 2];
+        groen += d[i + 1] > d[i + 2] * 1.25;
+      }
+      return [som / (tot - van) / 960, groen];
+    },
+    [dichtbij] = rijen(5, 55),
+    [verder] = rijen(88, 96),
+    [, groen] = rijen(96, 110);
+  console.log('wei in de winter: voor je voeten', dichtbij, 'verderop', verder, 'groene beeldpunten', groen);
+  assert.ok(dichtbij > verder * 0.95, 'Het gras in de sneeuw is te donker');
+  assert.ok(groen < 12, 'In de winter is er een felgroene heg: ' + groen);
+}
 assert.equal(fouten, 0);
 await b.close();
 s.stop();
