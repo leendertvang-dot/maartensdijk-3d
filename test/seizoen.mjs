@@ -13,6 +13,7 @@ assert.equal(seizoenVan(new Date(2026, 6, 10)), 'zomer');
 assert.equal(seizoenVan(new Date(2026, 9, 10)), 'herfst');
 assert.equal(loofVan('laaneik eik5'), LOOF.eik);
 assert.equal(loofVan('conifeer'), LOOF.groen);
+assert.equal(loofVan('den'), LOOF.groen);
 assert.deepEqual(SEIZOENEN.zomer, [0, 0, 0, 0]);
 
 const s = await server(),

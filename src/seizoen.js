@@ -16,7 +16,7 @@ export const LOOF = { gewoon: 0, groen: 1, eik: 2, berk: 3, bloei: 4 };
 export const loofVan = (naam) =>
   /eik/.test(naam)
     ? LOOF.eik
-    : naam === 'conifeer'
+    : naam === 'conifeer' || naam === 'den'
       ? LOOF.groen
       : naam === 'berk'
         ? LOOF.berk
