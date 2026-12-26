@@ -558,6 +558,30 @@ export class Geluid {
       this.tikje(520 + 900 * vol + Math.random() * 260, 0.11, 0.07, 3.5, this.uit, w);
     }
   }
+  /** wat je in de kantine hoort: tik of trap van de bal (k = hoe hard), doel, klaar, begin of bel; bij doel en klaar is k wie */
+  kantine(wat, k = 1) {
+    if (!this.c || !this.aan) return;
+    if (wat === 'tik') this.tikje(1500, 0.16 * k, 0.035, 2.2);
+    else if (wat === 'trap') {
+      this.tikje(820, 0.34, 0.05, 1.6);
+      this.toon(210, 0.13, 0.06, 'triangle');
+    } else if (wat === 'doel') {
+      this.tikje(260, 0.42, 0.14, 1, this.uit, 0, 'lowpass');
+      (k ? [330, 262] : [659, 880]).forEach((f, i) => this.toon(f, 0.08, 0.24, 'triangle', this.uit, 0.1 + i * 0.11));
+    } else if (wat === 'klaar')
+      (k ? [392, 330, 262] : [523, 659, 784, 1047]).forEach((f, i) =>
+        this.toon(f, 0.09, 0.42, 'triangle', this.uit, 0.35 + i * 0.14),
+      );
+    else if (wat === 'bel')
+      for (let i = 0; i < 4; i++)
+        for (const [m, g] of [
+          [1, 0.1],
+          [2.76, 0.05],
+          [5.4, 0.02],
+        ])
+          this.toon(1240 * m, g * 0.8 ** i, 1.1 / m, 'sine', this.uit, i * 0.21);
+    else this.tikje(900, 0.2, 0.08, 1.2);
+  }
   /** wat je in de Sint-Maartenskerk hoort: een slag van de klok boven je (k = hoe hard), het touw, een lucifer, de lampion of je adem */
   maartenskerk(wat, k = 1) {
     if (!this.c || !this.aan) return;

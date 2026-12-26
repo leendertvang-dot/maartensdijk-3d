@@ -1287,6 +1287,7 @@ button {
 #k_sporthal,
 #k_brandweer,
 #k_maarten,
+#k_kantine,
 #k_grap,
 #k_orgel {
   position: fixed;
@@ -1307,6 +1308,7 @@ button {
 #k_sporthal kbd,
 #k_brandweer kbd,
 #k_maarten kbd,
+#k_kantine kbd,
 #k_grap kbd,
 #k_orgel kbd {
   font: inherit;
@@ -1423,7 +1425,8 @@ button {
   font-weight: 650;
 }
 @media (pointer: coarse) {
-  :is(#k_orgel, #k_koffie, #k_schuur, #k_klas, #k_sporthal, #k_brandweer, #k_maarten, #k_grap, .klavier) kbd {
+  :is(#k_orgel, #k_koffie, #k_schuur, #k_klas, #k_sporthal, #k_brandweer, #k_maarten, #k_kantine, #k_grap, .klavier)
+    kbd {
     display: none;
   }
 }
@@ -1445,6 +1448,7 @@ button {
 #k_sporthal,
 #k_brandweer,
 #k_maarten,
+#k_kantine,
 #k_grap {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px);
 }
@@ -1471,9 +1475,50 @@ button {
   background: var(--wit);
   box-shadow: 0 0 0 2px #0c1f2e;
 }
+/* de stand bij het tafelvoetbal: blauw ben jij */
+#tafelstand {
+  position: fixed;
+  left: 50%;
+  top: calc(max(12px, env(safe-area-inset-top)) + 4px);
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 8px 6px 18px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #1b4fa8 0 8px, var(--bord) 8px);
+  color: var(--wit);
+  box-shadow: 0 6px 18px #0c1f2e66;
+}
+#tafelstand output {
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#tafelstand button {
+  min-height: 44px;
+  padding: 8px 14px 6px;
+  font-size: 16px;
+}
+#tafelstand kbd {
+  font: inherit;
+  opacity: 0.75;
+}
+@media (pointer: coarse) {
+  #tafelstand kbd {
+    display: none;
+  }
+}
+/* op een smal scherm onder de knoppen */
+@media (max-width: 720px) {
+  #tafelstand {
+    top: calc(max(12px, env(safe-area-inset-top)) + 58px);
+  }
+}
 /* op de telefoon staat de tekst boven, en mag de knop niet over de antwoorden op het bord liggen */
 @media (pointer: coarse) {
-  :is(#k_klas, #k_sporthal, #k_brandweer, #k_maarten) {
+  :is(#k_klas, #k_sporthal, #k_brandweer, #k_maarten, #k_kantine) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
   }
   #worpmeter {
@@ -1489,8 +1534,10 @@ button {
   #k_sporthal,
   #k_brandweer,
   #k_maarten,
+  #k_kantine,
   #k_grap,
-  #worpmeter
+  #worpmeter,
+  #tafelstand
 )[hidden] {
   display: none;
 }
