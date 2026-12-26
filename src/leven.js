@@ -44,7 +44,7 @@ export class Leven {
     this.plekken = {
       toren: om(klank.toren),
       scholen: klank.scholen.map(om),
-      koeien: (M.D.L.find((l) => l.n === 'koe')?.l || []).map(([x, z]) => [x, z]),
+      koeien: M.D.alle('koe').map(([x, z]) => [x, z]),
     };
     this.verkeer = new Verkeer(M, wegen, model, klein ? [2, 2, 2] : [5, 4, 6], trekker);
     M.dek = new Rijdek(a27.stroken, LAND, (x, z) => !M.buitenRand(x, z));

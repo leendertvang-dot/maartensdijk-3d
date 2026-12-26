@@ -120,6 +120,9 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `sporthalvorm.js`           | Spanten, baskets, doelen, wandrekken en gymspullen als vormen                                                      |
 | `sporthalbeeld.js`          | De hal in beeld: lampen, lijnen op de vloer, ballen en het scorebord (`Motor.zaal`)                                |
 | `sporthalbezoek.js`         | In en uit lopen, de knop, de meter en het geluid van de hal                                                        |
+| `grapjes.js`                | Het rekenwerk van een paar geheime grapjes; zoek je ze liever zelf, lees dit bestand dan niet                      |
+| `grapbeeld.js`              | Wat daarvan in beeld komt                                                                                          |
+| `grapbezoek.js`             | Knoopt die grapjes aan knop, geluid en beeld                                                                       |
 | `camera.js`                 | De camerastanden per voertuig (`STANDEN`) en wat de muis daarin doet                                               |
 | `voertuig.js`, `klokken.js` | Lak, glas, leer en lampen; wijzers en navigatiescherm                                                              |
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                                 |
@@ -312,6 +315,8 @@ Een huis aanpassen gaat zo:
   `beeld` erachter komen er beelden in `werk/klas_*.jpg`.
 - `node test/sporthal.mjs` loopt de sporthal in, gooit een ronde lang ballen in de basket en loopt weer naar buiten. Rekent ook na
   dat groen op de meter overal raak is. Met `beeld` erachter komen er beelden in `werk/sporthal_*.jpg`.
+- `node test/grapjes.mjs` loopt de geheime grapjes na. Met `beeld` erachter komen er beelden in `werk/grap_*.jpg`: kijk er niet naar als
+  je ze zelf wilt vinden.
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met
   `BEELD=0` zonder beelden en veel sneller.
 - `node test/voetbal.mjs 6 9` speelt een wedstrijd na en maakt beelden in `werk/voetbal_*.jpg`.

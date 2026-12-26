@@ -311,7 +311,19 @@ for (const [x, y, kijk] of [
   [(x0 + x1) / 2, y0 + 40, Math.PI],
   [(x0 + x1) / 2, y1 - 40, 0],
 ]) {
-  await nogeens(x, y, 300, kijk, 50);
+  // in het noorden ligt niet overal land: schuif dan naar het midden tot je er wel boven hangt
+  const [lx, ly] = await p.evaluate(
+    ([x, y, mx, my]) => {
+      while (!__md.M.opLand(x, -y, 40)) {
+        x += Math.sign(mx - x) * Math.min(20, Math.abs(mx - x));
+        y += Math.sign(my - y) * Math.min(20, Math.abs(my - y));
+        if (x === mx && y === my) break;
+      }
+      return [x, y];
+    },
+    [x, y, (x0 + x1) / 2, (y0 + y1) / 2],
+  );
+  await nogeens(lx, ly, 300, kijk, 50);
   await toets('v', 1);
   await tot('!v', 200);
   await toets('v', 0);
