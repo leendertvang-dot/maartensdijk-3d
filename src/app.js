@@ -46,6 +46,7 @@ import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
 import { Samenspel } from './samenspel.js';
 import { FASE, RINGEN } from './samenrace.js';
+import { Neerslag } from './neerslag.js';
 import { Meekijker, Spil, VOETBAL, ploegen } from './samenbal.js';
 import { SamenScherm } from './samenscherm.js';
 import { geheugen, klaar, kleiner, terug } from './soepel.js';
@@ -2238,6 +2239,13 @@ document.querySelectorAll('[name=kw]').forEach((r) => {
     stand(beginStand());
   };
 });
+for (const r of document.querySelectorAll('[name=jaar]')) {
+  r.checked = r.value === bewaar.lees('jaar', 'zomer');
+  r.onchange = () => {
+    bewaar.zet('jaar', r.value);
+    M?.seizoen(r.value);
+  };
+}
 $('#gevoel').value = bewaar.lees('gevoel', 1);
 $('#gevoel').oninput = (e) => {
   S.gevoel = +e.target.value;
@@ -3008,6 +3016,8 @@ function leef(dt) {
           R.v.landing ? 2600 : 1500,
         );
     };
+    M.seizoen(bewaar.lees('jaar', 'zomer'));
+    new Neerslag(M);
     M.G.plaatjes(M.R, tik ? 128 : 224, tik ? 72 : 112);
     stand(beginStand());
     addEventListener('resize', maat);
