@@ -1072,6 +1072,12 @@ export class Geluid {
     o.start(t);
     o.stop(t + d + 0.03);
   }
+  /** het uurwerk in de kerktoren: een tik, of het opwinden */
+  uurwerk(winden, hard = 1) {
+    if (!this.c || !this.aan) return;
+    if (winden) for (let i = 0; i < 5; i++) this.tikje(1300, 0.3, 0.035, 3, this.uit, i * 0.085);
+    else this.tikje(2100, 0.12 * hard, 0.025, 4);
+  }
   klok(n, x, z) {
     if (!this.c || !this.aan) return;
     const { d } = this.hoor(x, z, 24),
