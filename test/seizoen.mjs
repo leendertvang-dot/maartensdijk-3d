@@ -38,37 +38,34 @@ const open = async () => {
 };
 await open();
 /** een beeld van deze plek: gemiddelde kleur van de onderste helft, en alle beeldpunten */
-const kijk = (naam) =>
+const kijk = (naam, plek = [-20.5, -6, 262, 1.7, 0]) =>
   p
-    .evaluate(
-      ([x, y, g]) => {
-        const { M } = __md,
-          gl = M.R.getContext();
-        M.U.uTijd.value = 5;
-        for (let i = 0; i < 6; i++) M.teken(x, 1.7, -y, (-g * Math.PI) / 180, 0, 0, { fov: 62 });
-        // kaal: zonder het verzachten van randen, want dat verschuift elk beeld een half beeldpunt
-        const BR = 320,
-          HO = 180,
-          rt = new M.B.rv.constructor(BR, HO),
-          d = new Uint8Array(BR * HO * 4),
-          som = [0, 0, 0];
-        M.cam.clearViewOffset();
-        M.cam.updateProjectionMatrix();
-        M.U.uRuis.value = 0;
-        // je ogen wennen aan sneeuw, dat telt hier niet mee
-        M.U.uBel.value.set(1, 1);
-        M.R.setRenderTarget(rt);
-        M.R.clear();
-        M.R.render(M.sc, M.cam);
-        M.R.readRenderTargetPixels(rt, 0, 0, BR, HO, d);
-        M.R.setRenderTarget(null);
-        rt.dispose();
-        // de onderste rijen komen eerst
-        for (let i = 0; i < d.length / 2; i++) if (i % 4 < 3) som[i % 4] += d[i] / (BR * HO * 0.5);
-        return { som, d: Array.from(d), foto: gl.canvas.toDataURL('image/png') };
-      },
-      [-20.5, -6, 262],
-    )
+    .evaluate(([x, y, g, h, hoek]) => {
+      const { M } = __md,
+        gl = M.R.getContext();
+      M.U.uTijd.value = 5;
+      for (let i = 0; i < 6; i++) M.teken(x, h, -y, (-g * Math.PI) / 180, hoek, 0, { fov: 62 });
+      // kaal: zonder het verzachten van randen, want dat verschuift elk beeld een half beeldpunt
+      const BR = 320,
+        HO = 180,
+        rt = new M.B.rv.constructor(BR, HO),
+        d = new Uint8Array(BR * HO * 4),
+        som = [0, 0, 0];
+      M.cam.clearViewOffset();
+      M.cam.updateProjectionMatrix();
+      M.U.uRuis.value = 0;
+      // je ogen wennen aan sneeuw, dat telt hier niet mee
+      M.U.uBel.value.set(1, 1);
+      M.R.setRenderTarget(rt);
+      M.R.clear();
+      M.R.render(M.sc, M.cam);
+      M.R.readRenderTargetPixels(rt, 0, 0, BR, HO, d);
+      M.R.setRenderTarget(null);
+      rt.dispose();
+      // de onderste rijen komen eerst
+      for (let i = 0; i < d.length / 2; i++) if (i % 4 < 3) som[i % 4] += d[i] / (BR * HO * 0.5);
+      return { som, d: Array.from(d), foto: gl.canvas.toDataURL('image/png') };
+    }, plek)
     .then((r) => (writeFileSync(`${WERK}/seizoen_${naam}.png`, Buffer.from(r.foto.split(',')[1], 'base64')), r));
 /** kiezen zoals een speler dat doet */
 const kies = (naam) =>
@@ -129,6 +126,26 @@ await kies('zomer');
 const zomer = await tel();
 console.log('driehoeken in de winter', winter, 'en in de zomer', zomer);
 assert.ok(winter < GRENS && winter < zomer + 25000, 'Te veel driehoeken in de winter');
+// ook de middenberm van de A27 ligt onder de sneeuw: recht van boven bekeken is er geen groen meer
+{
+  const groen = async (naam) => {
+    await kies(naam);
+    const { d } = await kijk('a27_' + naam, [-774, 1000, 200, 14, -1.2]);
+    let g = 0,
+      b = 0;
+    // alleen het midden van het beeld, daarnaast ligt asfalt
+    for (let y = 0; y < 90; y++)
+      for (let x = 125; x < 195; x++) {
+        g += d[(y * 320 + x) * 4 + 1];
+        b += d[(y * 320 + x) * 4 + 2];
+      }
+    return g / b;
+  };
+  const winter = await groen('winter'),
+    zomer = await groen('zomer');
+  console.log('groen tegen blauw op de A27: zomer', zomer.toFixed(2), 'winter', winter.toFixed(2));
+  assert.ok(zomer > 1.2 && winter < 1.1, 'De A27 verandert niet mee met de seizoenen');
+}
 assert.equal(fouten, 0);
 await b.close();
 s.stop();
