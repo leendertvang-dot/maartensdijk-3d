@@ -39,6 +39,7 @@ import { Dorpswegje } from './dorpswegje.js';
 import { Erfvloer } from './erfvloer.js';
 import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
+import { Klasbezoek } from './klasbezoek.js';
 import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
@@ -51,6 +52,7 @@ import { KLEUREN, leesCode } from './samen.js';
 import { Meting, STAND_NAAM } from './meting.js';
 import { t, getal, bijTaal, zetTaal } from './taal.js';
 import { zetLiggend } from './liggend.js';
+import { Progressie, VOERTUIGEN } from './progressie.js';
 const $ = (s) => document.querySelector(s),
   doek = $('#doek'),
   body = document.body,
@@ -87,6 +89,7 @@ let M,
   V, // verkeer, vogels en eenden
   VB, // voetbalveld
   BK, // balen halen met de trekker
+  PR, // geld, missies en eigen voertuigen
   TS, // snelheidsregeling van de auto
   SP, // de spelers in beeld, pas geladen bij de eerste wedstrijd
   W = null, // de wedstrijd die bezig is
@@ -133,6 +136,37 @@ function melding(tekst, ms = 3200) {
 }
 function maat() {
   if (M?.s) M.maat(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3));
+}
+function magVoertuig(soort) {
+  if (!PR || PR.eigen(soort) || PR.leenbaar(soort)) return true;
+  melding(t('Dit voertuig staat nog in de shop. Verdien geld met missies en koop het daar.'), 4200);
+  toonShop();
+  if (!$('dialog[open]')) openVenster($('#shop'));
+  return false;
+}
+function toonShop() {
+  const vak = $('#shoplijst');
+  if (!vak || !PR) return;
+  vak.replaceChildren();
+  for (const [soort, v] of Object.entries(VOERTUIGEN)) {
+    const b = document.createElement('button');
+    b.className = 'shopitem';
+    b.disabled = PR.eigen(soort) || PR.geld < v.prijs;
+    b.innerHTML = `<b>${t(v.naam)}</b><span>${PR.eigen(soort) ? t('In bezit') : t('€{0}', v.prijs)}</span>`;
+    b.onclick = () => {
+      if (PR.koop(soort)) {
+        melding(t('{0} gekocht.', v.naam), 2600);
+        toonShop();
+        voertuigKnoppen();
+      }
+    };
+    vak.append(b);
+  }
+  $('#shopgeld').textContent = t('Saldo: €{0}', PR.geld);
+}
+function voertuigKnoppen() {
+  const fiets = $('#k_fiets');
+  if (fiets && PR) fiets.title = PR.eigen('fiets') ? t('Fiets (F)') : t('Fiets kopen in de shop');
 }
 function stand(n) {
   M.kwaliteit(n);
@@ -271,6 +305,7 @@ function keerOm() {
 }
 /** hoe: niets is lopen, anders 'auto', 'trekker', 'heli', 'f35', 'chinook', 'voetbal', 'ringen' of 'rond' (rondvlucht) */
 function begin(p, metMuis, hoe) {
+  if (hoe && ['auto', 'trekker', 'heli', 'f35', 'chinook'].includes(hoe) && !magVoertuig(hoe)) return;
   zetLiggend();
   staat = 'lopen';
   body.classList.remove('start');
@@ -564,6 +599,7 @@ async function springUit() {
 }
 async function rijd(soort) {
   if (staat !== 'lopen' || R.wacht || kerkEerst()) return;
+  if (!magVoertuig(soort)) return;
   ringStop();
   raceStop();
   if (R.v) {
@@ -1050,6 +1086,7 @@ function huizenAan() {
     };
   erbij(Koffiehuis, $('#k_koffie'));
   erbij(Schuurbezoek, $('#k_schuur'));
+  erbij(Klasbezoek, $('#k_klas'));
   erbij(Grapbezoek, $('#k_grap'));
 }
 function huisUit() {
@@ -1553,6 +1590,11 @@ document.querySelectorAll('dialog').forEach((d) =>
 $('#plekken').onmousedown = (e) => e.preventDefault();
 $('#k_kaart').onclick = $('#mini').onclick = $('#plekstart').onclick = openKaart;
 $('#k_menu').onclick = openMenu;
+$('#shopknop').onclick = () => {
+  $('#menu').close();
+  toonShop();
+  openVenster($('#shop'));
+};
 $('#k_fiets').onclick = () => fiets(!S.fiets);
 $('#k_auto').onclick = () => rijd('auto');
 $('#k_trekker').onclick = () => rijd('trekker');
@@ -2561,6 +2603,7 @@ function lus(nu) {
   raceBij(dt);
   RL.tik(dt, R.v?.soort === 'heli' ? R.v : null);
   BK.beweeg(dt);
+  PR?.balen(BK?.B?.gebracht || 0);
   if (p) M.teken(p.x, p.y, p.z, p.kijk, p.hoogte, dt, p.o);
   else if (OS.open) {
     kerkBij(dt);
@@ -2687,6 +2730,7 @@ function leef(dt) {
       jo.firstElementChild.style.translate = `${dx * 33}px ${dy * 33}px`;
     };
     R = new Rit({ M, S, kaart: kb, naam: (x, z) => M.dek?.naam(x, z, S.h) || M.naam(x, z) });
+    PR = new Progressie({ bewaar, melding });
     if (VORMEN[bewaar.lees('trekker', 'groot')]) R.vorm = bewaar.lees('trekker', 'groot');
     BK = new Balenklus({ M, R, S, G, bewaar, tik, melding, hulp: rijhulp, pad: () => pad });
     TS = new TempoScherm({
@@ -2965,6 +3009,7 @@ function leef(dt) {
     vorig = performance.now();
     requestAnimationFrame(lus);
     $('#begin').classList.add('klaar');
+    voertuigKnoppen();
     bijTaal(() => ($('#looptekst').textContent = t(eigen ? 'Ga naar deze plek' : 'Begin met lopen')));
     const b = $('#loop');
     b.disabled = false;
@@ -3010,8 +3055,11 @@ function leef(dt) {
       get SB() {
         return HZ[1];
       },
+      get KL() {
+        return HZ.find((h) => h instanceof Klasbezoek);
+      },
       get GB() {
-        return HZ[2];
+        return HZ.find((h) => h instanceof Grapbezoek);
       },
       get RC() {
         return RC;

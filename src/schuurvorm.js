@@ -32,7 +32,7 @@ const S = (N - G) / H,
   dak = (r) => N - S * Math.abs(r);
 
 /** staaf van a naar b, vierkant */
-function staaf(v, a, b, d, k) {
+export function staaf(v, a, b, d, k) {
   const u = b.map((q, i) => (q - a[i]) / 2),
     l = Math.hypot(...u),
     e = u.map((q) => q / l),

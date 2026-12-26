@@ -110,6 +110,12 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `schuurvorm.js`             | Spanten, voerhek, werkbank, hooi en de poes als vormen                                                             |
 | `schuurbeeld.js`            | De schuur in beeld: zon door de lichtplaten, stof, koeien en balen (`Motor.zaal`)                                  |
 | `schuurbezoek.js`           | In en uit lopen, de knop en het geluid van de schuur                                                               |
+| `klas.js`                   | Een klaslokaal in de Kingschool: waar je loopt, de rekenles en wat je er doet; weet niets van beeld of geluid      |
+| `klasvorm.js`               | Tafels, stoelen, kasten, aquarium en de rest van het lokaal als vormen                                             |
+| `klasplaat.js`              | Wat er op het digibord, de tekeningen en de wereldbol staat, getekend op een doek                                  |
+| `klasbeeld.js`              | Het lokaal in beeld, met eigen licht (`Motor.zaal`)                                                                |
+| `klasdeur.js`               | De verzonnen deur aan het plein, met luifel en tegelpad                                                            |
+| `klasbezoek.js`             | In en uit lopen, de knop en het geluid van het lokaal                                                              |
 | `grapjes.js`                | Het rekenwerk van een paar geheime grapjes; zoek je ze liever zelf, lees dit bestand dan niet                      |
 | `grapbeeld.js`              | Wat daarvan in beeld komt                                                                                          |
 | `grapbezoek.js`             | Knoopt die grapjes aan knop, geluid en beeld                                                                       |
@@ -301,6 +307,8 @@ Een huis aanpassen gaat zo:
 - `node test/orgel.mjs` loopt de Dorpskerk in, speelt op het orgel en loopt weer naar buiten. Beelden in `werk/orgel_*.jpg`.
 - `node test/koffie.mjs` belt aan bij het koffiehuisje, drinkt koffie, eet gebak en loopt weer naar buiten. Beelden in `werk/koffie_*.jpg`.
 - `node test/schuur.mjs` loopt de groene schuur in, voert de koeien, aait de poes en loopt weer naar buiten. Beelden in `werk/schuur_*.jpg`.
+- `node test/klas.mjs` loopt het klaslokaal in, maakt de rekenles, luidt de bel, voert de vissen en loopt weer naar buiten. Met
+  `beeld` erachter komen er beelden in `werk/klas_*.jpg`.
 - `node test/grapjes.mjs` loopt de geheime grapjes na. Met `beeld` erachter komen er beelden in `werk/grap_*.jpg`: kijk er niet naar als
   je ze zelf wilt vinden.
 - `node test/parachute.mjs` springt uit de Chinook en landt, `MOB=1` als telefoon. Beelden in `werk/parachute_*.jpg`, met

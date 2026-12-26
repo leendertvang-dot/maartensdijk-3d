@@ -1283,6 +1283,7 @@ button {
 }
 #k_koffie,
 #k_schuur,
+#k_klas,
 #k_grap,
 #k_orgel {
   position: fixed;
@@ -1299,6 +1300,7 @@ button {
 }
 #k_koffie kbd,
 #k_schuur kbd,
+#k_klas kbd,
 #k_grap kbd,
 #k_orgel kbd {
   font: inherit;
@@ -1415,7 +1417,7 @@ button {
   font-weight: 650;
 }
 @media (pointer: coarse) {
-  :is(#k_orgel, #k_koffie, #k_schuur, #k_grap, .klavier) kbd {
+  :is(#k_orgel, #k_koffie, #k_schuur, #k_klas, #k_grap, .klavier) kbd {
     display: none;
   }
 }
@@ -1433,10 +1435,17 @@ button {
 /* boven de tekst */
 #k_koffie,
 #k_schuur,
+#k_klas,
 #k_grap {
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px);
 }
-:is(#orgel, #k_orgel, #k_koffie, #k_schuur, #k_grap)[hidden] {
+/* op de telefoon staat de tekst boven, en mag de knop niet over de antwoorden op het bord liggen */
+@media (pointer: coarse) {
+  #k_klas {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 6px);
+  }
+}
+:is(#orgel, #k_orgel, #k_koffie, #k_schuur, #k_klas, #k_grap)[hidden] {
   display: none;
 }
 /* de film vanaf het startscherm */
@@ -1963,6 +1972,49 @@ h3 {
   margin: auto;
   border-radius: 12px;
   padding: 18px 22px 20px;
+}
+#shop {
+  width: min(520px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  margin: auto;
+  border-radius: 12px;
+  padding: 18px 22px 20px;
+}
+#shop > * + * {
+  margin-top: 14px;
+}
+#shopgeld {
+  color: var(--bord);
+  font-size: 19px;
+  font-weight: 700;
+}
+#shoplijst {
+  display: grid;
+  gap: 8px;
+}
+.shopitem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #e0e6e9;
+  text-align: left;
+}
+.shopitem:not(:disabled):hover {
+  color: var(--wit);
+  background: var(--bord);
+}
+.shopitem:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.shopitem span {
+  font-weight: 650;
+  white-space: nowrap;
 }
 #menu > * + * {
   margin-top: 18px;

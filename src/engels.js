@@ -1,6 +1,17 @@
 // Engelse vertaling. Links staat de zin precies zoals hij in de site staat, rechts het Engels.
 // npm test meldt zinnen die hier ontbreken.
 export const EN = {
+  // voortgang en voertuigshop
+  Voertuigshop: 'Vehicle shop',
+  'Verdien geld met missies. Je voertuigen blijven op dit apparaat bewaard.':
+    'Earn money with missions. Your vehicles are saved on this device.',
+  'Dit voertuig staat nog in de shop. Verdien geld met missies en koop het daar.':
+    'This vehicle is still in the shop. Earn money with missions and buy it there.',
+  'In bezit': 'Owned',
+  '{0} gekocht.': '{0} purchased.',
+  'Saldo: €{0}': 'Balance: €{0}',
+  'Fiets kopen in de shop': 'Buy the bicycle in the shop',
+  'Missie voltooid: balen afgeleverd. Je krijgt €250.': 'Mission complete: bales delivered. You receive €250.',
   // startscherm
   'Loop, fiets of rijd door het dorp, of stap in de helikopter en bekijk het van boven. Alle straten en huizen staan op hun echte plek.':
     'Walk, cycle or drive through the village, or take the helicopter and see it from above. Every street and house is where it really stands.',
@@ -175,6 +186,29 @@ export const EN = {
   Groen: 'Green',
   Paars: 'Purple',
   Oranje: 'Orange',
+  // het klaslokaal
+  'Begin met de les': 'Start the lesson',
+  'Kies {0}': 'Choose {0}',
+  'Luid de bel': 'Ring the bell',
+  'Draai aan de wereldbol': 'Spin the globe',
+  'Voer de vissen': 'Feed the fish',
+  'Tingeling! Iedereen naar binnen.': 'Ding-a-ling! Everybody inside.',
+  'Daar komen ze al. Etenstijd!': 'Here they come. Dinner time!',
+  'Het klaslokaal. Op het bord links staat een rekenles voor je klaar.':
+    'The classroom. A maths lesson is waiting for you on the board to your left.',
+  'De deur van de klas is open. Loop maar naar binnen.': 'The classroom door is open. Just walk in.',
+  'Goedemorgen allemaal!': 'Good morning everyone!',
+  'Vandaag: hoofdrekenen': 'Today: mental arithmetic',
+  'Kom naar het bord en begin met de les.': 'Come to the board and start the lesson.',
+  'Je beste cijfer: {0}': 'Your best mark: {0}',
+  Rapport: 'Report',
+  '{0} van de {1} goed': '{0} out of {1} correct',
+  'Een tien met een griffel!': 'Ten out of ten, with a gold star!',
+  'Oefenen maar!': 'Keep practising!',
+  'Goed gedaan!': 'Well done!',
+  'Goed gedaan, een {0}!': 'Well done, that is a {0}!',
+  'Een {0}. Nog een keer?': 'A {0}. One more try?',
+  'Som {0} van {1}': 'Sum {0} of {1}',
   // de groene schuur
   'Geef hooi': 'Give hay',
   'Aai de koe': 'Pet the cow',
