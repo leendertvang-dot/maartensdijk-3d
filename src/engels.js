@@ -186,6 +186,24 @@ export const EN = {
   Groen: 'Green',
   Paars: 'Purple',
   Oranje: 'Orange',
+  // de brandweerkazerne
+  'Luid het alarm': 'Sound the alarm',
+  'Trek je pak aan': 'Put on your suit',
+  'Pak de slang': 'Take the hose',
+  'Water aan': 'Water on',
+  'Water uit': 'Water off',
+  Zwaailicht: 'Flashing lights',
+  'Brand! Ren naar de kapstok en trek je pak aan.': 'Fire! Run to the coat rack and put on your suit.',
+  'Pak aan, helm op. Haal de slang bij de brandweerwagen.': 'Suit on, helmet on. Get the hose from the fire engine.',
+  'Richt op het vuur en zet het water aan. Blus alle zes de ramen.':
+    'Aim at the fire and turn the water on. Put out all six windows.',
+  'De brandweerkazerne. Links naast de deur zit de alarmknop, voor een oefening.':
+    'The fire station. The alarm button for a drill is next to the door, on your left as you came in.',
+  'Nog een raam.': 'One window left.',
+  'Nog {0} ramen.': '{0} windows left.',
+  'Loop door de grote witte deur de brandweerkazerne in.': 'Walk through the big white door into the fire station.',
+  'Brand meester in {0} seconden. Je snelste tijd!': 'Fire out in {0} seconds. Your fastest time!',
+  'Brand meester in {0} seconden. Goed gedaan!': 'Fire out in {0} seconds. Well done!',
   // de sporthal
   Mik: 'Aim',
   'Gooi!': 'Throw!',
