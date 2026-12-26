@@ -41,6 +41,7 @@ import { Koffiehuis } from './koffiehuis.js';
 import { Schuurbezoek } from './schuurbezoek.js';
 import { Klasbezoek } from './klasbezoek.js';
 import { Sporthalbezoek } from './sporthalbezoek.js';
+import { Brandweerbezoek } from './brandweerbezoek.js';
 import { Grapbezoek } from './grapbezoek.js';
 import { OrgelScherm } from './orgelscherm.js';
 import { frequentie } from './orgel.js';
@@ -1090,6 +1091,7 @@ function huizenAan() {
   erbij(Schuurbezoek, $('#k_schuur'));
   erbij(Klasbezoek, $('#k_klas'));
   erbij(Sporthalbezoek, $('#k_sporthal'));
+  erbij(Brandweerbezoek, $('#k_brandweer'));
   erbij(Grapbezoek, $('#k_grap'));
 }
 function huisUit() {
@@ -2500,7 +2502,8 @@ function mini() {
 let nm = '',
   nmT = 0;
 function straat(nu) {
-  const n = M.dek?.naam(S.x, S.z, S.h) || M.naam(S.x, S.z);
+  // binnen in een gebouw sta je in geen enkele straat
+  const n = KB.binnen || huis() ? '' : M.dek?.naam(S.x, S.z, S.h) || M.naam(S.x, S.z);
   if (n === nm || nu < nmT) return;
   nmT = nu + 700;
   nm = n;
@@ -3071,6 +3074,9 @@ function leef(dt) {
       },
       get SB() {
         return HZ[1];
+      },
+      get BW() {
+        return HZ.find((h) => h instanceof Brandweerbezoek);
       },
       get SH() {
         return HZ.find((h) => h instanceof Sporthalbezoek);
