@@ -116,6 +116,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `verkeer.js`, `weg.js`      | Auto's en fietsers op de Dorpsweg, en de lijnen waarover ze rijden                                                 |
 | `wegennet.js`               | Straatnamen, kruispunten en routes buiten het dorp, zonder beeld                                                   |
 | `buitenverkeer.js`          | Auto's en fietsers buiten het dorp, altijd bij jou in de buurt                                                     |
+| `wandelaars.js`             | Mensen op straat: waar ze lopen, oversteken en voor je opzij gaan; weet niets van beeld                            |
+| `wandelbeeld.js`            | De wandelaars en hun honden in beeld, elk lichaamsdeel in een tekenopdracht                                        |
 | `strepen.js`                | Witte strepen op de wegen en rode fietspaden buiten het dorp                                                       |
 | `rotonde.js`                | Verkeer op de Tolakkerweg: routes over de rotonde, voorrang en stoppen voor het zebrapad                           |
 | `fietspad.js`               | Route van de fietsers over het fietspad bij de rotonde, en of de oversteek vrij is                                 |
@@ -212,6 +214,8 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `buitendingen.py`                    | Lantaarns, borden, paaltjes en heggen buiten het dorp, uit de BGT en TOP10NL                  |
 | `sportwagen.py`, `helikopter.py`     | De auto en de helikopter, uit afstandsvelden (`vorm.py`, `vorm.c`, `voertuig.py`)             |
 | `leven.py`                           | Fietsers en eenden, op dezelfde manier                                                        |
+| `mensen.py`                          | Wandelaars en een hond, in losse delen; ook scikit-image nodig                                |
+| `lopen.py`                           | Het net van stoepen en oversteken voor de wandelaars: na `kaart.py`                           |
 | `trekker.py`                         | De trekker en de kipper                                                                       |
 | `grotetrekker.py`                    | De grote moderne trekker, met losse vormen uit `trekker.py`                                   |
 | `balen.py`                           | De balenwagen met kraan, de textuur van hooi en waar de balen liggen                          |
@@ -304,6 +308,8 @@ Een huis aanpassen gaat zo:
   erachter maakt hij beelden in `werk/boerderij_*.jpg`.
 - `node test/balen.mjs` laadt een wagen vol balen, rijdt hem naar de schuur en kiept hem daar. Dat gaat zonder browser, in
   een paar tellen: `test/dorp.mjs` is het dorp zonder beeld.
+- `node test/mensen.mjs` laat in vijf straten mensen lopen: blijven ze op de stoep, wachten ze voor auto's en gaan ze voor je
+  opzij? Met `beeld` erachter komen er plaatjes in `werk/`.
 - `node test/samen.mjs` laat twee bezoekers elkaar zien via een echte verbinding, met een eigen server om elkaar te vinden.
   `MOB=1` geeft de tweede een telefoon, `BEELD=0` slaat de beelden over. Beelden in `werk/samen_*.png`.
 - `node test/samenrace.mjs` laat twee bezoekers tegen elkaar racen, op trekkers of met `MOB=1` in de helikopter. Eerst rekent
