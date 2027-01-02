@@ -55,7 +55,7 @@ for (const vorm of ['klein', 'groot']) {
   assert.notEqual(W.trekker, raap.trekker);
   assert.notEqual(W.trekker.vorm, raap.trekker.vorm, 'je hebt twee verschillende trekkers');
   uit.sprongen = 0;
-  while (!mais.klaar && uit.tijd < 1100) {
+  while (!mais.klaar && uit.tijd < 2600) {
     jij();
     stap();
   }
@@ -64,7 +64,7 @@ for (const vorm of ['klein', 'groot']) {
   assert.ok(uit.kipper > 1.5 && uit.raap > 1.5, `niet om de beurt: ${uit.kipper} en ${uit.raap}`);
   // ook de laatste, halve vrachten gaan nog weg
   O.in.gas = O.in.stuur = 0;
-  while ((W.vol || raap.vol) && uit.tijd < 1500) stap();
+  while ((W.vol || raap.vol) && uit.tijd < 3100) stap();
   assert.ok(!W.vol && !raap.vol, `er bleef maïs in een wagen: ${W.vol} ${raap.vol}`);
   assert.ok(Math.abs(W.gebracht - uit.kipper - uit.raap) < 0.01, 'niet alles telt mee');
   assert.ok(Math.abs(plaat.stand.mais.vrachten - W.gebracht) < 0.1, 'niet alles ligt op de kuil');
@@ -79,7 +79,7 @@ for (const vorm of ['klein', 'groot']) {
     'sprongen',
     uit.sprongen,
   );
-  assert.ok(uit.sprongen <= 6, 'je collega’s komen er steeds niet door');
+  assert.ok(uit.sprongen <= 2 + (uit.kipper + uit.raap) * 0.8, 'je collega’s komen er steeds niet door');
   // uitstappen en weglopen: de tweede trekker gaat weg
   GK.zelf = O.motor = false;
   D.R.v = null;

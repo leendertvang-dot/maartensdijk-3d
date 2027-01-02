@@ -28,15 +28,15 @@ function vol(hoog = RIJP) {
 }
 {
   const A = vol(),
-    lijn = (q) => [A.uit(24, q), A.uit(0, q)];
+    lijn = (q) => [A.uit(A.breed, q), A.uit(0, q)];
   assert.equal(A.stap, 4);
   assert.ok(A.rijp(...A.uit(12, 40)) && !A.rijp(...A.uit(-2, 40)));
   assert.ok(A.oogst(lijn(0), lijn(40)) > 900);
   assert.equal(A.stap, 4, 'met een half gehakselde akker ga je nog niet ploegen');
-  assert.ok(Math.abs(A.gehaald - 40 / 84) < 0.01 && !A.binnen);
+  assert.ok(Math.abs(A.gehaald - 40 / A.lang) < 0.01 && !A.binnen);
   const B = new Akker();
   assert.ok(B.lees(JSON.parse(JSON.stringify(A.schrijf(0))), 0) && B.stap === 4 && B.telling[ZAAI] === A.telling[ZAAI]);
-  A.oogst(lijn(40), lijn(81));
+  A.oogst(lijn(40), lijn(A.lang - 3));
   assert.ok(A.binnen, 'de laatste hoekjes hoeven niet');
   const jong = vol(100);
   assert.ok(!jong.rijp(...jong.uit(12, 40)) && !jong.oogst(lijn(0), lijn(40)), 'jonge maïs hakselt niet');

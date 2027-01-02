@@ -17,7 +17,7 @@ const DICHTBIJ = 9, // meter tot een werktuig om het met B aan te hangen
   BEURT = 1 / 20, // zo vaak gaat er iets over de lijn
   DICHT = 70, // staat er een ander zo dicht bij de rijpe maïs, dan wacht de loonwerker
   INRIT = 22, // zoveel meter van de hoek van het land rijdt de kipper weg
-  OOGST = 300; // zo ver ben je weg als de loonwerker de rijpe maïs hakselt
+  OOGST = 250; // zo ver van het land ben je weg als de loonwerker de rijpe maïs hakselt
 const HULP = {
   toetsen: [
     ['E', 'werktuig laten zakken of optillen'],
@@ -50,8 +50,8 @@ const ZIN = {
   kopeg: ['Voor deze stap heb je de rotorkopeg nodig.', 3600],
   zaaier: ['Voor deze stap heb je de zaaimachine nodig.', 3600],
   groeit: ['De maïs groeit al. Hier hoef je nu niets te doen.', 3600],
-  ploegen: ['De akker is geploegd. Haal nu de rotorkopeg voor een fijn zaaibed.', 6500],
-  eggen: ['Het zaaibed ligt klaar. Haal nu de zaaimachine.', 6500],
+  ploegen: ['De akker is geploegd, een collega deed de rest. Haal nu de rotorkopeg voor een fijn zaaibed.', 7000],
+  eggen: ['Het zaaibed ligt klaar, een collega deed de rest. Haal nu de zaaimachine.', 7000],
   zaaien: ['De maïs zit in de grond. Kom over een paar minuten kijken hoe hij groeit.', 7000],
   samen: ['Dit is de akker van wie de kamer maakte. Die van jou blijft bewaard.', 6000],
   leeg: ['Het maïsland is leeg. Ploeg, eg en zaai het, dan groeit er nieuwe maïs.', 7000],
@@ -184,7 +184,7 @@ export class Akkerklus extends Maaiklus {
   /** hoe ver is de stap waar je mee bezig bent */
   get ver() {
     const { stap } = this.land;
-    return stap > 2 ? this.land.hoog : this.land.deel(stap + 1);
+    return stap > 2 ? this.land.hoog : Math.min(1, this.land.deel(stap + 1) / this.land.genoeg);
   }
   get kort() {
     return this.W?.wil ? 'Optillen' : 'Zakken';
@@ -313,8 +313,7 @@ export class Akkerklus extends Maaiklus {
   /** staat er een andere speler bij de akker? */
   get bezoek() {
     if (!this.code) return false;
-    const { akker } = this;
-    return [...this.SM.gasten.G.values()].some((g) => Math.hypot(g.x - akker.x, g.z - akker.z) < DICHT);
+    return [...this.SM.gasten.G.values()].some((g) => this.velden[0].ver(g.x, g.z) < DICHT);
   }
   beloon(wat, sterren) {
     const geld = (sterren && this.verdien?.(sterren)) || 0,
@@ -350,10 +349,10 @@ export class Akkerklus extends Maaiklus {
       { akker } = veld;
     if (!akker.gast && akker.binnen) this.maakLeeg(1);
     const { stap } = akker,
-      ver = Math.hypot(x - akker.x, z - akker.z);
+      ver = veld.ver(x, z);
     if (STAPPEN[stap] === 'rijp') {
       if (veld.was !== stap) this.zeg('rijp');
-      if (ver < 70) veld.keek = true;
+      if (ver < 30) veld.keek = true;
       if (veld.keek && ver > OOGST && !akker.gast && !this.bezoek && !this.hakselt) this.maakLeeg(0);
     }
     veld.was = akker.stap;

@@ -472,7 +472,7 @@ export class Bijrijder {
     }
     if (A.opEigen) return true;
     const [p, q] = inPerceel(H.x, H.z);
-    return p >= -25 && q >= -12 && p <= PERCEEL.breed + 12 && q <= PERCEEL.lang + 12;
+    return p >= -25 && q >= -12 && p <= PERCEEL.breed - 2 && q <= PERCEEL.lang + 12;
   }
   /** staat de trekker op het hooiland? Dan gaat hij langs de kop van de andere landen */
   get opHooiland() {
@@ -587,7 +587,7 @@ export class Bijrijder {
     const t = this.W.trekker,
       [p, q] = inPerceel(t.x, t.z),
       in_ = [...UITRIT].reverse();
-    if (p > -25 && q > -5 && p < PERCEEL.breed + 12)
+    if (p > -25 && q > -5 && p < PERCEEL.breed - 2)
       return this.vanPerceel([...HEEN.slice(0, 2), [174, 170], [165, 163.5], ...PAD.slice(0, 2).reverse(), ...in_]);
     return vloeiend([
       [t.x, t.z],

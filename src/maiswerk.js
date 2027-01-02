@@ -13,10 +13,10 @@ const HAKSELT = 2, // m/s, ruim 7 km/u
   KEERT = 2.4,
   VRACHT = 270, // vierkante meter maïs in een volle kipper
   GRASVRACHT = 130000, // en zoveel gemaaid gras, geteld als in land.js: ongeveer een zwad van 150 meter
-  VERWEG = 260, // laat je hem met de grasbek zo ver achter, dan brengt je collega hem terug naar de maïs
+  VERWEG = 360, // laat je hem met de grasbek zo ver achter, dan brengt je collega hem terug naar de maïs
   TREKT = 0.7, // m/s²
   WEG = 70, // zo ver moet je weg zijn voor hij naast het lege land gaat staan
-  opPerceel = ({ x, z }) => inPerceel(x, z).every((v, i) => v > -20 && v < [PERCEEL.breed, PERCEEL.lang][i] + 15),
+  opPerceel = ({ x, z }) => inPerceel(x, z).every((v, i) => v > -20 && v < [PERCEEL.breed, PERCEEL.lang + 15][i]),
   hoek = (a) => Math.atan2(Math.sin(a), Math.cos(a)),
   naar = (v, doel, stap) => v + Math.max(-stap, Math.min(stap, doel - v));
 

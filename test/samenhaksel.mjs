@@ -124,7 +124,7 @@ import { Samenhaksel, keurHaksel } from '../src/samenhaksel.js';
     { ...goed, h: [1, 2] },
     { ...goed, h: maakStand('trekker', 1, { x: 1, z: 2, kijk: 0 }) },
     { ...goed, j: maakStand('auto', 1, { x: 1, z: 2, kijk: 0 }) },
-    { ...goed, v: [0, 'A'.repeat(3000)] },
+    { ...goed, v: [0, 'A'.repeat(5000)] },
     { ...goed, v: 'x' },
     { ...goed, g: [1, 2] },
   ])

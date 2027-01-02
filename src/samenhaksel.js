@@ -7,7 +7,7 @@ export const VLAG = { stroom: 1, keert: 2, inDeWeg: 4, terug: 8, klaar: 16, gras
   BUIS = 64; // de uitwerppijp is omlaag
 const LEEFT = 3000, // zo lang na zijn laatste bericht telt iemand nog mee, in ms
   HARTSLAG = 400, // zo vaak stuur je iets als er niets verandert
-  AKKER = 250, // zo vaak hooguit het land, als er maïs af ging
+  AKKER = 650, // zo vaak hooguit het land, als er maïs af ging
   RONDJE = 2000, // en zo vaak als er niets veranderde
   WENNEN = 1500, // wie binnenkomt luistert eerst of er al een baas is
   VOL = 1e9,
@@ -28,7 +28,7 @@ export function keurHaksel(d) {
   if (j !== undefined && !stand(j, 'trekker')) return null;
   if (
     v !== undefined &&
-    !(Array.isArray(v) && v.length === 2 && heelTussen(v[0], 0, 1e6) && typeof v[1] === 'string' && v[1].length < 2000)
+    !(Array.isArray(v) && v.length === 2 && heelTussen(v[0], 0, 1e6) && typeof v[1] === 'string' && v[1].length < 4000)
   )
     return null;
   if (g !== undefined && !(Array.isArray(g) && g.length === PLEK && g.every((e) => heelTussen(e, 0, VOL)))) return null;

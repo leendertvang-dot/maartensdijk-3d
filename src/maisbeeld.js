@@ -2,7 +2,8 @@
 // haksel dat uit de pijp de bak in vliegt.
 import * as T from 'three';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
-import { MAIS, PLANT, RIJ, uitPerceel } from './maisplek.js';
+import { inPerceel, LAND, MAIS, PLANT, RIJ, uitPerceel } from './maisplek.js';
+import { Maisstukken } from './maisstuk.js';
 import { Snippers } from './snippers.js';
 
 const HOOG = 2.55, // meter
@@ -210,7 +211,8 @@ export class Maisbeeld {
     g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
     g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
     g.setIndex(I);
-    const plek = new Float32Array(veld.vak.length * 4);
+    // per plek in het veld
+    const plek = [];
     let zaad = 11;
     const los = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < veld.n; i++)
@@ -219,21 +221,17 @@ export class Maisbeeld {
           MAIS.p + (i + 0.5) * RIJ + (los() - 0.5) * 0.08,
           MAIS.q + (j + 0.5) * PLANT + (los() - 0.5) * 0.12,
         );
-        plek.set([x, this.grond(x, z), z, los()], (i * veld.m + j) * 4);
+        plek.push([x, this.grond(x, z), z, los()]);
       }
-    g.setAttribute('i_p', new T.InstancedBufferAttribute(plek, 4));
-    this.hoogte = new T.InstancedBufferAttribute(new Float32Array(veld.vak.length), 1).setUsage(T.DynamicDrawUsage);
-    g.setAttribute('i_h', this.hoogte);
-    g.instanceCount = veld.vak.length;
     const [ax, az] = uitPerceel(0, 0),
       [lx, lz] = uitPerceel(0, 1),
       [dx, dz] = uitPerceel(1, 0),
       [mx, mz] = uitPerceel(MAIS.p + MAIS.breed / 2, MAIS.q + MAIS.lang / 2);
     this.midden = [mx, mz];
-    M.U.uAkker?.value.set(mx, mz, dx - ax, dz - az);
-    M.U.uAkkerM?.value.set(MAIS.breed / 2 + 0.3, MAIS.lang / 2 + 0.4);
-    g.boundingSphere = new T.Sphere(new T.Vector3(mx, 1.5, mz), Math.hypot(MAIS.breed, MAIS.lang) / 2 + 3);
-    this.mais = new T.Mesh(
+    // daar groeit geen gras
+    M.U.uAkker?.value.set(...uitPerceel(LAND.p + LAND.breed / 2, LAND.q + LAND.lang / 2), dx - ax, dz - az);
+    M.U.uAkkerM?.value.set(LAND.breed / 2, LAND.lang / 2);
+    this.mais = new Maisstukken(
       g,
       new T.RawShaderMaterial({
         name: 'Maïsakker',
@@ -248,10 +246,29 @@ export class Maisbeeld {
         fragmentShader: plantFrag,
         side: T.DoubleSide,
       }),
+      {
+        rijen: veld.n,
+        plekken: veld.m,
+        om: PLANT,
+        // hieronder ligt kale grond, dus die mag je niet zien
+        helft: 190,
+        kwart: Infinity,
+        plek: (i, j) => plek[i * veld.m + j],
+        land: {
+          breed: MAIS.breed,
+          lang: MAIS.lang,
+          uit: (p, q) => uitPerceel(MAIS.p + p, MAIS.q + q),
+          naar: (x, z) => inPerceel(x, z).map((v, i) => v - [MAIS.p, MAIS.q][i]),
+        },
+      },
     );
-    M.sc.add(this.mais);
+    for (const s of this.mais.stukken) {
+      s.hoogte = new T.InstancedBufferAttribute(new Float32Array(s.nr.length), 1).setUsage(T.DynamicDrawUsage);
+      s.g.setAttribute('i_h', s.hoogte);
+    }
+    M.sc.add(this.mais.g);
   }
-  /** aarde onder de maïs */
+  /** aarde onder de maïs en eromheen */
   maakGrond(M) {
     const P = [],
       C = [],
@@ -278,16 +295,16 @@ export class Maisbeeld {
         P.length = C.length = 0;
         return o;
       },
-      aarde = [0.092, 0.064, 0.041],
+      aarde = [0.1, 0.08, 0.052],
       op = (p, q) => {
         const [x, z] = uitPerceel(p, q);
         return [x, this.grond(x, z) + 0.035, z];
       },
-      { p, q, breed, lang } = MAIS;
-    for (let i = 0; i < 15; i++) {
-      const a = q - 0.4 + (i * (lang + 0.8)) / 15,
-        b = q - 0.4 + ((i + 1) * (lang + 0.8)) / 15;
-      vier(op(p - 0.3, a), op(p + breed + 0.3, a), op(p + breed + 0.3, b), op(p - 0.3, b), aarde);
+      { p, q, breed, lang } = LAND;
+    for (let i = 0; i < 24; i++) {
+      const a = q + (i * lang) / 24,
+        b = q + ((i + 1) * lang) / 24;
+      vier(op(p, a), op(p + breed, a), op(p + breed, b), op(p, b), aarde);
     }
     this.aarde = maak();
   }
@@ -295,15 +312,24 @@ export class Maisbeeld {
     const { H, stroom, doel, veld } = this.werk;
     if (veld.vuil) {
       veld.vuil = false;
-      const h = this.hoogte.array;
-      for (let i = 0; i < h.length; i++) h[i] = veld.vak[i] ? 1 : STOPPEL;
-      this.hoogte.needsUpdate = true;
+      for (const { hoogte, nr } of this.mais.stukken) {
+        const h = hoogte.array;
+        let anders = false;
+        for (let i = 0; i < h.length; i++) {
+          const nu = veld.vak[nr[i]] ? 1 : STOPPEL;
+          if (h[i] === Math.fround(nu)) continue;
+          h[i] = nu;
+          anders = true;
+        }
+        if (anders) hoogte.needsUpdate = true;
+      }
     }
     this.snippers.U.uHooi.value = this.werk.gras ? 0.2 : 0.65;
     this.snippers.straal(dt, stroom, H.straal.plek, doel);
   }
   bij(oog, f) {
     const [x, z] = this.midden;
-    this.mais.visible = this.aarde.visible = Math.hypot(oog.x - x, oog.z - z) < 420 * f;
+    this.mais.g.visible = this.aarde.visible = Math.hypot(oog.x - x, oog.z - z) < 480 * f;
+    if (this.aarde.visible) this.mais.bij(oog, f);
   }
 }

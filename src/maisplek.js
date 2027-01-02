@@ -4,9 +4,12 @@ import { losplek } from './kuilplaat.js';
 import { Land } from './land.js';
 
 /** het hele perceel, op dezelfde manier als WEILAND in land.js: p = meters naar het westen, q = meters van de boerderij af */
-export const PERCEEL = { x: 168, noord: -260, graden: 197.5, breed: 28, lang: 105 };
-/** de maïs daarin. Aan de oostkant blijft een strook vrij voor de eerste kipper, aan de korte kanten is ruimte om te keren */
-export const MAIS = { p: 6, q: 12, breed: 18, lang: 75 };
+export const PERCEEL = { x: 151.21, noord: -306.61, graden: 197.5, breed: 54, lang: 204 };
+/** de maïs daarin: van sloot tot sloot. Aan de oostkant blijft een strook vrij voor de eerste kipper, aan de korte kanten is ruimte
+ *  om te keren; daar liggen stoppels */
+export const MAIS = { p: 6, q: 12, breed: 42, lang: 174 };
+/** hier ligt geen gras meer: de maïs, de strook ernaast en de stukken waar je keert */
+export const LAND = { p: 0.5, q: 0.5, breed: 48.5, lang: 200 };
 export const RIJ = 0.75, // meter tussen de rijen
   PLANT = 0.5; // zo lang is een vakje in een rij
 
@@ -30,4 +33,4 @@ export const naKuil = (m, { x, z, kijk } = KUIL) => ({ x: x - Math.sin(kijk) * m
 /** hier staat de trekker als de kipper erachter goed staat om te lossen */
 export const KUILWEG = naKuil(10.5);
 /** en hier de hakselaar als het maïsland leeg is */
-export const RUST = plek(-13, 18);
+export const RUST = plek(-4, 18);

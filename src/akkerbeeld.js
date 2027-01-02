@@ -4,6 +4,7 @@ import * as T from 'three';
 import { RIJ, ZAAI } from './akker.js';
 import { KOP, LICHT, VLAKTE } from './glsl.js';
 import { CEL } from './land.js';
+import { Maisstukken } from './maisstuk.js';
 import { JAAR } from './seizoen.js';
 
 const TOP = 0.24, // tot zo hoog kan de grond komen
@@ -12,7 +13,6 @@ const TOP = 0.24, // tot zo hoog kan de grond komen
   PLANTEN = 5, // zoveel planten in een meter
   BIJ = 4.3, // tot zo ver staan er losse planten
   HOOG = 2.55, // meter, een rijpe plant met pluim
-  DUN = 160, // verderop staat om de andere rij: van de grond zie je dat niet, uit de lucht wel
   VER = 520;
 
 // plek in meters op de akker, en wat daar is: soort en groei
@@ -142,7 +142,12 @@ const grondFrag =
         k=mix(k,vec3(.31,.25,.14)*(.5+.6*r3.g),step(.79,textureLod(tRuis,p.xz*vec2(2.7,3.3),mip).b)*.5);
       } else k=mix(vec3(.088,.064,.043),vec3(.136,.102,.069),r2.r*.6+r3.r*.4);
       k*=.82+.36*r1.r;
-      if(s>2.5)k*=mix(1.,.45,smoothstep(.12,.7,g));
+      if(s>2.5){
+        k*=mix(1.,.45,smoothstep(.12,.7,g));
+        // van hoog kijk je op de bladeren: de losse planten vullen het beeld daar niet
+        vec3 blad=mix(vec3(.060,.100,.026),vec3(.150,.150,.048),smoothstep(.75,1.,g))*(.55+.9*r2.g);
+        k=mix(k,blad,smoothstep(45.,110.,ds)*smoothstep(.25,.7,g)*.85);
+      }
       k=mix(k,k*.62,uRegen);
       k=mix(k,SNEEUW,sneeuwdek(p,N,.95));
       // schaduw in de voren: een paar stappen naar de zon
@@ -480,28 +485,26 @@ export class Akkerbeeld {
     kaart.setIndex(KI);
     this.rijen = Math.floor(breed / RIJ);
     this.pollen = Math.floor(lang / POL);
-    const A = new Float32Array(this.rijen * this.pollen * 4);
-    let k = 0;
-    const even = Math.ceil(this.rijen / 2);
-    this.dun = even * this.pollen;
-    for (let n = 0; n < this.rijen; n++)
-      // eerst de even rijen, dan de oneven
-      for (let j = 0, i = n < even ? n * 2 : (n - even) * 2 + 1; j < this.pollen; j++, k += 4) {
+    this.kaart = new Maisstukken(kaart, mat('Maïsrij', kaartVert, kaartFrag), {
+      rijen: this.rijen,
+      plekken: this.pollen,
+      om: POL,
+      land: akker,
+      plek: (i, j) => {
         const r = eigen(i, j);
-        A.set([...this.midden(i, j), r, r > 0.5 ? 1 : -1], k);
-      }
-    kaart.setAttribute('i_p', new T.InstancedBufferAttribute(A, 4));
-    kaart.instanceCount = this.vol = k / 4;
-    this.kaart = new T.Mesh(kaart, mat('Maïsrij', kaartVert, kaartFrag));
+        return [...this.midden(i, j), r, r > 0.5 ? 1 : -1];
+      },
+    });
     this.g = new T.Group();
     // staat het hele land buiten beeld, dan hoeft er niets getekend
     const [mx, mz] = akker.uit(breed / 2, lang / 2),
       bol = new T.Sphere(new T.Vector3(mx, 1.5, mz), Math.hypot(breed, lang) / 2 + 3);
-    for (const o of [this.grond, this.los, this.kaart]) {
+    for (const o of [this.grond, this.los]) {
       o.matrixAutoUpdate = false;
       o.geometry.boundingSphere = bol;
       this.g.add(o);
     }
+    this.g.add(this.kaart.g);
     M.sc.add(this.g);
     if (van) U.tPol.value = van.U.tPol.value;
     else this.bak(mat);
@@ -564,8 +567,8 @@ export class Akkerbeeld {
       ver = Math.hypot(Math.max(0, -p, p - akker.breed), Math.max(0, -q, q - akker.lang)),
       mais = akker.telling[ZAAI] > 0;
     this.g.visible = !this.uit && ver < VER * f;
-    this.kaart.visible = mais;
-    this.kaart.geometry.instanceCount = ver > DUN * f && oog.y < 9 ? this.dun : this.vol;
+    this.kaart.g.visible = mais;
+    if (mais && this.g.visible) this.kaart.bij(oog, f);
     this.los.visible = mais && ver < BIJ && oog.y < 9;
     if (!this.los.visible) {
       U.uBij.value.z = 0;

@@ -3,8 +3,8 @@
 import { CEL, Land } from './land.js';
 import { AKKERS } from './velden.js';
 
-/** het lange stuk gras tussen twee sloten, achter de voerplek; dat hier een akker ligt is verzonnen */
-export const AKKER = { x: 82, noord: -335, graden: 17.5, breed: 24, lang: 84 };
+/** het lange land achter de voerplek, van sloot tot sloot; dat hier een akker ligt is verzonnen */
+export const AKKER = { x: 64.8, noord: -390.4, graden: 18.4, breed: 46.5, lang: 200 };
 export const STOPPEL = 0,
   PLOEG = 1,
   BED = 2,
@@ -13,6 +13,8 @@ export const STOPPEL = 0,
   OOGSTBAAR = 200, // zo hoog moet hij zijn voor je hem kunt hakselen
   GROEIT = 480, // seconden van zaaien tot rijp
   GENOEG = 0.93, // vanaf dit deel is een klus klaar; de laatste hoekjes komen er vanzelf bij
+  /** op een groot land hoef je niet alles zelf: na zoveel vierkante meter doet een collega de rest */
+  SAMEN = 2600,
   RIJ = 0.75; // meter tussen de rijen maïs
 const KAAL = 9; // grondsoort in grond.bin waar niets groeit
 export const STAPPEN = ['ploegen', 'eggen', 'zaaien', 'groeien', 'rijp'];
@@ -129,11 +131,15 @@ export class Akker extends Land {
     if (this.telling[BED]) return 2;
     return this.hoog < 0.995 ? 3 : 4;
   }
+  /** vanaf dit deel is ploegen, eggen of zaaien klaar */
+  get genoeg() {
+    return GENOEG * Math.min(1, SAMEN / (this.breed * this.lang));
+  }
   /** is deze stap zo goed als klaar? Dan ook de laatste hoekjes. Geeft de naam van de klus die nu af is, of niets */
   rond() {
     // bij samen spelen komt er soms veel tegelijk binnen: dan is de stap al voorbij voor je het zag
     const stap = this.bezigMet;
-    if (stap > 2 || this.deel(stap + 1) < GENOEG) return null;
+    if (stap > 2 || this.deel(stap + 1) < this.genoeg) return null;
     this.bezigMet++;
     this.vul(stap);
     this.opWerk?.('vul', stap + 1);
