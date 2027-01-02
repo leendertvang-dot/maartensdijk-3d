@@ -104,6 +104,7 @@ een geclaimde taak eruit:
 - `Aan het werk` (Codex, branch `codex/luchtspellen`, sinds 2-1-2027) **[#707](https://github.com/Futuboydev/maartensdijk-3d/issues/707) Treffers buiten de missie.** Verwerk treffers van de F-35 op spelers en computergestuurde figuren ook buiten de missie en voorkom dubbele schade.
 
 ## Eerst
+- `Aan het werk` (Codex, branch `codex/prestatiemeting-30`, sinds 2-1-2027) **Prestatiemeting na de 30 PR’s.** Herstel de vergelijking van #771–800, meet het spel en onderzoek de zwaarste robotberekening voor C++/Wasm (#765).
 
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Samen drones onderscheppen.** In een kamer zie je dezelfde drones als degene die de missie begon.
   Zit je ook in een F-35, dan doe je mee. Je ziet elkaars raketten, niet elkaars kogels. Wie er minstens een neerhaalt wordt betaald.
