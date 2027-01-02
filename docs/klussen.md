@@ -105,7 +105,7 @@ een geclaimde taak eruit:
 
 ## Eerst
 - `Aan het werk` (Codex, branch `codex/prestatiemeting-30`, sinds 2-1-2027) **Prestatiemeting na de 30 PR’s.** Herstel de vergelijking van #771–800, meet het spel en onderzoek de zwaarste robotberekening voor C++/Wasm (#765).
-- `Nieuw` **Robotroutes in C++/Wasm (#765).** Meet het afwerken van een route inclusief gegevensoverdracht en behoud de bestaande JavaScript-terugval en exact hetzelfde rijgedrag.
+- `Aan het werk` (Codex, branch `codex/robotroute-wasm`, sinds 2-1-2027) **Robotroutes in C++/Wasm (#765).** Meet het afwerken van een route inclusief gegevensoverdracht en behoud de bestaande JavaScript-terugval en exact hetzelfde rijgedrag.
 
 - `Afgerond` (Claude voor Wim, 1-1-2027) **Samen drones onderscheppen.** In een kamer zie je dezelfde drones als degene die de missie begon.
   Zit je ook in een F-35, dan doe je mee. Je ziet elkaars raketten, niet elkaars kogels. Wie er minstens een neerhaalt wordt betaald.
