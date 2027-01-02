@@ -1,13 +1,13 @@
 // De velden van andere boeren rond het dorp: maïsakkers en hooilanden. De percelen zijn echt, uit de open kaart van de
-// Basisregistratie Gewaspercelen (RVO, via PDOK); wat er in het spel groeit en wie er boert is verzonnen. Alleen plekken en rekenen.
+// Basisregistratie Gewaspercelen (RVO, via PDOK); wat er in het spel groeit en wie er boert is verzonnen. Een maïsakker vult het hele land, met een smalle grasrand langs de sloot. Alleen plekken en rekenen.
 import { Land } from './land.js';
 import { t } from './taal.js';
 
 /** zoals AKKER in akker.js; nr = het nummer over de lijn, begin = zo ligt hij erbij als je hem nog nooit zag */
 export const AKKERS = [
-  { id: 'oost', nr: 2, x: 617, noord: -56, graden: 18.2, breed: 27, lang: 96, begin: 'rijp' },
-  { id: 'midden', nr: 3, x: 4, noord: 264, graden: 19.3, breed: 27, lang: 96, begin: 'stoppel' },
-  { id: 'west', nr: 4, x: -555, noord: 269, graden: 19.9, breed: 27, lang: 96, begin: 'rijp' },
+  { id: 'oost', nr: 2, x: 600.2, noord: -106.3, graden: 17.9, breed: 79.5, lang: 170, begin: 'rijp' },
+  { id: 'midden', nr: 3, x: 6.4, noord: 265.3, graden: 19.2, breed: 73.5, lang: 120, begin: 'stoppel' },
+  { id: 'west', nr: 4, x: -555.6, noord: 269.2, graden: 19.9, breed: 64.5, lang: 120, begin: 'rijp' },
 ];
 /** zoals WEILAND in land.js */
 export const HOOILANDEN = [

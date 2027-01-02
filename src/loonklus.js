@@ -8,7 +8,7 @@ import { getal, t } from './taal.js';
 import { TREKKERNAMEN } from './trekkerkeuze.js';
 import { veldnaam } from './velden.js';
 
-const OVER = 0.1, // zo veel van het land moet er meer liggen dan de boer vraagt: het laatste stukje gaat vanzelf
+const OVER = 180, // zo veel vierkante meter moet er meer liggen dan de boer vraagt: het laatste stukje gaat vanzelf
   PER_BAAL = 90, // vierkante meter rij voor een baal, ruim genomen
   TREDE = ['Beginner', 'Loonwerker', 'Vakman', 'Eigen loonbedrijf'],
   KLANT = ['Melkveehouder', 'Paardenhouder', 'Schapenhouder', 'Boer met vleeskoeien', 'Akkerbouwer', 'Geitenhouder'],
@@ -53,7 +53,7 @@ export class Loonklus extends Dorpsvenster {
     return BK.EK.klaar ? BK.EK.stand()[soort] || 0 : 0;
   }
   /** past dit werk ruim op een land waar nog zo veel (0 tot 1) te doen is? */
-  past = (land, rest, hoeveel) => (rest - OVER) * land.breed * land.lang > hoeveel;
+  past = (land, rest, hoeveel) => rest * land.breed * land.lang - OVER > hoeveel;
   /** ligt er nu genoeg werk, en is de machine er? */
   kan = (soort, hoeveel) => {
     const { M, BK, VK, AK } = this.app,
@@ -61,7 +61,7 @@ export class Loonklus extends Dorpsvenster {
       stap = NODIG.indexOf(soort);
     if (soort === 'voeren') return !!VK.klaar;
     if (stap >= 0) {
-      const goed = ({ akker }) => akker.stap === stap && this.past(akker, 1 - akker.deel(stap + 1), hoeveel);
+      const goed = ({ akker }) => akker.stap === stap && this.past(akker, akker.genoeg - akker.deel(stap + 1), hoeveel);
       return AK.klaar ? AK.velden.filter((v) => v !== AK.maisland && goed(v)).map((v) => v.id || '') : false;
     }
     if (soort === 'hakselaar') {

@@ -21,8 +21,8 @@ import { browser, luister, server, WERK } from './gereedschap.mjs';
   for (const v of alle) {
     const L = new Land(v),
       // met ruimte om te keren aan de koppen
-      rond = 9;
-    for (let p = -3; p <= L.breed + 3; p += 1)
+      rond = 8;
+    for (let p = -1; p <= L.breed + 1; p += 1)
       for (let q = -rond; q <= L.lang + rond; q += 1) {
         const [x, z] = L.uit(p, q);
         assert.ok(!M.vast(x, z, 0), `${v.id}: er staat iets op ${x.toFixed(0)}, ${z.toFixed(0)}`);
@@ -31,8 +31,12 @@ import { browser, luister, server, WERK } from './gereedschap.mjs';
     const midden = L.uit(L.breed / 2, L.lang / 2);
     assert.ok(opVeld(...midden) && !opVeld(midden[0] + 200, midden[1]));
     assert.equal(opAkker(...midden), AKKERS.includes(v));
-    for (const w of [...alle, AKKER, MAISAKKER, WEILAND].filter((w) => w !== v))
-      assert.ok(verVan(L, w.x, -w.noord) > 75, `${v.id} ligt te dicht bij ${w.id || 'de boerderij'}`);
+    for (const w of [...alle, AKKER, MAISAKKER, WEILAND].filter((w) => w !== v)) {
+      const W = new Land(w);
+      for (const p of [0, W.breed / 2, W.breed])
+        for (let q = 0; q <= W.lang; q += 5)
+          assert.ok(verVan(L, ...W.uit(p, q)) > 20, `${v.id} ligt te dicht bij ${w.id || 'de boerderij'}`);
+    }
     // de trekker met een werktuig staat vrij bij de inrit
     const { x, z, kijk } = inrit(v);
     for (const a of [-2, 0, 2])
@@ -244,12 +248,18 @@ if (!mobiel) {
     __frame(2);
     const t = GK.W.trekker,
       [a, b] = A.naar(t.x, t.z);
-    return { ...zie, vrachten: GK.W.vrachten, terug: [a, b].map(Math.round), wat: GK.hulpje.wat, gehaald: A.gehaald };
+    return {
+      ...zie,
+      vrachten: GK.W.vrachten,
+      terug: [a, b].map(Math.round),
+      wat: GK.hulpje.wat,
+      gehaald: A.gehaald * A.breed * A.lang,
+    };
   });
   console.log(JSON.stringify(uit));
   assert.ok(uit.weg && uit.vrachten >= 1, 'de vracht komt niet weg: ' + JSON.stringify(uit));
-  assert.ok(uit.klaar > 200 && uit.gehaald > 0.08, 'hakselen telt niet');
-  assert.ok(uit.wat === 'mee' && uit.terug.every((n) => n > -35 && n < 140), 'je collega komt niet terug');
+  assert.ok(uit.klaar > 200 && uit.gehaald > 200, 'hakselen telt niet');
+  assert.ok(uit.wat === 'mee' && uit.terug.every((n) => n > -35 && n < 210), 'je collega komt niet terug');
   await foto('haksel', zoekVeld(k.veld), [-16, 9, 112], [12, 1, 60]);
 }
 // de lijst past op het scherm en noemt het veld

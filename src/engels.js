@@ -1983,9 +1983,10 @@ export const EN = {
   'Voor deze stap heb je de rotorkopeg nodig.': 'You need the power harrow for this step.',
   'Voor deze stap heb je de zaaimachine nodig.': 'You need the planter for this step.',
   'De maïs groeit al. Hier hoef je nu niets te doen.': 'The maize is already growing. Nothing to do here now.',
-  'De akker is geploegd. Haal nu de rotorkopeg voor een fijn zaaibed.':
-    'The field is ploughed. Now fetch the power harrow for a fine seedbed.',
-  'Het zaaibed ligt klaar. Haal nu de zaaimachine.': 'The seedbed is ready. Now fetch the planter.',
+  'De akker is geploegd, een collega deed de rest. Haal nu de rotorkopeg voor een fijn zaaibed.':
+    'The field is ploughed, a colleague did the rest. Now fetch the power harrow for a fine seedbed.',
+  'Het zaaibed ligt klaar, een collega deed de rest. Haal nu de zaaimachine.':
+    'The seedbed is ready, a colleague did the rest. Now fetch the planter.',
   'De maïs zit in de grond. Kom over een paar minuten kijken hoe hij groeit.':
     'The maize is in the ground. Come back in a few minutes to see it grow.',
   'De maïs op je akker is rijp. Haal hem er zelf af met de hakselaar, of rijd weg: dan doet de loonwerker het.':

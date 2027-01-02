@@ -13,24 +13,26 @@ import { laadModel } from '../src/voertuig.js';
 import { dorp } from './dorp.mjs';
 import { browser, luister, server, WERK } from './gereedschap.mjs';
 
-const lijn = (A, q, p0 = -1, p1 = 25) => [A.uit(p1, q), A.uit(p0, q)];
+const lijn = (A, q, p0 = -1, p1 = A.breed + 1) => [A.uit(p1, q), A.uit(p0, q)];
 {
   // rekenen: elke stap alleen na de vorige, en bewaren
   const A = new Akker();
-  const over = (doe, q0 = -1, q1 = 85) => A[doe](lijn(A, q0), lijn(A, q1));
+  const over = (doe, q0 = -1, q1 = A.lang + 1) => A[doe](lijn(A, q0), lijn(A, q1));
   assert.equal(A.stap, 0);
   assert.equal(over('eg') + over('zaai'), 0, 'eggen of zaaien kan niet voor het ploegen');
-  assert.ok(Math.abs(over('ploeg', -1, 42) - 24 * 42) < 13);
-  assert.ok(Math.abs(A.deel(PLOEG) - 0.5) < 0.01);
+  // op dit grote land doe je een flink stuk, en een collega de rest
+  over('ploeg', -1, 40);
   assert.equal(A.rond(), null);
-  over('ploeg', 42, 80);
+  A.nieuw();
+  assert.ok(Math.abs(over('ploeg', -1, A.lang / 2) - (A.breed * A.lang) / 2) < 26);
+  assert.ok(Math.abs(A.deel(PLOEG) - 0.5) < 0.01);
   assert.equal(A.rond(), 'ploegen', 'de laatste hoekjes komen er niet bij');
   assert.equal(A.stap, 1);
   over('eg');
   assert.equal(A.deel(BED), 1);
   over('zaai');
   assert.equal(A.stap, 3);
-  assert.equal(A.ploeg(lijn(A, 0), lijn(A, 80)), 0, 'je ploegt de jonge maïs weer onder');
+  assert.equal(A.ploeg(lijn(A, 0), lijn(A, A.lang - 4)), 0, 'je ploegt de jonge maïs weer onder');
   for (let i = 0; i < GROEIT / 2; i++) A.groei(1);
   assert.ok(Math.abs(A.hoog - 0.5) < 0.03, 'halverwege is hij niet half: ' + A.hoog);
   const kort = JSON.parse(JSON.stringify(A.schrijf(1000))),
@@ -51,10 +53,10 @@ const M = dorp(),
   A = new Akker();
 {
   // vrij land, los van het hooiland, met ruimte om te keren
-  for (let p = -5; p <= 29; p += 0.5)
-    for (let q = -14; q <= 98; q += 0.5) {
+  for (let p = -1; p <= A.breed + 1; p += 0.5)
+    for (let q = -14; q <= A.lang + 14; q += 0.5) {
       const [x, z] = A.uit(p, q);
-      if (p > -2 || q > 0) assert.ok(!M.vast(x, z), `er staat iets op de akker: ${p}, ${q}`);
+      assert.ok(!M.vast(x, z), `er staat iets op de akker: ${p}, ${q}`);
     }
   assert.ok(Math.hypot(A.x - WEILAND.x, A.z + WEILAND.noord) > 130);
   assert.equal(M.bodem(A.x, A.z), 4, 'zonder akkergrond is dit gewoon weiland');
@@ -112,7 +114,7 @@ for (const vorm of ['klein', 'groot']) {
     }
     const deel = L.deel(i + 1);
     assert.ok(deel > 0.97, `${vorm}: na alle banen met de ${soort} is maar ${deel.toFixed(3)} klaar`);
-    assert.ok(tijd < 300, `${soort} duurt te lang: ${tijd.toFixed(0)} s`);
+    assert.ok(tijd < 1000, `${soort} duurt te lang: ${tijd.toFixed(0)} s`);
     L.rond();
     assert.equal(L.stap, i + 1);
     v.zetKar(null);
@@ -165,6 +167,7 @@ await p.waitForFunction(() => __md.BK.EK.klaar, null, { timeout: 60000, polling:
 await p.evaluate(() => __frame(2));
 await p.waitForFunction(() => __md.AK.klaar, null, { timeout: 60000, polling: 100 });
 const zuid = Math.atan2(A.langs[0], A.langs[1]),
+  kop = A.lang, // hier staan de werktuigen
   zet = (a, q, kijk = zuid) =>
     p.evaluate(
       ([x, z, kijk]) => {
@@ -204,7 +207,7 @@ const zuid = Math.atan2(A.langs[0], A.langs[1]),
     writeFileSync(path.join(WERK, `ploegen_${naam}.jpg`), Buffer.from(u.split(',')[1], 'base64'));
   };
 // de zaaier staat op de derde plek, maar er moet eerst geploegd worden
-await zet(26, 91);
+await zet(26, kop + 7);
 await toets('b');
 assert.equal(await hangt(), 'zaaier');
 await toets('e');
@@ -213,19 +216,19 @@ assert.match(await p.textContent('#melding'), /ploeg nodig/);
 await toets('b');
 assert.equal(await hangt(), null, 'de zaaier gaat er niet af');
 // de ploeg eraan en een baan rijden
-await zet(15, 91);
+await zet(15, kop + 7);
 await toets('b');
 assert.equal(await hangt(), 'ploeg');
 await p.evaluate(() => __frame(6));
 const vak = await p.locator('#m_akkervak').boundingBox(),
   { width, height } = p.viewportSize();
 assert.ok(vak.x >= 0 && vak.x + vak.width <= width && vak.y + vak.height <= height, 'het vak past niet op het scherm');
-await zet(8, 90);
+await zet(8, kop + 6);
 await toets('e');
 await werk(9, 1);
 const na = await p.evaluate(() => __md.AK.akker.deel(1));
-assert.ok(na > 0.01, 'er is niets geploegd: ' + na);
-await foto('ploeg', [15, 2.2, 74], [8, 0.6, 66]);
+assert.ok(na > 0.004, 'er is niets geploegd: ' + na);
+await foto('ploeg', [15, 2.2, kop - 10], [8, 0.6, kop - 18]);
 // de rest gaat vanzelf: geld bij elke stap die klaar is
 const geld = () => p.evaluate(() => __md.PR.geld);
 for (const [stap, tekst] of [
@@ -245,15 +248,15 @@ for (const [stap, tekst] of [
 // groeien, rijp worden, en als je weg bent komt de loonwerker
 await werk(GROEIT / 2);
 assert.ok(await p.evaluate(() => __md.AK.akker.hoog > 0.4 && __md.AK.akker.hoog < 0.6));
-await foto('groeit', [12, 1.7, 90], [12, 1.2, 60]);
+await foto('groeit', [12, 1.7, kop + 6], [12, 1.2, kop - 24]);
 await werk(GROEIT / 2 + 8);
 assert.equal(await p.evaluate(() => __md.AK.akker.stap), 4);
-await foto('rijp', [12, 1.9, 90], [12, 1.6, 60]);
+await foto('rijp', [12, 1.9, kop + 6], [12, 1.6, kop - 24]);
 assert.ok(
   await p.evaluate(() => JSON.parse(localStorage.getItem('md_akker')).r.length > 2),
   'de akker is niet bewaard',
 );
-await zet(8, 92);
+await zet(8, kop + 8);
 await toets('b');
 assert.equal(await hangt(), null);
 // zelf hakselen: de hakselaar snijdt hier ook, en is alles eraf dan krijg je geld en begin je opnieuw
@@ -263,7 +266,7 @@ const haksel = (q0, q1) =>
     ([q0, q1]) => {
       const { mais, H } = __md.BK.GK,
         { akker } = __md.AK,
-        lijn = (q) => [akker.uit(24.5, q), akker.uit(-0.5, q)],
+        lijn = (q) => [akker.uit(akker.breed + 0.5, q), akker.uit(-0.5, q)],
         [x, z] = akker.uit(12, q1);
       H.verzet({ x, z, kijk: 0 });
       let deel = 0;
@@ -278,7 +281,7 @@ await werk(0.2);
 assert.equal(await p.evaluate(() => __md.AK.akker.stap), 4);
 await foto('gehakseld', [-9, 6, 24], [14, 0.5, 46]);
 const halve = await geld();
-await haksel(40, 84);
+await haksel(40, kop);
 await werk(0.2);
 assert.match(await p.textContent('#melding'), /eigen maïs gehakseld/);
 assert.ok((await geld()) > halve, 'zelf hakselen levert niets op');

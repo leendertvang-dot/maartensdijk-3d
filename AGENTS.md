@@ -418,6 +418,7 @@ niets over de snelheid bij een bezoeker. Met videokaart: `GPU=1`.
 | `bijrijder.js`                   | Het personeelslid op de trekker als jij hakselt: naast je rijden, naar de kuilplaat, lossen en terug                                    |
 | `dubins.js`                      | De kortste weg vooruit tussen twee plekken voor iets met een draaicirkel; zonder beeld                                                  |
 | `maisbeeld.js`                   | De maïsakker in beeld: planten, stoppels, aarde, de kuilplaat en het haksel dat overvliegt                                              |
+| `maisstuk.js`                    | Verdeelt een groot maïsland in stukken: buiten beeld niets, ver weg minder rijen                                                        |
 | `maisplek.js`                    | Waar de maïsakker, de laadplek en de kuilplaat liggen                                                                                   |
 | `maisveld.js`                    | Welke maïs er nog staat en de weg van de hakselaar over het land, baan na baan; zonder beeld                                            |
 | `maiswerk.js`                    | De hakselaar aan het werk: hakselen naast de kipper, blijven staan en keren op de kopakker                                              |
